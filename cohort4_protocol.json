@@ -1,0 +1,412 @@
+{
+  "repository": "HABSteam/multimodal-eeg-emotion",
+  "revision": "ffcacf6395212b130dbe17ce34e88b6a97e1aaff",
+  "cohort": 4,
+  "development_ids": [
+    "P323",
+    "P326",
+    "P327",
+    "P329",
+    "P330",
+    "P332",
+    "P334",
+    "P336",
+    "P337",
+    "P338",
+    "P340",
+    "P341",
+    "P342",
+    "P349",
+    "P350",
+    "P351",
+    "P353",
+    "P354",
+    "P357",
+    "P358",
+    "P439",
+    "P442",
+    "P446",
+    "P448",
+    "P449",
+    "P458",
+    "P464",
+    "P469",
+    "P470",
+    "P472",
+    "P476",
+    "P477"
+  ],
+  "reserved_test_ids": [
+    "P339",
+    "P345",
+    "P347",
+    "P348",
+    "P355",
+    "P356",
+    "P359",
+    "P437",
+    "P450",
+    "P454",
+    "P456",
+    "P459",
+    "P462",
+    "P466",
+    "P467"
+  ],
+  "eligible_ids": [
+    "P323",
+    "P326",
+    "P327",
+    "P329",
+    "P330",
+    "P332",
+    "P334",
+    "P336",
+    "P337",
+    "P338",
+    "P339",
+    "P340",
+    "P341",
+    "P342",
+    "P345",
+    "P347",
+    "P348",
+    "P349",
+    "P350",
+    "P351",
+    "P353",
+    "P354",
+    "P355",
+    "P356",
+    "P357",
+    "P358",
+    "P359",
+    "P437",
+    "P439",
+    "P442",
+    "P446",
+    "P448",
+    "P449",
+    "P450",
+    "P454",
+    "P456",
+    "P458",
+    "P459",
+    "P462",
+    "P464",
+    "P466",
+    "P467",
+    "P469",
+    "P470",
+    "P472",
+    "P476",
+    "P477"
+  ],
+  "seed": 20261109,
+  "selection": "Cohort, pinned file availability and at least 30 complete official-rating-presence keys matched to metadata marker/video/timing; no rating summaries or model outcomes",
+  "coverage": [
+    {
+      "participant_id": "P323",
+      "csv_rated_keys": 101,
+      "complete_matched_events": 43
+    },
+    {
+      "participant_id": "P326",
+      "csv_rated_keys": 100,
+      "complete_matched_events": 42
+    },
+    {
+      "participant_id": "P327",
+      "csv_rated_keys": 94,
+      "complete_matched_events": 44
+    },
+    {
+      "participant_id": "P329",
+      "csv_rated_keys": 45,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P330",
+      "csv_rated_keys": 108,
+      "complete_matched_events": 48
+    },
+    {
+      "participant_id": "P332",
+      "csv_rated_keys": 100,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P333",
+      "csv_rated_keys": 41,
+      "complete_matched_events": 0
+    },
+    {
+      "participant_id": "P334",
+      "csv_rated_keys": 45,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P336",
+      "csv_rated_keys": 104,
+      "complete_matched_events": 46
+    },
+    {
+      "participant_id": "P337",
+      "csv_rated_keys": 107,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P338",
+      "csv_rated_keys": 103,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P339",
+      "csv_rated_keys": 107,
+      "complete_matched_events": 48
+    },
+    {
+      "participant_id": "P340",
+      "csv_rated_keys": 103,
+      "complete_matched_events": 44
+    },
+    {
+      "participant_id": "P341",
+      "csv_rated_keys": 103,
+      "complete_matched_events": 46
+    },
+    {
+      "participant_id": "P342",
+      "csv_rated_keys": 105,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P345",
+      "csv_rated_keys": 100,
+      "complete_matched_events": 48
+    },
+    {
+      "participant_id": "P347",
+      "csv_rated_keys": 106,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P348",
+      "csv_rated_keys": 103,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P349",
+      "csv_rated_keys": 102,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P350",
+      "csv_rated_keys": 91,
+      "complete_matched_events": 39
+    },
+    {
+      "participant_id": "P351",
+      "csv_rated_keys": 47,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P353",
+      "csv_rated_keys": 104,
+      "complete_matched_events": 46
+    },
+    {
+      "participant_id": "P354",
+      "csv_rated_keys": 106,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P355",
+      "csv_rated_keys": 107,
+      "complete_matched_events": 48
+    },
+    {
+      "participant_id": "P356",
+      "csv_rated_keys": 101,
+      "complete_matched_events": 42
+    },
+    {
+      "participant_id": "P357",
+      "csv_rated_keys": 102,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P358",
+      "csv_rated_keys": 96,
+      "complete_matched_events": 44
+    },
+    {
+      "participant_id": "P359",
+      "csv_rated_keys": 102,
+      "complete_matched_events": 46
+    },
+    {
+      "participant_id": "P437",
+      "csv_rated_keys": 107,
+      "complete_matched_events": 48
+    },
+    {
+      "participant_id": "P439",
+      "csv_rated_keys": 103,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P442",
+      "csv_rated_keys": 96,
+      "complete_matched_events": 42
+    },
+    {
+      "participant_id": "P446",
+      "csv_rated_keys": 104,
+      "complete_matched_events": 46
+    },
+    {
+      "participant_id": "P448",
+      "csv_rated_keys": 104,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P449",
+      "csv_rated_keys": 43,
+      "complete_matched_events": 43
+    },
+    {
+      "participant_id": "P450",
+      "csv_rated_keys": 97,
+      "complete_matched_events": 43
+    },
+    {
+      "participant_id": "P454",
+      "csv_rated_keys": 95,
+      "complete_matched_events": 42
+    },
+    {
+      "participant_id": "P456",
+      "csv_rated_keys": 105,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P458",
+      "csv_rated_keys": 96,
+      "complete_matched_events": 42
+    },
+    {
+      "participant_id": "P459",
+      "csv_rated_keys": 103,
+      "complete_matched_events": 45
+    },
+    {
+      "participant_id": "P462",
+      "csv_rated_keys": 90,
+      "complete_matched_events": 40
+    },
+    {
+      "participant_id": "P464",
+      "csv_rated_keys": 89,
+      "complete_matched_events": 42
+    },
+    {
+      "participant_id": "P465",
+      "csv_rated_keys": 59,
+      "complete_matched_events": 0
+    },
+    {
+      "participant_id": "P466",
+      "csv_rated_keys": 104,
+      "complete_matched_events": 48
+    },
+    {
+      "participant_id": "P467",
+      "csv_rated_keys": 43,
+      "complete_matched_events": 43
+    },
+    {
+      "participant_id": "P469",
+      "csv_rated_keys": 100,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P470",
+      "csv_rated_keys": 34,
+      "complete_matched_events": 34
+    },
+    {
+      "participant_id": "P472",
+      "csv_rated_keys": 91,
+      "complete_matched_events": 43
+    },
+    {
+      "participant_id": "P476",
+      "csv_rated_keys": 106,
+      "complete_matched_events": 47
+    },
+    {
+      "participant_id": "P477",
+      "csv_rated_keys": 106,
+      "complete_matched_events": 47
+    }
+  ],
+  "metadata_sha256": {
+    "P323": "e8760d4f9c2569dd144d1139fcd01c0c948b967c2d20f9c7f874f879f50baf39",
+    "P326": "20d9b09f13c05b92f35d8f31a2d10467547e6c23858a64996b9f40b75c8494d0",
+    "P327": "219dee7d3bd15b1ee882bbd443ad4b74b5873225f32752e56a2f7128b9733c38",
+    "P329": "3810443d803124c1a84ff984ed92644fed71922c870ea0d8cf00023ba37acd83",
+    "P330": "ee7a90937039ef005170618f455e01745cd54b7b4f3e3fe57046cb163b6a20c0",
+    "P332": "4d238cd1f78c65a2fb3e95486cb7b77a8e20f1c2b3cb06a2479508a8415890cb",
+    "P333": "990fb59d6e7b90494b2aff723f09c1cf6101d3001684c338214e8adc98c8f8e4",
+    "P334": "22d7c64ce0c3de55da5271fc0f5e3dbb8a9367d0219c738d69fdc7ca5c091229",
+    "P336": "7b1b33269065cfecbfd9560488cc88dd3d1c7876e92c685e35f90fc593efe1c0",
+    "P337": "8019f645ba5abc5daba01fc16762f5f921f9f2fceb83e7a11cda20a2d6b6c818",
+    "P338": "87aba880b48f0cd06f9d0794179d60ae4ff65638477ba49aa0e68adfa77d2e22",
+    "P339": "882b00ee89aaf50f0db062bc21eb506c35bd4d72f8cf831499ce527ff881a48e",
+    "P340": "6d8137503c224975349fa0e07f2c8b27d116611a6bce1a352a4d6ffddc7b5bfb",
+    "P341": "34014618faecf3312f74b26322d9e9bda74b736aa2a33d162733e804b31e6f0f",
+    "P342": "5df103878474ed513aae77ed495727b1013778ab66a6726383db9de64f00c84a",
+    "P345": "950c29bb1e51495e5cb9e0735c34463f92c3c0509f9b25b55844f57c8ab1fb01",
+    "P347": "67f170bc4e82d5e19072973b8d5353d91e8c6ceacd2992352796f97bf7dccc18",
+    "P348": "2e1800459daa86a79765f4a14e34b2f05bed1f0027f60336c7c0ec578c71625c",
+    "P349": "a27455d8c7a8f7fc2b575b03274d4938296cea10e1d7eafcfeeb3315fa30b9d0",
+    "P350": "7cf1ba2ef144960b0b3de3eba33da3d65105327b1acc02532c856a259b140717",
+    "P351": "49960c4fa30b8db259df7316421f0c04afb838cbe7b4f513c10bbdcdb15a7d98",
+    "P353": "67e3436976e6e4689afc8019bda504f3aac96380cb3bd38dd48a2b5082e9ede6",
+    "P354": "89931f893d493ba794e4fb3db64dd1256bc9480fa276c1e62c2ec0d5cfd5f572",
+    "P355": "6d14ff5c126133b233774eb96271791147125ec3c03b8fec557028484b209320",
+    "P356": "3f8a6e746c43cfbea471dd1c41b9fb233be87c9439fc6c034fac111f38d59fe2",
+    "P357": "72da0459f13d8783466ccdf1052ec6dd4f01751fe265235e7b25f449e6baadf8",
+    "P358": "a6a296dc03d9d040565c68f659bba83748500afc6c5d2e981a9dd539db358853",
+    "P359": "e1fadc2324e8ad986920f5bbb1f52b77624fb20fc80bb677e0df788d7459e4e0",
+    "P437": "1184de3eacc17d6754bd6cc4e78b6b4580912e93879e6200016b58861d57b118",
+    "P439": "56e146ca8ab8bef2082c24887e58751fb3e2b29153226e2f51e93d95354273d8",
+    "P442": "b4818b53019df6e1d17c043144f388b0b9338939f81f59fcaee56f4b101542f2",
+    "P446": "683335d9353dfcbf5998d8171c0e5da5b920cfc0044f778a83f329174626e6a3",
+    "P448": "a22b28cf092e36022a2a9701c79da0e016b6a9fad1011022050754e95544f6eb",
+    "P449": "9d96568265d56d133c5d2f73e76877a14c3a61ed6c7fe76005bdd74974d5d9f5",
+    "P450": "46fcbdd0b8167005b90a73d237d3cb3950d84a11aea9e074516b757cb9a53e9e",
+    "P454": "26e77e229995376767a33ec3dba2ee33d5a1acb23979c720252212895595694c",
+    "P456": "f000ea0c67e3178858b1f75af987219f54556be75427b5e22ad052cf018b9705",
+    "P458": "f60dffba27f5c36e127461176bc8668b44b8ca250ec445c9105167c9ebd29a19",
+    "P459": "477f5bb5a6ccbfc01304debc888f7401deca4c9e1f8af93599236e8f05184f22",
+    "P462": "55d9576c3d9711c306a214a939ef938f6ab0d7183d241773af81e487c7f5d00c",
+    "P464": "2d60e4a8c972c13cfdc6687113f1b7a587bf079ac4ba6fa75e91b291ecb33e40",
+    "P465": "c2851d8ae1f009a717aee3db58e47a8df0f96607b6243e2a9f8d3b9e9e2d67c0",
+    "P466": "30726494e290c393417c94251b8c3a8eb35aee16e6448c8b1eb7f95f269d4d4f",
+    "P467": "5059e6ed3de1cf8798e2194af74ff0e308231e2ad5573829a07549d990afa963",
+    "P469": "f93dccda0c6c053e6f2849e9de59df8240f7f3988c7a364796d64775e73110f1",
+    "P470": "cd2d0f7cafd2039b2e5be9c4b98d72ca9001bfe9b9e12bbeaf156140d2a9e241",
+    "P472": "b6db1886d302809ce532794dd4b39a2a9d9bf801f28e97748e6d2f62190c51bc",
+    "P476": "672b6d7eb9c29f593ed123e4bd166dfffd53a6b8244d5617cb020978cbed9b1e",
+    "P477": "a736b1d96079f56a5f482b5f8cabfbb2dbd381c83d19ca087ff0d98526e5245c"
+  },
+  "labels_sha256": "c981a6836dfcd6af2b4c68ca3fab0283453f934522217b7b5c66e03119430fcd",
+  "source_sha256": "8c85bdd53ee807e8cbb8269f3cbc7f43071ffa4f113bece4ece7406957656c7f",
+  "fit_scope": "Fit and tune within cohort 4 only. Do not pool cohort 1/2 recordings, labels or participant profiles.",
+  "identity_limit": "Released cohort IDs differ, but cross-cohort returning humans cannot be resolved. No globally new-person claim; within-cohort one-person-per-ID assumption remains.",
+  "primary": "Same official continuous-arousal target, strict participant-ID/video exclusion, ten chronological calibration ratings, common queries for all controls and candidates",
+  "label_policy": "Official participant/day/marker/video keys within complete recorded metadata events only; extra CSV rows outside the released event manifest are not fabricated into recordings",
+  "fresh_access": "Reserved metadata may be used for schema/availability auditing only. No reserved signal extraction, target-value analysis or predictive scoring before a frozen procedure passes the development gate."
+}

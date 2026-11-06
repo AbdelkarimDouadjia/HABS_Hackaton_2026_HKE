@@ -1,0 +1,2052 @@
+{
+  "source_hashes": {
+    "stimulus_visual_features.py": "988cdcf79ebb1a33edc8f0cd104918fac7daaece45c3aca9268826940c7dddef",
+    "extract_stimulus_visual.py": "10ae21030001ac3d32bad25978d93e88e4e77447029fbbc738670901fffd7220",
+    "verify_stimulus_visual.py": "fb78e2891a104cfdd0eadf082651cdb2b67ca4d569f16580c644a4ded3c12acc",
+    "preflight_stimulus_visual.py": "ac0f654c3966e8786b67634cbb1dc4b409b3f30adb707c88df9d783c14984fbe",
+    "test_stimulus_visual_features.py": "bad81591cf931a6abc739347acacc9e468ef87e4296ea595f4c06089133c27aa",
+    "out/stimulus_clip_feasibility/source_manifest.json": "2787452de23b6519f76c57d73e2df0a6425c8f80190285d4c602a96e88c4ccf8",
+    "out/stimulus_clip_feasibility/asset_verification.json": "5c1f3e8343bb05271cb7ac0a419b9c7e432a7951468edc7b85e60aafe3481dff",
+    "out/stimulus_clip_feasibility/real_preflight.json": "76b52c3577183a3bc4482aee25793b68770c30e66f0f393be8b3bfdf8d1148cf",
+    "out/stimulus_clip_feasibility/real_preflight.npz": "f541d72da7b75151a8509808ea0e63e8b193989354ff831c7d2ddf0fe31fd298",
+    "out/stimulus_clip_feasibility/unit_tests_duration_guard.log": "84775ec88e29f1e1a1b579b1fa3ea75ef6fe1276a7befcf0eb0068b1f7d2cb8a",
+    "out/dataset_release_20261110/cohort4_development_stimuli.csv": "6f3243ef2748b94907e1bfd0118247616b5800d31046ea87d6f0e8421ded796c",
+    "out/dataset_release_20261110/clip_file_metadata_sha256.json": "0bf81c881cc167ee3946b918c4c94665d443f2ca5611561865d22abf050bd598",
+    "out/dataset_release_20261110/stimulus_index_sanitization.json": "14b257f0f006903db95678958f7dff54e758ec6d8b38cb6f9e7592ede3c4d33f",
+    "out/dataset_release_20261110/recording_revision_comparison.json": "05b11cce9079bdc64968979557eb710829d359fdf4240c8814a3553d8a3dcfe7",
+    "out/cohort4/cbramod/trial_manifest.csv": "fe04a367c45ea381aa3f7fb3af600c4f5140acce0811411fd948bd97669b10d8",
+    "out/research_holdouts_v5.json": "41bb59e609e2b337daf634af3fd2bb02a6bc92fbf61902bb8f71374407baff59",
+    "extract_stimulus_audio.py": "4bf87c0d788f67bea1e0fdd0fe3ff5f0586b8ebbfdf851479c4d2b3007cd66f6",
+    "verify_stimulus_audio.py": "b5c3ecb822ef279384e754608d16613fc58a16fa038865d0dd6a63820976baee",
+    "stimulus_audio_features.py": "2fdf3f39dc2dedce3653e51e99154c0a766d0a8b1fa7d668fa43211a6645520d",
+    "test_stimulus_audio_features.py": "f30502766d5e0a828004620dc441aec275960a11691aa5ffb09674c3f8af0e3b",
+    "test_stimulus_audio_cache.py": "cd04d3827e781c150e1a3eabfae278c1a7ca494304ff23b244b70bace5e18d69",
+    "preflight_stimulus_audio.py": "e34f2b486a7fadaab95147eb46de20f23f27a640bfbf2999d38f96dbfb32a631",
+    "stimulus_visual_protocol.json": "aa7679233bfd8982e751d62c64a38a52cf43d5b6adc59817b6d13f3900e27c37",
+    "out/stimulus_audio_feasibility/aligned_preflight.json": "6a7251524d06366e4a7e87644495231abf28dc63c59f2c46808d71e4f1696539",
+    "out/stimulus_audio_feasibility/probe_waveforms48k.npz": "9b22f8c55094830f79602e9a1043b6d3eef20251b0499b0a867c8cc4dd8c8f2e",
+    "out/stimulus_audio_feasibility/unit_tests_v2.log": "938ea817a64656b16299be0d2a837ad98eee030657a37a8168b855d43ca4ff09",
+    "out/stimulus_audio_feasibility/cache_unit.log": "279d642d3427f12a44cb9a22a00a7c201295ffbcf42e4531edbf5b7184f4f29b",
+    "out/cohort4/stimulus_visual/feature_verification.json": "31d9fadcc702ff8fb7ad97f501eb7decab0222e30c51a0416bdf9d6559493868",
+    "out/cohort4/stimulus_audio/feature_stamp.json": "4a475efb78dae2fe3fda7d59d051fde17de4e57c02232111e99a5159fb7ee275",
+    "out/cohort4/stimulus_audio/feature_verification.json": "94d5c7d336606ce3155518f938b0d10ce13f3cdbad39ef25dffd3b6c61cccc97",
+    "out\\stimulus_panns_feasibility\\asset_manifest.json": "b781a744b78da9ef6f4ab8698a7755d39b9e17bcc94fbc6c060a5e19ea696c4a",
+    "out\\stimulus_panns_feasibility\\cache_unit.log": "9eb4cc8a1659da9ac220c542712efebf9a44777a959a7315c655f2d20c9f834c",
+    "out\\stimulus_panns_feasibility\\preflight.log": "0ea7921678d5756dfbb3719334585478fb89c0b9a9bd4f29e471cb553aaeff92",
+    "out\\stimulus_panns_feasibility\\preflight_initial_failure.json": "d7eba0bf5e6eb9648b4032685cbffbc149effa5f580c14e4064adeedd545304b",
+    "out\\stimulus_panns_feasibility\\preflight_v2.log": "07af9347e46e183154ad2bb88f9033456d36ccf2bfedd7d2df91497678c9c49e",
+    "out\\stimulus_panns_feasibility\\probe_features.npz": "15405dc3bf43ad304831b5727a847d887963f315cecb1494c24c1f4a8d9a09c5",
+    "out\\stimulus_panns_feasibility\\real_preflight.json": "1a38f5a5c578959d5f33a0c90f0f94ea7c115f64c5e38734ddbbe3c4275af2ee",
+    "out\\stimulus_panns_feasibility\\unit_initial_failure.json": "d7bd8aec3b9498af8d05d7731f7d9798eac2c27e521516a7c349a75136b7d866",
+    "out\\stimulus_panns_feasibility\\unit_tests.log": "1b965376d695a37fe6c5f2d3182b470bf3e88ffc2e1b3d3e5dcd3393200090a4",
+    "out\\stimulus_panns_feasibility\\vendor\\LICENSE.MIT": "b312973bfcffc4bc3855ad77a3fffb1f756e3df2f310d4073f8af5b037776261",
+    "out\\stimulus_panns_feasibility\\vendor\\README.md": "7956e9ab48990c313486e24635f0afa869c849c1a7b0cf91af2aa15994a29859",
+    "out\\stimulus_panns_feasibility\\vendor\\panns_cnn14_vendor.py": "459b51cfed51a56f0434bd4a64a9c125177cc8f31f639b45cc7be7ea4382a70f",
+    "out\\stimulus_panns_feasibility\\vendor\\panns_models_original.py": "8094521831f56ea2dad78e88cb3d43e5154f9253470d4028eae7fe97ef3bdf62",
+    "out\\stimulus_panns_feasibility\\vendor\\selection_verification.json": "559fb191dfae890ee94b1c6f1666bcbc5517f7c267c2748ad3429a06b64d4f6d",
+    "out\\stimulus_panns_feasibility\\vendor\\torchlibrosa_PKG-INFO": "90e52f74a646687453d9be55854c50d02ac0620599510a4b1a2abcb2e9189888",
+    "out\\stimulus_panns_feasibility\\vendor\\torchlibrosa_augmentation.py": "31a6114fc0ca65e6a6793394d74a37afdc8aec82322f4b8d5240ba8bd55b200a",
+    "out\\stimulus_panns_feasibility\\vendor\\torchlibrosa_source.json": "cc7d914a549be246982466cdcde4e9fbd9b51706761924a9db5300f3bf00f4b3",
+    "out\\stimulus_panns_feasibility\\vendor\\torchlibrosa_stft.py": "2a1e90497828dcf46ef353a49ac509ffea093648c0401b3ea090fd6d2a740be6",
+    "out\\stimulus_panns_feasibility\\weights\\Cnn14_mAP=0.431.pth": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31",
+    "out\\stimulus_panns_feasibility\\zenodo_record.json": "0c651b7df4529e8b6b3853296a390e5e380c4aec5689775bf488a39c485ae7dc",
+    "panns_audio_features.py": "ad5cedda8739db064e68a723d3cf7c13c2a495663ba624330ee5fd468ca01383",
+    "panns_audio_input.py": "917f1647fda0ac996dc59a2a0597547daee286901ac7fd7e9ac6e6f4b81f9d51",
+    "panns_frontend.py": "b73b39213887dfea24c7fa999441349f6a4f7f81292fb187825cc765e1b7665e",
+    "preflight_panns_audio.py": "4876dbf2212f8399539b7fecfc7aae8498cbb60dda8c26514b8c67779b796d4e",
+    "stimulus_audio_protocol.json": "8d73cb7d82c3a8ccd44b9a22abff1f80d595c95c1f6464d744787209f7f790aa",
+    "test_panns_audio_features.py": "7be8ad2490f99cb714068a53d0a2da1c05e76b46a50d4aceeb6fcdfe9701e283",
+    "test_panns_audio_input.py": "fb98e0c74f2e430bc0c23c1ce1227ac7a09ddc76f7214edf3d169685390183da"
+  },
+  "environment": {
+    "python": "3.12.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cpu"
+  },
+  "clips": [
+    {
+      "video": "accident_1.mp4",
+      "published_source_sha256": "76394fb2061042feb8e2004a8af639dbeea6f8f5b81c018a5322929f9c9883fa",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\000.npz",
+      "waveform_cache_sha256": "ef9885eff4e4d8e3be864a4ec65801bab4c9318d64622a9359fe8f30c5141eb7",
+      "waveform_sha256": "6a93bdaaf0b28c2b6ad4ee2300a07623ea57d4585f95dd98ab3aa39d7a1e9cbd"
+    },
+    {
+      "video": "accident_2.mp4",
+      "published_source_sha256": "c958daa716cf34d4adadd7976ba547016104a7b289ca66d15534ae9487938258",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\001.npz",
+      "waveform_cache_sha256": "cfde83ad62c26fd6ff81ec702de6b8412a728a34613612bfa3e16154c5a986d2",
+      "waveform_sha256": "9d68fc3d4f131cefb8946b2277fd4aceb646e2f9cd12a82c28bff1e6e7db7df6"
+    },
+    {
+      "video": "accident_3.mp4",
+      "published_source_sha256": "ca80bddd0b514185ff085220386e7d88d22a4d9964c599865b3920f639da86b0",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\002.npz",
+      "waveform_cache_sha256": "51a0ccecc99fbf65cb4b93d89c1e416107f9fca9d6602eb672e28bd3a3a32e1b",
+      "waveform_sha256": "0770c7b84658053e7f772d7d74b187dc4976a002b6ad0d3c279ab32d28642f13"
+    },
+    {
+      "video": "alimentsmoisis_1.mp4",
+      "published_source_sha256": "bdab4c7b67f45f744e57aeb84a5271189fa4f5a161be94db1a70be4b8c51bd26",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\003.npz",
+      "waveform_cache_sha256": "6695aa38fd28b19b10afaaf4810a7c6bcf84761ee27d4a7b142aedb0aa575ca4",
+      "waveform_sha256": "124617c1f65e92d3bc895fbd869e4bb16a30754b198f59e6e973949b9aaa1b01"
+    },
+    {
+      "video": "alimentsmoisis_2.mp4",
+      "published_source_sha256": "3c0fd88d1a30efb0151b8198d51e63dd87db3d0e639b4bdfb103876fef6c4ec5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\004.npz",
+      "waveform_cache_sha256": "c0a2ec6c94d6026d0885c0fa432316044b4a139ecbfe10d902a686ca9434e42b",
+      "waveform_sha256": "66e78012feeaa11419938572d7accbfc34daebd83849cab1f299b89233b191af"
+    },
+    {
+      "video": "alimentsmoisis_3.mp4",
+      "published_source_sha256": "6faba36e5ce3610f290814798f39c63902c6ed4dca07ebf55cda8edf355ca171",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\005.npz",
+      "waveform_cache_sha256": "6c733dadfbb1d7bfe64d6ae9f67d11591f0a8c0a21c1b9db2d41495504d89ab1",
+      "waveform_sha256": "3a2b8c5a554f1808ef6ddcbc818c268dd41119cb806eee5eb7f2ada13fa5cc3d"
+    },
+    {
+      "video": "animaux_1.mp4",
+      "published_source_sha256": "cb9d78dd5dc8f85976ef9e9c191f1ae0c002ace017a949cf015bd7714c11bdb3",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\006.npz",
+      "waveform_cache_sha256": "97c6945fe4b1c63c4bf2092987fdbebc7e082f6b18d9a6a0f0ba8a9b2c0cdad4",
+      "waveform_sha256": "2130180f60837f89c5257b6393343dd3d93b1094a3b9cd35af039eebff450229"
+    },
+    {
+      "video": "animaux_2.mp4",
+      "published_source_sha256": "6b0f8b365db704bbc1034fc4aac786e20f16d4e74bdf183fb6d47fa4a0c7d9e9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\007.npz",
+      "waveform_cache_sha256": "b71c732592150584122daaca051c8724a9ca1d2f4ffee4df8b9124cc493a081d",
+      "waveform_sha256": "a5cb4be868017090a51794d67a5043a7d9ebe20189aebe76f89614cc13fb7d47"
+    },
+    {
+      "video": "animaux_3.mp4",
+      "published_source_sha256": "35d224f8d182d62ee49191afa371e66b9c521747ad5cabf9672c7be2a8accdc7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\008.npz",
+      "waveform_cache_sha256": "05ce08c67178b84cda54668a2ab331d7829d55b842fcf5daf0d7c057a7334829",
+      "waveform_sha256": "06994b71a6db79a2e8322274a2c7137aa54d91d9a3908724ba85f767d01ac7d4"
+    },
+    {
+      "video": "animauxetranges_1.mp4",
+      "published_source_sha256": "85ee667abd344500f09894a4b5b50a1ce5e87d956359d4f51e7b349c18e48a73",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\009.npz",
+      "waveform_cache_sha256": "a9b070e28a14ea3eb49e158783cfbe546e8d22b21f83a46f6194bb9a7a5e362a",
+      "waveform_sha256": "1963f0690b54efa86a02117445570a13af19655c85dbf27034c7ecc2bd420198"
+    },
+    {
+      "video": "animauxetranges_2.mp4",
+      "published_source_sha256": "80eb0b39d10d41003c78cc0ce5e547a4b3451f665d984456b3bf28bbe82c8f75",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\010.npz",
+      "waveform_cache_sha256": "121ee8ebf7e753da3ec5e3a5d4b642b587cb1f9a0a318e850ebedf297aa9fc8b",
+      "waveform_sha256": "018d5c769971b7dd3970362835f6b305db5961d3ef913e1f649bfbc226b013e3"
+    },
+    {
+      "video": "animauxetranges_3.mp4",
+      "published_source_sha256": "989b3597ca5c30a04f0d9dfb20c32d949a1d574fc2299f7c895a7b9f3d303136",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\011.npz",
+      "waveform_cache_sha256": "f1fb2abd768f1ff94ae42ad46a842629a798dcaa17177a31f50d49e64b5332bd",
+      "waveform_sha256": "d05cf6e49fb06cb719f710a62cfb9573c010a4364efa43575ffe2cb641a5ed0c"
+    },
+    {
+      "video": "araignee_1.mp4",
+      "published_source_sha256": "653799843b810e54931cead678c8587e1bab7e9d13508d4b18d93058cf45201c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\012.npz",
+      "waveform_cache_sha256": "d56ff1bd5e71e0914cfaddd0262ee91dbda854e9d05c8fc44712381a4ceb609d",
+      "waveform_sha256": "cf45bb409b12eed9b94a02811f956f8cc3941d0dcf14f500689b42894e82dd90"
+    },
+    {
+      "video": "araignee_2.mp4",
+      "published_source_sha256": "da4f540cf8edcd6e59a60669e04339c58017932bec13a8017c3e877c9b56c48a",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\013.npz",
+      "waveform_cache_sha256": "9a91e252df484c9d105f029877e29e7009f4e55f7bdf777da7b2eda50399873d",
+      "waveform_sha256": "c0c3ecfc7210a57d68e912f7eeb3ca9de11e01fe2d7dbb8acdf21baf4238256c"
+    },
+    {
+      "video": "araignee_3.mp4",
+      "published_source_sha256": "aa63934c9a440e8b332be559741165762d8729c0df326063dc06b12bcdf0b556",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\014.npz",
+      "waveform_cache_sha256": "d970743e61a2110d61c44a2f270a5d9524f4a6c2bcfa24033ca8814549a92a12",
+      "waveform_sha256": "57675bae5ed17a67d08068c1c8cb5bbba3daaa4725e4f614760012c06bb51c2e"
+    },
+    {
+      "video": "art_1.mp4",
+      "published_source_sha256": "1890642f38a4a5e495da2caabe699bec870b7f64e05d2822f0432a45ad322c03",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\015.npz",
+      "waveform_cache_sha256": "8aa0355f77952657049f93393fb74ac6b0f49c29520a3b75ac2bcb58dd64b570",
+      "waveform_sha256": "f69670b68f4b65409244f72f0d417f65d139b68fe7d93b641f4710d9d641ea35"
+    },
+    {
+      "video": "art_2.mp4",
+      "published_source_sha256": "2b28f615573eb0ed9d38176d5c796f60c0389623b01f7422f275c988d3762d3a",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\016.npz",
+      "waveform_cache_sha256": "414e2c8ecf7c26293bcf60c16358c619fee93d9e336eb266cbbc733c35c67c1b",
+      "waveform_sha256": "774f3deee8af8083af0e5d3a0eb5bd06fd9dfa1d95222a36b9c70450470fec1b"
+    },
+    {
+      "video": "art_3.mp4",
+      "published_source_sha256": "98575154825487d1d2570a7fc91c5b1ae9e35089c2a6289fcc4339fdd2a65288",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\017.npz",
+      "waveform_cache_sha256": "e327648de9ee41472b5b51da3ddb372414e88d7996ac990fde56f2499e64fb14",
+      "waveform_sha256": "d387523a3c1049fccc940f613a50b3bfb990fe6af7be0a0ccee4248640f2ad46"
+    },
+    {
+      "video": "beauxpaysages_1.mp4",
+      "published_source_sha256": "7cbc392ec1d1555c5579ec4e372d9c0a770b40cdd38fb68834ac2ea76251d280",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\018.npz",
+      "waveform_cache_sha256": "a1a48829bb0a5a98a8ea1d7b2142e12eb9fe3ce5eef09adaf3ac23369f89aaf1",
+      "waveform_sha256": "e3c387e2dc514bce203d3a5006e5ce583993562b9fa2277042d18477abf2e230"
+    },
+    {
+      "video": "beauxpaysages_2.mp4",
+      "published_source_sha256": "ce320bd22b53c785993f88f74b84194529a723d48c1c8e39675c356ab48804d1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\019.npz",
+      "waveform_cache_sha256": "d0cfee6af9440794b0ef86755e6f8e4ed323aa561bea7ed8f9807cf91a124eb6",
+      "waveform_sha256": "fa90cadedd179725150de509a4a8d72e9f721d1d71432736135fea9047973202"
+    },
+    {
+      "video": "beauxpaysages_3.mp4",
+      "published_source_sha256": "8b0ed592b6003e1c40881aa158056d9b8cf69d318917bac7fd6a3e1a60a8964c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\020.npz",
+      "waveform_cache_sha256": "ded084f4b0904ae42bc8b5db7d4db1e491cfaff820684ffb8e675aeeca586dcd",
+      "waveform_sha256": "e36d2598b0c49719e7fb99755b6b148882b05859dfdb1be198750caddbc6bcd6"
+    },
+    {
+      "video": "breathingexercise_1.mp4",
+      "published_source_sha256": "31e71464c281850f9deb041da993f97efa0b94b934d9242b1691f46756708ce2",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\021.npz",
+      "waveform_cache_sha256": "fb5dd4e1557761932f1607ad2aaff00cca1e355e458cb4659d4209055183af51",
+      "waveform_sha256": "319cce1aef98e11d394cd253876401cd12e7f2cf50f82679312ac3b22b4e3543"
+    },
+    {
+      "video": "breathingexercise_2.mp4",
+      "published_source_sha256": "9e1cbcfaff0dc47b32eb46f275762293223e4bd2f48d63c807b1a08564cc8d78",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\022.npz",
+      "waveform_cache_sha256": "d833cdbd772769f42fae7b88618826b029f54c22ccb8b765643f6ab67fc1d057",
+      "waveform_sha256": "7c2ad93f59a1b4cf313f38083fb0afb8d517928bf43d8dc686d44368294f39f1"
+    },
+    {
+      "video": "breathingexercise_3.mp4",
+      "published_source_sha256": "0920e2a61bf9cb946f37da88339bbac17e33ac799c5e071f6a4367a47c468d9e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\023.npz",
+      "waveform_cache_sha256": "0b907e23bce73d0fc813be7c2d28b723aa3c0070fc8aa8eb347fde6785b5232b",
+      "waveform_sha256": "2de1c3bf86cf04551e3b5ab6e290dffe400913ae1a42a9dcb4b3481815f1cb90"
+    },
+    {
+      "video": "bullying_1.mp4",
+      "published_source_sha256": "aee1ac6c7ced01cbbf8d64e172872a4787af3df9cb155de0e6989061e5fe3360",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\024.npz",
+      "waveform_cache_sha256": "015d7e09c38a861edcc4f006a06936003d87dc2ed853014caf099d6be23fdb1e",
+      "waveform_sha256": "1b2a679218e00b3915ab67b283398ffb844358b27dc4287bd302b1a912f701c1"
+    },
+    {
+      "video": "bullying_2.mp4",
+      "published_source_sha256": "dbef428a07ea02d9732e5ee762d82ca3be8ec96ae7dbfecfb218aded586f4708",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\025.npz",
+      "waveform_cache_sha256": "a78c948df6267c0fdef3b0884ea2eb44a7ea7b0339e7fbb4a5f0c9c224419af0",
+      "waveform_sha256": "1865a84d6de32f8600f0c5141bd91278cb34325ba524cb3976c069960447c99b"
+    },
+    {
+      "video": "bullying_3.mp4",
+      "published_source_sha256": "18ecaac3ba5a8e83483bce8ecb832b1eff39baaf1edbf1d98dfc7e1f205778cd",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\026.npz",
+      "waveform_cache_sha256": "13cb1f1b94bc442ce45e3906d26ff28dfab47f6179be3b10e25fdd1c4e940c0b",
+      "waveform_sha256": "8f2f0c0a51b00eb3ce030669be475e05c8521d01323423be7b0b91568d18e9fa"
+    },
+    {
+      "video": "carcasse_1.mp4",
+      "published_source_sha256": "8d699464aa790a7eb05b78d3429c16894568fb3cbf1c0984eab77a9701c44ca3",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\027.npz",
+      "waveform_cache_sha256": "1da8d2717511a9bff6717a498da1950d6a1387e95813c744694a141a4973c9a0",
+      "waveform_sha256": "e376b17c6c83e57aeb7bf19bb4833b8c0c6f5b0b8b01fce0638689770ad909cd"
+    },
+    {
+      "video": "carcasse_2.mp4",
+      "published_source_sha256": "37f99d9c3a7616718ea7566cb9d8393a391ca582b0baec8118382ef94c567e00",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\028.npz",
+      "waveform_cache_sha256": "5d7d906de6b5e82d3f4e83f3f4e782788e7ade424dd8d8f15eac2897eb5105a2",
+      "waveform_sha256": "6cd8ece1417aaa962b0ea9034c470d9713eaaff17c60433c59cb3128eb17b457"
+    },
+    {
+      "video": "carcasse_3.mp4",
+      "published_source_sha256": "0e981c1658fe25b7114af633e085514362194fabc58817a210de8f52bdeaab0d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\029.npz",
+      "waveform_cache_sha256": "4c900a20ccf3c5767c090c5afc1f76a9e0f4ab3a9d3bd947d6d527e13228abf8",
+      "waveform_sha256": "25c8466165c4312c3317148dd2d99e099e839674eb3aa52fd1a31f1a8f5f4410"
+    },
+    {
+      "video": "chaise_1.mp4",
+      "published_source_sha256": "cbe69685129ba0d4de796a7f354864305907ec762e0d8b31bdec1f58061e4058",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\030.npz",
+      "waveform_cache_sha256": "df811bd1a870f1804a4330ccbef8da83bbd987e4bdbdc401ed778f565a0ad13e",
+      "waveform_sha256": "bc6224405d333879cb9680f1a9e7b7aa896468f069def28785fc00fdb5031b3d"
+    },
+    {
+      "video": "chaise_2.mp4",
+      "published_source_sha256": "12344a3992daad0a67395945555f2a75670908a1d2cac845c2934bbbfdba8fb1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\031.npz",
+      "waveform_cache_sha256": "d481cf6ef78c5c461da7d462b38308fab8e7a0ee5d9a40916ca2011841170356",
+      "waveform_sha256": "09f873a6703a1e83218e3ca4a93ff641dc2ec640032a86b7458d35f52be4be7a"
+    },
+    {
+      "video": "chaise_3.mp4",
+      "published_source_sha256": "e25fae466ea844b1146e03e12cca25362cc962152e383bb8b909b89c544b0316",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\032.npz",
+      "waveform_cache_sha256": "52275f40c6bb6669d3cca6530a904d5d7bb09a9b1326d5d11cd1fcf7c6e3de01",
+      "waveform_sha256": "c2114e3c43fcc4b1942f02b608cb7cd952091c3177f83d85b339e2ddb1835d67"
+    },
+    {
+      "video": "cimetiere_1.mp4",
+      "published_source_sha256": "31eca30b0f168873f80110e0e3bf8389e7702b419322715c6945984e4d60283e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\033.npz",
+      "waveform_cache_sha256": "c1b510b9ab36fbb9459bd9c95aab4dae40332e39d15a30aa1610c5beef5e2bf8",
+      "waveform_sha256": "b28119eee2bce00592d5856d7de0c9e7253327a50f6cb2a525d3e506bbe74b31"
+    },
+    {
+      "video": "cimetiere_2.mp4",
+      "published_source_sha256": "f505a86821a62ce37af586c76f41713e9c4dbec1654d71a0b85eaf81c3b8d433",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\034.npz",
+      "waveform_cache_sha256": "6bef5ab06d39a49ebbea2a62168cd82fb1ad9f55ad66e9b7720a754b2a95dbe7",
+      "waveform_sha256": "c1609abc9e9e0adf9870e0b1432299fb16c70fbab2ef887b338721efbdf4598b"
+    },
+    {
+      "video": "cimetiere_3.mp4",
+      "published_source_sha256": "a81456e14381bccd6fdbfa76baf6a7aadfe4a77a2f27efd032facaf9ceb2a81b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\035.npz",
+      "waveform_cache_sha256": "e2d7c5068627c4a2a189abd857a28b5380b028b6d5bf054cbd37b5be0ea5c1eb",
+      "waveform_sha256": "d57e43ee1e2da0159435944df5d669036976b437cf86fbc6d15140035c8ada04"
+    },
+    {
+      "video": "clown_1.mp4",
+      "published_source_sha256": "218d354bdfffe44b90781a2d638ff8896f8105b3edfda8fc14538dcba733669f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\036.npz",
+      "waveform_cache_sha256": "ff7431cc3c73cff2e6b51d44d0837213296d207d8f6901a22b4542cb0c27a6f5",
+      "waveform_sha256": "6db835f559a083a719abe20db382c6235b713e30461ff47c298e088cf0a966e3"
+    },
+    {
+      "video": "clown_2.mp4",
+      "published_source_sha256": "a529a2228c16c574434eed01e2d08127be07eda2e6de1db7a3d54ac34531e103",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\037.npz",
+      "waveform_cache_sha256": "de07d8b45f529d3ff9c3d02703038b99cd5b484190e96132434b54ac270d7de3",
+      "waveform_sha256": "162bac232c31b18b10a80cc2929a13d03ca975557175df8ebf1e6d35cc7cad25"
+    },
+    {
+      "video": "clown_3.mp4",
+      "published_source_sha256": "5b945d9c66e281f92499ca672b18b6212d99a9daad35c3e1ad715a643170d1bc",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\038.npz",
+      "waveform_cache_sha256": "435d04f2bca36ca6a9aa2391ff986a079e33757512d7fe925521b7dc24169096",
+      "waveform_sha256": "9845adc76a204f80d627751a231f4107bfc16cf92b5fd6f5ba22bdec88183d88"
+    },
+    {
+      "video": "concerts_1.mp4",
+      "published_source_sha256": "39cc99aa8924670b43e1463dd50746d6b8bfd3d488c6a97db2a6614b3fe1466f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\039.npz",
+      "waveform_cache_sha256": "4eaa26ac3e5977e57d82bbdae656b991e4a73831c184163d374178395d49fe7a",
+      "waveform_sha256": "9afdd3fa9193ddde2d7af7bc175d1d1123667716bcf0196c5b6f6c8e349752f7"
+    },
+    {
+      "video": "concerts_2.mp4",
+      "published_source_sha256": "8964fd00dee85c11dbe373887693a2250b259c13aa208f918e8a84a08636951a",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\040.npz",
+      "waveform_cache_sha256": "e9b78916324ad74c70601838ba58c1c399c60842ebc7a9288c96ddddfb659f37",
+      "waveform_sha256": "d3a67539b0d297c692d98ee21155d9a1080009bd915578c1aac432560c46237d"
+    },
+    {
+      "video": "concerts_3.mp4",
+      "published_source_sha256": "4554f8966f146cacea7cd5a03355ce3f1d710596310d980a15f960653d6bb1fc",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\041.npz",
+      "waveform_cache_sha256": "f08f0dc795c5717654b1eb8b8500f4d8c14b458eedc57ec31f639a9b885f7d09",
+      "waveform_sha256": "ad5b682a7848ff1ca17852bf094f889a62f34299a8d30703392510351bb4084d"
+    },
+    {
+      "video": "cosy_1.mp4",
+      "published_source_sha256": "9d78ebcbb87db9876bb4159a57aaa662b748a23d114de057167e8136fc2e79f5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\042.npz",
+      "waveform_cache_sha256": "efbec03f256ec4a68d3afcbf2f2b8281aabf773adc6a9da3815b74bcca733616",
+      "waveform_sha256": "eeeb9f6e823bba1cebb9812bccbc271d197f3f2ed029dbe33bab5eb9bba4c5d8"
+    },
+    {
+      "video": "cosy_2.mp4",
+      "published_source_sha256": "16498bd85df623e14ef270bfefb3b464643289a0bd5d0686ef02041c09d4db7d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\043.npz",
+      "waveform_cache_sha256": "69350973322e954c12b7daf40739583ed3088fe151ac82077ba3a02cef36f05c",
+      "waveform_sha256": "fec9806e9c04ab27be5a21893e0fd971809550fb2910f9895ac937cff9cc35dc"
+    },
+    {
+      "video": "cosy_3.mp4",
+      "published_source_sha256": "bf740c8b7130d33c6e4757338e4ee547349af9bf4b1ffedc6fd85e35d7c27786",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\044.npz",
+      "waveform_cache_sha256": "9d4ef2b4588d036a7abd7b2301a153457d13f7dbc194a85f9303e83a10bb585a",
+      "waveform_sha256": "df8ea8250f3c251b9a03bfacfd6c2dda8a1cc227ac9725c49e3fdaeb089666bd"
+    },
+    {
+      "video": "couple_1.mp4",
+      "published_source_sha256": "87976f453ad556f9a32950bdd71d1ee2af35718a743cc926f7ace0aabc10a663",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\045.npz",
+      "waveform_cache_sha256": "b16489e4fa8d24e9eafed275afbcd00a80ae2736912039de89d1e44e1de2957c",
+      "waveform_sha256": "2ac1518597e992ef207acfc423f41f5b5cbc1cd8de76cf46ce29aace1899e6ec"
+    },
+    {
+      "video": "couple_2.mp4",
+      "published_source_sha256": "08b19bf86ef8595ceffa2baa089df9c88f9c591a20b5c44a1f2cdfe9ff3fe647",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\046.npz",
+      "waveform_cache_sha256": "d52e229d79ec2de42d09a79d58003790e309c977796ea44e7e9262a77153bc68",
+      "waveform_sha256": "3104ec550e6cfb6d6cfd294103e84c5e4f2751ab99166faf683b3c9dc79a6b33"
+    },
+    {
+      "video": "couple_3.mp4",
+      "published_source_sha256": "4146035e2c814a04e233979f6f5ef688d252c0f7b541755913b0cd922fb83d80",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\047.npz",
+      "waveform_cache_sha256": "2456a255d21e3bca6db40f852b74eef8807e22a1383824cabf66991f8f18b4cd",
+      "waveform_sha256": "dc7535fcc4fc869e31033af6122669fa03b62768486d5a629866933c035fdeb4"
+    },
+    {
+      "video": "couverts_1.mp4",
+      "published_source_sha256": "1cd1d4ce6b45a724402dededab00e6576b5843705eb28502b8befdeed9ddc8b1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\048.npz",
+      "waveform_cache_sha256": "a14079696a99de401e3a3c9d528a066f2922aad3133cf8f71c4fb3be3a34213d",
+      "waveform_sha256": "10235537f7e809b25c024c9ac1ce2f569d098e7922f70b9752500102164a9ad9"
+    },
+    {
+      "video": "couverts_2.mp4",
+      "published_source_sha256": "60948c8403281be5a078208961e8b1aa321dbd2e093403342702d2ec63a59120",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\049.npz",
+      "waveform_cache_sha256": "4577d5cf8845c2742b064ed5b66e1d9a7ca6249da03ac3bab6f26a33b5473569",
+      "waveform_sha256": "91c0ccabbd5f63183d10761457cfc2d20782acadbfbc789df0e9d8bd46f4bb85"
+    },
+    {
+      "video": "couverts_3.mp4",
+      "published_source_sha256": "f7077538db227607208aae3d0f40b169c6fe54752ff7ed23f23cac95a2d1680a",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\050.npz",
+      "waveform_cache_sha256": "ad0868056b666cf0cfc12b5d93ede59586b7b84a5d7d3469ffd5b5059abb10b7",
+      "waveform_sha256": "42d7e72d1205dae7b92389052c980e98b8feb4b72c9d070b58c0f8d450381610"
+    },
+    {
+      "video": "crowdlooking_1.mp4",
+      "published_source_sha256": "58c54490ce02bcf3bfd7f0aca3ceb5c5f16d0227d17386bc6dc4a7e4c59a0fb2",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\051.npz",
+      "waveform_cache_sha256": "b8921281df85b8284ebeaf7a2e1a731ed88b15b3d3a841cb1bc012038cfb200f",
+      "waveform_sha256": "be8881094974ec3a0433a99e08e22f39a996531aec9f72fce430e0a52670b896"
+    },
+    {
+      "video": "crowdlooking_2.mp4",
+      "published_source_sha256": "9da694e707622d3d0870086c27a97abae067528e951d32808553cf5fdfb070e7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\052.npz",
+      "waveform_cache_sha256": "41cdbbf7e86c5cf601427c5d04317239072b69b8e76d11032daac7a546a9841d",
+      "waveform_sha256": "c2fd860b2e2df1500878a0e44c4c88ef74e06fd15a287a82af8bedba68cbebf4"
+    },
+    {
+      "video": "crowdlooking_3.mp4",
+      "published_source_sha256": "14e21972d4f4ca21a8635066e5781c9ca04835bac2bf39aedbb24a2f2c5a66be",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\053.npz",
+      "waveform_cache_sha256": "70b5e70325ad28fed526fe95a757c7223696d0f0a24d25148359c483328a680a",
+      "waveform_sha256": "4742e0d2563cbe3995281a695011928ace867be755d9c2479b258161ee094c29"
+    },
+    {
+      "video": "dechets_1.mp4",
+      "published_source_sha256": "e23b82242e56dffc9e8ac52b4f9d8967b4ca086c3fa5fbbfb2e3f307bbdae12e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\054.npz",
+      "waveform_cache_sha256": "71c5601d9f3c36e0369f8401e1e28255b3835c0d86c0af0fadfad8dd589d1ec2",
+      "waveform_sha256": "f11c353ed56b211ada4da8c1e5612deb50edf2bc17ad463c63b5ebe303fb41cf"
+    },
+    {
+      "video": "dechets_2.mp4",
+      "published_source_sha256": "3162ce045931d8cac40e9ead34a0e2fccbf9ca5bd9e8dbe27069883d716fbb59",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\055.npz",
+      "waveform_cache_sha256": "45b8b3b5c459cbd5471ecd7396eaf4f5799c0db9bcb86391f0d4face166d3f7f",
+      "waveform_sha256": "623d6e0433007b1ee45ad6c30a95a594b05e719b3a711e7abbf41e739d8bb2fa"
+    },
+    {
+      "video": "dechets_3.mp4",
+      "published_source_sha256": "c72a6456832c4e09490f47ae0acec8ee6967bc7c9f7c5507a32e45438c5a14dc",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\056.npz",
+      "waveform_cache_sha256": "1f9f2ac5e4e5cc048045d75320b8e6a6603057e9f38b219e12687722e377b3d0",
+      "waveform_sha256": "0a405ce764373eb478232a63705753258788ecbc2c69963c846b63133fe821ff"
+    },
+    {
+      "video": "decorationfete_1.mp4",
+      "published_source_sha256": "5492cf219c48b7eb886e278064a4847c90532a0645620f3834e95a69cc415d42",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\057.npz",
+      "waveform_cache_sha256": "74af0a68ada49589fa6de5fa099a9359d7170b1575df01b5a5c8fc1494f1d7ed",
+      "waveform_sha256": "104699467f7651a73186d9a0d2b7c5e951f0ba7a8a0726b2be84176e65dd837d"
+    },
+    {
+      "video": "decorationfete_2.mp4",
+      "published_source_sha256": "7e66b8bc156950ea3a6a5cf0b9db8e887e9ab49e671e3c8b23a7ca672fa7db39",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\058.npz",
+      "waveform_cache_sha256": "ceabd886be015f4659678f2f1fc952a879a26fcc402c18a1d21f56f01aaafb1a",
+      "waveform_sha256": "124617c1f65e92d3bc895fbd869e4bb16a30754b198f59e6e973949b9aaa1b01"
+    },
+    {
+      "video": "decorationfete_3.mp4",
+      "published_source_sha256": "dd302c02db8bf91e8eb11b3b9634be85214890b63ba8ef84cfcae71ddde1f64b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\059.npz",
+      "waveform_cache_sha256": "003c43f273748cb138e4eda113d0d81c0232e831ff129aed022aea9543cfc2fd",
+      "waveform_sha256": "89b5e10c9c40d3a325ad51407740efe52870fa9ee7c0021db2bb440ad022e762"
+    },
+    {
+      "video": "deguisement_1.mp4",
+      "published_source_sha256": "6a1341e0e5b2531b302dae507c15b3373b0ef9f966d51c8326ba389818078c96",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\060.npz",
+      "waveform_cache_sha256": "0744512b927cf592a1c4e505f86353d4f1f78bf560e930198c352a93b60efd53",
+      "waveform_sha256": "2e79a8766d00e5b58d9e64d0dd62011d3b10007a204bad5ef8da8f9c6237d504"
+    },
+    {
+      "video": "deguisement_2.mp4",
+      "published_source_sha256": "1a80f517183ca1475b4063920ab985be26977a4cad7d98ed4ab7938b22d94a64",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\061.npz",
+      "waveform_cache_sha256": "ef9cc61dbd5b39b0d6b6bc7afc3312da72631003da0f17a7b7c815da20448cad",
+      "waveform_sha256": "142f2a71f59ca29174b3efe83cadc2def9e8313f075a8e9b519b3914db7024f0"
+    },
+    {
+      "video": "deguisement_3.mp4",
+      "published_source_sha256": "9abf0dcd855df855e4b378b52960215ce44eb686ad6ffb9e06f8ca90a8b5cab4",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\062.npz",
+      "waveform_cache_sha256": "df789ab4a16d10ad8010cdb3aca0e792fd7479c0993bc53be205721b219e891b",
+      "waveform_sha256": "0d105272dafd8019af6dcc271587cbabced48d523aed949f10d99523a3b1d4dd"
+    },
+    {
+      "video": "dents_1.mp4",
+      "published_source_sha256": "973dc7b1a66c6ffddce9167cb7211bff6e092769910042da7e734a97cc7936ed",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\063.npz",
+      "waveform_cache_sha256": "ca940383a1ea50051f308265a9cf8f13ec3b6cd5cc018a7e5dcfbfee4de49b1c",
+      "waveform_sha256": "93fa7b47583a8418894683058833b6de8ddeeb8fb19dc5fad939075092e071fe"
+    },
+    {
+      "video": "dents_2.mp4",
+      "published_source_sha256": "1a766163964f9500707b753fbbf61b93e5b2d54e32d8a7d3b2cc548261d8a65b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\064.npz",
+      "waveform_cache_sha256": "4fd9ecdf610f25b88fcfc25c097fa50287b177af2f14d6c7e407b27a388c8a9a",
+      "waveform_sha256": "994b5b146cf4582b99572d7dff2837ce629cc1466a7a615c8873f0597435cb1c"
+    },
+    {
+      "video": "dents_3.mp4",
+      "published_source_sha256": "f3874b04fecd8730e3d3c591366a925f7a105eab93eaef47303979b2344f5009",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\065.npz",
+      "waveform_cache_sha256": "276834bfc7d1ab289c0995776ec74cc626a7e9b497d81888a29274c16edea8cd",
+      "waveform_sha256": "c3407d981973eb99f952bb3a977ad57c7bf4de4deba454794a44eb27d7c714cf"
+    },
+    {
+      "video": "desastre_1.mp4",
+      "published_source_sha256": "f0ca73474b890ae5af8fa9d8a15c236673bc8b591b7ba1420d7c7e8dcd2c5ace",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\066.npz",
+      "waveform_cache_sha256": "65be637412f570887b2a8a19b28bb4c8d2888961f0b785b2928fba725087fe78",
+      "waveform_sha256": "c29b2f35c3d4f3ea73279106910636fb314c1f1c7fc1ccf7493e6dab9789f3e8"
+    },
+    {
+      "video": "desastre_2.mp4",
+      "published_source_sha256": "711102c0d45bfa89bc494a5ec2c88b6aee332274919e1b9772a15bf9728fa4f9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\067.npz",
+      "waveform_cache_sha256": "f6ba1f23e9691c02b42ebd9657558585aafa560208f23dd201912d66e9b6fca7",
+      "waveform_sha256": "129a8d2d053f642b6e7c0dbf331128ba5618699a14878d8f172a0f9f4391b9e3"
+    },
+    {
+      "video": "desastre_3.mp4",
+      "published_source_sha256": "cb05c3f2950375b1966758fe7102031d8dab6755e3934f04ec01d48782e5b602",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\068.npz",
+      "waveform_cache_sha256": "fa36979797500cc1df6a2a453e22abe9a71b4a12746bfa3d221c93ba54350d42",
+      "waveform_sha256": "754c3f30bdcda57fe5889264d8d2e7411c3a54b8eaca39fe3ff647d137f2bf71"
+    },
+    {
+      "video": "diplome_1.mp4",
+      "published_source_sha256": "66c2728a3075a8e7859d78e16dbe20306def6d47e8156bc5524765d73112e3cc",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\069.npz",
+      "waveform_cache_sha256": "46083e7813933488b012d84f5c11e2b33f3cbdcd7f549389b6096a08064b33e7",
+      "waveform_sha256": "a356470ac5926f601804085f357a9cfa5174dc776265c0bf4d3069bf86f3e45e"
+    },
+    {
+      "video": "diplome_2.mp4",
+      "published_source_sha256": "76f13b485d2c21824d8f2021c40c6816073dc297ed2133f84d04a7e7389e8e10",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\070.npz",
+      "waveform_cache_sha256": "9176a506ec5e2600cf2176411063e01a70ba9117b08bfa40ae843a35ceca4053",
+      "waveform_sha256": "b0308350b5ede1c85925107e42406e82a12a7f33ff19d4a8d303cc445aa4c85b"
+    },
+    {
+      "video": "diplome_3.mp4",
+      "published_source_sha256": "06bf1877705b01a4c763df5e5441aa948c34127e44dc6da148af05de08286ed7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\071.npz",
+      "waveform_cache_sha256": "5e85369c7e7c7417d41894c8f4b568d2e9fd746d02bdc5b780e8f4ae82a839c1",
+      "waveform_sha256": "f2b812f984d5dcb3d2dbcec376fdda887a9839272142ab33195cd42d8b57b037"
+    },
+    {
+      "video": "discriminations_1.mp4",
+      "published_source_sha256": "9bf0e091709768e715fa34b65015491e72a34454f4403acb23afaa12056e5316",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\072.npz",
+      "waveform_cache_sha256": "2e817b7cca1012d1b7e0ed0a27dd4321c55ba34e9e4a1578c79c3a52bd6498f7",
+      "waveform_sha256": "124617c1f65e92d3bc895fbd869e4bb16a30754b198f59e6e973949b9aaa1b01"
+    },
+    {
+      "video": "discriminations_2.mp4",
+      "published_source_sha256": "553a50617a437ff5d316b48a3529e038349508edb9d9abe5265870d59efb2319",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\073.npz",
+      "waveform_cache_sha256": "86197f646915675ea805030912946d1902b05a2fd1888110bc7f5566c6e5cccf",
+      "waveform_sha256": "1733904ca1239e07244f0ba1e037dfe86421b8edef49b282bd56d89a86b16276"
+    },
+    {
+      "video": "discriminations_3.mp4",
+      "published_source_sha256": "7b204268951f80e247d007b7c71f66e7d2ca7709429e231f2debe05800a05320",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\074.npz",
+      "waveform_cache_sha256": "954840952c5568ec45ecacba36dd7eb7e228d5c9dd941f183f72c1c2da0575d4",
+      "waveform_sha256": "ca907f075b67e51314b5422f7303050b52facf9a7e4abbec5c9fadffc2b7631c"
+    },
+    {
+      "video": "douceur_1.mp4",
+      "published_source_sha256": "21478188a5a56a1e446e8b8057960422306c6669384fb31b937a9d5fdaffe729",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\075.npz",
+      "waveform_cache_sha256": "c32ad55a40083b046fa373b2bdd7c18713ef1ab44ca1cfb6f364da4b65258cb6",
+      "waveform_sha256": "1a83bcce5405c78072ee4425de415b2da4b4ed8d41ee511eff31ad2e023367b5"
+    },
+    {
+      "video": "douceur_2.mp4",
+      "published_source_sha256": "137df41053742ee77a2f44594be26c4d51137277d2ceae0bede22c584a6b7268",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\076.npz",
+      "waveform_cache_sha256": "58ec7b7df43204abf26ba50825236c5374eabdf38a482d45186764de0502fb3f",
+      "waveform_sha256": "02ce9864a2737d91e6aef578848912c3e30011e7bfbe971f6df64b935df98f48"
+    },
+    {
+      "video": "douceur_3.mp4",
+      "published_source_sha256": "2e9f81fae53e2af10dbecf23555e86539f5fd212384c2a92cc5080f4f854269c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\077.npz",
+      "waveform_cache_sha256": "182ef004b654f6f74a079edd2650017ba51251f716703085c970c764ce3d050e",
+      "waveform_sha256": "db17fb872da9078931e4ce1d614fa75d59e844ed2139f26731847672aa3cf544"
+    },
+    {
+      "video": "eating_1.mp4",
+      "published_source_sha256": "eec54442c630355fb54c11fba7740d25edfc7877129f57344bb04211c624e139",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\078.npz",
+      "waveform_cache_sha256": "1d6fc4391f27040705be017f0da233b0478813ebbe8d5fcf945c886f6194738e",
+      "waveform_sha256": "cd12c62e8a5a9bc2c1903c59104baefa65c3c1044e3464ba99cbdf8f5a29ef8a"
+    },
+    {
+      "video": "eating_2.mp4",
+      "published_source_sha256": "72be9b3ccf5a3bb0dc745dc7049e8ad45d8b1511f17ea94cf74f94870599d567",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\079.npz",
+      "waveform_cache_sha256": "300051ecf8ae8f5f500db091098558783ca48ac12512c7c0c1c2cf90b2d4aac4",
+      "waveform_sha256": "d8fa1423cc467dcb182c61ccd3ca03654eb1b6dc6799145334b7e84694cbc696"
+    },
+    {
+      "video": "eating_3.mp4",
+      "published_source_sha256": "7f04ec2b9a65d4da29c2831afb15e8e42b062ac78102a44196cf4f029b748e81",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\080.npz",
+      "waveform_cache_sha256": "fa24ad50b963eee16f3e10e1940273b9e18c7c27a32f38161396b60d749a3993",
+      "waveform_sha256": "98538644546d7f0b2e325e5a8fdf374e7a569ad34fa0a0c7006de3a753286a29"
+    },
+    {
+      "video": "elections_1.mp4",
+      "published_source_sha256": "88cb0c9ccad49940e8d32798c225245969cad83b3c747d8181fb885ba2cb1849",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\081.npz",
+      "waveform_cache_sha256": "7bf137f03263ea1c03b794039f05fa080ec3fb571637bac528ebba7c889ad491",
+      "waveform_sha256": "a7fa1dc09525e338a925b599269e8845cc43e988714c108fce37d33be316afd4"
+    },
+    {
+      "video": "elections_2.mp4",
+      "published_source_sha256": "bd5b8a5ec302d82ae16441f021160c60128a966a3f8f2ddf9052df46b51f3dc5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\082.npz",
+      "waveform_cache_sha256": "95eb4c1de0f21b3fd78317dd654b8791c646914ea974dbfcf1d0fcc5971622fa",
+      "waveform_sha256": "e3373f06d426221ba8e15b6af7ffa803077a98764c61b9c16324bdceace3b9e6"
+    },
+    {
+      "video": "elections_3.mp4",
+      "published_source_sha256": "e4c71b26588849617d56e659b83e8001e6872a4bdf33d19bd2e2e020016ecfc4",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\083.npz",
+      "waveform_cache_sha256": "7b3d996b7b63a565a3b27b44d2ccc724006020f77ed3c3d4dc880657c52db6ea",
+      "waveform_sha256": "56585228d86959c173f2909750fa551d9ca49d03990b79ecfe0b6597ea434000"
+    },
+    {
+      "video": "embouteillages_1.mp4",
+      "published_source_sha256": "e9e8a6a21f0f2269fd50982e6513a2419082a515c739787840278610b56a64cf",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\084.npz",
+      "waveform_cache_sha256": "ee9730129a1492def35816625cc7c0bc2c551e3c6700330a3b7c1bce83d2ca22",
+      "waveform_sha256": "a6695da6dc1549e00c560ff8fce1804bd9302da44d799e1b203e07df152a7a18"
+    },
+    {
+      "video": "embouteillages_2.mp4",
+      "published_source_sha256": "f36d1bf7184232deb1f01a1ea6625272e31a1ab72d05261cab7ffec97307a0f4",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\085.npz",
+      "waveform_cache_sha256": "ded8d14af2f6c19db9794bdddb68b4f748e6836df1630a56b87f4f88cb5f9ca9",
+      "waveform_sha256": "7cd4269d6970470a38fce9351eb868cce1ca13fe0787a7b50c867f2f818d0bdc"
+    },
+    {
+      "video": "enfants_1.mp4",
+      "published_source_sha256": "ce483a60ca6d06ecd8a7c891a00dd33523f20ca37830d3a7fe062707486d79fe",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\086.npz",
+      "waveform_cache_sha256": "bb4128b202c8fda2e1acf5ff34223fc781afb1d0007e977faba1ab73db9c646e",
+      "waveform_sha256": "5aea4a2e494272dc83396e112c38a354d63e67e7d5c7df5a1f8f8ad334412f2d"
+    },
+    {
+      "video": "enfants_2.mp4",
+      "published_source_sha256": "b8e686dcebacae6134d92f1f0ec863191d05fdb0cfda051e57fb2527b60a6447",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\087.npz",
+      "waveform_cache_sha256": "8d3abc1a684ddddbae42158e4a46249da20e3c2fc7ff934a797a5aaa4ecd1d5c",
+      "waveform_sha256": "65e7a318aa04a7e1a1b242078ca2b1141795c2c8271a885d9cd634aaa5d923f7"
+    },
+    {
+      "video": "enfants_3.mp4",
+      "published_source_sha256": "263340cf11e50505bb4ddd97ac96e65a09a67177b04e1a640c5506e45b4a5a70",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\088.npz",
+      "waveform_cache_sha256": "dfdf3aa109505d1e7f18305587e4f104ddb2871a9c1f088267d7b440c9093718",
+      "waveform_sha256": "1e25ccb2fcd9d60f064bb426981406a676c79010e08e4b76d4764903c1cc0d73"
+    },
+    {
+      "video": "environementpaisible_1.mp4",
+      "published_source_sha256": "eb82430952a6b3a5ff3979c271844bff73a1f89044862d77352398d6d81e5067",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\089.npz",
+      "waveform_cache_sha256": "11f585a45cd6b09cdb8f66e4f619f779a84090ea15e19b4e9313e79827422751",
+      "waveform_sha256": "194b11cc2332c37b661d63e935d392758ab9746523b9b03a925ba9850a330ea4"
+    },
+    {
+      "video": "environementpaisible_2.mp4",
+      "published_source_sha256": "496f77b6f7bcad3bd590ee0b16011dce44fcd62e95d3d9473a1df70d815d0ee1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\090.npz",
+      "waveform_cache_sha256": "26a9a9454cafe8eee01e6e27636b0db29bb20b5912603253908de588577fe046",
+      "waveform_sha256": "c03bab8353a50897244143131b50dbb602604b123a70d04d5776c0153ba0a507"
+    },
+    {
+      "video": "environementpaisible_3.mp4",
+      "published_source_sha256": "e41ae0d85fffe507ad4248ab30ad4081d1b3fb6ed666741486e5a8d4caca7a89",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\091.npz",
+      "waveform_cache_sha256": "4e745a7727633384ed9608fd1da0f37d780b915e7e5e2418c735bf6917876075",
+      "waveform_sha256": "566be9d525e747314b94d71fd2a32088563a4e9b99a82dd618e5df85fc26ce55"
+    },
+    {
+      "video": "espacesconfines_1.mp4",
+      "published_source_sha256": "7b4ad0c5dbf6044edcc6bb9f89298263bfd433b82442bd8a49589f4e138c2f14",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\092.npz",
+      "waveform_cache_sha256": "38dacd471caed40be3d81ef3c28544f5a5a7d7a772f1a982d242fce7e3ff1dcc",
+      "waveform_sha256": "af47884aa4fc223ddad6fd7f44cf771b62cef2b7d16cf12129875a85c5b58b46"
+    },
+    {
+      "video": "espacesconfines_2.mp4",
+      "published_source_sha256": "423b57a1c9957583b9c4ea8f10330b18366a2df762694aceeca916e4dc95d378",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\093.npz",
+      "waveform_cache_sha256": "3337d2a93399ca32b1108d53837ec36f0e09ebe0e907cc28dfd029dfa7632c22",
+      "waveform_sha256": "c1da58d148f0f6fee9eefdfc87472466870431b81fb8d82e1669d62b64c6e0a7"
+    },
+    {
+      "video": "espacesconfines_3.mp4",
+      "published_source_sha256": "903b9f5a31bf7542349a4eb23321137544a67c828207fa6395c51dae8cb8da56",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\094.npz",
+      "waveform_cache_sha256": "04ca8d593d7796fc639017ccd0eb8dcdb6b20f7cb09db76b8f59132ebd8a05aa",
+      "waveform_sha256": "f73dfc9187d7c6ff040b3aa6e2e448133d0299378fe3397f7b6c9fab5154f685"
+    },
+    {
+      "video": "exploitation_1.mp4",
+      "published_source_sha256": "0f1998971e1c122c55ed97ea07237129d6b8e62fc98273bb33b330e10e9d47ec",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\095.npz",
+      "waveform_cache_sha256": "66d8be1770d59affd793237c14c76e5e2b9663964e0ba1236c6ac0e08e15c876",
+      "waveform_sha256": "1cdb3fa9c875dca2c35d710b99125ebc2f8e63ad0e8791a3b5eb6d8879bb1f7e"
+    },
+    {
+      "video": "exploitation_2.mp4",
+      "published_source_sha256": "78e291ca3219c66fde3feed1faed83beec01a234c9cec4f0fdafeff5c7f32b7e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\096.npz",
+      "waveform_cache_sha256": "290768b8f47c6f481a76b970fde0043331c0a8ef1be3f25fabd19a933949d3a3",
+      "waveform_sha256": "09864d8fc10613d8336a3f01e90fe974c4deb75b6622ca3b3f7c3304ff2d7ddd"
+    },
+    {
+      "video": "exploitation_3.mp4",
+      "published_source_sha256": "cbd685f5742ba335b35c9e8e25bef2cdca5c73c225a508c994638e207411f92e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\097.npz",
+      "waveform_cache_sha256": "f95acd053e5435610f9dd595f990f2a0aefbf6ebe9100f4005d767129815ca11",
+      "waveform_sha256": "6e7e31766556b4222871aa847d1d4fb89cbe52e4147466f5f67ed9a71042e666"
+    },
+    {
+      "video": "explosions_1.mp4",
+      "published_source_sha256": "62a068815625a048d3acce3fc01c095cda1de5e45e2f6c88c570bf0142944c4c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\098.npz",
+      "waveform_cache_sha256": "d175de0ac2bc302bbd4549a5ec2dbbbde5d40f5a5ed7c52ad536d6a54e1273ea",
+      "waveform_sha256": "a8c3e9bc1fc941d106e01331020e0ee3b97c3475ba17366ea9958a6dacc0bb5a"
+    },
+    {
+      "video": "explosions_2.mp4",
+      "published_source_sha256": "787967e79c6c0c379f9ebd363f73b372b79f21052098c3c1efced013b6533ea5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\099.npz",
+      "waveform_cache_sha256": "5acad16443f6a3f257776fc6bad5146b909473b2aff6b86af6967c31cd9adbde",
+      "waveform_sha256": "fdfec69a4ddd63bd74574e27d8c8497807a01edb97e27eb8349a0cbb632964fb"
+    },
+    {
+      "video": "explosions_3.mp4",
+      "published_source_sha256": "6d08a13e56921744dab3540381d15d0b30a8c4816b29c727a81defab37576413",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\100.npz",
+      "waveform_cache_sha256": "572353dfcbb0ed5129374e82e0899d3a35868a204a30445920afffeed3162a08",
+      "waveform_sha256": "590a80d6bd372967797e8f91f760c5cdf8c5968562db560c580f356e7996b843"
+    },
+    {
+      "video": "fleurs_1.mp4",
+      "published_source_sha256": "abf10ef0b8c61b8ba02792471752a6e657390dcd3d36f90deb6ecf033eaf315c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\101.npz",
+      "waveform_cache_sha256": "93c146f145e1efbaa1993c681d6533e01b09e2c6005a3eef35efbda64641ae85",
+      "waveform_sha256": "f318d1fa94d60dc87f6d725f1fa3100b2c9f93a93b77e4d680e7d7771fc1382e"
+    },
+    {
+      "video": "fleurs_2.mp4",
+      "published_source_sha256": "fc5f43815f0a93f55e14ce19318b2cd9bfe778a06db7d1930ef240a5203e42b7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\102.npz",
+      "waveform_cache_sha256": "2f48aef78d34e91ada215bc89a6dabdacfa8cc4c38d42fadaf30fab5c870856a",
+      "waveform_sha256": "b1fdb15447290ebfded4dab3af299c1095c6565d1faa1b6350d14812acba813f"
+    },
+    {
+      "video": "fleurs_3.mp4",
+      "published_source_sha256": "d364b89ccc426b21b58762bffbd794b393f010e3f9fd8c8de27ee213361c40ff",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\103.npz",
+      "waveform_cache_sha256": "dc9fc3796368308276578fd4dfcf0728193d5853358f2831dc157df096f95212",
+      "waveform_sha256": "b1a9e10d2627780ced343865b88a50d353247073af4114fb566fc74d6ff44b58"
+    },
+    {
+      "video": "flirtfemme_1.mp4",
+      "published_source_sha256": "529eeb37dafe9aa82f1045a12a912c8e2e6069ea5802fb4ecc3897ec5468ed70",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\104.npz",
+      "waveform_cache_sha256": "3ff41176c83039e4f527dc653f94847ff556f8c264ab2f63153cf5efda3632d5",
+      "waveform_sha256": "34a899b28f05f0050aa1c1d78af7a64b4f15d608ae6e8111ef9ba94aa791a94b"
+    },
+    {
+      "video": "flirtfemme_2.mp4",
+      "published_source_sha256": "b7215b2800046e1f1171338ef1aaa564f3b2ebcd39d7ebd70e75023acd7f368f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\105.npz",
+      "waveform_cache_sha256": "656380de7f82082e87b08d871c0ea1bfc75a30965dd2cb321d1e1f52bb127e43",
+      "waveform_sha256": "7e3b2e63936a06abc03c1d873872b6f37585acf339519410840d772736e1b489"
+    },
+    {
+      "video": "flirtfemme_3.mp4",
+      "published_source_sha256": "eaf05fb1515d65783ee715e0a4e9bc43828cab585c852c0363a95daa80a0e4e2",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\106.npz",
+      "waveform_cache_sha256": "73ea6cd10c65a10be921a071cf21ec980d65d97a960d626244b31af9ac312fcf",
+      "waveform_sha256": "7e0e68ad814884dcc006bee43c4b65c42f325576c888e8ee50ab898b2f1b5c28"
+    },
+    {
+      "video": "flirthomme_1.mp4",
+      "published_source_sha256": "558de5cb18d1beb21fe0a99a8448d11fdd96a5c550fd190a0c068a93a0f9ee13",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\107.npz",
+      "waveform_cache_sha256": "213db1349d29d912838ddcacff0e8c1d7405332224649ef25a5161f51a763992",
+      "waveform_sha256": "110646a8a6c050cd3cb4e1b83b23a64472ae4e6697780d1dabb722c847ef9ce5"
+    },
+    {
+      "video": "flirthomme_2.mp4",
+      "published_source_sha256": "2216be61d7567dfe69bc39a7ae9aae04c18ff715df6aab61735b1734f9c061e7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\108.npz",
+      "waveform_cache_sha256": "cc6c539ca7559f03d96a85b135727366981a94af2b6e1c8598a190ed2228896e",
+      "waveform_sha256": "295853b28ddc0576a370239dacc7fbb019ff52a63d5e8beb00ae707f09349cbe"
+    },
+    {
+      "video": "flirthomme_3.mp4",
+      "published_source_sha256": "41f7cf425869ea792f42e71d00bcb63c5cbf5d117df5035b860902abecafc0e3",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\109.npz",
+      "waveform_cache_sha256": "d443ef41e80ec51900ab88d82443c50fbf5ba0d04b24209984b691cda99757c2",
+      "waveform_sha256": "2382064e3c984a3362f5b40f56b271df65f8a6febf41552a21e9c099b2236feb"
+    },
+    {
+      "video": "guerre_1.mp4",
+      "published_source_sha256": "6b761dcdc32b8c836fd06207484fd8c6fb32f34291e05795d19767cd162ec2d1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\110.npz",
+      "waveform_cache_sha256": "dc21f12118919f571a556e348be0b0d621c66a52adbe8968d7920a2bef8acd70",
+      "waveform_sha256": "983f14863cc959fce173dc9764a52866d8dffd6e859094940f2cfd3551a184d6"
+    },
+    {
+      "video": "guerre_2.mp4",
+      "published_source_sha256": "8a0650e52bd445796b29f337470eb99efde501379f10c6417e568df8c59a5c7e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\111.npz",
+      "waveform_cache_sha256": "920ec2fc78083e4b026727794763b03b696977a3f483ad453ff0647aca724bd4",
+      "waveform_sha256": "0847fda199be190257663fceda30f2b443df50caa9fb888a79617a78fe2c5a99"
+    },
+    {
+      "video": "guerre_3.mp4",
+      "published_source_sha256": "2520ab1ef66ba80c5ce9359fc6c2a4393daabcfc5fff149807e9cccc9bcb398e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\112.npz",
+      "waveform_cache_sha256": "b35514e0d0e7b0171d56a90e8f9052c4accf2b73ba7701680ab533e9fad47469",
+      "waveform_sha256": "0419f65d5230f934f67713384569eb5d5ade094207496468db8e9fa286dc4940"
+    },
+    {
+      "video": "horreur_1.mp4",
+      "published_source_sha256": "40614eed4e09e2e3afed62b225feddb2065c4a80c332ccb8ce4ef1e411625b46",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\113.npz",
+      "waveform_cache_sha256": "d7ea5b5edaf2783b67761f38935e4b0746a7b3bb04162ddce0f4fbf02f2d3b78",
+      "waveform_sha256": "8464ccd44127ae372aab7ef80848a736c8d73d55d3ad82dc60aad11dedaff02d"
+    },
+    {
+      "video": "horreur_2.mp4",
+      "published_source_sha256": "f3a78cb1eda768273a40f1d4d239c3683d149bac7f14c78f64d07fb4010781cc",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\114.npz",
+      "waveform_cache_sha256": "1f1cf62695fe472aeaf36a00ba2ab27c5f2a93e7d20e011ce950706b1652dfbe",
+      "waveform_sha256": "bf0d9c7847dc828172b3bc8ad9186403861af8794731a7f1bd7f883f9c522cb9"
+    },
+    {
+      "video": "horreur_3.mp4",
+      "published_source_sha256": "3332036f2278ee7815756d0217ce7f70412cdf91be1720a192642c15595b5a6d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\115.npz",
+      "waveform_cache_sha256": "60ff5dcfa1f8171918d4fef3995cf671e869e73c4c3cc4aa94f50b9e50034f05",
+      "waveform_sha256": "15bfd8799cd063486c75f6e313430d85f3614bf4344c4e8bb8b7f0c7f4101e77"
+    },
+    {
+      "video": "illusions2_1.mp4",
+      "published_source_sha256": "f48a5ea78e8984668779ce109874a3d051cca5c75c7ef58043cb78cff0a9b335",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\116.npz",
+      "waveform_cache_sha256": "2ab69a131d449f2012b277ec48cab9ca4d918a1eb30418c4c6fa4f83653e2146",
+      "waveform_sha256": "2945597da9ff5039bc97e125e7bfc5257e11819600ead64ac4d13f70372af7b0"
+    },
+    {
+      "video": "illusions2_2.mp4",
+      "published_source_sha256": "0ef372d5b8a3c8a82843d7c9e5de7632fb63ca5cf45a37f31481b0d86b25a675",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\117.npz",
+      "waveform_cache_sha256": "4fb1fa37140df5697d0a1d27614b9f864a277472c244a66c86d778d7d9a62a9e",
+      "waveform_sha256": "5b5e2be34d9713da6ac7ac917522fd42f11e72bca38a97468221bb8ab11fa8aa"
+    },
+    {
+      "video": "illusions2_3.mp4",
+      "published_source_sha256": "5efeab1ece80b018a33eadcc5d2f54b6f04911683fd0a1f9dc5945c53b4d05f9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\118.npz",
+      "waveform_cache_sha256": "6968dcf3cf8b13162cf58f66f57b4963c42cfa2281b461c8084e4e5dd45d64a2",
+      "waveform_sha256": "629d0975c6c10d1f772a15733d94898469eacdc78f5c39ae0d8ed2da766043d6"
+    },
+    {
+      "video": "illusions_1.mp4",
+      "published_source_sha256": "c7220fceec68d44b44a16a811ef42b37ac77e2bdefa2a32d0ce7774ef4d96fb5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\119.npz",
+      "waveform_cache_sha256": "86c1e2c776eff68c1fcf7866a6156a6783cf3c357c8b0f8ee2b90a214ef77048",
+      "waveform_sha256": "4b4b87ff4420007edfe01b2cea126839e3a26b1a43d6a8ec62cd301b685903e6"
+    },
+    {
+      "video": "illusions_2.mp4",
+      "published_source_sha256": "53e622963dfd3b58c7bb89a27131ea6909346bae1744ee58fff656aa421710ea",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\120.npz",
+      "waveform_cache_sha256": "b1d4a6326c67eb8adeae4134de9eee59ba6b3e662478826375a7b63fdcb77267",
+      "waveform_sha256": "ee65106b188a6337a7f5fc1e8b32bfd823fb0bc134d8bd2fbfbc8c01ad8dfb47"
+    },
+    {
+      "video": "illusions_3.mp4",
+      "published_source_sha256": "fb240c4fe79d58b98e78e57ec79916dc428b90354fa7097c30cd19abcb3dc2a6",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\121.npz",
+      "waveform_cache_sha256": "7d510c990f6c9b31d746380fe41ecc89f255158015c32640ca55ec4eceb69c48",
+      "waveform_sha256": "72035fb8eaa1ae17a8722204737d778bbd5ec3dc8ea7e5555e91e373ba266361"
+    },
+    {
+      "video": "injustice_1.mp4",
+      "published_source_sha256": "9406315a88a7144a017fd02addeafaa1148cb13ef119a4fcc3f70b7353ea8c03",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\122.npz",
+      "waveform_cache_sha256": "6ef9e18f8b87939b0022b80258368c9f3e53468567a1c880bbc0d6a9e0a3e9dd",
+      "waveform_sha256": "bb5ad001f897233155f3da000a74cc48d0b4abee44691f28c418c452f3696ef1"
+    },
+    {
+      "video": "injustice_2.mp4",
+      "published_source_sha256": "5b4f07c6d83a46901fe73dbe917a6b4d99d117971e2a2ef45c216eec4764db1c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\123.npz",
+      "waveform_cache_sha256": "32cfb2a00bb95b17205e3299d1a05366d2781c7577d03bce8a9afdc3be91adcb",
+      "waveform_sha256": "5759c74eb21cba16f94924209cb1079305bebe9ae3d150cade54ec09312faf59"
+    },
+    {
+      "video": "injustice_3.mp4",
+      "published_source_sha256": "57622a869d168c07e37b36a01f01c4f96110416ce32c7716610be35cd3da5d80",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\124.npz",
+      "waveform_cache_sha256": "2af61c15139c7967b45a86fee85a0a2cb381f43db0b5379c8cc8e368b9c98e0c",
+      "waveform_sha256": "2ae471baa2ce562e22c609c647d14484e087dbe60e305cab6a76459cec42837b"
+    },
+    {
+      "video": "insectes_1.mp4",
+      "published_source_sha256": "44bd5f11b182e3425d2c6acc343160892a661bf12f66e5edd6be9e2918c8fac1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\125.npz",
+      "waveform_cache_sha256": "92559773d6041b45db96898fb8aa283e63de3055b1e4c599f9efa3d6b28bc400",
+      "waveform_sha256": "9b8592cefecc70bc0a08f61b43691dd7d9ff0c6c94d83e5b8fd2613f2e75e42d"
+    },
+    {
+      "video": "insectes_2.mp4",
+      "published_source_sha256": "7b9071f7497926730782f72f373684ae50cb0499b55824bc116b79aa32d0feb7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\126.npz",
+      "waveform_cache_sha256": "0bfa1cc16469a6d81dedd08844ec2fc33b9d7cba84979a489676ba593fbecf10",
+      "waveform_sha256": "2b38b55d8a83fec8e9d8dfef85cc18d1ebd5dd93b533587d5b4a3fdc3f6f048f"
+    },
+    {
+      "video": "insectes_3.mp4",
+      "published_source_sha256": "882e138319314a12938c7ca762b17853fc7787e80e245463ac27fee57436ac5b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\127.npz",
+      "waveform_cache_sha256": "7bc8f26ca417cfc713fa35d1a270d3f679d87770e784846c9ab70039af981e42",
+      "waveform_sha256": "95be123b1893db3c68b97c4206ae22e46513c24d3b56ae30d78a7c00135b5543"
+    },
+    {
+      "video": "interieurrelaxant_1.mp4",
+      "published_source_sha256": "51c400883560c33198d88c904e97a33a94d18f39b8e93d0b4fe3025665d1f60c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\128.npz",
+      "waveform_cache_sha256": "ba62ab2406bf7ddbb822327d4763c0ba9b69f8576ff1a4493cb889ce1d5a97ca",
+      "waveform_sha256": "36f539da88d25d560abd6d33e341b5d190d2c2c61fee9adabe4ad1a9ddfab9c0"
+    },
+    {
+      "video": "interieurrelaxant_2.mp4",
+      "published_source_sha256": "3bdf3a93b43d181bcc8c32274da2f54311da2d9343dc96c3e5e7cb8ea72837b5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\129.npz",
+      "waveform_cache_sha256": "64ab2c987bfc8ecbd73f803cb0fb4168444e7709e98cbf6259e966dcbcf66f1d",
+      "waveform_sha256": "68b01ec260d8b440ee8e74c5f927865467e94c67e0093472783f6a349fa0f516"
+    },
+    {
+      "video": "interieurrelaxant_3.mp4",
+      "published_source_sha256": "dcc452c2f492f76d68b89a6b8be719bc3e8e1567d1e92b0e374473a733d1ce40",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\130.npz",
+      "waveform_cache_sha256": "a02296c5ac3425f056989c67225c7a58375fdd8fb50d6a214093c51acfe2fe1c",
+      "waveform_sha256": "124617c1f65e92d3bc895fbd869e4bb16a30754b198f59e6e973949b9aaa1b01"
+    },
+    {
+      "video": "jardins_1.mp4",
+      "published_source_sha256": "9ed588bafe34305415c8409973a279c58fab0dd5de79c085228c2e9ae3c07684",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\131.npz",
+      "waveform_cache_sha256": "f6f238be58d5c74f81da28c7bd06bd7af96c63d77ecb7000f7f78d837bed4b07",
+      "waveform_sha256": "135bd3249d4c95a9091e3eee45eaa91ac8ad3d89dd7d1bf68f047f4d425b6d9a"
+    },
+    {
+      "video": "jardins_2.mp4",
+      "published_source_sha256": "65499b8e30cc1a62b26b7e513e4090abddd5a560ff74fe5014bda771c45782f3",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\132.npz",
+      "waveform_cache_sha256": "649aca1230d320307b992f8c21361f140eb024f4e2afd9205861de38d8df48f1",
+      "waveform_sha256": "a0ec2b3d8d566219555790a7198fe70f08dbcce52f7aafa056bb05c725bf17eb"
+    },
+    {
+      "video": "jardins_3.mp4",
+      "published_source_sha256": "dcd598f68081aefc96983b2dad78dfd76a567f2ac7ae15cf39367b2cb8eb876c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\133.npz",
+      "waveform_cache_sha256": "b09efb677f0efde3da72768a8cabc200c076a889ce76a2b1473943a5268c536e",
+      "waveform_sha256": "fca13b82dc315f0e0e534c7626adcf512e667820fbf8f58bbe9991ee50118baf"
+    },
+    {
+      "video": "jumpscarepositif_1.mp4",
+      "published_source_sha256": "1f175788e824b55ce1e647b209f78743efb3ffd7416ba26e633726adcb6607f0",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\134.npz",
+      "waveform_cache_sha256": "e5934551668b93c4f0723bd56afab4854aa887e07e7e21b690c24f56711da668",
+      "waveform_sha256": "8c85fa59cdfa4345b95cc8b51d8b347f5de3b75dde8ea5c9fbbfdee817815a23"
+    },
+    {
+      "video": "jumpscarepositif_2.mp4",
+      "published_source_sha256": "fd25a9e6ca88781f9ae05844262bc78959deda06ecbedd231cce1f20390ee268",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\135.npz",
+      "waveform_cache_sha256": "1f3b8a459f5f1b18cd06f2da257bc89549eab13ac54e20025c86866abcf62466",
+      "waveform_sha256": "73fe7091ad729808d1f856c2e8223397db8e2e249edc7f21577041b243dc2b56"
+    },
+    {
+      "video": "jumpscarepositif_3.mp4",
+      "published_source_sha256": "7445282cdb8e4cffc7fb2d944f324e6fd61d4f383bcac0b7140b12154c3be92a",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\136.npz",
+      "waveform_cache_sha256": "54457139ac4a1f97c6e76baca952fb474fb0ee7e65f1af81a56071a51ea758f3",
+      "waveform_sha256": "85e35fc5498321a0b9c09ae7c68a43da40ed49aa6f63c89efa66f088e465b5fc"
+    },
+    {
+      "video": "jumpscarnegatif_1.mp4",
+      "published_source_sha256": "b9fa6e3bf255deea2934293dcc9cc03c8d59e1e5a00d78520d713f15f381f585",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\137.npz",
+      "waveform_cache_sha256": "20f7cb7ae6946b0e4db14b89eb47f085beacabfc9cd46b49f05472b0b0b992f0",
+      "waveform_sha256": "6478a0024823476d37943c86f3ba059c69f6bb3778aa30e34b0e43165376fa0a"
+    },
+    {
+      "video": "jumpscarnegatif_2.mp4",
+      "published_source_sha256": "26b22d231d6e6f968088c31cdb801d3a442b39dbb2cd7690ee00b5acbb37e9a5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\138.npz",
+      "waveform_cache_sha256": "0e50f7326742032f32de1db32ce3f3d711b0f98f7c976b945599488b70393841",
+      "waveform_sha256": "4e6fea53868b618d4493ec626a9d962707cd85f120f8b8385a17de142ad07d28"
+    },
+    {
+      "video": "jumpscarnegatif_3.mp4",
+      "published_source_sha256": "9936c115955384232078f2e569e8aa9983ffa0c2b9eb240e5ec81f5406652d44",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\139.npz",
+      "waveform_cache_sha256": "f703216c62df05930eae3b2014ad9a3090eaebe16bca246ea5d766ac3ea3e2bf",
+      "waveform_sha256": "6d995b11188f6dc50085da45c9b314727d57dc4cedf6d9a7e1989e220b80cf74"
+    },
+    {
+      "video": "lecture_1.mp4",
+      "published_source_sha256": "9fc61271e257430211e93f71f8cfd74749ef9ada6b24a15ec637e6ba2db8c9b9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\140.npz",
+      "waveform_cache_sha256": "b1038ad781284eca807a37bd6c533b332fe6b7d856f8434ee71892b6edb6a959",
+      "waveform_sha256": "39abb36ae2b5229b0ce47bb6e57b95770bdadb7f5e4ccf72955f2eeed3dcaada"
+    },
+    {
+      "video": "lecture_2.mp4",
+      "published_source_sha256": "782a3f32638ec7a49563a15b81f9b66334c4d05f4b5b7832e7103186df86128b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\141.npz",
+      "waveform_cache_sha256": "9241706c3ab881a042248df8610a913af79c2fbf7defad228eeb2e3262a1e305",
+      "waveform_sha256": "5e5d4755a638c8b3448c6d03ba031b04e3a3ecbd1a93a1c89203c3b5349fc5a3"
+    },
+    {
+      "video": "lecture_3.mp4",
+      "published_source_sha256": "4b13ebf1a8cf44c54840882b66603b5a8c3d3ecdc45568305608579910854c1c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\142.npz",
+      "waveform_cache_sha256": "f1a8df543ce2510f2142f9f79ff653fd81884f4bb19d9ec4416d34a3e1b55cde",
+      "waveform_sha256": "d663902e8dc0ab1d9114a71cff4039ad25d834e7bf9c0b17ecbafb0e62f9c0ed"
+    },
+    {
+      "video": "maladies_1.mp4",
+      "published_source_sha256": "fec648928f4a69314afcf5ab234b22f14aceb9a704ba1fda73ed991520406f49",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\143.npz",
+      "waveform_cache_sha256": "d65b374460f2df40d67c7532a79d63fa686d2b4026fa736a6d5f09d983ebedab",
+      "waveform_sha256": "c481e5712506535c6e0e56e464d0edb44a87338ff1358bddb50c00f18a859ae1"
+    },
+    {
+      "video": "maladies_2.mp4",
+      "published_source_sha256": "d8a14e58f184a8077cbf30050cba6074b20975b75cceb745395b8257963223fd",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\144.npz",
+      "waveform_cache_sha256": "e397cc145ae1b7b9d6dd213568a41f6dcb33e8f7360ffd35db666251c74d29db",
+      "waveform_sha256": "05719df866bbdaae2744eb3c510ae6b6cb3731a55779baf2d8e77d0a54ecdde0"
+    },
+    {
+      "video": "maladies_3.mp4",
+      "published_source_sha256": "f773cc9f8dde39b211d973344c3e1facbbff2b6297ea9800dac538175dd2fc5b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\145.npz",
+      "waveform_cache_sha256": "b6a730e6e16b75643ed9090e90ae81f5673100ad43f186371a21b486b33857e7",
+      "waveform_sha256": "f36912e0c776a62bb3aeb796fd161d5e603415291fae38e08430a729417bb27a"
+    },
+    {
+      "video": "mechanismes_1.mp4",
+      "published_source_sha256": "87f14af8b26fdb1c299df583c9d998d55c74ccb6b6213c83b8e3d53d4b0b8eb5",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\146.npz",
+      "waveform_cache_sha256": "dc4c0d2b8a5c59f5357836ff4fd67646e201975f4321c52b217fb6a9bcc72169",
+      "waveform_sha256": "72633ad74d29ca9f8ce1dcf57b897f999b4468c68a9decc8407a534f9479604d"
+    },
+    {
+      "video": "mechanismes_2.mp4",
+      "published_source_sha256": "4d1a95a1600fabbea707bfc83f9bdb097dce4aa2068bc224ba1ae285e001608c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\147.npz",
+      "waveform_cache_sha256": "7196b9a7dbc93ce7e9e71bdc615629a357cf81f34f88d061bb4474b9e13abcad",
+      "waveform_sha256": "a11ba6681fb880d1ef9f37662955bb861039e83ac5d020d6393344ded900b3dc"
+    },
+    {
+      "video": "mechanismes_3.mp4",
+      "published_source_sha256": "32cd31374bfeb91d9b3b2246a6e477268339b49328df10984de3f923091517e0",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\148.npz",
+      "waveform_cache_sha256": "039c0d3266773aaaf483cbc42b49af418357ff5720d4a8814c00f3f326f8d9a2",
+      "waveform_sha256": "5d1267a59fce2fb25a342098123388a6b1c3b5816ac4e48f3d3d6d5fff3536ef"
+    },
+    {
+      "video": "mysterieux_1.mp4",
+      "published_source_sha256": "b0fb9f51881dce5bd906b160b20deff0f513f3ef65b1af4a1a73c0158e7c7d7c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\149.npz",
+      "waveform_cache_sha256": "252d1706d972ecdfc60706f45773b378ecd1e782d7a96a7b4ac6c7027f17e3d9",
+      "waveform_sha256": "1d4066fc0476a5c66ade22e34add619912d293871bb0464b0d654f8f522fdc3e"
+    },
+    {
+      "video": "mysterieux_2.mp4",
+      "published_source_sha256": "a8ea5d47b0de1f78c6e78d8e44f8a78e2b43656e1354fdf3442603550dd6b50f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\150.npz",
+      "waveform_cache_sha256": "6b5cc8af97cdb0ae7f75872ce1f4fa3cf8455f30d4063363e8931144a55c0bd9",
+      "waveform_sha256": "339aed90215b40dd68861c0e19a68ab5ba9643d1ade5a1da42df5d68c4cbce83"
+    },
+    {
+      "video": "mysterieux_3.mp4",
+      "published_source_sha256": "d8e28a037b811a83a499ff509f84adc9f39defc47e4827b0694a12eb7437ec84",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\151.npz",
+      "waveform_cache_sha256": "bccb0ad4f83df71d990ce775bf42c8c15737b7449aaa7bc4b437f7d0127a58d7",
+      "waveform_sha256": "51b891bfe164a74a1bb9497db24618717f11f4dafef87ab5000cdb219e00305a"
+    },
+    {
+      "video": "naked_1.mp4",
+      "published_source_sha256": "c16c8c7efe5addb32ba74a719778f56057caca486f9fb7af74b81e312208715f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\152.npz",
+      "waveform_cache_sha256": "0aa69598f081d2a35e878c92cd3293e6bcc0ec28ab7bd57f11757476a9576cf3",
+      "waveform_sha256": "1f1468ff47b3c38668858653b12274ca268283ecf8bc0fd0218a2f395cfec116"
+    },
+    {
+      "video": "naked_2.mp4",
+      "published_source_sha256": "dbb9591d8fde2c8c660d4cb41e0c85c868cf61b87941b3c6dfb43fa9e6b0c134",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\153.npz",
+      "waveform_cache_sha256": "4af8eba54518712e97575de66d7d4b390a2beea46062ed95e6ea58ac5a2a37eb",
+      "waveform_sha256": "01c3e59a5d701136f193649c0e2c3c05c5fe47f40f2b102d41a324c67ddd6a08"
+    },
+    {
+      "video": "naked_3.mp4",
+      "published_source_sha256": "46fb2bf9e5a4ba85a4d6762223dab1c9ca003e77c6fd90a19419fc885174baab",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\154.npz",
+      "waveform_cache_sha256": "8be39a01e70aef2a6e372b1815380aab536364c3240427ec239dbbd9385f55c3",
+      "waveform_sha256": "56c14a7699e45a5655730e89bcb4d52b4839525a56635ba3c1372816beeae726"
+    },
+    {
+      "video": "objetsatypiques_1.mp4",
+      "published_source_sha256": "db2d1abbb2c04f877e47fed959c389fc52b5ab1f0d7296cc87a8e4617d928672",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\155.npz",
+      "waveform_cache_sha256": "8f4f5a7605ca0e452305098718cd1d8f3de9fa99243b18a40e5def092f0e523c",
+      "waveform_sha256": "b1adccbf00e7e5d367b5840a08a62a945c25002b97eda25cad19b779f2612478"
+    },
+    {
+      "video": "objetsatypiques_2.mp4",
+      "published_source_sha256": "81965948f23aece0be3be6b5630d981bb46a922ea7f048044a633b15909973cf",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\156.npz",
+      "waveform_cache_sha256": "3fe7decf979d5cb2c01851c9adaa0fde609646375c277615b6b6869cd8d66464",
+      "waveform_sha256": "59a9e2eef7ae5a28b7742f0e81cb83e96743234b78a91bcf7564afb229dede9e"
+    },
+    {
+      "video": "objetsatypiques_3.mp4",
+      "published_source_sha256": "9a60a8650e7ea0aad861e3cc03d169d4a1c9eb93dd36091a02fdd7ac1adbd0fb",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\157.npz",
+      "waveform_cache_sha256": "165358f0f2afd4a51f63bedcd00fb11c128efe1423ee7b401b808ca5b280d44e",
+      "waveform_sha256": "a3d88cc28076f72e2efc856405a4817c9e3dcf9efb5bdcb8355c54c999c47f9c"
+    },
+    {
+      "video": "objetscasses_1.mp4",
+      "published_source_sha256": "63ecf8ff71e5c3ab190fd9b1285081cb1beabf63089cba8d49125076bdf33895",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\158.npz",
+      "waveform_cache_sha256": "0c24a49bf6e0d39e8cf38209e5b914eb8f95cfb709814404c589abe9c44e9f1e",
+      "waveform_sha256": "586f6ac7dcdf92bb1fdaf1dc54c9879e551bd479b846362431210248afadc26f"
+    },
+    {
+      "video": "objetscasses_2.mp4",
+      "published_source_sha256": "7b5e8de2abb7ea55d0e70e5189a74100808b663dec9fa68290ef292ca007f244",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\159.npz",
+      "waveform_cache_sha256": "afda734c758daf3e39f210de1935b33e3185f21885a5d60abf684477ff56bc4b",
+      "waveform_sha256": "2fb0d95162790bd1d661d769ddc8c877ed25723c42008e5c3a8c72e1a133941a"
+    },
+    {
+      "video": "objetscasses_3.mp4",
+      "published_source_sha256": "4c4fe9e84f09e996dcbb482304b36e1b46092b199f27c8ed63495cac255a26f6",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\160.npz",
+      "waveform_cache_sha256": "2e9e38a3c331cb56e09b6fe619430caa598e7b552cd428dfec24df377519461b",
+      "waveform_sha256": "1bb5da41c92d94ee250a4e9cba49624baf9a5ba8ba1844f576b83ad780c878a8"
+    },
+    {
+      "video": "operation_1.mp4",
+      "published_source_sha256": "ce8983f3913e6d1b9fbdf43bedb5b2887409f767f31985cf592c3ef3c4402b99",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\161.npz",
+      "waveform_cache_sha256": "6deba2329c53d7455a90f732ebe5c0f3a725d3f4516917787ed2925e5371551b",
+      "waveform_sha256": "e7b3b7199f9c9b329fba22d1219218001db70b5304c336c670c8813df362cf80"
+    },
+    {
+      "video": "operation_2.mp4",
+      "published_source_sha256": "b3a2e119f0e799b9f9634ddd16cbe355a26473c7c8a5e118ddf47cf91c1ea814",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\162.npz",
+      "waveform_cache_sha256": "8fb7aa00c3c360abfb408c603c165c607e4135efe299ef7db948200247a5bd2f",
+      "waveform_sha256": "7ac2ca5e1a3f4bb44ef5fc8d8158f5834ce0114d17e51b003529d5ed3962c19f"
+    },
+    {
+      "video": "operation_3.mp4",
+      "published_source_sha256": "d60af35b9f82156fdb10aeab07276435753978f5e3925e674c0441a237a434c1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\163.npz",
+      "waveform_cache_sha256": "a9b887bab5cf99e634487f04a7cc4eb261da4b92834c973b588bcbae034a67fd",
+      "waveform_sha256": "6bc88cb56065150bcc564560c20b3a3adf0c60c1cbd55f081640ef634404dbbc"
+    },
+    {
+      "video": "orage_1.mp4",
+      "published_source_sha256": "7cbf2b90c0c31cd8cbb03c155878ca7459b8d9779b597b1437e73887535e97e7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\164.npz",
+      "waveform_cache_sha256": "5dd3dc75c89510c185fed6b8c61e475a2b9f580c61e439b41e7597bdb9f61730",
+      "waveform_sha256": "a202115513a14b3c8972981da107b1d7a8a44aa12a972184a946b9042aba95c3"
+    },
+    {
+      "video": "orage_2.mp4",
+      "published_source_sha256": "5495acc4dff9e058c9984a64067c64e2d0a8a4ff9d1e140c4a22efcd579e1635",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\165.npz",
+      "waveform_cache_sha256": "1cf4fa040e3301ab66f1370f79ec43dd54a46583dd840d777814f961c2eae8b0",
+      "waveform_sha256": "3a51b332a02fbc8fbbed1377990c813fbbc5be2679194cdbc953f83e814afe58"
+    },
+    {
+      "video": "orage_3.mp4",
+      "published_source_sha256": "339d76f74e0d62de0a4d49eafab3150bd25b7e924b8803b40bfb918ece06716b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\166.npz",
+      "waveform_cache_sha256": "bef8202a81c9da73b33aaab8b8297943b6b150cc7782f527e14daaf22513a6ad",
+      "waveform_sha256": "0959237b9b0efdc59e28e6cb6627080fe77e04a3b8b067cf1f1faf3d8ad395cc"
+    },
+    {
+      "video": "parfums_1.mp4",
+      "published_source_sha256": "d0c62d0e4443fe26d712833e0aceae8afc9910a5ad981834dc878822ba7d0b6b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\167.npz",
+      "waveform_cache_sha256": "f550f28a15a8507c2ca07fbf5980ca2f73c96afd14db1bb6784d8f43e3870ea4",
+      "waveform_sha256": "17e3f38d9350a30b1e2fb6db3c21c8840203543762d5143232a9d9217947b222"
+    },
+    {
+      "video": "parfums_2.mp4",
+      "published_source_sha256": "db14d339ae37fa1a54b2638a931cb7b4b8ea178ec414721a64a08ab53889b7c0",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\168.npz",
+      "waveform_cache_sha256": "d0be58e1f1bf0a0856c082d15bbdb288098e7eccfe104043fec7acbe2e685d45",
+      "waveform_sha256": "65925fcb8cd44fef3cd3254da464ce8f203eef3a181399787057669e0cafd713"
+    },
+    {
+      "video": "parfums_3.mp4",
+      "published_source_sha256": "118ad291f02b84a829f86d49e68b7bc86a0273780acea07301ed741264bd5986",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\169.npz",
+      "waveform_cache_sha256": "fadffa0c17967459e5319958b2a1fc4f67f264a4cce7e1fa78f99ed01d166fdb",
+      "waveform_sha256": "5d98a3d1c453ec389a7289afe7d1f4d38530bb32ad6402916c4c891b99e428c8"
+    },
+    {
+      "video": "paysagesatypiques_2.mp4",
+      "published_source_sha256": "681e023e28b1301228b6afb5d85f5d1a801247c77aed56cfa1f04aeaa0dd2878",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\170.npz",
+      "waveform_cache_sha256": "d2c0c6745362897655f2f5b69550391beacfc7436f896a22e94af2021d6183a3",
+      "waveform_sha256": "569139a63c5ce4801f5027ab7a5c169c6bc67b520bc15cf864b28ae733b29c74"
+    },
+    {
+      "video": "paysagesatypiques_3.mp4",
+      "published_source_sha256": "16ade8db26264e4f40c220c0ddb7efdac255da56335c851a1cb35bfdfa4f3555",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\171.npz",
+      "waveform_cache_sha256": "861c976689bf763bd3f07b9e0a2206e23f14dfb21018c12fcaeaa530c2cac31b",
+      "waveform_sha256": "9b39b136eb98b2b6896e3bd6ed563026f77e29e122e3e5fd48df937f49c3b620"
+    },
+    {
+      "video": "personneheureuse_1.mp4",
+      "published_source_sha256": "33d43c550ff6f9af4620746cf376c17ac36205ed1c1a3cfd8a04ebf94c4c718e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\172.npz",
+      "waveform_cache_sha256": "48d2d4f66612b53e3aa7948da4b56d6be0a5a83f5c432a63dac9028f450985a4",
+      "waveform_sha256": "ac02b752ec57184d58098bcdd8ff4778ef8a93936e4a207f3dab905de7cc5b2d"
+    },
+    {
+      "video": "personneheureuse_2.mp4",
+      "published_source_sha256": "9905601f9366b3d6d1b85ff85d7a597ec9966c190be39179c9d1eee4a98e482d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\173.npz",
+      "waveform_cache_sha256": "f5ba5f362e76b40cf3d83387fdd05311616b1ca0ffcdce33651ccff3848c2163",
+      "waveform_sha256": "9ff6e7de7e8e7f634ec58a0cab6f8cdfb2f3b4102c8d59ddbe993acfebc62469"
+    },
+    {
+      "video": "personneheureuse_3.mp4",
+      "published_source_sha256": "f0479bb2daf4d20d364a0288918eaed1c94111b865eda50ad5dbe434bb871f60",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\174.npz",
+      "waveform_cache_sha256": "8236766372579e69ddf6b4490f96ecc9ce96128ffd816d5cc1144ff933bffb5a",
+      "waveform_sha256": "0d2f514cb4fa46d495dfed1735c0b98a0faf0c90f8cd45eb2be2634c54a737a8"
+    },
+    {
+      "video": "personnetriste_1.mp4",
+      "published_source_sha256": "bfe7e70abaf9179e8069b1df37f8f963944490e0e6eb3016cc62c57b39980a93",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\175.npz",
+      "waveform_cache_sha256": "b512547ff0de9365111d4ea773da86d4b082abe92e48f8ae70aa655a718b04d6",
+      "waveform_sha256": "510ab320abf76e910b566c1a7b4061ede9c079b0a892deb020b4898283adf747"
+    },
+    {
+      "video": "personnetriste_2.mp4",
+      "published_source_sha256": "0e0246f5c5e971eca5ecff44dfac418315d9a4498b274cfcea4b19077ac8f88f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\176.npz",
+      "waveform_cache_sha256": "1a72d06ecf43f8f50ea72cc3ce8d082cd6ee0179a0e91c6b3df41eb8af849a31",
+      "waveform_sha256": "7e469e9f22fd5618631fb3b4619ccf04547a39dc7ed4bc884ad23289ec71f5f1"
+    },
+    {
+      "video": "personnetriste_3.mp4",
+      "published_source_sha256": "74d8167b283bfe0732b5d7d21fa7953ac687e8aec3deacd22b879a76bc0c8f2d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\177.npz",
+      "waveform_cache_sha256": "4ebc27d20e7290afe6cb2105750233ce770ab858b8dffc3e61c848c103d13908",
+      "waveform_sha256": "aefd66b36a71fb8ccc06205bd976089e0ca1a5b31c320de776d3e8c429aacbbc"
+    },
+    {
+      "video": "peurduvide_1.mp4",
+      "published_source_sha256": "271fd87d75232166e548770879d5fcd83533c4a4e223cf119466ba8ba01c991b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\178.npz",
+      "waveform_cache_sha256": "481cc1dfd1e4821d542f2d9bf68e2c48c32f195412d77b4e93732ee141a9bbc6",
+      "waveform_sha256": "c3fe9ae470fbe8284a4bdcf01241755042043fc49b5fefe1d82c81630736cf3b"
+    },
+    {
+      "video": "peurduvide_2.mp4",
+      "published_source_sha256": "b55029c3aa788ac9403c78559e81ff8de20e73e4e726986e96875759fbdce507",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\179.npz",
+      "waveform_cache_sha256": "6fde15bf2da1e2fb644cc6c20aab3d5d491af4d67285464114484f11e03e4ea7",
+      "waveform_sha256": "4e4f9a2d2312b7fec2e9a4a449e35a091a419aa31881f7f467c4a8890c83eb81"
+    },
+    {
+      "video": "peurduvide_3.mp4",
+      "published_source_sha256": "7d23fb6647c8b7d5983daf2d6c7f15c45f1906dc106fc8cc78c2cdccc1348833",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\180.npz",
+      "waveform_cache_sha256": "5cfbdbfb7ec60ccf28fc0313544eedd2e4de64c390d40c8f36de42dc918e9ffe",
+      "waveform_sha256": "d545f6715d037b501803e33d92404b825790ab965666429d1b126f916321a617"
+    },
+    {
+      "video": "plaies_1.mp4",
+      "published_source_sha256": "7030ae48b0efb2e40ff0fd47d66a3c1c2bc4a9588fe98bf6c2fa0f2421dc101f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\181.npz",
+      "waveform_cache_sha256": "269806a163e34b15ecaf168931205b5df032b1f03bb7c92ba2251e112c32a3c6",
+      "waveform_sha256": "5ab558c3d875a879db1bf3a929bbfa3162318b063005c4228cc50072bf06d788"
+    },
+    {
+      "video": "plaies_2.mp4",
+      "published_source_sha256": "b7276b2dc3593b03fecd39d259ec9940d9e19d3676be3c05c1743f9c1d4802e8",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\182.npz",
+      "waveform_cache_sha256": "6df07598ffb367cd8ebca4f4556a525e55c1e7313bd96981cb4c421e7adbd3a1",
+      "waveform_sha256": "6d53046bd1c75bdef144a6102dc0a8d70f6c3265a340920539404b4318e21796"
+    },
+    {
+      "video": "plaies_3.mp4",
+      "published_source_sha256": "828192558c1b74d9797e135e16bf10cbd218fde666a425f44c0a0bb63c331213",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\183.npz",
+      "waveform_cache_sha256": "bd30cbd07912750cd8dc3b59cb4fab90dccaadc8ee46208044eadebaab471610",
+      "waveform_sha256": "f20e3527f6533bc2e3bfd22a737c1a60d3e61f34e3a8fb73af822452543ae0d7"
+    },
+    {
+      "video": "plantes_1.mp4",
+      "published_source_sha256": "b7e81b5b158ff813c99db125dd0ee88346c0c23725c7ef8e552b5dd845493b5e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\184.npz",
+      "waveform_cache_sha256": "1c37cca3bdfdf29761e105f5bcde3d9a36d4c629fa34dad75e34c0c3f9662a6a",
+      "waveform_sha256": "b42c617ea96364a6abd97e9ed30ad713225bb57ad0039a056927a10af7b76682"
+    },
+    {
+      "video": "plantes_2.mp4",
+      "published_source_sha256": "e47c8d13d463a7fe9267e5921f817861168b839fd0d059af3b1f7d744a27caa1",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\185.npz",
+      "waveform_cache_sha256": "0add135977143ead6bd9095de77769eaf5b69459be442b530bfb63309c625316",
+      "waveform_sha256": "a1562f49e207cf7654f862bdb3d27f9d0783c795d9ab64eba2576802386ebdda"
+    },
+    {
+      "video": "plantes_3.mp4",
+      "published_source_sha256": "b0b95b9d241ac4cbecf6e058c20dacd6000bf13318739908d1835126e1739b24",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\186.npz",
+      "waveform_cache_sha256": "b064c46772fea8ec4a582d16aaaec1fb6c371783f137abeff8672a4e12ab83f1",
+      "waveform_sha256": "1fba8b84959d8af4c6d6a4cc90a46d7fbe2c5970ddf91a388a6a587a41f97465"
+    },
+    {
+      "video": "plantesmortes_1.mp4",
+      "published_source_sha256": "319873a397182da4ff6d712364d10f77c68f68287a87b8ffd572153e3bb7d931",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\187.npz",
+      "waveform_cache_sha256": "6f01cb44f50efe7696412d2caa9af035f09b35077995421ede5762b27855919a",
+      "waveform_sha256": "383c7ece270b032ce728223a76de2a9bb19a5fe88db12ca572e88bb7c688d543"
+    },
+    {
+      "video": "plantesmortes_2.mp4",
+      "published_source_sha256": "d5d0bba2954b4c1ae22a342d3435cf9017616bbf8451172d23dc6b1402195c9c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\188.npz",
+      "waveform_cache_sha256": "9a636d30d9e6985aee5c159aa24ea3556446da7ce4d71dbbac3fee64cb656129",
+      "waveform_sha256": "54e36c94059d3ce5cff2387694d80e7e9ff836fd22843b482de7a240aa526cd8"
+    },
+    {
+      "video": "pointing_1.mp4",
+      "published_source_sha256": "a0f56415b8239246a3443c9dab527ab74fc113fb1e8c7ec7cb1f6598436ba2e3",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\189.npz",
+      "waveform_cache_sha256": "a93fdacbd25a6a743fd6045b211e21bcb213211988201a100ab9c46825a3bed5",
+      "waveform_sha256": "95dcfd7255bed14efccd9c86f822dbb99a2c74de2bdf4e3283ae0857f1f1b239"
+    },
+    {
+      "video": "pointing_2.mp4",
+      "published_source_sha256": "bacaa1d41b1119d7699014e7cbd0bbcac835c2100ed2a082c93262b53b2a8ae9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\190.npz",
+      "waveform_cache_sha256": "e9f0232bb67567e821a55e99423967f8ec74cb701b884f65def4428d7815a8e9",
+      "waveform_sha256": "a5bf0a5762bc24f28ba79bd950dbe85646a3fcc4bb25e9decd53d1aa04f2356f"
+    },
+    {
+      "video": "pointing_3.mp4",
+      "published_source_sha256": "56810f4e7ca7b0bc495a09e17533a5c4cad4a649edf0f3f2737db35d19b74ff4",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\191.npz",
+      "waveform_cache_sha256": "57c861596d20f831f296433ab2d15986da4a0a7edef53870b8417aad972363da",
+      "waveform_sha256": "16178faa38689afad4faf0c4e8426e3e9476ffd5708300ddccc0e00845f882a8"
+    },
+    {
+      "video": "policebrutality_1.mp4",
+      "published_source_sha256": "4903e530e8eeb6180fec8b9b1828896a4f0b1da903bcd301c38ce0cf06e45772",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\192.npz",
+      "waveform_cache_sha256": "ccd8117e86897e9bbbec70867daabaa7f3be351e8833e975899cfebcf3cce989",
+      "waveform_sha256": "685132296d47b9be9bbdbf1d462ddcd2651bb13d5b005e7418d48ef8010c7dae"
+    },
+    {
+      "video": "policebrutality_2.mp4",
+      "published_source_sha256": "aa33d555721484ba8b7e8bb1bb4557d5f84ba3eacc1a8950a2be5340373510be",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\193.npz",
+      "waveform_cache_sha256": "4d32e799ca623d504967e2d802da1b3474ae27dea7a88d97e125ee24b08aecad",
+      "waveform_sha256": "3fb7d199cbcf200526ad2c4e13c8177ac0757e77f70bf05e3f1c636dac94cc8c"
+    },
+    {
+      "video": "policebrutality_3.mp4",
+      "published_source_sha256": "05d3ee67e72a2c7f8823704ecd87f3557d0bdfcabde48f3fd5f4dc2fe50c3bc3",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\194.npz",
+      "waveform_cache_sha256": "fdec0da0eff3507a5bc180c1817136f397caee3aa67bc04d674a3194a49997f8",
+      "waveform_sha256": "459615ef7733a3bf099bb7862c04c7d031e046392a45b4f2dc13aa83c3698bb9"
+    },
+    {
+      "video": "scenedefete_1.mp4",
+      "published_source_sha256": "30c09cbfc81009d476b58f30f07f9751084192591b0788ec41a96e48fe319bf7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\195.npz",
+      "waveform_cache_sha256": "c8be9d391514d36827110fd0eb8bd25b510b5dd96c651ed352ed7b5b00900364",
+      "waveform_sha256": "ca74db5795f2670a0485fd14dbb0763f315951631c01b38df8f28e27fa92e59f"
+    },
+    {
+      "video": "scenedefete_2.mp4",
+      "published_source_sha256": "87852d62f2af76cce561899fa27307fa8b941050a793435e4a76419126196a42",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\196.npz",
+      "waveform_cache_sha256": "04d0b4c5c5b07295b4bf60a6accf0e23c5271228818031df502bd203cf8c29c9",
+      "waveform_sha256": "d4abb5b80b78e27250c980127648624e9892e2525102efdbfd102bc8b0aa06ad"
+    },
+    {
+      "video": "scenedefete_3.mp4",
+      "published_source_sha256": "c5a49ed39ffea6c938b6f238d07c0007a8c91d561bcbb7a8de76621251bd5b3e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\197.npz",
+      "waveform_cache_sha256": "164e0938ad7d90458710473e3ff71eac7aff69dc4e3c0ccd19e58d24859bce5f",
+      "waveform_sha256": "dfebb3ddb0c1ff4c7dd89981eaa6fb7d33e48035e457cd5e013e519cb8423de1"
+    },
+    {
+      "video": "sdf_1.mp4",
+      "published_source_sha256": "93c96879601bba372795f5e0b1b5b26385994907ade54dd315d25a6f2a650c4b",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\198.npz",
+      "waveform_cache_sha256": "10e3d151a73ecc5dc1ac0c3272ea2b876e6d25531c9784e783993d7418826f7b",
+      "waveform_sha256": "6fbb2ad272eb418555083c97c61ab52616f1bb8c7698553848e04f4d7a1e755b"
+    },
+    {
+      "video": "sdf_2.mp4",
+      "published_source_sha256": "114514c25fc114e74d1b88dbee346f650e1d7724f9ded147751ac01c2dc92b25",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\199.npz",
+      "waveform_cache_sha256": "8d320fb8adba42ac14341dde533de1917b414243ebd20843034fef18cdc5f692",
+      "waveform_sha256": "270c1b8a10f6a9ccb3b9162eb20d2975121e7e78906cfe90e4ff2d7009f855f3"
+    },
+    {
+      "video": "sdf_3.mp4",
+      "published_source_sha256": "7271b3c977b4137b6a3833d81cb6d585435655e677f974f63450237992742720",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\200.npz",
+      "waveform_cache_sha256": "4e2938e948f020a9238e675978f6c0f4b734c95570a5924692932172edd51223",
+      "waveform_sha256": "72a4727a30eadf96ddc05c3bd19aac9eb144c594e00f76907f3457153f54c63b"
+    },
+    {
+      "video": "serpent_1.mp4",
+      "published_source_sha256": "831076e9c7ea85080aa1eb6cc3adc10328438e238b9e44d3e5130cb5c1055eab",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\201.npz",
+      "waveform_cache_sha256": "b0cb0591c0353d9628c52c3caf3e87426e6a37bbbc023ba34db0a68760c12f1b",
+      "waveform_sha256": "0f48c7e7290b1facd736e3188c83f6d846fa907b1c11391ad3d1ad8f22c31ddc"
+    },
+    {
+      "video": "serpent_2.mp4",
+      "published_source_sha256": "d1904be2d0b69537581d48e5b3ed7a1e4129d00e26fc8c97500487144a45a147",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\202.npz",
+      "waveform_cache_sha256": "87648d12f7959686743dce49a49f8c0b0774c1d1d786e9b79e7ecad50855996f",
+      "waveform_sha256": "cdb5e080cc5b064e8f36ad86cb6ab87d1e19dc2baafb1b4729b537595c48429a"
+    },
+    {
+      "video": "serpent_3.mp4",
+      "published_source_sha256": "22446af0c3df2f2991c1caa10da1a78e0e9230801d522433199dcfd2af3f3c39",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\203.npz",
+      "waveform_cache_sha256": "5f6295a94cd21958175b941aac15c7f90ac4953c119adbc4c4b3e6f73aa23d23",
+      "waveform_sha256": "2ee8090ea204032126a87896f8628b91fca6dafd656ccf6842986ec3a7c390ee"
+    },
+    {
+      "video": "soie_1.mp4",
+      "published_source_sha256": "9f9baeab71c308af8fc90decb2a27ff68546837fbf51646763a259e2baf999e6",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\204.npz",
+      "waveform_cache_sha256": "51613dd8d7c9d0dc09f1869e504a386c9913e398742d06ff2edfafeae645a0bc",
+      "waveform_sha256": "15b1b847296421f3783169c5b0fc12781ae86ee668a99f1ba78c257c686ba19a"
+    },
+    {
+      "video": "soie_2.mp4",
+      "published_source_sha256": "b528cbb5c48fa7892a8f4586d64fe4911edaf1ec81c4aed4bf8b6238a5d19f76",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\205.npz",
+      "waveform_cache_sha256": "9b2b32411cf0c4cbf4af4f6896ea80dd7c418869b48d00a6544981f1b46ea48b",
+      "waveform_sha256": "7558f3a402836766dd2148fd05f18f1d4fdee91507fe864acefb2ab105bcceba"
+    },
+    {
+      "video": "soie_3.mp4",
+      "published_source_sha256": "0fca78715412bcd516e9f48c73d77f7379b34fb4a9b25f0a989feb66b6dd5b0e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\206.npz",
+      "waveform_cache_sha256": "33bca7ada653c835f5101dc670ec60bc14379f8d2f483a47a797990049bed403",
+      "waveform_sha256": "6dd687f7d24325e4d14657fb744838dc21453192fc10f4f265fef64c4bbae9c8"
+    },
+    {
+      "video": "souffranceanimale_1.mp4",
+      "published_source_sha256": "09f55670e8db484c101c35cb8819d08cce5b1a9f7e5377e36bb8a1404fd7980f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\207.npz",
+      "waveform_cache_sha256": "9ffa43b9dedf5f0f5cf2a028ee102bd886fa3d81f093e8697be6e719b88194b3",
+      "waveform_sha256": "f5aeca5a69d7004b38c99b95a02000cc5f43f7d9f14da43a6df15ea320079b4d"
+    },
+    {
+      "video": "souffranceanimale_2.mp4",
+      "published_source_sha256": "e75885a836f15d02d737c88bf52a8f2f2c7e388c8479e98ea49b60ba02649cdd",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\208.npz",
+      "waveform_cache_sha256": "96115c075ff77a3a8752e9e63562b6cede739cdfabdf3dc78ed998263115be67",
+      "waveform_sha256": "0d100c0e6e5f7fc8be84d0e513d3d23f1011d385a12e243b9d5c4919ffed9d2f"
+    },
+    {
+      "video": "souffranceanimale_3.mp4",
+      "published_source_sha256": "4785da29a607818762178a6b258111da3e4ad6e342ca6bc3c3dfe5be7465d5e4",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\209.npz",
+      "waveform_cache_sha256": "3d6500bde2d647e340e692c93a05dc77f8fa1d98726dfc9d31792ac2741f9d59",
+      "waveform_sha256": "3c48169f7103df78c6a2a887dea974efb54b1536b025535e504b7549298600b4"
+    },
+    {
+      "video": "spa_1.mp4",
+      "published_source_sha256": "b7d81274217f1c37c7ce87e76512b1d161e7a3a5968faae84b9ab678e8217307",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\210.npz",
+      "waveform_cache_sha256": "b9c87515c30448c6f1533327be48cabcfeb9528ca66058627766da983d8bff9e",
+      "waveform_sha256": "8f5fffdea9117c661cdcafe3ce8a45cb85cd8001d4da6040494602ab922846f3"
+    },
+    {
+      "video": "spa_2.mp4",
+      "published_source_sha256": "fcec967c53c16bfa4ac1b887664bff4486d99b674c1438270f7e97c3c591994e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\211.npz",
+      "waveform_cache_sha256": "3a7db16cff7c55ed3ad6873efb615755c9125d9ec4d3547b2875990b8f999cd0",
+      "waveform_sha256": "aa58b3e339aed726c7e740a9ff853aa33090a0b05ce17716e3407b523a84bf27"
+    },
+    {
+      "video": "spa_3.mp4",
+      "published_source_sha256": "71a8a237021b47e9491a368353cef9046783946c15b8a4d2950acb7342ffea9d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\212.npz",
+      "waveform_cache_sha256": "db05b64e4cabf478224ef9822c6ac1e1e5109ef9fd486214c56c69bb9b60308d",
+      "waveform_sha256": "cc975445951fe4144b6afef8d992c29695ac01470a25bd3a5614371126ed5a69"
+    },
+    {
+      "video": "sportsextremes_1.mp4",
+      "published_source_sha256": "435e4f90371d666ab22d9fce96a96f437b40908511b995d8b6ac5a649ba66fc4",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\213.npz",
+      "waveform_cache_sha256": "98cf1ce9dadb673787554f295c4fe0a9107652834a7ddb56f4f6e1d4b6eb2888",
+      "waveform_sha256": "49aeee1cc63f9908c22a3feead647603f7003c1c750b80bfbf05dc1a11ec54f6"
+    },
+    {
+      "video": "sportsextremes_2.mp4",
+      "published_source_sha256": "330fa955ebc7fcc1111024e71e1a7e10acbd68316ea9f3345cca74b29144260d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\214.npz",
+      "waveform_cache_sha256": "2a319b2656c238dc419a5e25db98c35473aa3c35a682e68c6cf81df40b6add59",
+      "waveform_sha256": "f29bf5b7ab86f638d9a87ec488dcef6e6edd37cef689dde2417895478a3ad06b"
+    },
+    {
+      "video": "sportsextremes_3.mp4",
+      "published_source_sha256": "a7562e796503238ab7fe97cbf4dc6324c85fd03edb0e858379f78f8dbec6d1a0",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\215.npz",
+      "waveform_cache_sha256": "905a0ff742cc1793c6978162476fe4d95faeced2c372ed2d2724617b02ec3912",
+      "waveform_sha256": "f015d5b7d79de10c590baebf63dccaa76803693b938f3c879649d7b333ce618b"
+    },
+    {
+      "video": "symbolesdehaine_1.mp4",
+      "published_source_sha256": "f10a1ab5bc86fbbd6bb1f344db52fa4d99304d6a482f880ce0ec92f5da683436",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\216.npz",
+      "waveform_cache_sha256": "1040abbdbd0252b32eec5e29c124554f05dfcc928bcd68dc99adb16b0930d63b",
+      "waveform_sha256": "332f0615adfcac03f30691b3e1d206fd886573e3dcea6b133e9c9c7b16939b9b"
+    },
+    {
+      "video": "symbolesdehaine_2.mp4",
+      "published_source_sha256": "f0217cc61f631d3f3778551147fb335204216d613e982d33001ccb2a484edf69",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\217.npz",
+      "waveform_cache_sha256": "74687733a989c9b45a1ba69b2429a2a29bda3c4d78df10272e0b04aaa9b0915b",
+      "waveform_sha256": "d6645e596cfca05ed60ea9eab1bdb0f97f5f781f83deb632d2790926de22a2c7"
+    },
+    {
+      "video": "symbolesdehaine_3.mp4",
+      "published_source_sha256": "ed2af8594d98b80080bde02a78efbe5a5ee613720dbf0189ad9085c106f6b566",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\218.npz",
+      "waveform_cache_sha256": "a725359f28d908699f6a0a6c38480a933306bf34ef4bc3eeb8142dccaae635a0",
+      "waveform_sha256": "2dc99912e7091e0397ec70a0ba19d4c7c720d9441b832954c8cc20032b2615f3"
+    },
+    {
+      "video": "table_1.mp4",
+      "published_source_sha256": "6e32cfd8e9ad2a8bd384090d7eae0079499b09ba73dedea981f36b36b163e33e",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\219.npz",
+      "waveform_cache_sha256": "49943159b005a955f53c8d4b69070d11bfbbb081f9feadc650fa3099c8308603",
+      "waveform_sha256": "dbd910250640c3e8d36e6532379d031bf3bdd4e3df6e52009a3badcaa94f814d"
+    },
+    {
+      "video": "table_2.mp4",
+      "published_source_sha256": "e5abb118be0f85e220f0c94ea571486c8abaf04871ae516bc027868c04b4d094",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\220.npz",
+      "waveform_cache_sha256": "63f95ea9838241e5345768241b7f449d2bc0d42da09e52875901066067025c40",
+      "waveform_sha256": "2d0697dda7e31852463be8979774fa4fa1321b46ccfbcd0c01ccd2679fb8d0e5"
+    },
+    {
+      "video": "table_3.mp4",
+      "published_source_sha256": "fe9b210236f0c292bf0c1a1a6ebbd0f055ced3833e511be03c9a716d1c8bb2e8",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\221.npz",
+      "waveform_cache_sha256": "0fbd7f5474dca2d56681c1647cd2b06f7f48b1c218c6ccf5e572cc22306573f1",
+      "waveform_sha256": "11c172df7f4363872574e7e4661b5c621a9689b5158365439dad1b6e30331de7"
+    },
+    {
+      "video": "toilettes_1.mp4",
+      "published_source_sha256": "0865ca3e57822f8e493f152f3ffdc992287a871f06190de01d5a7cdb23bc6240",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\222.npz",
+      "waveform_cache_sha256": "8201c119818246ca754129364c99895111fc09ae8e94bfd68d24f6fb23359e50",
+      "waveform_sha256": "0875d276a63564f1f7fac7e78c0c5c40aa73458d1772112d92b0738c32cbd3b4"
+    },
+    {
+      "video": "toilettes_2.mp4",
+      "published_source_sha256": "31d06e365bb146d83278762f99b0fc7cc042129fba23a5389559964f87c99673",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\223.npz",
+      "waveform_cache_sha256": "bd82166d4c86f265eb36c3d2e9845eebeb5c6641549376f3ddddffc742eafba1",
+      "waveform_sha256": "13f64b5e305568be8ecf8788c2811da4b5132f73c629f8156988792433d3db78"
+    },
+    {
+      "video": "toilettes_3.mp4",
+      "published_source_sha256": "47a4d5698cb1ef9d6e338791f50c13fdd23f06157e2ec284e1ad696298d8f49c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\224.npz",
+      "waveform_cache_sha256": "7d132c409c1b7659fdabd756c329f2a068a77f8542632b3717a18c579acbb562",
+      "waveform_sha256": "bca706480e9a1156ffbdc0ba05354dda5922bec27aca4de3c92c584bbf015684"
+    },
+    {
+      "video": "transpiration_1.mp4",
+      "published_source_sha256": "cf82b243dc0d9556413e6211579f278aaa717f508e218e537f443a3685c65be9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\225.npz",
+      "waveform_cache_sha256": "a2f709cbaabf47a57b0e744e04cbcde9687f810a069643f3a893827c82340f18",
+      "waveform_sha256": "98c80573924ea9d39b8fe520dab5866a23d1bbe76314f03292ee31b882ce051b"
+    },
+    {
+      "video": "transpiration_2.mp4",
+      "published_source_sha256": "367be901e572390d9b6027dae5d533fde9dd7880b0c8c8e8611e265f0a12a948",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\226.npz",
+      "waveform_cache_sha256": "00ac554327cb4da526e9fca40aa2d06327f1a4cd19a76ddcb1f4f4c28d111e3c",
+      "waveform_sha256": "7ebe306698158ef82f4556ecb5ded4d96ed6688ce034236ae1c2b514731d66bd"
+    },
+    {
+      "video": "transpiration_3.mp4",
+      "published_source_sha256": "9782bbc771a821c1f04e7a0f2956eda8d2c60f30551f66610718d0cc7c6837b2",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\227.npz",
+      "waveform_cache_sha256": "456476c257bad5581be35eb2df8a5991fb9a08c0df972a4601246c198b05d0d0",
+      "waveform_sha256": "3f7dc52b972087ac623bb197f107f46bc7620360f1f26ae672c86be4ff19c45a"
+    },
+    {
+      "video": "vandalisme_1.mp4",
+      "published_source_sha256": "9b3dff20a2c09542f7a5636044b75320421bb6adf1e306ae0dc415aa836ef26f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\228.npz",
+      "waveform_cache_sha256": "b9dcd1aff3f7f9e43c2dafbfd5f57603f47142a7c33c5acf00a8e907c86849c2",
+      "waveform_sha256": "6177b0390d16727a75eb6c0e95d5da4bb9d6a53907b600ff453ecbfcad483702"
+    },
+    {
+      "video": "victoire_1.mp4",
+      "published_source_sha256": "c5c9a663866ac92aa28e18b4c965927d7f2c3cc8de0941ac964892e7f1d1860c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\229.npz",
+      "waveform_cache_sha256": "411f63f21033161d331849caa33ee6ab3d328dbd46c4d62bdb71b2843edb40c5",
+      "waveform_sha256": "9e9fd544d0c9c6522ae1aa0580b9ec14d4e16986eb7a298460b83eb221c8e6d3"
+    },
+    {
+      "video": "victoire_2.mp4",
+      "published_source_sha256": "26ef637ddfac63e3805419a35f928a76e30f0fa6ee8979d84618fa4677d299aa",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\230.npz",
+      "waveform_cache_sha256": "0e4ee73d4bd7652f16e2f1c061159fb8bbec5f271254cd9a30fc5831f54db135",
+      "waveform_sha256": "1169c0a5f9745fac11847bbbb3b0254ad9e19cc611acabb5b6144b0a12beee77"
+    },
+    {
+      "video": "victoire_3.mp4",
+      "published_source_sha256": "be38f3a456c1089c4d010e669f8894373097413bb6d465ddd3bc1a284d42ca3d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\231.npz",
+      "waveform_cache_sha256": "d806527e1ec85f84b7145df8f6008931e4b510106edc1ba40a3de942e20a45ac",
+      "waveform_sha256": "284600283b3083fbf1da41b51b5fdda7456b638b844a215430a7cb8dcf22801a"
+    },
+    {
+      "video": "viellesse_1.mp4",
+      "published_source_sha256": "7516b3eba84806c7b8b50c0592608e02ee2781dd7e672d707462e4f456f6af1d",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\232.npz",
+      "waveform_cache_sha256": "4b9587580a86cb77ef062fe09a146a6323b74707f38cffb44aaab3d7c0444884",
+      "waveform_sha256": "d400a886b1073c6bdfe726ea482870999d00a279167a0a0f6022f1d7b118688c"
+    },
+    {
+      "video": "viellesse_2.mp4",
+      "published_source_sha256": "261a662db1e786632685e9b77eb48a6e7075d18b5fdd806853cc482c1d2d6bc7",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\233.npz",
+      "waveform_cache_sha256": "22561bbf7c1174ed59263e695588447d61583323cbe00a92eaba0b586d0038df",
+      "waveform_sha256": "deaff6acb038983211b11e3b2ddb6f1c7239c0eb9fbbff2e71d40099aadf99ce"
+    },
+    {
+      "video": "viellesse_3.mp4",
+      "published_source_sha256": "8a11f99caf88a66b9f0291656833ab8584e2ef9f33f9bf64d40c87ab72b44209",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\234.npz",
+      "waveform_cache_sha256": "b6e8c219233bda629b0f852f33f15430f834714638dd2d11139dad99acf456e6",
+      "waveform_sha256": "87d2d132219f27bca4ae50fb8b62900ca4ad4b913c8cf00d13f8c4c690bccf31"
+    },
+    {
+      "video": "violence_1.mp4",
+      "published_source_sha256": "1243ab9e1ffc856b1d6c087ac93231af1d67ef8e2ee912612bcb03507cb5d2c6",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\235.npz",
+      "waveform_cache_sha256": "ae6245d9c693da2cd734453dd2e49b8eca48a6b224cb70727793b0f20c9576ab",
+      "waveform_sha256": "4640064f6f58ca37ebb03148e77a613ca38b47c8b2c29dffebf5860aa03f8f7f"
+    },
+    {
+      "video": "violence_2.mp4",
+      "published_source_sha256": "6775fda93f87c2b3db082778b3d98494bdf73043846e904770f01032944cd8d9",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\236.npz",
+      "waveform_cache_sha256": "21527488d7e7f5bc7377d89d688e8a62b2b390d7c21447ed0e3848d02ab35cc8",
+      "waveform_sha256": "e0ecf3d2e8cd6a80d95cced070b0084f7bc2ca3a025946482ad4284b72aa5e7a"
+    },
+    {
+      "video": "violence_3.mp4",
+      "published_source_sha256": "3a69f849d9f73a09f892e8dbc35c2627ce5bd32173a34c95a0d561f2a2f2cac0",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\237.npz",
+      "waveform_cache_sha256": "6fe78c56cfb98f8be9bdb72b741ed012378b46f3bd6d687572ec3f19e5835f15",
+      "waveform_sha256": "79844a9f85718ad94b1640749ff48a1b6eb650b5afe39b2d40ddfd640848a451"
+    },
+    {
+      "video": "vomit_1.mp4",
+      "published_source_sha256": "ac095d9a52000aaa4462a458c4bf24cd35cbeed031fea4fae3de8601e4ddda28",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\238.npz",
+      "waveform_cache_sha256": "e8470ece515878291fc7d6ace1a3a7d9962036d6983bc3546684207c31a1cdef",
+      "waveform_sha256": "9f56a55a86a293eedd5ae610a502822163460f101eb7b372617f5f170a1296e1"
+    },
+    {
+      "video": "vomit_2.mp4",
+      "published_source_sha256": "78ba07deaca772d6c49ee005fd55cdf9b1862a6460cf84dc8d79b27bdc51995f",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\239.npz",
+      "waveform_cache_sha256": "87647c1eeef55817ff0f5a8f64561d8d9c8ca60ff9b565a10924eb935ed3c686",
+      "waveform_sha256": "a46a429802d46d70eb43d83d0a33a16de9b9622c4aeafef93699acc3aca04453"
+    },
+    {
+      "video": "vomit_3.mp4",
+      "published_source_sha256": "f5a4ac58afc4764eeab7d66a36c7064e899c205b13499807587bdea741170167",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\240.npz",
+      "waveform_cache_sha256": "93e5b5b3ea200b74aa48c710b9374dbc7cd255c36174dfbaec6d44f27c1fadf2",
+      "waveform_sha256": "7562c89d18d2806bc37bb0294fae5485e158a35bd7839932a0d61dc582bb2c2e"
+    },
+    {
+      "video": "yoga_1.mp4",
+      "published_source_sha256": "1d5fbdd23f3307f4a923bf4ef3649479e3b8dd1a7be8c87b71212233d48a322c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\241.npz",
+      "waveform_cache_sha256": "dacb5965677e1fe7e262bdba85fc75846d05d433c33fa74b5a0269dbfaba1f12",
+      "waveform_sha256": "7c298e88258d6ee57b2b82a8a642ea23a1eb4202c7834571f7d5470afc9297b4"
+    },
+    {
+      "video": "yoga_2.mp4",
+      "published_source_sha256": "3cebcf294f946bd7366f8fe9d229e734ddf7eedbc2fadbea840f7e423b787e38",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\242.npz",
+      "waveform_cache_sha256": "f44e8a43ddb7835f8249d163057ed2974b78a5df069a2a649e5083d0ead0a17b",
+      "waveform_sha256": "c2a3544037ae661e0ed272ae4cb9ad86ee9d2ebece98b1fa476e472f6551b34b"
+    },
+    {
+      "video": "yoga_3.mp4",
+      "published_source_sha256": "c5425cc5d311a11b00233ff3bea62b3a6f13385821c4e01f50b65e56a3b48b1c",
+      "available": true,
+      "waveform_cache": "out\\cohort4\\stimulus_audio\\clips\\243.npz",
+      "waveform_cache_sha256": "13816b52005e3eb56dfc1949f6be908906217bae1971be11dfbc825489269547",
+      "waveform_sha256": "b2c9efcfdc623dee291845be5781d18757bc5b0ee7b3a90b04e5bf04e5fc908c"
+    }
+  ],
+  "dataset_revision": "3fea05994e17494a4da6b1d50ad7b7e8d4cdb096",
+  "input_48k_protocol_sha256": "8d73cb7d82c3a8ccd44b9a22abff1f80d595c95c1f6464d744787209f7f790aa",
+  "encoder": {
+    "repository": "qiuqiangkong/audioset_tagging_cnn",
+    "revision": "d2f4b8c18eab44737fcc0de1248ae21eb43f6aa4",
+    "weights_url": "https://zenodo.org/api/records/3987831/files/Cnn14_mAP=0.431.pth/content",
+    "zenodo_record": "https://zenodo.org/api/records/3987831",
+    "published_md5": "541141fa2ee191a88f24a3219fff024e",
+    "bytes": 327428481,
+    "sha256": "0dc499e40e9761ef5ea061ffc77697697f277f6a960894903df3ada000e34b31",
+    "rights": {
+      "id": "cc-by-4.0"
+    },
+    "source_code_license": "MIT",
+    "participant_outcomes_read": false
+  },
+  "dimensions": {
+    "mean": 2048,
+    "sequence": 10240,
+    "tags": 527,
+    "phase_tags": 2635
+  },
+  "preprocessing": "Verified existing mono48k firstmin(assetduration,10s), including silence. scipyresample_poly2/3, float64 filter Kaiser5 constantpadding, outputfloat32. No amplitude normalization/clipping/trim. CNN14 published1024Hann/320hop/64mel50..14000/reflectpadding/log10powerfloor1e-10/top_dbNone. All3publishedfrontendbanks loaded strictly, not regenerated for inference.",
+  "features": "Publishedglobal2048embedding and527AudioSetprobabilities. Also5relative-conv-latent-time phases, each max+mean pooling then exactfrozenfc1ReLU andfc_audiosetsigmoid:10240/2635. Full10scontextmayaffecteachphase; no causal/frameperfect claim. No HABS fitting. No filename/identity/duration/codec/targetaggregate covariates.",
+  "availability": "Streamsilence valid. Missingstream ->NaNfeatures with availabilityFalse; never drop clips/trials. Laterpredictors mustexactfallback to matching calibrated baseline. Decode/cache/shape/nonfinite errors halt.",
+  "storage": "Existing private processedwave caches read-only; no new source-container downloads, no sound playback/publication. Only embeddings/tags/stamps retained in ignoredout.",
+  "audit": "Every inputwave/cache SHA, newcache SHA/key/shape/dtype/finite/availability/tagbounds and combinedarrays. Replay first,last,every12th andall3preselectedprobes. Globalpooling replay assertion on every encode. ExactCPUrepeat, frozenweights/source/environmentbeforeafter. Prior48kaudit retains24freshpublished-source waveform replays.",
+  "participant_outcome_columns_read": [],
+  "predictive_performance_computed": false,
+  "scope": "Exactly244assignedstimuli for existing32C4developmentIDs. No participant outcome files or rawaggregate videoindex read. All55closed/16protected/14reservedeligible sessionoutcomes untouched.",
+  "limits": "Stimulus prior, not physiologicaldecoding. Playbackoffset/listeningvolumeunknown. AudioSetpretraining mayincludeunderlyingpublicclipcontent; unseen-pretraining-content novelty is not established. New predictive protocol required before any evaluation."
+}

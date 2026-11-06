@@ -1,0 +1,3 @@
+interface:
+  display_name: "Habs Neon Operator"
+  short_description: "HABS Neon scientific workflow"

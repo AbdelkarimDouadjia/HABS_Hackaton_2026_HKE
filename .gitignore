@@ -1,5 +1,20 @@
 # Your local runs. Results that matter come back from `habs ls`, not from here.
 out/
 .venv/
+.venv-eegfm/
+.venv-eegfm-cuda/
+.venv-text/
 __pycache__/
 *.pyc
+
+# Local datasets, notebook state and credentials.
+data/
+.ipynb_checkpoints/
+.env
+.env.*
+*.sas
+sample/*.csv
+sample/.cache/
+sample/PREPROCESSED/*/*emotion-video*
+sample/PREPROCESSED/*/*resting-state*
+sample/PREPROCESSED/*/*metadata.json

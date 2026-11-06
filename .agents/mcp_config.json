@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "github-readonly": {
+      "serverUrl": "https://api.githubcopilot.com/mcp/readonly"
+    },
+    "context7": {
+      "serverUrl": "https://mcp.context7.com/mcp"
+    }
+  }
+}

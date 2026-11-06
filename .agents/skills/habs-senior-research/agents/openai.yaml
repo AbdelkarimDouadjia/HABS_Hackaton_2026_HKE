@@ -1,0 +1,4 @@
+interface:
+  display_name: "HABS Senior Research"
+  short_description: "Evidence-first scientific coding and HABS release QA"
+  default_prompt: "Audit my HABS Team 30 checkout and propose the smallest defensible next step. Start read-only."

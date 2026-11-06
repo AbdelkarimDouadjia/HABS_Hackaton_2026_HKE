@@ -1,0 +1,3 @@
+# Codex project-local MCP: used only in a trusted checkout.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"

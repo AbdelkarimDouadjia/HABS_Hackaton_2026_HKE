@@ -1,0 +1,2 @@
+# Optional spectral-feature experiment, on top of the existing core environment.
+fooof==1.1.1

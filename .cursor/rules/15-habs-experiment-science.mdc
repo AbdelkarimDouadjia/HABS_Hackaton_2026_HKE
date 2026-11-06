@@ -1,0 +1,6 @@
+---
+description: HABS physiology/EEG Python research discipline; apply to experimental model, evaluation and test code.
+globs: research/**/*.py, tests/**/*.py, process.py
+alwaysApply: false
+---
+Before modifying model code, locate canonical trial keys, target-coordinate groups, train-only normalization, support chronology and common participant-balanced/equal-modality MAE implementation. Never derive pre-video gates from future ratings or query-window quality. Retain the documented common/frozen adaptive baselines, add unit tests for zero/missing early support and exact matched keys, and label held-out results by their actual evaluation role. Do not invent clinical interpretations. Use the `habs-senior-research` skill when a multi-step scientific workflow is needed.

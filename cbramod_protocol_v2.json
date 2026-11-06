@@ -1,0 +1,380 @@
+{
+  "source_hashes": {
+    "cbramod_features.py": "cd55970bd58e5e81d8cf5a850e14b06e2d1f7ebbe304f3e533abdac349cefd89",
+    "eegfm_features.py": "56ed7be8f5ba9623baca8491fc6e93acd8acd8e59e86d35cff304c8f3f8cc542",
+    "benchmark_cbramod.py": "cd6b9a7916092b3d2d75eee40c07361781d761a06d57278fcad7f43d8e2288a1",
+    "out/cbramod_feasibility/synthetic_feasibility.json": "b5566cefb505f7692173940f2dc03148c403ead64b6c497ef09092b37420eb5e",
+    "out/cbramod_feasibility/vendor/models/cbramod.py": "caa7c5a0e4acd488a6f625b56f7b54dc4e7190d6b68ef5b76dff2cef86874a14",
+    "out/cbramod_feasibility/vendor/models/criss_cross_transformer.py": "90e90b8c98ca7eb543c44e32afc29674d3f71cb090692ad9f82db3a43edf334c",
+    "out/cbramod_feasibility/vendor/models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "out/cbramod_feasibility/vendor/LICENSE": "eb839b706e4d7219842e96d7dc33285844abc794292602deb3498be7b699537c",
+    "out/cbramod_feasibility/weights/README.md": "2dac1b81559a90b29b954c236c9830780469453ca9e894124b04c9b4d0d4f7a4",
+    "cbramod_regional_features.py": "a6ddc4ee5d8a3eb17e28c7309d8a2863a7e939cd591208e5cfc7ca7d315d05c5",
+    "process.py": "c678278a7d3de49a8ad8a4938ec216c727d768d8cd94afe7f8df443b4fb20e79",
+    "extract_cbramod.py": "c904eb7ca3e7fe5465c9072a93f89e5046195b290f91c4ecc621076d58f07edb",
+    "test_cbramod_features.py": "46d62ab9e28b6e7bfdb4a397553090461508dfec3e6d7e89bd702f844120e993",
+    "test_cbramod_regional_features.py": "58686eea4b6448789ad51f5df9b7108c4e8dc19af28f5a9d4b083e7df24da120",
+    "preflight_cbramod.py": "7cdecf9bb7a829edbc5a689c08cb7c45080d4fb5ccf6a46f14183cdd327eb04a",
+    "out/cbramod_feasibility/real_preflight.json": "7cccf778532156c48d08b96fc9e5be9ee468e6a1f506a60e3fd07363cbaf0463",
+    "out/cohort4/prestimulus/development_trials.csv": "8dd47518c978e65e23f9bc154aff279e0c016e68541944029e803d00d138a4d0",
+    "out/cohort4/prestimulus/development_config.json": "1a715eb77b9340e0a9360a9718ae87444837de63f699dc6bcd8d73b4848e27e6",
+    "out/cohort4/prestimulus/verification.json": "bd9238d859fb336de3efb43264b38870e6ab44a065ed6fbf65da5c5a942f54f5",
+    "out/research_holdouts_v5.json": "41bb59e609e2b337daf634af3fd2bb02a6bc92fbf61902bb8f71374407baff59",
+    "extract_cbramod_v2.py": "ddf85bc0313286660810763f1b2749f8dd6608a024fbed549719a4c07fc4203d",
+    "cbramod_protocol.json": "003b4876a1ed769b615e1c55d5f9dcb5233b6ce3f47c6163e4bd1ab1ae608e8a",
+    "out\\cbramod_feasibility\\protocol_v1_sources\\test_cbramod_regional_features.py": "767eb58a44fcfd2c4045be609202b7e9f20c2f838880c2cd41089968723a8975"
+  },
+  "development_ids": [
+    "P323",
+    "P326",
+    "P327",
+    "P329",
+    "P330",
+    "P332",
+    "P334",
+    "P336",
+    "P337",
+    "P338",
+    "P340",
+    "P341",
+    "P342",
+    "P349",
+    "P350",
+    "P351",
+    "P353",
+    "P354",
+    "P357",
+    "P358",
+    "P439",
+    "P442",
+    "P446",
+    "P448",
+    "P449",
+    "P458",
+    "P464",
+    "P469",
+    "P470",
+    "P472",
+    "P476",
+    "P477"
+  ],
+  "development_trials": 1427,
+  "trial_manifest_sha256": "fe04a367c45ea381aa3f7fb3af600c4f5140acce0811411fd948bd97669b10d8",
+  "raw_files": {
+    "P323": {
+      "path": "sample\\PREPROCESSED\\P323\\P323_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "ae7612c7c3498304e98aa9982e3c07692b04d2f968d535de381c3ad9777d0bb8",
+      "size": 372627548,
+      "mtime_ns": 1794197396020370400,
+      "record_map_sha256": "54ea117347dd432c1c6fc0657e56f5b3cee53f7e73c5210ceb9b4158a510f52d"
+    },
+    "P326": {
+      "path": "sample\\PREPROCESSED\\P326\\P326_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "f9f063ed10200699d08df8f34c2c0e334dd10d5f231252a5b968be6a9f68cf44",
+      "size": 283984298,
+      "mtime_ns": 1794197451214192900,
+      "record_map_sha256": "676f694e288bf7cbf8e2de17fcdedb1b1407bfa7bf397ca4c573391f529c9c7a"
+    },
+    "P327": {
+      "path": "sample\\PREPROCESSED\\P327\\P327_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "0fc91ee7495eaed6693785d8a8fbdf926bc3c52e6e3cb74c397db83a96368fad",
+      "size": 333143450,
+      "mtime_ns": 1794197802714573800,
+      "record_map_sha256": "18e8fd0e89d7e2b87d76701f0a212179ab96809d26e8850fe5e2c1528c490747"
+    },
+    "P329": {
+      "path": "sample\\PREPROCESSED\\P329\\P329_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "0aca6532c403396597bbf4c1ac7e446bab211794478fa5ba378fc2c9a6a326e7",
+      "size": 327046418,
+      "mtime_ns": 1794198233419225900,
+      "record_map_sha256": "791cfa758fe19033ca82907ae2814a50521a1bce57992a55880b928df934af00"
+    },
+    "P330": {
+      "path": "sample\\PREPROCESSED\\P330\\P330_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "55d5651aed665f5ff36e90607a5bb9866e5e5c7b7228495793e37afa6dfc23b1",
+      "size": 371668544,
+      "mtime_ns": 1794198432955452300,
+      "record_map_sha256": "f9c3becd186b46d2b05ce96cb649f967871971f8cffd20a43f186f6c0c5ee972"
+    },
+    "P332": {
+      "path": "sample\\PREPROCESSED\\P332\\P332_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "131789407f202ae78fdcfede591a6197dcb7674597b938c86e3bf533796a2de9",
+      "size": 247873034,
+      "mtime_ns": 1794198607852615600,
+      "record_map_sha256": "7e02c98c67b7aaaaa6f65703c4eff13772dd3cd176d38a0d28640bf95be3b3fb"
+    },
+    "P334": {
+      "path": "sample\\PREPROCESSED\\P334\\P334_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "d3d8c370780af563284d222108762e5503e831f7b357c12bbd75ecf4361786fb",
+      "size": 335744018,
+      "mtime_ns": 1794198790354061600,
+      "record_map_sha256": "93499c3d7113a9c65ff3e6c90c37402575adb8c66eb47dfac2149c48cf9dc5b6"
+    },
+    "P336": {
+      "path": "sample\\PREPROCESSED\\P336\\P336_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "bdd02b23b69a704aff80009efe464c530d61c90d046ecd83afb8b41d41bc52e4",
+      "size": 278218076,
+      "mtime_ns": 1794198803418450200,
+      "record_map_sha256": "824d811fc2bca7c1aea0d344e7cc8c35a3fa267cca71023df7c216b6b336a8e8"
+    },
+    "P337": {
+      "path": "sample\\PREPROCESSED\\P337\\P337_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "606d03e97ce962e79634314c24dfc727a61be81284b156b88087e53be0f6d3ab",
+      "size": 248631422,
+      "mtime_ns": 1794198888199839200,
+      "record_map_sha256": "3a0a8818454775d2fb670da73b2e923ad14e0bd41a3704e65d62cf4884312d01"
+    },
+    "P338": {
+      "path": "sample\\PREPROCESSED\\P338\\P338_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "67c49e90538b14baa95683a31b57c33a361fbc1567be191defe59956b4c2c66d",
+      "size": 278112068,
+      "mtime_ns": 1794199027736903700,
+      "record_map_sha256": "70e9b3c8e00b658787aa0768d73cc135b5244324ebaf6f0e9e5414464e0ee2fc"
+    },
+    "P340": {
+      "path": "sample\\PREPROCESSED\\P340\\P340_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "ce16533a9a768e3ad7ba2dbb0b752800be0d7cafd305814a731f0718fd8237d9",
+      "size": 278000684,
+      "mtime_ns": 1794199100351108800,
+      "record_map_sha256": "253e23bdd1c608663cd4894d44d7820e9b470041cbd27e8e0185f3fb0d471ded"
+    },
+    "P341": {
+      "path": "sample\\PREPROCESSED\\P341\\P341_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "e49397c41554276584646968cb5d87f209f7ae603f973a9a6846d189d66b84b4",
+      "size": 285485336,
+      "mtime_ns": 1794199257048962200,
+      "record_map_sha256": "2be4cd53819df4fd764f071f6c779bdae45a16368d8a3631427194aee68d0df9"
+    },
+    "P342": {
+      "path": "sample\\PREPROCESSED\\P342\\P342_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "102aba520210073dcde99e82c9f69e54358b9e10feec0b728f673d2430d9ea2a",
+      "size": 306250688,
+      "mtime_ns": 1794199296616381400,
+      "record_map_sha256": "64104832d93671d6c5ecc5a2817c62157b43360f8ccfd821a22efa6b4f58d1cd"
+    },
+    "P349": {
+      "path": "sample\\PREPROCESSED\\P349\\P349_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "1074671d96004763c4ca971510f827a584c41ca8afd676c9d9a69535250e42d1",
+      "size": 273737600,
+      "mtime_ns": 1794199360624511700,
+      "record_map_sha256": "8b642a06ba13384119fe11f59883862bef7260ada3ed99636dcf39a8733523f2"
+    },
+    "P350": {
+      "path": "sample\\PREPROCESSED\\P350\\P350_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "0ef08c74ec427284a0d841ac09efc123208d168c0439bc643ff4894266a97320",
+      "size": 269855096,
+      "mtime_ns": 1794199501774075200,
+      "record_map_sha256": "9e5e30599e453312f133a38686029c66afd70d3a3cbe047e90c9e9bcc10e27fc"
+    },
+    "P351": {
+      "path": "sample\\PREPROCESSED\\P351\\P351_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "471d479ad8ce3b1ec3bc0bf3d03387d900c5c5831c2c7268f242b06f3c722fa2",
+      "size": 203688728,
+      "mtime_ns": 1794199576409864200,
+      "record_map_sha256": "7bbf1820ac656f99f85185d256f0a720b99aa65bbcba22d6cdc7a88a4d033bf8"
+    },
+    "P353": {
+      "path": "sample\\PREPROCESSED\\P353\\P353_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "99b9626a1f3f3f89b19edf677bbd59e5c4695a852bfff005a6cfa1de391a6c2a",
+      "size": 256283396,
+      "mtime_ns": 1794199648959963500,
+      "record_map_sha256": "1a42228f4090437e63507ac7acc0c3405eaf5dcf54229a50ba293ab6942d8979"
+    },
+    "P354": {
+      "path": "sample\\PREPROCESSED\\P354\\P354_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "d98dfd7afe90e89e0ea935d694d769fcb12e342f9be62d67f105921e1abc8804",
+      "size": 334036160,
+      "mtime_ns": 1794199731054647500,
+      "record_map_sha256": "9a96c4019ad756fd5e3f5cd682b9d70410e271bf04b3cff739e238f841bc99a7"
+    },
+    "P357": {
+      "path": "sample\\PREPROCESSED\\P357\\P357_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "40a4f0525d1a9f7f9235d543e0163cbb971decdab160f8b5d85707e0c1746a01",
+      "size": 307109948,
+      "mtime_ns": 1794199802351092000,
+      "record_map_sha256": "fce69b7e5506794bd0ee0866256121a6feb1cbf1a7e3ac52782bb572d71a6cee"
+    },
+    "P358": {
+      "path": "sample\\PREPROCESSED\\P358\\P358_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "c6347be721172e6ed29b91c9d93ea948f86be0553b7343a3e7035dd8861a5043",
+      "size": 280998014,
+      "mtime_ns": 1794199903530154800,
+      "record_map_sha256": "d708ab01c1b74c3018029a7fbbdec9e6c913ba33327ff1b70bcf6775f13fb658"
+    },
+    "P439": {
+      "path": "sample\\PREPROCESSED\\P439\\P439_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "9137d6fa86498ff0a6fa64612428f25c96d4a2c2d0c9e8bfa1e820160d1ef407",
+      "size": 250783334,
+      "mtime_ns": 1794199978012136900,
+      "record_map_sha256": "14067097d42ea1ad63ad91cde9468d0fce20e6174ec8868ffed4dd6c25990a7c"
+    },
+    "P442": {
+      "path": "sample\\PREPROCESSED\\P442\\P442_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "d1e9c702c5bccaf3fa651b6268a61cf7f5f734caba47b431c7eadf1049dca11d",
+      "size": 333478730,
+      "mtime_ns": 1794200064970241300,
+      "record_map_sha256": "5a8ee263f698fd21f90fb33a49592598ef8a35176f717c37fe0e7ead0f345329"
+    },
+    "P446": {
+      "path": "sample\\PREPROCESSED\\P446\\P446_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "70722d60414fd0fed9cc9a3093ef6cf399018e51341227244d9947f7b0ca4b87",
+      "size": 308766776,
+      "mtime_ns": 1794200177296991700,
+      "record_map_sha256": "b6cfa355b845563d5c7de56890500fcdee4bfdc57b2c25a7d273ff479a6e2b3e"
+    },
+    "P448": {
+      "path": "sample\\PREPROCESSED\\P448\\P448_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "6f9d274b5f83b4ed7de4ec7a1b340766a1dbfaced2f5831ba991fa3e4ac4fab1",
+      "size": 276506936,
+      "mtime_ns": 1794200227197607000,
+      "record_map_sha256": "58200d1f92f26550fa32b04effee35fe658a79cfec8f44cbf54b8a176a175564"
+    },
+    "P449": {
+      "path": "sample\\PREPROCESSED\\P449\\P449_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "9a680a4c08f205bff96c9e8ceb0449a68b2a412622d7a40eb3005610ba5cc694",
+      "size": 253918340,
+      "mtime_ns": 1794200307943907900,
+      "record_map_sha256": "38ba60bf443ff39c037ca69854a15234d4363fca5e3242c85b099dad3e2fc5cb"
+    },
+    "P458": {
+      "path": "sample\\PREPROCESSED\\P458\\P458_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "16ad85700e5ca27d3034b6acffaf5a778c6aa19ee0af2b3403ba2358f9920429",
+      "size": 253624118,
+      "mtime_ns": 1794200442519462900,
+      "record_map_sha256": "471f4f32104afada4a7568edf5be7d50d86773bbcf3ce3751c8770be956483b6"
+    },
+    "P464": {
+      "path": "sample\\PREPROCESSED\\P464\\P464_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "69e540214483fd1888f398dcda7a06ea6bb01df4534e0074f015dc9ba4dd5ff6",
+      "size": 331043498,
+      "mtime_ns": 1794200514351839100,
+      "record_map_sha256": "388607c69b8491d60c8590d585b0e40bc6ced46d084265167f4bdbe28ee5a8fa"
+    },
+    "P469": {
+      "path": "sample\\PREPROCESSED\\P469\\P469_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "3f20bda2841552d421d773a45507fa25d9ec4fab3855959a0d8662dddd42a8c7",
+      "size": 249474896,
+      "mtime_ns": 1794200636448172300,
+      "record_map_sha256": "12e1cd683565cd5e7d9c7ce171f422039b4e3e432cffd4e3a819203f1b026553"
+    },
+    "P470": {
+      "path": "sample\\PREPROCESSED\\P470\\P470_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "7161c30c6d3305e16ba5d40cce2f9cafaf4b5b381eeeb9d129b09b5f6d010b53",
+      "size": 331372814,
+      "mtime_ns": 1794200868177266900,
+      "record_map_sha256": "b24a90bdeb9fa64b60e128549afa0c83f713489368e624c208e7508999e0638c"
+    },
+    "P472": {
+      "path": "sample\\PREPROCESSED\\P472\\P472_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "061f20b61856167ed18531b94f41708ffc2c2e9a0d7f4410754ef45cb5751641",
+      "size": 244149638,
+      "mtime_ns": 1794200812448072700,
+      "record_map_sha256": "ba7bf2931251df0af1f33074223d195a36ec7b729d124ed6f16a2d20c97782ed"
+    },
+    "P476": {
+      "path": "sample\\PREPROCESSED\\P476\\P476_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "cc98b95a8164d2d73bfcdef8d5681bc969297dfdb3a9326f09501164cd3b2c3b",
+      "size": 255333392,
+      "mtime_ns": 1794200900545234200,
+      "record_map_sha256": "90f33f26efe51407107efca526691faf8f331bdd48060bb916f3a7302317d682"
+    },
+    "P477": {
+      "path": "sample\\PREPROCESSED\\P477\\P477_day-1_task-emotion-video_multimodal.bdf",
+      "sha256": "a767b5c652c798d5be8e69efeaa5bda42ee4c16c4bb3515ac309a77cb7bbdee2",
+      "size": 299645972,
+      "mtime_ns": 1794200981821053400,
+      "record_map_sha256": "a3edfeb2687fce9712d80b2ca2ec4649f96748a57b25707b13f7414988d2fa3e"
+    }
+  },
+  "model": {
+    "repository": "weighting666/CBraMod",
+    "revision": "500543c7e30bda1b22bfd51a49301b238dee21fd",
+    "code_revision": "b9e961003214326972c567eff390e75b0287e32a",
+    "weights_sha256": "0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178",
+    "tensors_verified": 211,
+    "sample_rate": 200,
+    "channels": [
+      "Fp1",
+      "Fp2",
+      "F9",
+      "F7",
+      "F3",
+      "Fz",
+      "F4",
+      "F8",
+      "F10",
+      "FC5",
+      "FC1",
+      "FC2",
+      "FC6",
+      "T7",
+      "C3",
+      "C4",
+      "T8",
+      "CP5",
+      "CP1",
+      "CP2",
+      "CP6",
+      "P9",
+      "P7",
+      "P3",
+      "Pz",
+      "P4",
+      "P8",
+      "P10",
+      "O1",
+      "O2",
+      "AF7",
+      "AF3",
+      "AF4",
+      "AF8",
+      "F5",
+      "F1",
+      "F2",
+      "F6",
+      "FC3",
+      "FCz",
+      "FC4",
+      "C5",
+      "C1",
+      "C2",
+      "C6",
+      "CP3",
+      "CP4",
+      "P5",
+      "P1",
+      "P2",
+      "P6",
+      "PO5",
+      "PO3",
+      "PO4",
+      "PO6",
+      "FT7",
+      "FT8",
+      "TP7",
+      "TP8",
+      "PO7",
+      "PO8",
+      "POz"
+    ],
+    "preprocessing": "Exact frozen eegfm_features.preprocess: videoonly10s, nativeuV, .1..75Hz and50Hznotch,200Hz,uV/100,existingqualitygate.",
+    "readout": "600 features: global tokenmean, temporalstd after channelmean, last3-first3 patchdifference. No reconstruction head.",
+    "environment": {
+      "torch": "2.15.0+cpu",
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "mne": "1.13.2"
+    }
+  },
+  "weights_sha256": "0792cb808c14e6b7a2bb2ce1dff379bc47bc54c49a779825bdfeb33bf8157178",
+  "representations": {
+    "global": "First600: tokenmean, temporalstd, last3-first3; exact real-probe representation.",
+    "regional": "2400: same600 globally and in frozen baseline frontal/central/posterior groups."
+  },
+  "preprocessing": "Exact frozen eegfm_features.preprocess. Metadata-timed measured10seconds only, uV/100,200Hz,.1..75Hz,50Hznotch; existingfinite/std/75%channelqualitygate. Same62channelorder, missing trial signals retained as missing features.",
+  "scope": "C4development32 only. Fixed external encoder, no HABS parameter training, no outcome column passed to extraction. v5closed55/protected16 excluded.",
+  "extraction": "Batch2, CPUfloat32, oneTorchthread, frozen211verifiedcheckpointtensors beforeheadremoval. Exact cachedmarkers/video/onsets preserved.",
+  "target_columns_read": [],
+  "performance_evaluated": false,
+  "limits": "Feature-extraction protocol only. A separate fixed readout study must precede performance scoring. No physical/semantic/causal effect established; official model classification results do not prove regression transfer."
+}

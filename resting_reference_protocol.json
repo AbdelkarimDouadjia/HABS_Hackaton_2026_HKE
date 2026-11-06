@@ -1,0 +1,308 @@
+{
+  "repository": "HABSteam/multimodal-eeg-emotion",
+  "revision": "ffcacf6395212b130dbe17ce34e88b6a97e1aaff",
+  "development_ids": [
+    "P323",
+    "P326",
+    "P327",
+    "P329",
+    "P330",
+    "P332",
+    "P334",
+    "P336",
+    "P337",
+    "P338",
+    "P340",
+    "P341",
+    "P342",
+    "P349",
+    "P350",
+    "P351",
+    "P353",
+    "P354",
+    "P357",
+    "P358",
+    "P439",
+    "P442",
+    "P446",
+    "P448",
+    "P449",
+    "P458",
+    "P464",
+    "P469",
+    "P470",
+    "P472",
+    "P476",
+    "P477"
+  ],
+  "forbidden_ids": [
+    "P167",
+    "P170",
+    "P171",
+    "P177",
+    "P186",
+    "P193",
+    "P196",
+    "P204",
+    "P207",
+    "P225",
+    "P227",
+    "P229",
+    "P231",
+    "P233",
+    "P235",
+    "P238",
+    "P242",
+    "P246",
+    "P247",
+    "P249",
+    "P251",
+    "P253",
+    "P258",
+    "P259",
+    "P266",
+    "P268",
+    "P269",
+    "P276",
+    "P279",
+    "P280",
+    "P281",
+    "P283",
+    "P339",
+    "P345",
+    "P347",
+    "P348",
+    "P355",
+    "P356",
+    "P359",
+    "P437",
+    "P450",
+    "P454",
+    "P456",
+    "P459",
+    "P462",
+    "P466",
+    "P467",
+    "P287",
+    "P290",
+    "P301",
+    "P302",
+    "P308",
+    "P309",
+    "P310",
+    "P319"
+  ],
+  "parent_protocol_sha256": "aae2338994a4b629f9cd7ea6cc7b9a1a9aae6d5c199256a203e58d7c9bba171e",
+  "registry_sha256": "250595e5cd79b142f077069033d281e65846058d6ef900771250bcce529c1930",
+  "inventory_sha256": "747f25c7712ff436ce1e2e7d4217f3332ad3e431c4dd674803c1bc7402c17d4c",
+  "quiet_rest_marker": 10002,
+  "metadata": {
+    "P323": {
+      "metadata_sha256": "e8760d4f9c2569dd144d1139fcd01c0c948b967c2d20f9c7f874f879f50baf39",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.368
+    },
+    "P326": {
+      "metadata_sha256": "20d9b09f13c05b92f35d8f31a2d10467547e6c23858a64996b9f40b75c8494d0",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.362
+    },
+    "P327": {
+      "metadata_sha256": "219dee7d3bd15b1ee882bbd443ad4b74b5873225f32752e56a2f7128b9733c38",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.36300000000001
+    },
+    "P329": {
+      "metadata_sha256": "3810443d803124c1a84ff984ed92644fed71922c870ea0d8cf00023ba37acd83",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.34500000000001
+    },
+    "P330": {
+      "metadata_sha256": "ee7a90937039ef005170618f455e01745cd54b7b4f3e3fe57046cb163b6a20c0",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.384
+    },
+    "P332": {
+      "metadata_sha256": "4d238cd1f78c65a2fb3e95486cb7b77a8e20f1c2b3cb06a2479508a8415890cb",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.39300000000001
+    },
+    "P334": {
+      "metadata_sha256": "22d7c64ce0c3de55da5271fc0f5e3dbb8a9367d0219c738d69fdc7ca5c091229",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.36
+    },
+    "P336": {
+      "metadata_sha256": "7b1b33269065cfecbfd9560488cc88dd3d1c7876e92c685e35f90fc593efe1c0",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.344
+    },
+    "P337": {
+      "metadata_sha256": "8019f645ba5abc5daba01fc16762f5f921f9f2fceb83e7a11cda20a2d6b6c818",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.387
+    },
+    "P338": {
+      "metadata_sha256": "87aba880b48f0cd06f9d0794179d60ae4ff65638477ba49aa0e68adfa77d2e22",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.45100000000001
+    },
+    "P340": {
+      "metadata_sha256": "6d8137503c224975349fa0e07f2c8b27d116611a6bce1a352a4d6ffddc7b5bfb",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.373
+    },
+    "P341": {
+      "metadata_sha256": "34014618faecf3312f74b26322d9e9bda74b736aa2a33d162733e804b31e6f0f",
+      "quiet_start_s": 1.7053025658242404e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.43499999999999
+    },
+    "P342": {
+      "metadata_sha256": "5df103878474ed513aae77ed495727b1013778ab66a6726383db9de64f00c84a",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.37899999999999
+    },
+    "P349": {
+      "metadata_sha256": "a27455d8c7a8f7fc2b575b03274d4938296cea10e1d7eafcfeeb3315fa30b9d0",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.38999999999999
+    },
+    "P350": {
+      "metadata_sha256": "7cf1ba2ef144960b0b3de3eba33da3d65105327b1acc02532c856a259b140717",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.325
+    },
+    "P351": {
+      "metadata_sha256": "49960c4fa30b8db259df7316421f0c04afb838cbe7b4f513c10bbdcdb15a7d98",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.396
+    },
+    "P353": {
+      "metadata_sha256": "67e3436976e6e4689afc8019bda504f3aac96380cb3bd38dd48a2b5082e9ede6",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.33099999999999
+    },
+    "P354": {
+      "metadata_sha256": "89931f893d493ba794e4fb3db64dd1256bc9480fa276c1e62c2ec0d5cfd5f572",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.38900000000001
+    },
+    "P357": {
+      "metadata_sha256": "72da0459f13d8783466ccdf1052ec6dd4f01751fe265235e7b25f449e6baadf8",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.428
+    },
+    "P358": {
+      "metadata_sha256": "a6a296dc03d9d040565c68f659bba83748500afc6c5d2e981a9dd539db358853",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.46000000000001
+    },
+    "P439": {
+      "metadata_sha256": "56e146ca8ab8bef2082c24887e58751fb3e2b29153226e2f51e93d95354273d8",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.46
+    },
+    "P442": {
+      "metadata_sha256": "b4818b53019df6e1d17c043144f388b0b9338939f81f59fcaee56f4b101542f2",
+      "quiet_start_s": 2.2737367544323206e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 99.65
+    },
+    "P446": {
+      "metadata_sha256": "683335d9353dfcbf5998d8171c0e5da5b920cfc0044f778a83f329174626e6a3",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.37400000000001
+    },
+    "P448": {
+      "metadata_sha256": "a22b28cf092e36022a2a9701c79da0e016b6a9fad1011022050754e95544f6eb",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.355
+    },
+    "P449": {
+      "metadata_sha256": "9d96568265d56d133c5d2f73e76877a14c3a61ed6c7fe76005bdd74974d5d9f5",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.32300000000002
+    },
+    "P458": {
+      "metadata_sha256": "f60dffba27f5c36e127461176bc8668b44b8ca250ec445c9105167c9ebd29a19",
+      "quiet_start_s": 1.1368683772161603e-13,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.43900000000001
+    },
+    "P464": {
+      "metadata_sha256": "2d60e4a8c972c13cfdc6687113f1b7a587bf079ac4ba6fa75e91b291ecb33e40",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.34500000000001
+    },
+    "P469": {
+      "metadata_sha256": "f93dccda0c6c053e6f2849e9de59df8240f7f3988c7a364796d64775e73110f1",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.33100000000002
+    },
+    "P470": {
+      "metadata_sha256": "cd2d0f7cafd2039b2e5be9c4b98d72ca9001bfe9b9e12bbeaf156140d2a9e241",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.36
+    },
+    "P472": {
+      "metadata_sha256": "b6db1886d302809ce532794dd4b39a2a9d9bf801f28e97748e6d2f62190c51bc",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.373
+    },
+    "P476": {
+      "metadata_sha256": "672b6d7eb9c29f593ed123e4bd166dfffd53a6b8244d5617cb020978cbed9b1e",
+      "quiet_start_s": 0.0,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.32100000000001
+    },
+    "P477": {
+      "metadata_sha256": "a736b1d96079f56a5f482b5f8cabfbb2dbd381c83d19ca087ff0d98526e5245c",
+      "quiet_start_s": 5.684341886080802e-14,
+      "quiet_duration_s": 30.0,
+      "task_duration_s": 95.36600000000001
+    }
+  },
+  "windows_relative_to_quiet_onset_s": [
+    [
+      2.0,
+      12.0
+    ],
+    [
+      16.0,
+      26.0
+    ]
+  ],
+  "extraction": "Two ten-second quiet-rest windows; identical durationEEG/ECG definitions, transformed medianconductance and pupilmedian with finite/domain/coverage checks. Resting pupil level may be stable; stability alone is not a bad-data flag. Metadata is artefact-labelled but marker10002 dictionary identifies quietrest withoutblinking/moving. No numericratings read.",
+  "planned_reference_features": "62EEG logpower/relative/channelrelative +GSRlevel +5ECG level/variation +pupillevel =69. No earlylatechange features asresting references. Median finite window reference, retainquality/availability controls.",
+  "planned_model_comparison": "Rawtask vs originalunlabeledwithinIDmedian/IQR vs taskminusrest undertraining-onlyglobalscaling vs task+rest vs restonly. No withinIDcentering AFTERsubtracting aconstant restingreference, whichcancelsit. Same nestedsemanticresidual targets/ten-label/queryrules. AllpreviousstrongC4controlsretained aftercurrentauditpasses.",
+  "limits": "ReferencewithinoldC4development only; no new test/privateidentitymatching/causalphysiologicalclaim. Pupilbrightness/posture/quietrest state arepossibleconfounds; restonly controls necessary. No target row droppedforpoorrestquality.",
+  "fresh_test_opened": false
+}

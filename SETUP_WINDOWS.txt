@@ -1,0 +1,192 @@
+HABS TEAM 30 - WINDOWS ENVIRONMENT
+Prepared 6 November 2026 (Europe/Paris)
+
+GET STARTED
+Open this folder in your editor:
+C:\Users\pc\Desktop\Hackathon_Habs\HABS_Hackaton_2026_HKE
+
+Double-click Start Notebooks.cmd to open the sample exploration notebook.
+Choose the kernel "HABS Hackathon (Python 3.12)" if prompted.
+Run cells in order. The final Qt viewer cell is optional and opens a desktop window.
+Double-click Run Research Pilot.cmd (or Run Sample.cmd) to run the new EEG+GSR
+arousal experiment and generate results and figures in out/pilot/. Read README.md
+for the research question, split rules, metrics and limitations. The original
+alpha-power setup outputs remain in out/ as a historical environment check.
+Close the notebook terminal with Ctrl+C when finished.
+
+No PowerShell activation or execution-policy change is required. From PowerShell:
+  .\.venv\Scripts\python.exe --version
+  .\.venv\Scripts\habs.exe run --data ./sample --out ./out
+  .\.venv\Scripts\python.exe -m notebook
+
+INSTALLED ENVIRONMENT
+Isolated .venv using the existing Python 3.12 installation.
+Root job dependencies and starting_notebooks/requirements.txt are installed,
+including MNE, NumPy, SciPy, pandas, scikit-learn, Matplotlib, pyEDFlib,
+IPython kernel and PySide6. Jupyter Notebook, Hugging Face CLI and the official
+HABS CLI with Azure storage support are also installed.
+requirements-local.lock.txt records the complete installed environment,
+including the exact Git commit of the HABS CLI.
+
+Recreate on Windows with Python 3.12:
+  python -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install -r requirements-local.lock.txt
+  .\.venv\Scripts\python.exe -m ipykernel install --prefix .venv --name habs-hackathon --display-name "HABS Hackathon (Python 3.12)"
+
+The machine has approximately 24 GiB RAM and an NVIDIA MX130 with 2 GiB VRAM.
+Use CPU locally for exploration. The supplied examples need no PyTorch or CUDA.
+Heavy training can use the organizers' optional H100 platform.
+
+DATA ACCESS - APPROVED AND CLI AUTHENTICATED
+https://huggingface.co/datasets/HABSteam/multimodal-eeg-emotion
+You signed in and explicitly approved the HABS data-use agreement. The access
+request was submitted with Universite Paris-Saclay as your institution and
+Team 30's hackathon research purpose. On 6 November the refreshed dataset page
+confirmed access was granted. The local CLI is now authenticated too.
+Browser login and CLI login are separate. After your account has access:
+  .\.venv\Scripts\hf.exe auth login
+Enter your own Hugging Face read token privately at that prompt; do not put it
+in a notebook, repository, chat message or requirements file.
+
+Then run Download Starter Data.cmd. It downloads the three CSV tables and the
+first twelve available day-1 PREPROCESSED emotion-video BDFs with their record
+maps into sample/. It records the dataset commit and exact file selection in
+out/setup/data_manifest.json. Participants without released files are skipped.
+The starter notebooks already include their marker lookup. Expect a few GB,
+rather than the full 351 GB.
+Re-running resumes through the Hugging Face cache. Data stays local and ignored.
+
+The bundled resting-state and artefact recordings already support local work.
+starting_notebooks/markers.csv was verified against the public official template,
+with Git blob SHA-1 497806fb4b48ea900dd40daa544f59fbb9cfc7d3 (identical contents).
+real-time_decoding.ipynb additionally needs P001's emotion-video recording and
+markers.csv. multimodal_ai.ipynb needs labels_train.csv, markers.csv and at least
+6 usable participants' emotion recordings; 12 are suggested because quality
+filtering can exclude participants. Both notebooks have now been tested successfully with the downloaded inputs;
+see the verification details below.
+
+Keep each BDF beside its matching record_map. Event times in session metadata
+need the segment's metadata_time_origin_s subtracted. Treat TESTSUBJECT as
+missing when reading training tables; check participant/video leakage in splits.
+Do not redistribute gated recordings or identifying derivatives. Follow the
+data-use agreement, including deletion when your research is finished.
+
+TEAM REGISTRATION AND OPTIONAL CLOUD RUNS
+Repository: https://github.com/AbdelkarimDouadjia/HABS_Hackaton_2026_HKE
+(transferred from ElodieFl/HABS_Hackaton_2026_HKE, the address sent to HABS Bot
+on 3 November; the team key is bound to that address, so GPU runs need a
+replacement key from HABS Bot first)
+Slack: https://app.slack.com/client/T0CDKL40ADQ/C0CEAS8DM1B
+Track: Multimodal AI. Mentor: Domenico Guarino.
+
+Your teammates reported sending the repository URL to HABS Bot on 3 November.
+The bot replies privately to the sender with the team key and results URL.
+The team key supplied on 6 November is configured in the workflow and pushed
+to main in commit d05c4a7.
+Obtain the existing response from the teammate who registered; registration is
+one message per team. Do not rename or move this repository.
+Put the issued team key between the quotes on HABS_KEY in
+.github/workflows/submit.yml. HABS documents this as a repository-bound identity,
+not a password. The results SAS URL is a credential: keep it out of Git.
+
+After local testing, commit/push reviewed project changes and select GitHub
+Actions > HABS > Run workflow when you need a GPU. Pushing alone does not run it.
+One running job per team; maximum one hour on the GPU. The full dataset is
+already mounted read-only at /data; write results into out_dir.
+The cloud environment already includes PyTorch and CUDA. Add actual job
+dependencies to root requirements.txt, not the local notebook lock file.
+
+The installed HABS CLI supports cloud results without Azure Storage Explorer.
+In a private PowerShell session, set $env:HABS_SAS to your results URL, then use:
+  .\.venv\Scripts\habs.exe status
+  .\.venv\Scripts\habs.exe ls
+  .\.venv\Scripts\habs.exe logs
+  .\.venv\Scripts\habs.exe get
+Use each command's --help for job and destination options.
+
+COMPETITION CHECKLIST
+Deadline: 30 November 2026, 22:00 Paris time.
+1. A focused research question for your Multimodal AI track, agreed with your team.
+2. Readable, documented, reproducible GitHub code, example scripts and 1-2
+   impactful READMEs or notebooks showing the main findings.
+3. A recorded PowerPoint presentation explaining results, development process,
+   difficulties, AI tool limitations, learning and possible next steps.
+4. A research-summary PDF: 2-5 pages of text plus at least two figures;
+   abstract, introduction, methods, results and discussion.
+Grading: question/scope 15%, method/evidence 35%, insight/learning 25%,
+reproducibility/communication 25%. A supported negative result is valid.
+Finalists announced 10 December; final on 14 December (10 min + 5 min questions).
+
+Domenico's team message offers Monday 9 November at 17:00 and asks for a reply
+by Friday 6 November at noon. Coordinate this with your teammates. No meeting
+has been booked. Only the explicitly authorized HABS Bot request was sent;
+no message was sent to the team channel.
+
+SOURCES
+README.md, DATASET.md, starting_notebooks/README.md and docs/Hackathon_Guidelines.pdf
+in this clone; the official template's public starting_notebooks/markers.csv;
+the supplied technical PowerPoint and kickoff PDF; the live
+team/general Slack channels and the live Hugging Face dataset card.
+The slides show older dataset counts/sizes (384 participants, 385 GB); the
+current repository and dataset card describe the released 355 participants and
+351 GB. Use the release documentation for code and data planning.
+
+VERIFIED LOCALLY
+All pinned scientific imports and QtCore succeeded. pip check reported no
+broken requirements. The exploration notebook ran all 9 non-interactive code
+cells without errors using the HABS kernel; the optional desktop viewer was
+excluded. An executed copy is in out/setup/bdf_exploration.executed.ipynb.
+The HABS sample run succeeded and produced one summary row and 64 EEG-channel
+rows, with finite nonnegative alpha powers and a matching summary mean.
+Jupyter Notebook served its HTTP login page successfully on a temporary local
+test port. The temporary test server was stopped afterwards.
+
+SETUP SCOPE
+Local setup additions are uncommitted. The original research code has not been changed. Only the workflow team-key
+configuration was committed and pushed to main; no GPU workflow was dispatched.
+With your explicit permission, your repository URL was sent directly to
+HABS Bot on 6 November at 11:24 Paris time. It acknowledged the request and
+says the key and results link will arrive in the same DM, usually within a few
+hours. No messages were sent to the team channel.
+
+ADDITIONAL VERIFICATION
+The real-time notebook completed training, held-out evaluation, unpaced stream
+replay and latency measurements without errors. Its optional 60-second paced
+live display was excluded. Executed copy: out/setup/real-time_decoding.executed.ipynb.
+
+DOWNLOAD AND MULTIMODAL VERIFICATION
+Downloaded 27 files (1.876 GB): three tables and twelve day-1 emotion recordings
+with their record maps. All BDF headers and tables passed readability checks.
+Participants: P001, P002, P005, P007, P008, P009, P013, P014, P016, P017, P018, P020.
+Dataset commit: ffcacf6395212b130dbe17ce34e88b6a97e1aaff.
+The entire multimodal_ai.ipynb completed without errors, including quality
+filtering, PCA/CCA representations, held-out evaluation and arousal baselines.
+Executed notebook: out/setup/multimodal_ai.executed.ipynb.
+These outputs are starter-example validation, not your team's final research.
+The bot has acknowledged the repository but the key and results link are still
+pending. The remote workflow was checked and also still has a placeholder key.
+
+TEAM KEY CONFIGURED - 6 NOVEMBER
+The supplied repository-bound key was validated as a UUID, added to HABS_KEY
+in .github/workflows/submit.yml, and pushed to main in commit d05c4a7.
+Only that workflow file was included in the commit. The results SAS URL is now configured locally in encrypted Windows storage.
+Read-only cloud status access passed. GPU execution itself is not yet tested.
+
+CLOUD RESULTS CONFIGURED AND VERIFIED - 6 NOVEMBER
+Your supplied results credential is encrypted with Windows DPAPI for your
+account and stored outside this repository at:
+%LOCALAPPDATA%\HABS-Hackathon\team-results.dpapi
+The URL is absent from this guide, the workflow, launchers and Git.
+Double-click Check Cloud Results.cmd to check job status.
+For other read-only commands in PowerShell, from the project directory:
+  & ".\HABS Results.ps1" status
+  & ".\HABS Results.ps1" ls
+  & ".\HABS Results.ps1" logs
+  & ".\HABS Results.ps1" get
+The helper loads the credential only for that command, then restores the prior
+HABS_SAS environment value. It uses the installed official HABS CLI.
+Verified status access succeeded and reported no jobs yet. The CLI suggests
+pushing, but this repository uses manual dispatch: Actions > HABS > Run workflow.
+No GPU job was started. The bot states results access is valid until 15 December
+2026. Local helper files remain uncommitted; only the team-key workflow change
+was previously pushed.

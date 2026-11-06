@@ -1,0 +1,146 @@
+{
+  "source_hashes": {
+    "stimulus_visual_features.py": "988cdcf79ebb1a33edc8f0cd104918fac7daaece45c3aca9268826940c7dddef",
+    "extract_stimulus_visual.py": "10ae21030001ac3d32bad25978d93e88e4e77447029fbbc738670901fffd7220",
+    "verify_stimulus_visual.py": "fb78e2891a104cfdd0eadf082651cdb2b67ca4d569f16580c644a4ded3c12acc",
+    "preflight_stimulus_visual.py": "ac0f654c3966e8786b67634cbb1dc4b409b3f30adb707c88df9d783c14984fbe",
+    "test_stimulus_visual_features.py": "bad81591cf931a6abc739347acacc9e468ef87e4296ea595f4c06089133c27aa",
+    "out/stimulus_clip_feasibility/source_manifest.json": "2787452de23b6519f76c57d73e2df0a6425c8f80190285d4c602a96e88c4ccf8",
+    "out/stimulus_clip_feasibility/asset_verification.json": "5c1f3e8343bb05271cb7ac0a419b9c7e432a7951468edc7b85e60aafe3481dff",
+    "out/stimulus_clip_feasibility/real_preflight.json": "76b52c3577183a3bc4482aee25793b68770c30e66f0f393be8b3bfdf8d1148cf",
+    "out/stimulus_clip_feasibility/real_preflight.npz": "f541d72da7b75151a8509808ea0e63e8b193989354ff831c7d2ddf0fe31fd298",
+    "out/stimulus_clip_feasibility/unit_tests_duration_guard.log": "84775ec88e29f1e1a1b579b1fa3ea75ef6fe1276a7befcf0eb0068b1f7d2cb8a",
+    "out/dataset_release_20261110/cohort4_development_stimuli.csv": "6f3243ef2748b94907e1bfd0118247616b5800d31046ea87d6f0e8421ded796c",
+    "out/dataset_release_20261110/clip_file_metadata_sha256.json": "0bf81c881cc167ee3946b918c4c94665d443f2ca5611561865d22abf050bd598",
+    "out/dataset_release_20261110/stimulus_index_sanitization.json": "14b257f0f006903db95678958f7dff54e758ec6d8b38cb6f9e7592ede3c4d33f",
+    "out/dataset_release_20261110/recording_revision_comparison.json": "05b11cce9079bdc64968979557eb710829d359fdf4240c8814a3553d8a3dcfe7",
+    "out/cohort4/cbramod/trial_manifest.csv": "fe04a367c45ea381aa3f7fb3af600c4f5140acce0811411fd948bd97669b10d8",
+    "out/research_holdouts_v5.json": "41bb59e609e2b337daf634af3fd2bb02a6bc92fbf61902bb8f71374407baff59",
+    "prepare_stimulus_affect.py": "96ce28185422ba30dfbcd0c2934025f5b503a5d656a5a6ae5ad6da18c3cfbdfd",
+    "tokenize_stimulus_affect.py": "72be1875a200d8f26bf55483f652accc4d12af3c220acfd0a12f6049e23c08b5",
+    "stimulus_affect_features.py": "aae7d0d9468d5fd5723b891c4e95d7cf5780a77097ccc90d941d6564b8c1f3f7",
+    "verify_stimulus_affect.py": "bfb697c2debd29ab9f3c6124c44e910e448489689f2819c50a671b5ecfbc8f17",
+    "test_stimulus_affect.py": "481f4b17fc330d0ed0b900a73a00ffa6214af40799cff79a7d10472a6e7c599b",
+    "stimulus_visual_protocol.json": "aa7679233bfd8982e751d62c64a38a52cf43d5b6adc59817b6d13f3900e27c37",
+    "out/cohort4/stimulus_visual/features.npz": "0e4ef5b61d05e808043f036d646b3184490a66c3a4c51982ae276eddb166c1a7",
+    "out/cohort4/stimulus_visual/feature_verification.json": "31d9fadcc702ff8fb7ad97f501eb7decab0222e30c51a0416bdf9d6559493868",
+    "out/stimulus_affect_feasibility/source_manifest.json": "6e8d9d5690b06428cc021b2331639bc27745ce68b719f69e686e46a61377c562",
+    "out/stimulus_affect_feasibility/tokens.npz": "5abb10c3f9e229acece8e3b70167f7e1ffb75a9c50cd009fab79416a2f093584",
+    "out/stimulus_affect_feasibility/unit.log": "50281f1dbc25938eb83f655eb44ff0e8b29d866529576f4b9577b57373622626",
+    "out/stimulus_affect_feasibility/environment.json": "5b08c5bbd77371e5c80b8f42e325ccbc15c8d3e7e325aec01afbdc1a823b7b94",
+    "out\\stimulus_affect_feasibility\\clip\\bpe_simple_vocab_16e6.txt.gz": "924691ac288e54409236115652ad4aa250f48203de50a9e4722a6ecd48d6804a",
+    "out/stimulus_affect_feasibility/clip/simple_tokenizer.py": "d1b09f10ed3d1e2c343619cb98cbfacb92363dd8607526a43aa7fe2d60d15bad",
+    "out/stimulus_affect_feasibility/LICENSE": "987e63b32f6c89ff5160e429458a872ff048e6860b590a3912e938f9da8f14db",
+    "out/stimulus_affect_feasibility/tokenizer.json": "b556ac8c99757ffb677208af34bc8c6721572114111a6e0aaf5fa69ff0b8d842",
+    "out/stimulus_clip_feasibility/vendor/clip/model.py": "9902cbe5ee90a1da2aa3e6f043e8a23dc1f8831193b963785c9af03d5c7bef2c",
+    "out/stimulus_clip_feasibility/weights/ViT-B-32.pt": "40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af"
+  },
+  "source_visual_features_sha256": "0e4ef5b61d05e808043f036d646b3184490a66c3a4c51982ae276eddb166c1a7",
+  "pairs": [
+    [
+      "exciting",
+      "calm"
+    ],
+    [
+      "intense",
+      "peaceful"
+    ],
+    [
+      "alarming",
+      "reassuring"
+    ],
+    [
+      "shocking",
+      "ordinary"
+    ],
+    [
+      "energetic",
+      "still"
+    ],
+    [
+      "stimulating",
+      "boring"
+    ],
+    [
+      "overwhelming",
+      "neutral"
+    ],
+    [
+      "frightening",
+      "safe"
+    ],
+    [
+      "unpleasant",
+      "pleasant"
+    ]
+  ],
+  "templates": [
+    "This image is {}.",
+    "This scene feels {}.",
+    "A {} scene."
+  ],
+  "prompts": [
+    "This image is exciting.",
+    "This scene feels exciting.",
+    "A exciting scene.",
+    "This image is calm.",
+    "This scene feels calm.",
+    "A calm scene.",
+    "This image is intense.",
+    "This scene feels intense.",
+    "A intense scene.",
+    "This image is peaceful.",
+    "This scene feels peaceful.",
+    "A peaceful scene.",
+    "This image is alarming.",
+    "This scene feels alarming.",
+    "A alarming scene.",
+    "This image is reassuring.",
+    "This scene feels reassuring.",
+    "A reassuring scene.",
+    "This image is shocking.",
+    "This scene feels shocking.",
+    "A shocking scene.",
+    "This image is ordinary.",
+    "This scene feels ordinary.",
+    "A ordinary scene.",
+    "This image is energetic.",
+    "This scene feels energetic.",
+    "A energetic scene.",
+    "This image is still.",
+    "This scene feels still.",
+    "A still scene.",
+    "This image is stimulating.",
+    "This scene feels stimulating.",
+    "A stimulating scene.",
+    "This image is boring.",
+    "This scene feels boring.",
+    "A boring scene.",
+    "This image is overwhelming.",
+    "This scene feels overwhelming.",
+    "A overwhelming scene.",
+    "This image is neutral.",
+    "This scene feels neutral.",
+    "A neutral scene.",
+    "This image is frightening.",
+    "This scene feels frightening.",
+    "A frightening scene.",
+    "This image is safe.",
+    "This scene feels safe.",
+    "A safe scene.",
+    "This image is unpleasant.",
+    "This scene feels unpleasant.",
+    "A unpleasant scene.",
+    "This image is pleasant.",
+    "This scene feels pleasant.",
+    "A pleasant scene."
+  ],
+  "hypothesis": "Fixed public affect descriptions project existing CLIP image embeddings into low-dimensional directions; no HABS prompt tuning.",
+  "features": "Per frame cosine(high-template-ensemble)-cosine(low-template-ensemble); 9 means+9 population standard deviations and 5x9 phase values.",
+  "inputs": "Existing244verified5x512imagevectors and54fixedpublictextdescriptions. No participant tables or aggregate video index.",
+  "normalization": "Each text vector L2, average three templates per polarity, L2 each ensemble, high-minus-low. Existing unit image vectors. Mean/std population across5frames; phase order fixed.",
+  "verification": "Allsource/weight/visual/tokenSHA; independentASCII-BPE againstall49408Rustvocabularyentries+all54tokens; strictallmodeltensors; repeatedofficialtextinference; independentlyrecomputedallfeatures.",
+  "participant_outcome_columns_read": [],
+  "predictive_performance_computed": false,
+  "limits": "Assigned first-ten-second stimulus prior; actual playback offset and pretraining clip overlap unknown. The unpleasant/pleasant axis is a valence control, not an arousal label."
+}
