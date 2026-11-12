@@ -48,3 +48,7 @@ The reviewed brief, pitch and execution evidence live under `docs/`. The submiss
 ## Organizer mechanism
 
 The registered repository remains `ElodieFl/HABS_Hackaton_2026_HKE`, branch `main`. The existing HABS workflow and registered identity are retained. Organizer instructions describe **Actions -> HABS -> Run workflow** as the optional platform run. Dataset access and setup are described in [DATASET.md](DATASET.md) and the existing [workflow](.github/workflows/submit.yml). No separate final-jury portal or receipt format was supplied.
+
+## Verified implementation revision
+
+Python **3.12**, with the exact pinned environment in `requirements.txt`. The implementation and reviewed brief are frozen in commit [`98c0604aee7ad56a4b2036e6102e1d5c5b6196ae`](https://github.com/ElodieFl/HABS_Hackaton_2026_HKE/commit/98c0604aee7ad56a4b2036e6102e1d5c5b6196ae). The final delivery commit may add this documentation line; its runtime source files are identical. `docs/VALIDATION.json` records the clean-environment, target-free fixture and full 357-query packaging checks. Extended exploratory studies remain in the preserved local research archive; this package reproduces the retained reference.
