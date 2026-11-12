@@ -1,0 +1,13 @@
+{
+  "model": "shrunk category median + participant-balanced Ridge20 theme correction",
+  "runtime_files": {
+    "frozen_reference.py": "ea8fb1a65d100f27bec162366926e44c50f2e5e54d83b2e3c6bfff6e674ccdd5",
+    "marker_context.py": "d83b63db329b881d8d19dfa6ad751ef2f44ee7ef429470836af595d2e5a0885a",
+    "process.py": "9e2c21d7fafeb1c357c8a057429e14b2884c5ed15fe0776da139a35544b1bef3",
+    "reference_model.py": "bdfdfe8e2af15a785ddd8a78147f58297a75e50026593c3f98df0fb9daf129ac",
+    "requirements.txt": "f2c7d81fc0a0259c6f7b28d95e1ab537f449e8972cb9a0b06c6a666a7d1ac156",
+    "research_data.py": "b12b6d5c7c47fabbd5e6927831f9a2d5ee103a08fbba5ef77e9516317e2a13d0",
+    "research_protocol.json": "8127776f16624d856a402f7c7400781d1757db89a8a0700f0f22781dab66f800",
+    "test_reference.py": "3655d4de165a468ad5dbef250743800e2bf8ca5fb234ebf6974c7aea25d13a3e"
+  }
+}

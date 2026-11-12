@@ -1,0 +1,20 @@
+{
+  "retained_model": "category shrink5 + participant-balanced Ridge20 theme response",
+  "development_macro_MAE": 2.23057721302119,
+  "full_query_rows": 357,
+  "recorded_IDs": 8,
+  "runtime": "Clean Python3.12 environment; pinned requirements; pip check passed",
+  "packaged_unit_tests_passed": 7,
+  "all357_frozen_reference_predictions_checked": true,
+  "max_abs_reference_difference": 4.440892098500626e-16,
+  "before_after_archive_predictions_identical": true,
+  "target_free_private_fixture_queries": 6,
+  "fixture_key_and_value_parity_passed": true,
+  "actual_entrypoint_invoked_via_organizer_CLI": true,
+  "three_page_brief_rendered_and_visually_reviewed": true,
+  "official_inference_input_permission": "UNVERIFIED",
+  "official_score": null,
+  "new_accuracy_gain": false,
+  "no_recordings_credentials_target_tables_published": true,
+  "source_manifest_sha256": "9acc12b4301d82675792ea51e6026e5dd65add073b1c0bd299027d326193d51f"
+}

@@ -1,121 +1,50 @@
-# HABS Neuro-AI Hackathon
+# Team 30: physiology beyond stimulus context
 
-**Build advanced AI models on real EEG data and contribute to the next generation of neurotechnology.**
+We ask whether physiological information adds arousal-prediction value beyond stimulus category and theme under held-participant-ID and held-video evaluation.
 
-Université Paris-Saclay · 2–30 November 2026 · [hackathon.habs.ai](https://hackathon.habs.ai/)
+The retained method is **context-only**: the existing shrunk category median plus participant-balanced Ridge20 theme correction. Its fixed, repeatedly reused C4 development screen has **357 trials across eight IDs**, with participant-average MAE **2.230577**. It is not an official competition score or independent confirmation. None of the selected physiological extensions established a reliable upgrade.
 
-You write `process.py`. Run it on your own machine against data you download, or
-send it to one of our H100s when you want one. **The GPU is optional** — a lot of
-good work in this hackathon will never need it.
+## Runnable entrypoint
 
----
-
-## 0 · Three accounts
-
-All free, all quick. Make them before anything else.
-
-|   |   |
-| - | - |
-| [**GitHub**](https://github.com/signup) | Your team's code lives here, and it is what a GPU run is authorised against. |
-| [**Hugging Face**](https://huggingface.co/join) | Where you download the dataset from. |
-| **Slack** | Mentors, announcements, and where your team key comes back. We email you the invitation — there is no public join link. |
-
-## 1 · Setup, once
-
-|   |   |
-| - | - |
-| **Copy this repo** | **Use this template** → *Create a new repository*. Call it anything, public or private. |
-| **Join Slack** | Accept the invitation we email you. Mentors, announcements and everyone else are there. Nothing to find: if it has not arrived, ask us. |
-| **DM `@HABS Bot` your repo** | Send your repo link, or `your-name/your-repo`. One message per team. Your **team key** and **results link** come back in that DM. Tell us even if you never plan to use a GPU: it is also how we know where your results belong. |
-| **Paste the key** | In [`.github/workflows/submit.yml`](.github/workflows/submit.yml), replace `PASTE-YOUR-TEAM-KEY-HERE`, keeping the quotes. Only needed for GPU runs. |
-
-> **Do not rename or move the repository afterwards.** Your key is bound to its exact
-> address, so renaming it silently breaks GPU runs. If you must, tell `@HABS Bot` and
-> we will issue a new key.
-
-## 2 · The data
-
-📖 **[DATASET.md](DATASET.md)** — 355 participants, three tasks, EEG with ECG, skin
-conductance, respiration, gaze and pupil size, plus trial labels.
-**Read it before you write anything.**
-
-|   |   |
-| - | - |
-| [`sample/`](sample) | P001, day 1 — already here. Enough to write code against. |
-| [🤗 the full dataset](https://huggingface.co/datasets/HABSteam/multimodal-eeg-emotion) | Pull what you want onto your own machine: one file, one folder, or all 351 GB. |
-| `/data` | The whole dataset, mounted read-only on the GPU. Nothing to download. |
-
-Access is per person. Open the dataset page with a Hugging Face account, accept
-the terms, and HABS approves your request — so ask early, not the night before.
+`process(data_dir: Path, out_dir: Path)` now runs this verified reference instead of the template's resting-alpha example. With the released dataset root, it reproduces only the fixed, already-observed development protocol. It reads `labels_train.csv`, `markers.csv`, and the 32 approved development metadata files under `PREPROCESSED/`. Source hashes, cohort/day, exact trial coverage and the frozen score are checked. Other/protected participants' outcomes are never numerically converted or fitted.
 
 ```bash
-pip install huggingface_hub && hf auth login
-
-hf download HABSteam/multimodal-eeg-emotion --repo-type dataset --local-dir ./data \
-    --include "CURATED/P001/*"                 # one participant
-#   --include "CURATED/*/*resting-state*"      # one task, everyone
-#   --include "*.csv"                          # the tables only
-#   (no --include)                             # everything, 351 GB
+python -m pip install -r requirements.txt
+python -m unittest -v test_reference
+python process.py --data /data --out /tmp/team30-results
+# The organizer CLI calls the identical entrypoint:
+habs run --data /data --out /tmp/team30-cli-results
 ```
 
-This download is for working on your own machine. A GPU run needs none of it —
-`/data` is already mounted there.
+Use a fresh output directory. The local fixture test is synthetic, target-free at inference and needs no dataset access. Full replay needs authorized access to the matching release. No trained-model download or GPU is necessary. Runtime dependencies are pinned in `requirements.txt`; the implementation is preserved in `frozen_reference.py`, with a separated fit/infer adapter in `reference_model.py`.
 
-## 3 · Your code
+## Inputs, outputs and permission boundary
 
-[`process.py`](process.py) is the only file you have to change.
+The organizer contract keeps whatever the project writes under `out_dir`; no separate official prediction-table schema was supplied. Our **project research artifact** `predictions.csv` contains exactly `participant_id,day,start_marker,video,prediction`. It has no targets, demographics or self-reports. `summary.json` contains aggregate development metrics and explicitly sets `official_score` to null. The research brief and pitch are also copied into `out_dir` when present.
 
-```python
-def process(data_dir: Path, out_dir: Path) -> None:
-```
+`research_protocol.json` contains only fixed development split keys and source fingerprints, not biological values, demographics or individual ratings. Those identifiers are protocol bookkeeping, not a claim of verified unique-human independence. No recordings or participant-derived prediction/target tables are added to the repository.
 
-We call it once. `data_dir` is the dataset root, read-only and identical for every
-team. Everything you write into `out_dir` is kept and is yours.
+Official unseen-participant category/theme permission remains **unverified**. Hidden response ratings and `final_emotion_label` must never manufacture those inputs. This release is a runnable research submission, not a claim of an organizer-approved hidden-test inference contract. Missing or changed required inputs raise an error; no new constant fallback is invented. Unknown/missing theme values in an otherwise authorized inference table use the existing category-prior fallback. Continuous predictions retain the existing 1..9 clipping without rounding.
 
-Put dependencies in [`requirements.txt`](requirements.txt) — CUDA and PyTorch are
-already in the image. For examples and setup instructions, see the
-[starting notebooks](starting_notebooks/README.md).
+For an authorized local integration fixture, `team30_run.json` under `data_dir` explicitly selects mode `authorized_fixture_inference`, names `training_file` and `query_file`, and lists `authorized_training_ids`. This is a **project-internal test interface**, not an inferred organizer schema. Training CSV has the four trial keys plus `intended_emotion,pre_theme,rating_arousal`. Query CSV has only the keys plus `intended_emotion,pre_theme`; any outcome or extra annotation is rejected. Training/query IDs and videos must be disjoint. `fit_reference` and `infer_reference` are also available as separate Python functions.
 
-## 4 · Run it on your machine
+## Evidence and limitations
 
-This is the normal way to work, and for many projects it is the only way you need.
+| Selected system on the same eight-ID screen | Participant-average MAE |
+|---|---:|
+| Retained reference | **2.230577** |
+| LAD-L1 theme correction | 2.241557 |
+| Anchored MAE stack | 2.230577 |
+| Cross-modal temporal geometry | 2.230958 |
+| Ordinary physiological correction | 2.259601 |
+| Matched-contrast correction | 2.244772 |
 
-```bash
-pip install -r requirements.txt
-pip install "habs-hack[storage] @ git+https://github.com/HABS-BRAIN/habs-hack@main"
+The final auxiliary held-pair contrast metric improved from **3.0201 to 2.9844**, while absolute arousal MAE worsened. The active GSR conversion trace was correct: all 18 EDA features replayed across 1,427 trials, with maximum error below 5e-16. These findings justify retaining the reference; they do not prove physiology is inherently uninformative.
 
-habs run --data ./sample --out ./out
-```
+Repeated development reuse, unresolved aliases, limited cross-cohort transfer, scalar signal artifacts and reconstructed pupil timing constrain interpretation. Personal-calibration studies used different query protocols and are not pooled into this zero-rating benchmark. We do not claim the initial 14.2% calibration headline as a confirmed general gain.
 
-Same contract, no queue. Worth doing before every submission.
+The reviewed brief, pitch and execution evidence live under `docs/`. The submission receipt records the exact published SHA and actual platform status. A Git push, a local replay, an optional GPU run and a jury hand-in are different events; none is silently reported as another.
 
-## 5 · Run it on a GPU — optional
+## Organizer mechanism
 
-Only if your work needs one: heavy training, or the whole 351 GB at once. Everything
-else belongs on your own machine, where the loop is faster anyway.
-
-**Actions** → **HABS** → **Run workflow**. That is the submission — pushing does not
-spend GPU time, so commit as often as you like. Jobs share a pool of H100s with every
-other team.
-
-|   |   |   |
-| - | - | - |
-| **build your image** | red here means `requirements.txt` | seconds |
-| **run on a GPU** | red here means your code; the log is your own output | minutes to an hour |
-
-
-## 6 · Your results
-
-Open them with your **results link**:
-
-- **[Azure Storage Explorer](https://azure.microsoft.com/products/storage/storage-explorer)**
-  → *Connect to a resource* → *Blob container* → *SAS URL* → paste.
-  `out/` holds a folder per job, `logs/` the full output.
-- or `export HABS_SAS='<your link>'`, then `habs status` · `habs watch` · `habs ls` ·
-  `habs logs` · `habs get`.
-
----
-
-**Stuck?** Contact your mentor on Slack.
-
-Good luck!
+The registered repository remains `ElodieFl/HABS_Hackaton_2026_HKE`, branch `main`. The existing HABS workflow and registered identity are retained. Organizer instructions describe **Actions -> HABS -> Run workflow** as the optional platform run. Dataset access and setup are described in [DATASET.md](DATASET.md) and the existing [workflow](.github/workflows/submit.yml). No separate final-jury portal or receipt format was supplied.

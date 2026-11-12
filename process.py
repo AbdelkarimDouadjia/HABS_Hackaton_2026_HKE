@@ -1,100 +1,86 @@
-"""The only file you need to change.
+"""HABS process(data_dir,out_dir): the verified reference, not the alpha starter.
 
-This one is the notebook's example feature, run over many recordings instead
-of one: load a resting-state recording with the dataset's own loader, take the
-Welch power spectrum of every electrode, and integrate 8-12 Hz to get absolute
-alpha power in uV^2. Explore in starting_notebooks/bdf_exploration.ipynb, then
-change this file -- it is the same computation, so the numbers agree.
-
-It is a starting point, not a suggestion about what to study.
+Default: reproduce the fixed released-data C4 research benchmark.
+Explicit project fixture mode: fit authorized training rows and infer target-free queries.
+Neither mode claims an organizer-approved hidden-test schema or input permission.
 """
-
-import sys
+import hashlib
+import json
 from pathlib import Path
-
+import shutil
 import numpy as np
 import pandas as pd
+from threadpoolctl import threadpool_limits
+from reference_model import KEYS,CONTEXT,fit_reference,infer_reference
+from research_data import load_development,strict_training,video_keys
 
-#: The loader that comes with the notebook travels with your job, because
-#: `habs submit` uploads this repository. It reads the .record_map beside a
-#: recording, so it knows which of the 84 channels are electrodes and which
-#: are ECG, respiration, skin conductance or gaze -- and it puts the 166 Hz
-#: gaze samples on the same timeline as the 1 kHz signals.
-sys.path.insert(0, str(Path(__file__).resolve().parent / "starting_notebooks"))
-from bdf_loader import load_bdf  # noqa: E402
-
-#: BDF headers do not agree on a unit. MNE wants volts.
-TO_VOLTS = {"V": 1.0, "mV": 1e-3, "uV": 1e-6, "µV": 1e-6, "μV": 1e-6, "nV": 1e-9}
-
-BAND = (8.0, 12.0)          # alpha
-RECORDINGS = 3              # raise it once you know how long yours take
+ROOT=Path(__file__).resolve().parent
 
 
-def alpha_power(bdf: Path) -> pd.DataFrame:
-    """Absolute alpha power per electrode, in uV^2. Notebook section 6."""
-    import mne
-    from scipy.integrate import trapezoid
-
-    raw, signals, channels = load_bdf(bdf)
-    electrodes = channels.loc[channels.mne_type == "eeg", "bdf_label"].tolist()
-    units = channels.set_index("bdf_label")["header_unit"].to_dict()
-    rate = float(raw.info["sfreq"])
-
-    volts = np.vstack([signals[ch].to_numpy() * TO_VOLTS[units[ch]] for ch in electrodes])
-    eeg = mne.io.RawArray(volts, mne.create_info(electrodes, rate, "eeg"), verbose="ERROR")
-
-    # A two-second window: long enough to resolve the alpha peak, short enough
-    # that Welch averages over many of them.
-    window = min(round(2 * rate), eeg.n_times)
-    spectrum = eeg.compute_psd(method="welch", fmin=0.5, fmax=min(48.0, rate / 2),
-                               n_fft=window, n_per_seg=window, n_overlap=window // 2,
-                               verbose=False)
-    psd, freqs = spectrum.get_data(return_freqs=True)
-    psd = psd * 1e12                                   # V^2/Hz -> uV^2/Hz
-    band = (freqs >= BAND[0]) & (freqs <= BAND[1])
-
-    return pd.DataFrame({
-        "channel": electrodes,
-        "alpha_uV2": trapezoid(psd[:, band], x=freqs[band], axis=1),
-        "seconds": eeg.n_times / rate,
-    })
+def audit_predictions(query,predictions):
+    if list(predictions.columns)!=KEYS+['prediction'] or not predictions[KEYS].equals(query[KEYS].reset_index(drop=True)):
+        raise ValueError('Wrong output schema, identities, coverage or order')
+    values=predictions.prediction.to_numpy(float)
+    if predictions[KEYS].duplicated().any() or not np.isfinite(values).all() or (values<1).any() or (values>9).any():
+        raise ValueError('Duplicate, nonfinite or out-of-range prediction')
 
 
-def process(data_dir: Path, out_dir: Path) -> None:
-    """Read recordings from data_dir, write your results into out_dir.
+def safe_input(data_dir,name):
+    p=(data_dir/name).resolve()
+    if not p.is_relative_to(data_dir.resolve()):raise ValueError('Input path must remain within data_dir')
+    return p
 
-    data_dir is the dataset root, read-only and identical for every team:
-    data_dir/CURATED/P001/..., and on the platform also labels_train.csv,
-    markers.csv and participants_train.csv. Anything you write into out_dir
-    is kept.
 
-    The same code runs against sample/, which has the same layout.
-    """
-    # Named rather than globbed over everything. The dataset is 351 GB: the
-    # emotion-video recordings are 150-280 MB each, resting-state about 20.
-    recordings = sorted(data_dir.glob("CURATED/P*/P*_task-resting-state_*.bdf"))
-    print(f"{len(recordings)} resting-state recording(s) found; "
-          f"using up to {RECORDINGS}")
+def process(data_dir:Path,out_dir:Path)->None:
+    data_dir,out_dir=Path(data_dir),Path(out_dir)
+    out_dir.mkdir(parents=True,exist_ok=True)
+    if (out_dir/'predictions.csv').exists():raise FileExistsError('Use a fresh output directory')
+    config=data_dir/'team30_run.json'
+    with threadpool_limits(limits=1):
+        if config.exists():
+            run=json.loads(config.read_text(encoding='utf-8'))
+            if run.get('mode')!='authorized_fixture_inference':raise ValueError('Unsupported project mode')
+            train=pd.read_csv(safe_input(data_dir,run['training_file']))
+            query=pd.read_csv(safe_input(data_dir,run['query_file']))
+            if not set(train.participant_id)<=set(run['authorized_training_ids']):raise ValueError('Unregistered training ID')
+            if set(train.participant_id)&set(query.participant_id) or set(video_keys(train.video))&set(video_keys(query.video)):
+                raise ValueError('Fixture must preserve held-ID/video exclusions')
+            prediction=infer_reference(fit_reference(train),query)
+            table=query[KEYS].reset_index(drop=True).copy();table['prediction']=prediction
+            audit_predictions(query,table)
+            summary={'mode':'authorized_fixture_inference','trials':len(query),'own_query_ratings_read':0,
+                'official_score':None,'official_input_permission':'UNVERIFIED; project-internal fixture contract only'}
+        else:
+            protocol=json.loads((ROOT/'research_protocol.json').read_text(encoding='utf-8'))
+            frame=load_development(data_dir,protocol);records=[];scores=[]
+            for pid in protocol['screen_ids']:
+                held=frame.loc[frame.participant_id.eq(pid)].copy()
+                query=held[KEYS+CONTEXT].copy();train=strict_training(frame,query)
+                prediction=infer_reference(fit_reference(train),query)
+                table_part=query[KEYS].reset_index(drop=True).copy();table_part['prediction']=prediction
+                audit_predictions(query,table_part);records.append(table_part)
+                scores.append(float(np.mean(abs(held.rating_arousal.to_numpy()-prediction))))
+            table=pd.concat(records,ignore_index=True)
+            expected=frame.loc[frame.participant_id.isin(protocol['screen_ids']),KEYS]
+            joined=table.merge(expected,on=KEYS,validate='one_to_one')
+            if len(joined)!=len(expected) or len(table)!=protocol['expected_query_trials']:
+                raise ValueError('Development coverage changed')
+            macro=float(np.mean(scores))
+            if abs(macro-protocol['reference_macro_mae'])>1e-12:raise ValueError('Frozen reference score not reproduced')
+            summary={'mode':'fixed_C4_development_replay','participant_macro_MAE':macro,'trials':len(table),'recorded_IDs':len(scores),
+                'training_pool_IDs':int(frame.participant_id.nunique()),'zero_personal_ratings':True,
+                'official_score':None,'official_input_permission':'UNVERIFIED; released development context only',
+                'limitations':'Reused development IDs; aliases unresolved; context-only predictor; no reliable physiological upgrade.'}
+    table.to_csv(out_dir/'predictions.csv',index=False)
+    summary['prediction_sha256']=hashlib.sha256((out_dir/'predictions.csv').read_bytes()).hexdigest()
+    (out_dir/'summary.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
+    for name in ['TEAM30_RESEARCH_BRIEF.pdf','PITCH_90_SECONDS.md']:
+        p=ROOT/'docs'/name
+        if p.exists():shutil.copyfile(p,out_dir/name)
+    print(json.dumps(summary,indent=2))
 
-    per_channel, summary = [], []
-    for bdf in recordings[:RECORDINGS]:
-        table = alpha_power(bdf)
-        table.insert(0, "recording", bdf.stem)
-        per_channel.append(table)
 
-        strongest = table.loc[table.alpha_uV2.idxmax()]
-        summary.append({
-            "recording": bdf.stem,
-            "participant": bdf.parent.name,
-            "seconds": round(float(table.seconds.iloc[0]), 1),
-            "electrodes": len(table),
-            "alpha_uV2_mean": float(table.alpha_uV2.mean()),
-            "strongest_channel": strongest.channel,
-            "strongest_uV2": float(strongest.alpha_uV2),
-        })
-        print(f"  {bdf.stem}: {summary[-1]['alpha_uV2_mean']:.1f} uV^2 mean, "
-              f"strongest {strongest.channel} at {strongest.alpha_uV2:.1f}")
-
-    pd.DataFrame(summary).to_csv(out_dir / "alpha.tsv", sep="\t", index=False)
-    pd.concat(per_channel).to_csv(out_dir / "alpha_by_channel.tsv", sep="\t", index=False)
-    print(f"\nwrote alpha.tsv ({len(summary)} recordings) and alpha_by_channel.tsv")
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--data',type=Path,required=True);parser.add_argument('--out',type=Path,required=True)
+    args=parser.parse_args();process(args.data,args.out)
