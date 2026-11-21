@@ -33,6 +33,9 @@ def safe_input(data_dir,name):
 
 def process(data_dir:Path,out_dir:Path)->None:
     data_dir,out_dir=Path(data_dir),Path(out_dir)
+    if data_dir.resolve() == Path("/data"):
+        from research.h100.runner import process as run_mounted_study
+        return run_mounted_study(data_dir, out_dir)
     out_dir.mkdir(parents=True,exist_ok=True)
     if (out_dir/'predictions.csv').exists():raise FileExistsError('Use a fresh output directory')
     config=data_dir/'team30_run.json'

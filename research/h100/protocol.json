@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "seed": 301121,
+  "holdout_fraction": 0.33,
+  "ridge_alpha": 20.0,
+  "bootstrap_draws": 1000,
+  "budgets": [0, 1, 3, 5, 10],
+  "modality_weights": {"EEG": 1.0, "ECG": 1.0, "EDA": 0.2911728296908761, "Respiration": 1.0, "Pupil": 0.0359017766224475},
+  "window_seconds": 10,
+  "minimum_window_seconds": 6,
+  "timing_tolerance_seconds": 0.002001,
+  "minimum_eval_ids": 5,
+  "minimum_eval_themes": 2
+}

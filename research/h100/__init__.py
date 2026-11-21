@@ -1,0 +1,1 @@
+"""Team 30 full-data research runner with aggregate-only reporting."""

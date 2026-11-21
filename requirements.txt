@@ -8,3 +8,5 @@ cloudpickle==3.1.2
 narwhals==2.28.0
 python-dateutil==4.0.0
 tzdata==2026.6
+pyedflib==0.1.42
+mne==1.13.2
