@@ -2,7 +2,7 @@
 
 The /data route uses the registered process callable and writes aggregate coverage, GPU diagnostics and scientific model results to its supplied output directory. The separate physiology reproduction CLI and non-mounted C4 arousal reference remain available.
 
-The registered worker needs private access to the original archived reserve role manifest. It checks the archived digest and excludes all 36 candidates before labels or physiological features can enter training. The input must be supplied by the authorized HABS environment at the configured HABS_TEAM30_ROLE_FILE location or its default path /data/team30_confirmation_roles.json. The committed tree contains only the digest, with no protected roster. The generic /data contract does not establish that the file is available.
+The mounted study requires the pinned participant and trial metadata tables. Before converting any rating, it excludes every recorded code associated with C1, every code with missing or conflicting cohort assignments, and every masked code. Session export identity is checked before reading BDFs. A locally verified aggregate proof establishes that all 36 historical reserve codes fall inside the exclusion. The cloud path requires no private sidecar beyond the official dataset export.
 
 ## Local checks
 
@@ -10,7 +10,7 @@ From the root in Python 3.12:
 
     python -m pip install -r requirements.txt
     python -m pip check
-    python -B -m unittest -v test_reference research.physiology.test_protocol research.h100.test_pipeline research.h100.test_full_data
+    python -B -m unittest -v test_reference research.physiology.test_protocol research.h100.test_pipeline research.h100.test_full_data research.h100.test_cohort_filter
     python -B -m research.physiology smoke
     python -B -m research.h100 --data AUTHORIZED_DEVELOPMENT_ROOT --out FRESH_REPORT_DIR --role-file PRIVATE_ROLE_FILE --full-data-protocol --workers 4
 

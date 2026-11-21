@@ -17,7 +17,7 @@ import time
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from . import calibration, full_data, ratings
+from . import calibration, cohort_filter, full_data, ratings
 from .extract import FEATURES, Recording, digest, extract, frame_from, inventory
 
 REPORT = "team30_full_data_research.json"
@@ -236,14 +236,31 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
     full_study = require_mount or full_local
     if full_study and (limit is not None or cache is not None):
         raise ValueError("The full protocol uses all eligible recordings and aggregate-only output")
-    if full_study and role_file is None:
-        raise ValueError("The full protocol requires the exact private reserve role file")
-    excluded = full_data.load_roles(Path(role_file)) if role_file is not None else frozenset()
+    cohort_evidence = None
+    if require_mount:
+        if role_file is not None:
+            raise ValueError("The mounted protocol uses the audited cohort exclusion")
+        clean_write(out / REPORT, {"study": "Team 30 non-C1 research validation",
+                                  "job_status": "cohort_metadata_audit_started", "resources": resources})
+        excluded, cohort_evidence = cohort_filter.mounted_exclusions(root)
+    else:
+        if full_local and role_file is None:
+            raise ValueError("The full local protocol requires the exact private reserve role file")
+        excluded = full_data.load_roles(Path(role_file)) if role_file is not None else frozenset()
     if full_study:
         cfg.update(run_nonlinear=False, full_data_protocol=True)
         clean_write(out / REPORT, {"study": "Team 30 full-data research validation",
                                   "job_status": "inventory_started", "resources": resources})
     recordings, released, _ = inventory(root, excluded)
+    if require_mount:
+        # The inventory helper names the legacy private fixed-ID audit separately.
+        for name in list(released):
+            if name.startswith("reserved_"):
+                released["metadata_excluded_" + name.removeprefix("reserved_")] = released.pop(name)
+        released.update(cohort_evidence)
+        released["masked_recorded_ids"] = cohort_evidence["masked_recorded_codes_excluded"]
+        if any(cohort_filter.cohort(r.trials[0]["cohort"]) in {None, "1"} for r in recordings):
+            raise ValueError("Protected or ambiguous cohort entered the extraction plan")
     if full_study:
         tasks = paired_prefix(recordings, cfg["seed"], len(recordings))
         released.update(full_data.channels(tasks))
@@ -276,7 +293,7 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
         revision = None
     code = {p.name: digest(p) for p in sorted(Path(__file__).parent.iterdir()) if p.suffix in {".py", ".json", ".txt"}}
     package_versions = {name: version(name) for name in ("numpy", "pandas", "scipy", "scikit-learn", "mne", "pyedflib")}
-    scope = ("full_eligible_mounted_research" if require_mount else "full_protocol_local_cpu" if full_local else
+    scope = ("full_eligible_non_c1_mounted_research" if require_mount else "full_protocol_local_cpu" if full_local else
              "limited_local_preflight" if limit is not None else "all_available_local_recordings")
     receipt = {
         "study": "Team 30 full-data research validation", "job_status": "extraction_started",
@@ -286,7 +303,8 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
         "selected_input_manifest_sha256": label_digest, "official_score": False,
         "feature_definitions": FEATURES, "track_a": None, "track_b": None, "analysis_stages": {},
         "mounted_plan": full_data.PLAN if full_study else None,
-        "protected_role_digest": full_data.ROLE_SHA256 if excluded else None,
+        "protected_role_digest": full_data.ROLE_SHA256 if role_file is not None else None,
+        "mounted_cohort_exclusion": cohort_evidence,
         "primary_contrasts": {
             "conditional_physiology": "strict overall full minus frozen adaptive at ten assigned early slots",
             "pre_video_physiology": "strict overall common minus full at five assigned early slots",
@@ -372,8 +390,7 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
 
 def process(data_dir, out_dir):
     """HABS branch dispatch enters here only for the organizer mount."""
-    role_file = Path(os.environ.get("HABS_TEAM30_ROLE_FILE", "/data/team30_confirmation_roles.json"))
-    receipt = run(data_dir, out_dir, require_mount=True, role_file=role_file)
+    receipt = run(data_dir, out_dir, require_mount=True)
     # A scientifically labeled bounded/partial result is a kept artifact.
     if receipt["job_status"] not in {"analyses_completed_selected_recordings", "partial_coverage_results"}:
         raise RuntimeError(f"Research run incomplete: {receipt['job_status']}")
