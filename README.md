@@ -1,54 +1,40 @@
-# Team 30: physiology beyond stimulus context
+# Selective Calibration of Multimodal Physiological Profiles During Emotional-Video Viewing
 
-We ask whether physiological information adds arousal-prediction value beyond stimulus category and theme under held-participant-ID and held-video evaluation.
+HABS Neuro-AI Hackathon 2026 · Team 30 · Multimodal AI
 
-The retained method is **context-only**: the existing shrunk category median plus participant-balanced Ridge20 theme correction. Its fixed, repeatedly reused C4 development screen has **357 trials across eight IDs**, with participant-average MAE **2.230577**. It is not an official competition score or independent confirmation. None of the selected physiological extensions established a reliable upgrade.
+**When does early EEG and peripheral physiology help predict later measured physiological properties?** Our reserved C1 study tests a conditional predictor of 12 physiological features from EEG, ECG, electrodermal activity, respiration and pupil diameter. It uses observed post-video ratings, event context and recording quality derived from the query window. The setting has access to those observations when estimating the physiological features.
 
-## Runnable entrypoint
+| Frozen C1 comparison | Normalized physiological MAE |
+| --- | ---: |
+| Common response | 1.261710 |
+| Full personalization | 1.243343 |
+| Adaptive personalization | 1.210564 |
 
-`process(data_dir: Path, out_dir: Path)` now runs this verified reference instead of the template's resting-alpha example. With the released dataset root, it reproduces only the fixed, already-observed development protocol. It reads `labels_train.csv`, `markers.csv`, and the 32 approved development metadata files under `PREPROCESSED/`. Source hashes, cohort/day, exact trial coverage and the frozen score are checked. Other/protected participants' outcomes are never numerically converted or fitted.
+**2.64% lower error than full personalization** on 31 separately reserved recorded IDs and 1,088 matched later trials. The paired gain was +0.0328 [0.0081, 0.0672], with 20 improved, eight worse and three tied. The common reference is participant-balanced Ridge fit to eligible development observations. Full adds the chronological early-session residual profile with support shrinkage. Adaptive scales that correction by five development-frozen modality weights.
 
-```bash
-python -m pip install -r requirements.txt
-python -m unittest -v test_reference
-python process.py --data /data --out /tmp/team30-results
-# The organizer CLI calls the identical entrypoint:
-habs run --data /data --out /tmp/team30-cli-results
+![Aggregate reserved C1 results](docs/physiology/figures/01_reserved_confirmation.png)
+
+Development calibration improved physiological levels through 15 early clips on matched queries. Within-video changes were harder to improve, and the reserved adaptive-versus-common change interval includes zero. C1/C2 donor controls and literal frozen C1→C2 transfer are supporting development evidence. The latter uses early C2 physiology. Separate pre-video development comparisons favor full early calibration over common on held C1 development IDs (8 IDs, 298 queries) and in C2 transfer (24 IDs, 839 queries). Their gains concentrate in levels, and additional adaptive gains remain uncertain. The C3 matched-donor interval includes zero. Sensor fit, quality, stimulus composition and recording conditions remain confounded. No independent gain in self-reported arousal or valence was demonstrated.
+
+## Run locally
+
+Use the authorized HABS release and derived archives where applicable. The smoke test and [offline aggregate demo](docs/physiology/OFFLINE_DEMO_REVIEW.html) require no HABS inputs.
+
+```powershell
+py -3.12 -m venv .venv-review
+$Python = '.\.venv-review\Scripts\python.exe'
+& $Python -m pip install -r research/physiology/requirements.txt
+& $Python -B -m unittest -v test_reference research.physiology.test_protocol
+& $Python -B -m research.physiology smoke
+& $Python -B -m research.physiology reproduce --mode statistics --archive $Archive --out "$Out/statistics.json"
+& $Python -B -m research.physiology reproduce --mode predictions --archive $Archive --development $Development --labels $Labels --out "$Out/predictions.json"
+& $Python -B -m research.physiology figures --result "$Out/predictions.json" --output-dir "$Out/figures"
 ```
 
-Use a fresh output directory. The local fixture test is synthetic, target-free at inference and needs no dataset access. Full replay needs authorized access to the matching release. No trained-model download or GPU is necessary. Runtime dependencies are pinned in `requirements.txt`; the implementation is preserved in `frozen_reference.py`, with a separated fit/infer adapter in `reference_model.py`.
+Set `$Archive`, `$Development`, `$Labels` and `$Out` to explicit local paths. [Required files and reproducibility levels](docs/physiology/REPRODUCTION_CLI.md) · [Paper](docs/physiology/SCIENTIFIC_PAPER_FINAL_REVIEW.pdf) · [Data documentation](DATASET.md) · [Pre-video development scope](docs/physiology/PRE_VIDEO_DEVELOPMENT.md) · [Expected aggregate receipt](docs/physiology/VERIFIED_AGGREGATE_RECEIPT.json)
 
-## Inputs, outputs and permission boundary
+## Existing arousal reference
 
-The organizer contract keeps whatever the project writes under `out_dir`; no separate official prediction-table schema was supplied. Our **project research artifact** `predictions.csv` contains exactly `participant_id,day,start_marker,video,prediction`. It has no targets, demographics or self-reports. `summary.json` contains aggregate development metrics and explicitly sets `official_score` to null. The research brief and pitch are also copied into `out_dir` when present.
+The repository’s original `process(data_dir, out_dir)` remains the development arousal replay or explicit target-free fixture. Run its preserved interface with `python process.py --data <authorized-data-root> --out <fresh-directory>`. The development replay uses the original frozen study configuration and data requirements. The organizer template and Team 30 arousal test contract remain separate from the new physiology command. Neither local score is an official organizer result.
 
-`research_protocol.json` contains only fixed development split keys and source fingerprints, not biological values, demographics or individual ratings. Those identifiers are protocol bookkeeping, not a claim of verified unique-human independence. No recordings or participant-derived prediction/target tables are added to the repository.
-
-Official unseen-participant category/theme permission remains **unverified**. Hidden response ratings and `final_emotion_label` must never manufacture those inputs. This release is a runnable research submission, not a claim of an organizer-approved hidden-test inference contract. Missing or changed required inputs raise an error; no new constant fallback is invented. Unknown/missing theme values in an otherwise authorized inference table use the existing category-prior fallback. Continuous predictions retain the existing 1..9 clipping without rounding.
-
-For an authorized local integration fixture, `team30_run.json` under `data_dir` explicitly selects mode `authorized_fixture_inference`, names `training_file` and `query_file`, and lists `authorized_training_ids`. This is a **project-internal test interface**, not an inferred organizer schema. Training CSV has the four trial keys plus `intended_emotion,pre_theme,rating_arousal`. Query CSV has only the keys plus `intended_emotion,pre_theme`; any outcome or extra annotation is rejected. Training/query IDs and videos must be disjoint. `fit_reference` and `infer_reference` are also available as separate Python functions.
-
-## Evidence and limitations
-
-| Selected system on the same eight-ID screen | Participant-average MAE |
-|---|---:|
-| Retained reference | **2.230577** |
-| LAD-L1 theme correction | 2.241557 |
-| Anchored MAE stack | 2.230577 |
-| Cross-modal temporal geometry | 2.230958 |
-| Ordinary physiological correction | 2.259601 |
-| Matched-contrast correction | 2.244772 |
-
-The final auxiliary held-pair contrast metric improved from **3.0201 to 2.9844**, while absolute arousal MAE worsened. The active GSR conversion trace was correct: all 18 EDA features replayed across 1,427 trials, with maximum error below 5e-16. These findings justify retaining the reference; they do not prove physiology is inherently uninformative.
-
-Repeated development reuse, unresolved aliases, limited cross-cohort transfer, scalar signal artifacts and reconstructed pupil timing constrain interpretation. Personal-calibration studies used different query protocols and are not pooled into this zero-rating benchmark. We do not claim the initial 14.2% calibration headline as a confirmed general gain.
-
-The reviewed brief, pitch and execution evidence live under `docs/`. The submission receipt records the exact published SHA and actual platform status. A Git push, a local replay, an optional GPU run and a jury hand-in are different events; none is silently reported as another.
-
-## Organizer mechanism
-
-The registered repository remains `ElodieFl/HABS_Hackaton_2026_HKE`, branch `main`. The existing HABS workflow and registered identity are retained. Organizer instructions describe **Actions -> HABS -> Run workflow** as the optional platform run. Dataset access and setup are described in [DATASET.md](DATASET.md) and the existing [workflow](.github/workflows/submit.yml). No separate final-jury portal or receipt format was supplied.
-
-## Verified implementation revision
-
-Python **3.12**, with the exact pinned environment in `requirements.txt`. The implementation and reviewed brief are frozen in commit [`98c0604aee7ad56a4b2036e6102e1d5c5b6196ae`](https://github.com/ElodieFl/HABS_Hackaton_2026_HKE/commit/98c0604aee7ad56a4b2036e6102e1d5c5b6196ae). The final delivery commit may add this documentation line; its runtime source files are identical. `docs/VALIDATION.json` records the clean-environment, target-free fixture and full 357-query packaging checks. Extended exploratory studies remain in the preserved local research archive; this package reproduces the retained reference.
+The HABS recordings and identifiable derivatives are governed by [organizer access terms](https://huggingface.co/datasets/HABSteam/multimodal-eeg-emotion). The physiology command produces aggregate JSON and cohort-level plots.

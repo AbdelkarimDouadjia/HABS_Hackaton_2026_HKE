@@ -1,23 +1,9 @@
-# Team 30 - 90-second pitch
+# Team 30 · 90-second research pitch
 
-Does physiology improve arousal prediction beyond what stimulus context already explains?
+When does early physiology help to predict later measured responses during emotional-video viewing? We used EEG, ECG, skin conductance, respiration and pupil measures to compare a common response, full early-session personalization and a modality-weighted correction.
 
-We kept a transparent category-and-theme reference and tested physiological fusion, temporal geometry, alternative corrections, and matched comparisons that cancel additive participant-session and video effects during training.
+On 31 separately reserved C1 recorded IDs and 1,088 matched later queries, the frozen adaptive correction reduced normalized physiological MAE from 1.243343 to 1.210564 relative to full personalization. That is 2.64%, with paired gain +0.0328 and 95% recorded-ID interval [0.0081, 0.0672].
 
-On our repeatedly used development screen of 357 trials across eight C4 IDs, the reference achieved participant-average MAE of 2.230577. None of the selected extensions established a reliable upgrade. In the final study, the auxiliary contrast metric improved, but arousal MAE worsened to 2.244772. We did not mistake success on that auxiliary objective for success on the actual prediction task.
+Early calibration helped physiological levels more reliably than within-video changes. C1 and C2 matched-donor controls support earlier-day linkage, and a C1-frozen pipeline transported to C2 using early C2 measurements. C3 is exploratory and its primary donor interval crosses zero.
 
-We also audited a suspected GSR conversion problem. The active path was correct, and the saved EDA features reproduced numerically. That closes a concrete measurement concern without inventing an explanation for the negative results.
-
-Our contribution is a runnable reference and controlled evidence about the added value of physiology. The retained predictor is context based, not successful physiological fusion. These are development results, not an official score or independent confirmation. Input permission for unseen participants and cross-cohort aliases remain unresolved.
-
-## Jury answers
-
-**Multimodal contribution:** the controlled evaluation of physiological additions against the same context reference.
-
-**Coverage:** all 357 final-study queries were kept; missing physiological inputs retained the reference.
-
-**Replay:** establishes computation, not scientific superiority or unique-human independence.
-
-**Initial 14.2% headline:** it did not transfer consistently in reserved-ID calibration checks, so it is not the final generalization claim.
-
-**Submission status:** see the actual recorded commit and workflow receipt; a queued run is not completed delivery.
+The model conditions on observed ratings and recording quality computed on the query’s signal window. Recording and stimulus factors remain possible contributors. Our tests did not establish an independent arousal or valence gain. The separate offline reproduction command verifies the physiological experiment with authorized files. The existing arousal reference remains available. [Methods and commands](physiology/REPRODUCTION_CLI.md)

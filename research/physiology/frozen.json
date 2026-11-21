@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "dataset_revision": "3fea05994e17494a4da6b1d50ad7b7e8d4cdb096",
+  "weights": {
+    "EEG": 1.0,
+    "ECG": 1.0,
+    "EDA": 0.2911728296908761,
+    "Respiration": 1.0,
+    "Pupil": 0.0359017766224475
+  },
+  "lambda": 0.01,
+  "archive_sha256": {
+    "CONFIRMATION_FREEZE.json": "fe6ecaf55688df7c322f7de9f8ac2166bd5b1a4ab48d4abe46069a2533ed8985",
+    "TRAINED_MODEL_FREEZE.json": "d93f79a6c8214f53aef6eba282dfa3323fc1111ef302792b74528f8003bb6495",
+    "PRIMARY_TRIAL_ERRORS.csv": "336e71f04d00ad5786213671e00146f5ed0b93bde1e8d941e47a649d10a6065a",
+    "PAIRED_ESTIMATES.csv": "2b45f0bfd24e9d8affc336db90a25cf9b58559981345065c1d4133da44f9c4cd",
+    "SCORING_COVERAGE.json": "f28af1b4491c68d771a6e5026a55d12f58e00125551eccc3bbfe1c1550c1aea6",
+    "CONFIRMATION_WINDOWS.csv": "9bf4b88a5e4bd4ab655e09f7e4c8be7ed504c49a0ae37cc3430dfb834a263a04",
+    "CONFIRMATION_FEATURES.csv": "4152abac17ac67c34fa9ccf9fe5c27b0c8ce4f5617c4b4937164934afa950874",
+    "MEASUREMENT_PROOF.json": "67711acd1be397967a0d325a2c828beea1f07e61b940cf318668a1527e4bf0b1"
+  },
+  "development_sha256": {
+    "TRIAL_WINDOWS.csv": "4a919dafe838fb8ee7f8999400c25a42a64a6c83160afda3fb06206459fe6560",
+    "FEATURES.csv": "0fa08bd64b4b48a03a6a3908224b8715ede018245dec401e109f0935c7cf52a4"
+  },
+  "labels_sha256": "c981a6836dfcd6af2b4c68ca3fab0283453f934522217b7b5c66e03119430fcd",
+  "source_code_sha256": {
+    "confirmation_locked.py": "c32f070cb96dc957b73e076e55239672fefc3dbf62cf4fd851c21df424d89c52",
+    "nuisance_validate_sessions.py": "5452c0257bf01d43aecbfb0b1678e9d9cf4576e41465fc58a2f65d4fadf4ed03",
+    "adaptive_study.py": "b04cf713accde51e08e10f1ee98f97c8ca370bac197b99e39ed0c0534fe595c3"
+  },
+  "coverage": {
+    "candidate_ids": 36,
+    "eligible_windows": 1911,
+    "recorded_ids": 31,
+    "queries": 1088,
+    "development_rows": 3004,
+    "nuisance_training_ids": 25,
+    "nuisance_training_rows": 1219,
+    "unsupported_queries": 26,
+    "common_fallback_queries": 36
+  }
+}

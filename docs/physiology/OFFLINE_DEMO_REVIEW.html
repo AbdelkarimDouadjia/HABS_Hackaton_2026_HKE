@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Team 30 · Physiology evidence</title>
+<style>
+:root{color-scheme:light;--ink:#192c46;--muted:#4c6078;--blue:#1647a8;--green:#166c59;--slate:#647895;--line:#d8e1f1;--paper:#fff;--back:#eef3f9}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--back);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+main{width:min(1120px,calc(100% - 60px));margin:0 auto 60px}header{padding:46px 0 31px;border-bottom:1px solid #b4c6dc}
+.kicker{color:var(--blue);font-weight:700;margin:0 0 9px;font-size:.91rem}h1,h2,p{margin:0}
+h1{font-size:clamp(2.1rem,4.7vw,3.7rem);line-height:1.07;font-weight:700;letter-spacing:-.045em;max-width:18ch}
+header>p:last-child{margin-top:16px;color:var(--muted);max-width:68ch}
+section{margin-top:25px;padding:28px;background:var(--paper);border:1px solid var(--line)}
+section:focus-within{border-color:#92a9ce}h2{font-size:1.27rem;line-height:1.2;letter-spacing:-.02em}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.measure{font-size:2.64rem;color:var(--green);line-height:1.02;font-weight:700;font-variant-numeric:tabular-nums}
+.meta{color:var(--muted);font-size:.9rem;margin-top:8px}.note{color:var(--muted);margin-top:15px;max-width:78ch;font-size:.9rem}
+.graph{margin:19px 0 4px;display:grid;gap:10px}.row{display:grid;grid-template-columns:minmax(125px,1fr) minmax(58px,3fr) minmax(70px,.45fr);gap:12px;align-items:center}
+.row span{font-variant-numeric:tabular-nums;text-align:right}
+.track{height:12px;background:#e8eef7;display:block;overflow:hidden}
+.fill{height:100%;display:block;background:var(--blue)}
+.contrast{font-weight:650;margin-top:10px;color:var(--ink)}
+.pair{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.95fr);gap:22px}
+select{width:100%;margin-top:17px;background:#f8fbff;padding:8px 11px;border:1px solid #9db0cd;font:inherit;color:var(--ink)}
+input[type=range]{accent-color:var(--blue);width:100%;margin:13px 0}
+label{font-weight:600;display:block;margin-top:11px}
+select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+dl{display:grid;grid-template-columns:1fr auto;row-gap:8px;margin:16px 0 0;align-items:baseline}
+dt{margin:0}dd{margin:0;font-size:1.18rem;font-weight:660;font-variant-numeric:tabular-nums}
+footer{margin-top:23px;color:var(--muted);font-size:.9rem}a{color:var(--blue);text-underline-offset:3px}
+@media(max-width:780px){main{width:calc(100% - 32px);margin-bottom:30px}header{padding:29px 0 22px}.pair{display:block}section{padding:19px;margin-top:15px}.row{grid-template-columns:minmax(103px,1fr) minmax(40px,2fr) 62px;gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="kicker">HABS Neuro-AI Hackathon · Team 30</p>
+<h1>When does early physiology help?</h1>
+<p>Explore measured cohort-level results. Lower MAE is better within each comparison.</p>
+</header>
+<section aria-labelledby="reserved-title">
+<div class="heading"><h2 id="reserved-title">Reserved C1 confirmation</h2><p class="measure" id="relative"></p></div>
+<p class="meta">31 recorded IDs · 1,088 matched later queries · overall normalized physiological MAE</p>
+<div class="graph" id="confirmation" aria-label="Reserved estimates"></div>
+<p class="contrast" id="confirmation-contrast"></p>
+<p class="note">The common model estimates measured physiology under observed context, including post-video ratings and quality from the query’s own signal window. Full personalization adds a correction from earlier physiological measurements. Adaptive personalization keeps the EEG, ECG and respiration corrections and shrinks EDA to 29% and pupil to about 4%. Development evidence supported weaker corrections for those two modalities.</p>
+</section>
+<div class="pair">
+<section aria-labelledby="link-title">
+<h2 id="link-title">Correct and wrong support across days</h2>
+<label for="cohort">Choose a saved comparison</label>
+<select id="cohort"></select>
+<div id="cohort-summary" aria-live="polite">
+<p class="meta" id="scope"></p>
+<div class="graph" id="donor-arms"></div>
+<p class="contrast" id="donor-contrast"></p>
+<p class="note" id="cohort-evidence"></p>
+</div>
+<p class="note">Each study uses its own training scale. Compare arms within a study. No cross-cohort pooled effect is shown.</p>
+</section>
+<section aria-labelledby="budget-title">
+<h2 id="budget-title">Early clips and the level/change boundary</h2>
+<p class="meta">C1 development · 44 recorded IDs · 1,337 later queries</p>
+<label for="clips">Early clips in the saved comparison</label>
+<input type="range" min="0" max="6" step="1" value="4" id="clips">
+<p class="contrast" id="picked" aria-live="polite"></p>
+<dl><dt>Physiological level MAE</dt><dd id="levels"></dd><dt>Within-video change MAE</dt><dd id="changes"></dd></dl>
+<p class="note" id="budget-note"></p>
+<p class="note">A conservative rule keeps the useful level correction and gives change predictions the common fallback.</p>
+</section>
+</div>
+<footer>Archived aggregate physiology evidence · <a href="REPRODUCTION_CLI.md">Reproduction commands and sources</a></footer>
+</main>
+<script type="application/json" id="archived">{"confirmation": {"ids": 31, "queries": 1088, "relative": 2.6363718593610965, "arm": {"A": 1.2617101632352208, "B": 1.2433428687714332, "D": 1.2105637272637702}, "contrast": [0.0328, 0.0081, 0.0672]}, "budget": [{"clips": 0, "levels": 0.793309192903503, "change": 0.6378590308350497}, {"clips": 1, "levels": 0.7450938351129097, "change": 0.6551379131217087}, {"clips": 2, "levels": 0.6958895988219518, "change": 0.6590701248601356}, {"clips": 3, "levels": 0.6656499797573591, "change": 0.6576163560383381}, {"clips": 5, "levels": 0.6175186464583893, "change": 0.6594724696380205}, {"clips": 10, "levels": 0.5643753480108912, "change": 0.6570717879942974}, {"clips": 15, "levels": 0.540597116235867, "change": 0.6541102313274594}], "cases": [{"name": "C1 · Day 1 to 2", "counts": "23 recorded IDs / 868 later queries", "target": "Original five physiological levels", "arms": [["Common", 0.79938], ["Correct Day 1 map", 0.7716], ["Near-matched wrong ID", 0.80009]], "contrast": [0.02849, 0.00922, 0.0475], "classification": "Development evidence", "source": "E1"}, {"name": "C2 · Day 1 to 2", "counts": "22 recorded IDs / 729 later queries", "target": "Original five physiological levels", "arms": [["Common", 0.83414], ["Correct Day 1 map", 0.80786], ["Near-matched wrong ID", 0.84477]], "contrast": [0.0369, 0.02002, 0.05353], "classification": "Cross-cohort procedure replication", "source": "E2"}, {"name": "C3 · Day 1 to 3", "counts": "12 recorded IDs / 293 later queries", "target": "Four EEG–respiration levels", "arms": [["Common", 0.9728435103854345], ["Correct Day 1 profile", 0.8448082506837705], ["Near-matched wrong ID", 0.9321400285533498]], "contrast": [0.08733, -0.0357, 0.21214], "classification": "Exploratory study with inconclusive donor specificity", "source": "G2"}], "forest": [["C1 · Five levels", 23, 0.02849, 0.00922, 0.0475], ["C2 · Five levels", 22, 0.0369, 0.02002, 0.05353], ["C2 · Four levels", 32, 0.06158, 0.04315, 0.07989], ["C3 · Four levels", 12, 0.08733, -0.0357, 0.21214]]}</script>
+<script>
+"use strict";
+const archive = JSON.parse(document.getElementById("archived").textContent);
+const el = (id) => document.getElementById(id);
+const signs = (value) => (value < 0 ? "−" : "+") + Math.abs(value).toFixed(5);
+const contrast = ([gain, low, high]) => signs(gain) + " [" + signs(low) + ", " + signs(high) + "]";
+const colors = ["#647895","#1647a8","#166c59"];
+function chart(node, arms, axisMaximum) {
+  node.replaceChildren();
+  arms.forEach(([label, value], i) => {
+    const row = document.createElement("div");
+    const name = document.createElement("div");
+    const track = document.createElement("div");
+    const fill = document.createElement("div");
+    const cell = document.createElement("span");
+    row.className = "row";
+    name.textContent = label;
+    track.className = "track";
+    track.setAttribute("aria-hidden", "true");
+    fill.className = "fill";
+    fill.style.backgroundColor = label.includes("wrong") ? "#a65e24" : colors[i];
+    fill.style.width = 100 * value / axisMaximum + "%";
+    cell.textContent = value.toFixed(5);
+    track.append(fill);
+    row.append(name, track, cell);
+    node.append(row);
+  });
+}
+const reserved = archive.confirmation;
+el("relative").textContent = reserved.relative.toFixed(2) + "% lower";
+chart(el("confirmation"), [["Common", reserved.arm.A],["Full", reserved.arm.B],["Adaptive", reserved.arm.D]], 1.35);
+el("confirmation-contrast").textContent = "Full minus adaptive MAE " + contrast(reserved.contrast) + " (95% ID interval)";
+const cohort = el("cohort");
+archive.cases.forEach((entry, i) => cohort.append(new Option(entry.name, String(i))));
+function updateCohort() {
+  const c = archive.cases[Number(cohort.value)];
+  el("scope").textContent = c.target + " · " + c.counts;
+  chart(el("donor-arms"), c.arms, 1);
+  el("donor-contrast").textContent = "Near-wrong minus correct MAE " + contrast(c.contrast) + " (95% ID interval)";
+  el("cohort-evidence").textContent = c.classification + (c.contrast[1] <= 0 && c.contrast[2] >= 0 ? ". The interval includes zero." : ".");
+}
+cohort.addEventListener("change", updateCohort);
+cohort.value = "2";
+updateCohort();
+const clips = el("clips");
+function updateBudget() {
+  const chosen = archive.budget[Number(clips.value)];
+  clips.setAttribute("aria-valuetext", chosen.clips + " early clips");
+  el("picked").textContent = chosen.clips + " early clips";
+  el("levels").textContent = chosen.levels.toFixed(5);
+  el("changes").textContent = chosen.change.toFixed(5);
+  el("budget-note").textContent = "Common with zero support scored " + archive.budget[0].levels.toFixed(5) +
+    " on levels and " + archive.budget[0].change.toFixed(5) + " on changes.";
+}
+clips.addEventListener("input", updateBudget);
+updateBudget();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "coverage": {
+    "candidate_ids": 36,
+    "common_fallback_queries": 36,
+    "development_rows": 3004,
+    "eligible_windows": 1911,
+    "nuisance_training_ids": 25,
+    "nuisance_training_rows": 1219,
+    "queries": 1088,
+    "recorded_ids": 31,
+    "unsupported_queries": 26
+  },
+  "dataset_revision": "3fea05994e17494a4da6b1d50ad7b7e8d4cdb096",
+  "experiment": "reserved_C1_Day_2_conditional_physiology",
+  "feature_error_atol": 1e-10,
+  "max_feature_error_delta": 7.105427357601002e-15,
+  "metric_atol": 1e-12,
+  "mode": "predictions",
+  "official_score": null,
+  "relative_full_to_adaptive": 0.026363718593610967,
+  "results": {
+    "overall": {
+      "mae": {
+        "A": 1.2617101632352208,
+        "B": 1.2433428687714332,
+        "D": 1.2105637272637702
+      },
+      "paired": {
+        "A-B": {
+          "ci95": [
+            -0.03691236811878016,
+            0.061032224729109075
+          ],
+          "gain": 0.018367294463787646,
+          "improved": 22,
+          "tied": 3,
+          "worsened": 6
+        },
+        "A-D": {
+          "ci95": [
+            0.021868987461382636,
+            0.07834295351813599
+          ],
+          "gain": 0.0511464359714505,
+          "improved": 24,
+          "tied": 3,
+          "worsened": 4
+        },
+        "B-D": {
+          "ci95": [
+            0.008103621225014564,
+            0.06717766010907017
+          ],
+          "gain": 0.03277914150766285,
+          "improved": 20,
+          "tied": 3,
+          "worsened": 8
+        }
+      }
+    },
+    "within_video": {
+      "mae": {
+        "A": 1.2515915542497915,
+        "B": 1.2783663093932205,
+        "D": 1.245587167885558
+      },
+      "paired": {
+        "A-B": {
+          "ci95": [
+            -0.08161499832350468,
+            0.01344487547853734
+          ],
+          "gain": -0.02677475514342946,
+          "improved": 13,
+          "tied": 3,
+          "worsened": 15
+        },
+        "A-D": {
+          "ci95": [
+            -0.02157125120863875,
+            0.03357615205500975
+          ],
+          "gain": 0.006004386364233397,
+          "improved": 15,
+          "tied": 3,
+          "worsened": 13
+        },
+        "B-D": {
+          "ci95": [
+            0.00810362122501455,
+            0.06717766010907025
+          ],
+          "gain": 0.032779141507662854,
+          "improved": 20,
+          "tied": 3,
+          "worsened": 8
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "verified_input_sha256": {
+    "CONFIRMATION_FEATURES.csv": "4152abac17ac67c34fa9ccf9fe5c27b0c8ce4f5617c4b4937164934afa950874",
+    "CONFIRMATION_FREEZE.json": "fe6ecaf55688df7c322f7de9f8ac2166bd5b1a4ab48d4abe46069a2533ed8985",
+    "CONFIRMATION_WINDOWS.csv": "9bf4b88a5e4bd4ab655e09f7e4c8be7ed504c49a0ae37cc3430dfb834a263a04",
+    "MEASUREMENT_PROOF.json": "67711acd1be397967a0d325a2c828beea1f07e61b940cf318668a1527e4bf0b1",
+    "PAIRED_ESTIMATES.csv": "2b45f0bfd24e9d8affc336db90a25cf9b58559981345065c1d4133da44f9c4cd",
+    "PRIMARY_TRIAL_ERRORS.csv": "336e71f04d00ad5786213671e00146f5ed0b93bde1e8d941e47a649d10a6065a",
+    "SCORING_COVERAGE.json": "f28af1b4491c68d771a6e5026a55d12f58e00125551eccc3bbfe1c1550c1aea6",
+    "TRAINED_MODEL_FREEZE.json": "d93f79a6c8214f53aef6eba282dfa3323fc1111ef302792b74528f8003bb6495",
+    "authorized_label_table": "c981a6836dfcd6af2b4c68ca3fab0283453f934522217b7b5c66e03119430fcd",
+    "development/FEATURES.csv": "0fa08bd64b4b48a03a6a3908224b8715ede018245dec401e109f0935c7cf52a4",
+    "development/TRIAL_WINDOWS.csv": "4a919dafe838fb8ee7f8999400c25a42a64a6c83160afda3fb06206459fe6560"
+  },
+  "weights": {
+    "ECG": 1.0,
+    "EDA": 0.2911728296908761,
+    "EEG": 1.0,
+    "Pupil": 0.0359017766224475,
+    "Respiration": 1.0
+  }
+}
