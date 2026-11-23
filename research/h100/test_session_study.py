@@ -85,6 +85,13 @@ class SessionChecks(unittest.TestCase):
         self.assertEqual(zero["M0"],zero["M1"])
         self.assertEqual(zero["M2"],zero["M3"])
         self.assertEqual(zero["M3"],zero["M4"])
+        self.assertEqual(zero["M2"],zero["M5"])  # no support: rest prior only
+        self.assertEqual(zero["M1"],zero["M6"])
+        five = r["budgets"]["5"]
+        self.assertEqual(five["changes"]["mae"]["M5"],five["changes"]["mae"]["M1"])
+        self.assertEqual(five["changes"]["mae"]["M6"],five["changes"]["mae"]["M1"])
+        self.assertIn("M3-M5",five["overall"]["comparisons"])
+        self.assertEqual(five["no_eye"]["status"],"scored")
         self.assertEqual(set(zero),set(ARMS))
         p = r["budgets"]["5"]
         self.assertEqual(p["without_respiration"]["mae"]["M1"],p["without_respiration"]["mae"]["M3"])

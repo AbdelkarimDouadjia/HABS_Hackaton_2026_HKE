@@ -7,7 +7,9 @@ from .ratings import grid_digest, session_count
 from .session_models import ARMS, evaluate_folds, protocol
 from .session_bootstrap import BootstrapDevice, crossed
 
-CONTRASTS = [("M0","M1"), ("M0","M2"), ("M1","M3"), ("M3","M4"), ("M0","full"), ("full","M1")]
+CONTRASTS = [("M0","M1"), ("M0","M2"), ("M1","M3"), ("M3","M4"), ("M0","full"), ("full","M1"),
+             ("M3","M5"), ("M1","M6"), ("M6","M5"), ("M1","M5")]
+NO_EYE = {g: v for g, v in cal.TARGETS.items() if g != "Pupil"}
 
 
 def score(meta, loss, cfg, device, cross):
@@ -61,7 +63,8 @@ def summarize(batches, cfg, device, available):
         e = np.concatenate([p[1] for p in parts])
         domains = {"overall":cal.TARGETS}
         if k == cfg["primary_budget"]:
-            domains |= {"levels":cal.LEVELS,"changes":cal.CHANGES,"without_respiration":{g:v for g,v in cal.TARGETS.items() if g!="Respiration"}}
+            domains |= {"levels":cal.LEVELS,"changes":cal.CHANGES,"without_respiration":{g:v for g,v in cal.TARGETS.items() if g!="Respiration"},
+                        "no_eye":NO_EYE}
             domains |= {g:{g:v} for g,v in cal.TARGETS.items()}
         item = {"finite_scored_coordinates":dict(zip(cal.OUTCOMES,np.isfinite(e[:,0,:]).sum(axis=0).tolist())),
                 "modalities_present":[m for m,cc in cal.TARGETS.items()
@@ -69,7 +72,10 @@ def summarize(batches, cfg, device, available):
         for name, groups in domains.items():
             modal = [average(e[:,:,[cal.OUTCOMES.index(c) for c in cols]],2) for cols in groups.values()]
             loss = average(np.stack(modal,axis=2),2)
-            item[name] = score(m,loss,cfg,device,name=="overall")
+            item[name] = score(m,loss,cfg,device,name in ("overall","no_eye"))
+            if name == "no_eye":
+                item["no_eye_cohorts"] = {f"cohort_{c}":score(m.loc[m.cohort.eq(c)],loss[np.asarray(m.cohort.eq(c))],cfg,device,True)
+                                          for c in sorted(m.cohort.unique())}
             if name == "overall" and k == cfg["primary_budget"]:
                 strata = {f"cohort_{c}":m.cohort.eq(c) for c in sorted(m.cohort.unique())}
                 if m.day.nunique() > 1:

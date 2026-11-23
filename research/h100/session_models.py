@@ -9,9 +9,10 @@ from sklearn.linear_model import Ridge
 from . import calibration as cal
 from .ratings import fraction, grid_digest
 
-ARMS = ("M0", "full", "M1", "M2", "M3", "M4")
+ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6")
 RESP = cal.OUTCOMES.index("resp_log_amplitude")
 CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
+LEVEL = np.array([c in sum(cal.LEVELS.values(), []) for c in cal.OUTCOMES])
 COLS = ["participant_id", "day", "start_s", "video", "theme", "cohort"]
 
 
@@ -83,9 +84,41 @@ def support_shift(s, residual, k, weight, prior):
     return np.nansum(vals, axis=0) / (np.isfinite(vals).sum(axis=0) + 5.) * weight
 
 
+def eb_penalty(profiles):
+    """Training-only within/between variance ratio per coordinate (inf when not identifiable)."""
+    penalty = np.full(len(cal.OUTCOMES), np.inf)
+    for j in range(len(cal.OUTCOMES)):
+        obs = [r[np.isfinite(r[:, j]), j] for r in profiles]
+        obs = [r for r in obs if r.size]
+        n = np.array([r.size for r in obs])
+        dof = n.sum() - n.size
+        if n.size < 3 or dof <= 0:
+            continue
+        within = sum(((r - r.mean()) ** 2).sum() for r in obs) / dof
+        between = np.var([r.mean() for r in obs], ddof=1) - within * (1 / n).mean()
+        if between > 1e-12:
+            penalty[j] = within / between
+    return penalty
+
+
+def eb_shift(s, residual, k, prior, penalty):
+    """Level-only empirical-Bayes posterior offset around a prior mean; zero support returns the prior offset 0."""
+    vals = residual.loc[s.index[s.order.le(k)]].to_numpy() - prior
+    n = np.isfinite(vals).sum(axis=0)
+    return np.divide(np.nansum(vals, axis=0), n + penalty, out=np.zeros(len(penalty)), where=(n > 0) & np.isfinite(penalty))
+
+
+def rest_offset(model, amplitude):
+    rest = np.zeros(len(cal.OUTCOMES))
+    if model is not None and np.isfinite(amplitude):
+        center, spread, bias, slope = model
+        rest[RESP] = bias + slope * np.clip((amplitude - center) / spread, -4, 4)
+    return rest
+
+
 def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights):
     inner = folds(outer, cfg["inner_folds"], "session-inner", cfg["seed"])
-    profiles, tune = [], []
+    profiles, tune, early = [], [], []
     for f in sorted(inner.unique()):
         source = outer[(inner != f) & pool_mask.loc[outer.index]]
         test = outer[inner == f]
@@ -102,6 +135,9 @@ def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights):
             rest = q.rest_amplitude.iloc[0]
             if len(amp) >= cfg["minimum_training_clips"] and np.isfinite(rest):
                 profiles.append((rest, amp.mean() * subscale[RESP] / scale[RESP]))
+            e = residual.loc[support.index[support.order.le(cfg["primary_budget"])]].to_numpy() * subscale / scale
+            if len(e):
+                early.append((e, q.rest_amplitude.iloc[0]))
             shift = support_shift(support, residual, cfg["primary_budget"], weights, np.zeros(len(weights)))
             vals = []
             for strength in cfg["change_strengths"]:
@@ -119,7 +155,8 @@ def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights):
         spread = spread if spread > 1e-8 else 1.
         fit = Ridge(alpha=cfg["rest_ridge"]).fit(np.clip((x-center)/spread, -4, 4)[:, None], y)
         model = center, spread, float(fit.intercept_), float(fit.coef_[0])
-    return model, factor, len(profiles), len(tune)
+    penalties = (eb_penalty([e for e, _ in early]), eb_penalty([e - rest_offset(model, a) for e, a in early]))
+    return model, factor, len(profiles), len(tune), penalties
 
 
 def evaluate_folds(frame, cfg, design, task, available):
@@ -138,7 +175,7 @@ def evaluate_folds(frame, cfg, design, task, available):
         residual, scale, actual = predictions(train, test, cfg, task, available)
         if not available:
             residual.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
-        model, factor, n, ntune = train_calibrators(frame[outer != f], train_stim, cfg, task, available, scale, weights)
+        model, factor, n, ntune, (pen_eb, pen_rest) = train_calibrators(frame[outer != f], train_stim, cfg, task, available, scale, weights)
         trained = set(actual.participant_id)
         union |= trained
         seen = set(actual.video)
@@ -163,7 +200,11 @@ def evaluate_folds(frame, cfg, design, task, available):
                 full = support_shift(support, residual, k, np.ones_like(weights), 0.)
                 adaptive = full * weights
                 remaining = support_shift(support, residual, k, weights, rest)
-                shifts = [0., full, adaptive, rest, rest+remaining, rest+remaining*np.where(CHANGE, factor, 1.)]
+                m6 = np.where(LEVEL, eb_shift(support, residual, k, 0., pen_eb), adaptive)
+                m5 = rest + np.where(LEVEL, eb_shift(support, residual, k, rest, pen_rest), remaining)
+                if not (np.array_equal(m5[CHANGE], adaptive[CHANGE]) and np.array_equal(m6[CHANGE], adaptive[CHANGE])):
+                    raise ValueError("change_coordinates_must_equal_adaptive")
+                shifts = [0., full, adaptive, rest, rest+remaining, rest+remaining*np.where(CHANGE, factor, 1.), m5, m6]
                 errors = np.stack([np.abs(base - delta) for delta in shifts], axis=1)
                 if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
                     raise ValueError("nonfinite_model_or_mask_mismatch")
@@ -175,5 +216,7 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "training_ids": len(trained), "training_rows": len(actual), "train_key_sha256": grid_digest(actual),
                      "evaluation_ids": fq.participant_id.nunique(), "queries": len(fq), "query_key_sha256": grid_digest(fq),
                      "rest_training_profiles": n, "rest_fit": model is not None, "tuning_ids": ntune,
-                     "change_multiplier": float(factor), "session_exclusions": audit})
+                     "change_multiplier": float(factor), "session_exclusions": audit,
+                     "eb_identified_levels": int(np.isfinite(pen_eb[LEVEL]).sum()),
+                     "eb_rest_identified_levels": int(np.isfinite(pen_rest[LEVEL]).sum())})
     return batches, fits, len(union)
