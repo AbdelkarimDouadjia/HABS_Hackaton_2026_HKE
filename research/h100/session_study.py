@@ -76,17 +76,21 @@ def summarize(batches, cfg, device, available):
             if name == "no_eye":
                 item["no_eye_cohorts"] = {f"cohort_{c}":score(m.loc[m.cohort.eq(c)],loss[np.asarray(m.cohort.eq(c))],cfg,device,True)
                                           for c in sorted(m.cohort.unique())}
+                keep = np.asarray(m.cohort.astype(str).ne("2"))
+                item["no_eye_cohorts"]["excluding_design_cohort"] = score(m.loc[keep],loss[keep],cfg,device,True)
             if name == "overall" and k == cfg["primary_budget"]:
                 strata = {f"cohort_{c}":m.cohort.eq(c) for c in sorted(m.cohort.unique())}
                 if m.day.nunique() > 1:
                     strata |= {f"day_{d}": m.day.eq(d) for d in sorted(m.day.unique())}
-                strata |= {"rest_missing":~m.rest_present,"rest_available":m.rest_present}
+                strata |= {"rest_missing":~m.rest_present,"rest_available":m.rest_present,
+                           "excluding_design_cohort":m.cohort.astype(str).ne("2")}
                 if available:
                     strata |= {"complete_intersection":m.complete,"partial_only":~m.complete}
                     for modality,cols in cal.TARGETS.items():
                         idx = [cal.OUTCOMES.index(c) for c in cols]
                         strata["missing_"+modality] = ~np.isfinite(e[:,0,idx]).all(axis=1)
-                item["strata"] = {s:score(m.loc[mask],loss[np.asarray(mask)],cfg,device,s.startswith("cohort_")) for s,mask in strata.items()}
+                item["strata"] = {s:score(m.loc[mask],loss[np.asarray(mask)],cfg,device,s.startswith("cohort_") or s=="excluding_design_cohort")
+                                  for s,mask in strata.items()}
         result[str(k)] = item
     return result
 

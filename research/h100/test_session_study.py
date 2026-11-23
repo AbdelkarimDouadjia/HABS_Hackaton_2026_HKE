@@ -92,6 +92,14 @@ class SessionChecks(unittest.TestCase):
         self.assertEqual(five["changes"]["mae"]["M6"],five["changes"]["mae"]["M1"])
         self.assertIn("M3-M5",five["overall"]["comparisons"])
         self.assertEqual(five["no_eye"]["status"],"scored")
+        self.assertTrue(any(f["eb_identified_levels"] > 0 for f in r["fits"]))
+        self.assertIn("excluding_design_cohort", five["strata"])
+        with threadpool_limits(limits=1):
+            strict = study.evaluate(f,self.cfg,"pre_video","held_id",False)
+        z = strict["budgets"]["0"]["overall"]["mae"]
+        self.assertEqual(z["M2"],z["M5"]); self.assertEqual(z["M1"],z["M6"])
+        sf = strict["budgets"]["5"]["changes"]["mae"]
+        self.assertEqual(sf["M5"],sf["M1"]); self.assertEqual(sf["M6"],sf["M1"])
         self.assertEqual(set(zero),set(ARMS))
         p = r["budgets"]["5"]
         self.assertEqual(p["without_respiration"]["mae"]["M1"],p["without_respiration"]["mae"]["M3"])
