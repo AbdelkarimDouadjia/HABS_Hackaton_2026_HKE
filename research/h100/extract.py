@@ -44,7 +44,7 @@ def canonical(value):
     return value.replace("\\", "/").rsplit("/", 1)[-1].casefold()
 
 
-def release_rows(root, excluded_ids=frozenset()):
+def release_rows(root, excluded_ids=frozenset(), *, prospective=False):
     counts = Counter()
     with (root / "markers.csv").open(encoding="utf-8-sig", newline="") as handle:
         marker_categories = {(int(x["Start Marker"]), int(x["End Marker"])): x["Emotion or task"].strip().casefold()
@@ -69,15 +69,23 @@ def release_rows(root, excluded_ids=frozenset()):
                 counts["excluded_masked_rows"] += 1
                 continue
             try:
-                ratings = {name: float(x[name]) for name in RATINGS}
                 day_number = float(x["day"])
                 start = int(x["start_marker"])
                 end = int(x["end_marker"])
-                if not all(1 <= y <= 9 for y in ratings.values()):
-                    raise ValueError
+
             except (TypeError, ValueError):
                 counts["invalid_labels_or_day_marker"] += 1
                 continue
+            try:
+                ratings = {name: float(x[name]) for name in RATINGS}
+                if not all(1 <= y <= 9 for y in ratings.values()):
+                    raise ValueError
+            except (TypeError, ValueError):
+                if not prospective:
+                    counts["invalid_labels_or_day_marker"] += 1
+                    continue
+                counts["prospective_rows_without_valid_ratings"] += 1
+                ratings = dict.fromkeys(RATINGS, np.nan)
             video = canonical(x["video"])
             theme = x["video_theme"].strip().casefold()
             if not re.fullmatch(r"P[0-9]+", pid) or not day_number.is_integer() or day_number < 1 or not video:
@@ -109,8 +117,8 @@ def recording_paths(root, pid, day):
     return bdf, bdf.with_suffix(".record_map"), folder / (prefix + "_metadata.json")
 
 
-def inventory(root, excluded_ids=frozenset()):
-    rows, counts = release_rows(root, excluded_ids)
+def inventory(root, excluded_ids=frozenset(), *, prospective=False):
+    rows, counts = release_rows(root, excluded_ids, prospective=prospective)
     groups = defaultdict(list)
     markers = set()
     for x in rows:
@@ -281,8 +289,14 @@ def extract(recording, cfg):
                 counters[f"{key}_unit_or_channel_unverified_sessions"] += 1
                 continue
             rate = float(reader.getSampleFrequency(channel))
-            y = reader.readSignal(channel, 0, min(int(reader.getNSamples()[channel]), round(n / fs * rate)))
-            signals[key] = (y * 1000 if key == "ECG" and unit == "mV" else y, rate)
+            signals[key] = (channel, rate, min(int(reader.getNSamples()[channel]), round(n / fs * rate)),
+                            1000. if key == "ECG" and unit == "mV" else 1.)
+        def window(key, start, duration):
+            channel, rate, count, factor = signals[key]
+            first, length = round(start * rate), round(duration * rate)
+            values = (reader.readSignal(channel, first, length) * factor if first >= 0 and first + length <= count
+                      else np.empty(0))
+            return values, rate
         try:
             gaze, state = gaze_signals(reader, streams, n, fs)
         except (KeyError, ValueError, IndexError, OSError, RuntimeError):
@@ -334,14 +348,14 @@ def extract(recording, cfg):
                     trial_data[f"q_{modality}"] = quality
                     trial_data.update(zip(feature_names, values, strict=True))
                 if "ECG" in signals:
-                    y, rate = signals["ECG"]
-                    add("ECG", d.ECG_COLS, sig.ecg(sig.samples(y, rate, start, duration), rate, duration))
+                    y, rate = window("ECG", start, duration)
+                    add("ECG", d.ECG_COLS, sig.ecg(y, rate, duration))
                 if "EDA" in signals:
-                    y, rate = signals["EDA"]
-                    add("EDA", d.G_COLS, sig.eda(sig.samples(y, rate, start - 2, duration + 2), rate, duration))
+                    y, rate = window("EDA", start - 2, duration + 2)
+                    add("EDA", d.G_COLS, sig.eda(y, rate, duration))
                 if "Respiration" in signals:
-                    y, rate = signals["Respiration"]
-                    add("Respiration", d.RESP_COLS, sig.respiration(sig.samples(y, rate, start, duration), rate, duration))
+                    y, rate = window("Respiration", start, duration)
+                    add("Respiration", d.RESP_COLS, sig.respiration(y, rate, duration))
                 if gaze is not None:
                     t, p, eye = gaze
                     a, b = np.searchsorted(t, [start, start + duration])

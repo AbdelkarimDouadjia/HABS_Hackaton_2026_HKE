@@ -17,7 +17,7 @@ import time
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from . import calibration, cohort_filter, full_data, ratings
+from . import calibration, cohort_filter, full_data, ratings, session_rest, session_models, session_study
 from .extract import FEATURES, Recording, digest, extract, frame_from, inventory
 
 REPORT = "team30_full_data_research.json"
@@ -61,6 +61,11 @@ def measure(rec: Recording, cfg):
     with threadpool_limits(limits=1):
         try:
             frame, counts, _ = extract(rec, cfg)
+            if cfg.get("session_experiment"):
+                amp, reason = session_rest.amplitude(rec, cfg["session_experiment"])
+                counts["rest_" + reason + "_sessions"] = 1
+                for row in frame:
+                    row["rest_amplitude"] = amp
             counts["successful_recordings"] = int(bool(frame))
             counts["zero_aligned_recordings"] = int(not frame)
             return frame, counts, time.perf_counter() - started
@@ -130,7 +135,13 @@ def measure_all(tasks, cfg, workers, max_seconds, *, pool_factory=None, clock=ti
 
 def write_track(name, frame, cfg, destination):
     with threadpool_limits(limits=1):
-        if name == "pre_video":
+        if name.startswith("session/"):
+            _, task, design, population = name.split("/")
+            report = {"matched": session_study.evaluate(frame, cfg, task, design, population == "available",
+                                                         use_cuda=cfg.get("science_cuda", False))}
+        elif name == "prior_rating":
+            report = ratings.prior_study(frame, cfg)
+        elif name == "pre_video":
             report = calibration.evaluate(frame, cfg, pre_video=True)
         elif name in {"track_b", "conditional", "calibration_sensitivities"}:
             report = calibration.evaluate(frame, cfg | {"calibration_mode": name})
@@ -251,7 +262,10 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
         cfg.update(run_nonlinear=False, full_data_protocol=True)
         clean_write(out / REPORT, {"study": "Team 30 full-data research validation",
                                   "job_status": "inventory_started", "resources": resources})
-    recordings, released, _ = inventory(root, excluded)
+    if require_mount:
+        cfg["session_experiment"] = session_models.protocol()
+        cfg["science_cuda"] = True
+    recordings, released, _ = inventory(root, excluded, prospective=require_mount)
     if require_mount:
         # The inventory helper names the legacy private fixed-ID audit separately.
         for name in list(released):
@@ -264,14 +278,17 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
     if full_study:
         tasks = paired_prefix(recordings, cfg["seed"], len(recordings))
         released.update(full_data.channels(tasks))
+        if require_mount:
+            released.update(session_rest.metadata_inventory(root, tasks))
         clean_write(out / "H100_DATASET_COVERAGE.json", {"inventory": released, "status": "inventory_complete"})
         if require_mount:
             try:
                 answer = subprocess.run([sys.executable, "-B", "-m", "research.h100.gpu"],
                                         capture_output=True, text=True, timeout=full_data.PLAN["gpu_seconds"], check=True)
-                gpu = json.loads(answer.stdout)
-            except (subprocess.SubprocessError, OSError, ValueError):
-                gpu = {"status": "diagnostic_unavailable_or_exceeded_budget", "h100_detected": False}
+                gpu = json.loads(answer.stdout.strip().splitlines()[-1]) if answer.stdout.strip() else {"status": "empty_diagnostic_reply"}
+            except (subprocess.SubprocessError, OSError, ValueError) as error:
+                gpu = {"status": "synthetic_diagnostic_failed", "error_type": type(error).__name__,
+                       "h100_detected": None, "cuda_initialization_succeeded": None}
         else:
             gpu = {"status": "not_attempted_local_cpu", "h100_detected": False}
         clean_write(out / "H100_GPU_DIAGNOSTICS.json", gpu)
@@ -288,6 +305,11 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
             raise ValueError("Worker memory allocation is below the conservative extraction budget")
         workers = min(workers, max(1, possible))
     label_digest = source_digest(root, tasks)
+    if require_mount:
+        label_digest = sha256(json.dumps({"video_manifest":label_digest,
+            "rest_manifest":released["rest_path_size_and_map_sha256"],
+            "official_tables":(cohort_evidence or {}).get("source_metadata_sha256",{})},
+            sort_keys=True).encode()).hexdigest()
     revision = os.environ.get("GITHUB_SHA", "")
     if not re.fullmatch("[0-9a-f]{40}", revision):
         revision = None
@@ -297,10 +319,13 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
              "limited_local_preflight" if limit is not None else "all_available_local_recordings")
     receipt = {
         "study": "Team 30 full-data research validation", "job_status": "extraction_started",
+        "full_eligible_dataset_evaluated": False,
+        "cohort_proof_sha256": digest(Path(__file__).with_name("cohort_exclusion_proof.json")),
         "scope": scope, "resources": resources, "package_versions": package_versions,
         "workflow_revision_if_available": revision, "inventory": released, "measured_coverage": None,
         "selected_recordings_at_start": len(tasks), "workers_at_start": workers, "config": cfg, "code_sha256": code,
-        "selected_input_manifest_sha256": label_digest, "official_score": False,
+        "selected_input_manifest_sha256": label_digest,
+        "session_validation_primary": cfg.get("session_experiment"), "official_score": False,
         "feature_definitions": FEATURES, "track_a": None, "track_b": None, "analysis_stages": {},
         "mounted_plan": full_data.PLAN if full_study else None,
         "protected_role_digest": full_data.ROLE_SHA256 if role_file is not None else None,
@@ -356,13 +381,24 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
                       ("track_a", full_data.PLAN["rating_seconds"]), ("calibration_sensitivities", 270))
         else:
             phases = (("track_b", LOCAL_TRACK_BUDGET["calibration_seconds"]), ("track_a", LOCAL_TRACK_BUDGET["rating_seconds"]))
+        if require_mount:
+            main_phases = [(f"session/{task}/{design}/{population}", 260)
+                           for population in ("strict", "available")
+                           for design in ("held_id", "all_days_held_id", "held_clip", "held_theme")
+                           for task in ("pre_video", "observed_context_and_quality")]
+            phases = main_phases + [p for p in phases if p[0] != "track_a"] + [("prior_rating", 90), ("track_a", 340)]
         for track, budget in phases:
             if full_study:
                 budget = min(budget, deadline - time.monotonic() - full_data.PLAN["finalize_seconds"])
             if budget < 30:
                 report, phase = None, {"status": "skipped_for_finalization_budget"}
             else:
-                report, phase = run_track(track, frame, cfg, budget)
+                prospective = track.startswith("session/pre_video/")
+                analysis_frame = frame if prospective or not require_mount else frame.dropna(subset=ratings.RATINGS)
+                report, phase = run_track(track, analysis_frame, cfg, budget)
+            if track.startswith("session/") and report:
+                gpu.setdefault("scientific_operations", {})[track] = report["matched"]["device"]
+                clean_write(out / "H100_GPU_DIAGNOSTICS.json", gpu)
             receipt[track] = report
             receipt["analysis_stages"][track] = phase
             phase["evaluated_sessions_by_design"] = {
@@ -376,13 +412,29 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
                 phase["evaluated_sessions_by_design"] and all(phase["evaluated_sessions_by_design"].values())
                 for phase in analyses)
             receipt["full_eligible_dataset_evaluated"] = bool(
-                all_evaluations and coverage["all_selected_recordings_successful"] and len(tasks) == len(recordings))
+                all_evaluations and coverage["all_eligible_sessions_successful"] and len(tasks) == len(recordings))
+        if require_mount:
+            required = [track for track, _ in phases if track not in ("track_a", "prior_rating")]
+            all_evaluations = all(receipt["analysis_stages"][track]["status"] == "computed" and
+                                  all(receipt["analysis_stages"][track]["evaluated_sessions_by_design"].values())
+                                  for track in required)
+            for track, _ in main_phases:
+                study = (receipt.get(track) or {}).get("matched", {})
+                all_evaluations &= all(study.get(key, False) for key in
+                                       ("all_folds_scored", "rest_fitted_all_folds", "sage_tuned_all_folds"))
+            receipt["full_eligible_dataset_evaluated"] = bool(all_evaluations and coverage["all_eligible_sessions_successful"])
         if any_evaluation:
             receipt["job_status"] = ("analyses_completed_selected_recordings" if
-                                     all_evaluations and coverage["all_selected_recordings_successful"] and
+                                     all_evaluations and coverage["all_eligible_sessions_successful"] and
                                      len(tasks) == len(recordings) else "partial_coverage_results")
         else:
             receipt["job_status"] = "no_evaluated_sessions"
+    try:
+        import resource
+        resources["peak_parent_rss_kib_linux"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        resources["largest_child_peak_rss_kib_linux"] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    except ImportError:
+        pass
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
     clean_write(out / REPORT, receipt)
     return receipt

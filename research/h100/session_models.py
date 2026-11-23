@@ -1,0 +1,179 @@
+"""Out-of-fold rest and chronological support predictions. Individual rows stay in memory."""
+from pathlib import Path
+import json
+
+import numpy as np
+import pandas as pd
+from sklearn.linear_model import Ridge
+
+from . import calibration as cal
+from .ratings import fraction, grid_digest
+
+ARMS = ("M0", "full", "M1", "M2", "M3", "M4")
+RESP = cal.OUTCOMES.index("resp_log_amplitude")
+CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
+COLS = ["participant_id", "day", "start_s", "video", "theme", "cohort"]
+
+
+def protocol():
+    return json.loads(Path(__file__).with_name("session_protocol.json").read_text())
+
+
+def folds(rows, count, namespace, seed):
+    ids = sorted(rows.participant_id.unique(), key=lambda x: (fraction(x, seed, namespace), x))
+    return rows.participant_id.map({pid: i % count for i, pid in enumerate(ids)})
+
+
+def permitted(frame, design, cfg):
+    if design in {"held_id","all_days_held_id"}:
+        return pd.Series(True, index=frame.index), pd.Series(True, index=frame.index)
+    field = "video" if design == "held_clip" else "theme"
+    valid = frame.video.ne("")
+    if field == "theme":
+        valid &= frame.theme.ne("") & frame.groupby("video").theme.transform("nunique").eq(1)
+    held = frame[field].map({v: fraction(v, cfg["seed"], "stimulus/" + field) < 1/3 for v in frame[field].unique()})
+    return valid & ~held, valid & held
+
+
+def scale_for(train):
+    values = train[cal.OUTCOMES]
+    robust = ((values.quantile(.75) - values.quantile(.25)) / 1.349).to_numpy()
+    sd = values.std(ddof=0).to_numpy()
+    return np.where(robust > 1e-10, robust, np.where(sd > 1e-10, sd, 1.))
+
+
+def predictions(train, held, cfg, task, available):
+    if not available:
+        train = train.dropna(subset=cal.OUTCOMES)
+    if len(train) < 30 or train.participant_id.nunique() < 2:
+        raise ValueError("insufficient_training")
+    if set(train.participant_id) & set(held.participant_id):
+        raise ValueError("ID leakage")
+    y, fit_scale, _ = cal.common(train, held, cfg, task, available)
+    scale = scale_for(train)
+    return pd.DataFrame((held[cal.OUTCOMES].to_numpy() - y * fit_scale) / scale,
+                        columns=cal.OUTCOMES, index=held.index), scale, train
+
+
+def sessions(frame, train_stim, query_stim, available, audit=None, all_days=False):
+    eligible = frame if all_days else frame.loc[frame.day.eq(2)]
+    for _, session in eligible.groupby(["participant_id","day"]):
+        s = session.sort_values("order")
+        if (s.order.duplicated().any() or s.cohort.nunique() != 1 or not np.isfinite(s[["start_s","end_s"]]).all().all()
+                or (s.end_s <= s.start_s).any() or (s.start_s.to_numpy()[1:] < s.end_s.to_numpy()[:-1]).any()):
+            if audit is not None:
+                audit["invalid_chronology_or_cohort_sessions"] += 1
+            continue
+        early = s[s.order.le(10)]
+        later = s[s.order.gt(10) & s.exposure.eq(1) & ~s.video.isin(early.video) & query_stim.loc[s.index]]
+        if not early.empty:
+            later = later[later.start_s.ge(early.end_s.max())]
+        support = early[early.exposure.eq(1) & train_stim.loc[early.index]]
+        complete = s[cal.OUTCOMES].notna()
+        valid = complete.any(axis=1) if available else complete.all(axis=1)
+        later = later.loc[valid.loc[later.index]]
+        if not later.empty:
+            yield support, later
+        elif audit is not None:
+            audit["no_late_matched_queries_sessions"] += 1
+
+
+def support_shift(s, residual, k, weight, prior):
+    vals = residual.loc[s.index[s.order.le(k)]].to_numpy() - prior
+    return np.nansum(vals, axis=0) / (np.isfinite(vals).sum(axis=0) + 5.) * weight
+
+
+def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights):
+    inner = folds(outer, cfg["inner_folds"], "session-inner", cfg["seed"])
+    profiles, tune = [], []
+    for f in sorted(inner.unique()):
+        source = outer[(inner != f) & pool_mask.loc[outer.index]]
+        test = outer[inner == f]
+        if not len(test) or len(source.dropna(subset=cal.OUTCOMES) if not available else source) < 30:
+            continue
+        if source.participant_id.nunique() < 2:
+            continue
+        residual, subscale, _ = predictions(source, test, cfg, task, available)
+        if not available:
+            residual.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
+        for support, q in sessions(test, pool_mask, pool_mask, available):
+            r = residual.loc[q.index]
+            amp = r.iloc[:, RESP].groupby(q.video).mean().dropna()
+            rest = q.rest_amplitude.iloc[0]
+            if len(amp) >= cfg["minimum_training_clips"] and np.isfinite(rest):
+                profiles.append((rest, amp.mean() * subscale[RESP] / scale[RESP]))
+            shift = support_shift(support, residual, cfg["primary_budget"], weights, np.zeros(len(weights)))
+            vals = []
+            for strength in cfg["change_strengths"]:
+                e = (r - shift * strength).abs()
+                loss = pd.concat([e[c].mean(axis=1) for c in cal.CHANGES.values()], axis=1).mean(axis=1)
+                vals.append(loss.groupby(q.video).mean().mean())
+            if np.isfinite(vals).all():
+                tune.append(vals)
+    factor = cfg["change_strengths"][np.argmin(np.mean(tune, axis=0))] if tune else 1.
+    model = None
+    if len(profiles) >= cfg["minimum_training_profiles"]:
+        x, y = np.asarray(profiles).T
+        center = np.median(x)
+        spread = np.subtract(*np.quantile(x, [.75, .25]))
+        spread = spread if spread > 1e-8 else 1.
+        fit = Ridge(alpha=cfg["rest_ridge"]).fit(np.clip((x-center)/spread, -4, 4)[:, None], y)
+        model = center, spread, float(fit.intercept_), float(fit.coef_[0])
+    return model, factor, len(profiles), len(tune)
+
+
+def evaluate_folds(frame, cfg, design, task, available):
+    train_stim, query_stim = permitted(frame, design, cfg)
+    outer = folds(frame, cfg["outer_folds"], "session-outer", cfg["seed"])
+    weights = np.repeat([cfg["modality_weights"][m] for m in cal.TARGETS], [len(v) for v in cal.TARGETS.values()])
+    batches = {k: [] for k in cfg["support_budgets"]}
+    fits, union = [], set()
+    for f in sorted(outer.unique()):
+        train = frame[(outer != f) & train_stim]
+        test = frame[outer == f]
+        actual = train if available else train.dropna(subset=cal.OUTCOMES)
+        if len(actual) < 30 or actual.participant_id.nunique() < 2:
+            fits.append({"fold": int(f), "status": "insufficient_training"})
+            continue
+        residual, scale, actual = predictions(train, test, cfg, task, available)
+        if not available:
+            residual.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
+        model, factor, n, ntune = train_calibrators(frame[outer != f], train_stim, cfg, task, available, scale, weights)
+        trained = set(actual.participant_id)
+        union |= trained
+        seen = set(actual.video)
+        fit_queries = []
+        audit = {"invalid_chronology_or_cohort_sessions":0, "no_late_matched_queries_sessions":0}
+        for support, q in sessions(test, train_stim, query_stim, available, audit, design == "all_days_held_id"):
+            q = q[residual.loc[q.index].notna().any(axis=1)]
+            if q.empty:
+                continue
+            if design in {"held_clip","held_theme"} and set(q.video) & (seen | set(support.video)):
+                raise ValueError("stimulus leakage")
+            if design == "held_theme" and set(q.theme) & (set(actual.theme) | set(support.theme)):
+                raise ValueError("theme leakage")
+            fit_queries.append(q)
+            base = residual.loc[q.index].to_numpy()
+            rest = np.zeros(len(weights))
+            usable = model is not None and np.isfinite(q.rest_amplitude.iloc[0])
+            if usable:
+                center, spread, bias, slope = model
+                rest[RESP] = bias + slope * np.clip((q.rest_amplitude.iloc[0]-center)/spread, -4, 4)
+            for k in cfg["support_budgets"]:
+                full = support_shift(support, residual, k, np.ones_like(weights), 0.)
+                adaptive = full * weights
+                remaining = support_shift(support, residual, k, weights, rest)
+                shifts = [0., full, adaptive, rest, rest+remaining, rest+remaining*np.where(CHANGE, factor, 1.)]
+                errors = np.stack([np.abs(base - delta) for delta in shifts], axis=1)
+                if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
+                    raise ValueError("nonfinite_model_or_mask_mismatch")
+                meta = q[COLS].assign(rest_used=bool(usable), rest_present=np.isfinite(q.rest_amplitude),
+                                      seen=q.video.isin(seen), complete=np.isfinite(base).all(axis=1))
+                batches[k].append((meta, errors))
+        fq = pd.concat(fit_queries) if fit_queries else test.iloc[0:0]
+        fits.append({"fold": int(f), "status": "scored" if len(fq) else "empty_grid",
+                     "training_ids": len(trained), "training_rows": len(actual), "train_key_sha256": grid_digest(actual),
+                     "evaluation_ids": fq.participant_id.nunique(), "queries": len(fq), "query_key_sha256": grid_digest(fq),
+                     "rest_training_profiles": n, "rest_fit": model is not None, "tuning_ids": ntune,
+                     "change_multiplier": float(factor), "session_exclusions": audit})
+    return batches, fits, len(union)

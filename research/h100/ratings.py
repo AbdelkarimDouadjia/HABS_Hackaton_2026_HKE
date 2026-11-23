@@ -269,3 +269,37 @@ def evaluate(frame, cfg):
                 result["video_matched_shuffle"] = {"status": "insufficient_same_video_donors"}
             report[target] = result
     return all_reports
+
+
+def prior_study(frame, cfg):
+    """Same late, held-ID/held-theme grid for two prospective arms and current physiology."""
+    train, held = next((tr, te) for name, tr, te, _ in eval_populations(frame, cfg)
+                       if name == "unseen_ids_and_themes")
+    eligible = frame[frame.video.isin(train.video) & frame.theme.isin(train.theme)]
+    m = held.order.gt(10) & held.exposure.eq(1)
+    query = held[m].copy()
+    report = {"evaluated_sessions": 0, "train_ids": train.participant_id.nunique(),
+              "test_ids": query.participant_id.nunique(), "queries": len(query),
+              "query_key_sha256":grid_digest(query)}
+    if len(train) < 30 or report["test_ids"] < 5 or query.theme.nunique() < 2:
+        return {"held_ids_themes":report | {"status":"insufficient_split"}}
+    numeric = [c for c in CONTEXT_NUMERIC if c != "duration"]
+    for target in RATINGS:
+        early = eligible[eligible.participant_id.isin(query.participant_id) & eligible.order.le(5)
+                         & eligible.exposure.eq(1)].copy()
+        if len(early):
+            early["residual"] = early[target] - fit_predict(train,early,target,numeric,CONTEXT_CATEGORICAL,cfg)
+        base = fit_predict(train,query,target,numeric,CONTEXT_CATEGORICAL,cfg)
+        prior = np.array(base)
+        for (pid,day),positions in query.groupby(["participant_id","day"]).indices.items():
+            support = early[early.participant_id.eq(pid) & early.day.eq(day)]
+            if len(support):
+                support = support[support.end_s.le(query.iloc[positions].start_s.min())]
+                prior[positions] += support.residual.sum() / (5 + len(support))
+        retrospective = fit_predict(train,query,target,numeric+FEATURES,CONTEXT_CATEGORICAL,cfg)
+        arms = {"prospective_context":base, "prospective_context_prior":prior.clip(1,9),
+                "retrospective_context_current_physiology":retrospective}
+        scores = {name:score(target,y,query) for name,y in arms.items()}
+        report[target] = {name:{"mae":metric["mae"],"vs_context":interval(
+            scores["prospective_context"][1]-error,query,cfg)} for name,(metric,error) in scores.items()}
+    return {"held_ids_themes":report | {"evaluated_sessions":session_count(query),"status":"scored"}}
