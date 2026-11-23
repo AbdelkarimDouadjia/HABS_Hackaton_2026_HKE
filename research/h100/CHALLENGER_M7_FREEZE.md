@@ -18,23 +18,45 @@ calibration had never helped.
 - **M8**: M9 + frozen adaptive (analogue of M1).
 - **M7**: M9 + rest offset + level EB with adaptive changes (analogue of M5). The rest ridge and EB priors are
   re-estimated relative to the median baseline, training folds only.
-- Median baseline: per coordinate, an L1 loss with the inherited L2 penalty (alpha from the protocol), the same
+- Median baseline: per coordinate, an L1 loss with an L2 penalty (nominal alpha from the protocol; effective alpha/2 at
+  the IRLS fixed point), the same
   design and ID weights as `calibration.common`, fitted by IRLS (15 iterations, eps 1e-3, sparse normal equations).
   The normalization scale (training IQR/1.349 rule) and query masks are unchanged (asserted).
 
-## Decision rule for M7 vs M5 (pre_video / held_id / strict / budget 5)
+## Evidence status (stated before the run)
 
-The threshold is set from the prior evidence (C2 point estimate about +1.2%, lower bound about +0.4%), not copied from
-the earlier 2% rule. M7 becomes the **best-supported development model** only if all hold:
+This is a **second look at an exposed population**, not confirmation. The hypothesis was partly motivated by the
+inspected run 45246498763 (EDA modality MAE 1.81). The primary Day 2 grid is mostly C2, the cohort the method family
+was designed on, and the non-C2 all-days stratum was also inspected in that run. No hand-in, README or model claim may
+rest on this run alone; results are exposed development evidence.
 
-1. Relative gain over M5 >= 0.5%.
-2. Recorded-ID and crossed ID x clip 95% lower bounds > 0.
-3. Minimum leave-one-ID-out gain > 0; more IDs improved than worsened.
-4. Held-clip and held-theme M5 → M7 gains >= 0.
-5. Positive direction on the no-eye endpoint and in the available-coordinate population.
-6. Out-of-design replication: all-days strict non-C2 stratum (83 IDs) M5 → M7 gain > 0 with ID lower bound > 0.
-7. Mechanism check: changes-endpoint MAE M7 < M5 (the hypothesis predicts gains on change coordinates).
+## Run validity (checked first)
 
-Reported, not gating: M7 vs M3 against the legacy 2% rule, M0 → M9, M1 → M8, cohort and no-eye strata, all budgets.
-The M5-vs-M3 decision from run 45246498763 is not revisited. One owner-approved HABS dispatch at most; no reruns
-driven by outcomes. M0–M6 must reproduce run 45246498763 within 1e-12 with identical query hashes.
+The run is **invalid** (no M7 conclusion) if any M0–M6 MAE or recorded-ID interval differs from run 45246498763 by more
+than 1e-12, or if any gating cell's query key hash differs. Crossed (ID x clip / ID x theme) intervals use the GPU
+parity tolerance (atol 1e-10, rtol 1e-9) because device choice is timing-based. The median rest model must be fitted
+(`median_rest_fit`) in every fold of every gating cell. Code: commit recorded in the receipt; protocol file
+`session_protocol.json` changes only by the unused key `median_challenger_contrast`.
+
+## Decision rule (exact cells; any missing, None or unscored check counts as a FAIL)
+
+**Label A: "M7 beats M5 (exposed development)".** All of:
+1. `pre_video/held_id/strict/budget 5/overall`: M5 → M7 relative gain >= 0.5%.
+2. Same cell: recorded-ID 95% lower bound > 0 and crossed ID x clip 95% lower bound > 0.
+3. Same cell: minimum leave-one-ID-out gain > 0 and improved > worsened.
+4. `pre_video/held_clip/strict/budget 5/overall` and `pre_video/held_theme/strict/budget 5/overall`: gain >= 0.
+5. `pre_video/held_id/strict/budget 5/no_eye` and `pre_video/held_id/available/budget 5/overall`: gain > 0.
+6. `pre_video/all_days_held_id/strict/budget 5/strata/excluding_design_cohort`: gain > 0 and recorded-ID lower bound > 0.
+7. `pre_video/held_id/strict/budget 5/changes`: MAE M7 < M5.
+
+The 0.5% floor is set from the prior evidence (C2 point estimate about +1.2%, lower bound about +0.4%); it decides only
+Label A.
+
+**Label B: champion.** M7 replaces M3 as retained large-scale champion only if, in addition to Label A, M3 → M7 passes
+the **unchanged** 2% rule with all its original gates (FULL_H100_EXPERIMENT_FREEZE / CHALLENGER_M5_FREEZE): relative gain
+>= 2% in the primary cell, ID and ID x clip lower bounds > 0, LOO > 0, majority improved, held clip and held theme
+>= −1%, same direction no-eye and available, and the non-C2 replication. Otherwise M3 stays champion.
+
+Reported, not gating: M0 → M9, M1 → M8, cohort and no-eye strata, all budgets. Median arms are computed only in the
+gating cells (pre-video; strict designs and held-ID available) to bound runtime; the conditional task is unchanged.
+One owner-approved HABS dispatch at most; no reruns driven by outcomes.

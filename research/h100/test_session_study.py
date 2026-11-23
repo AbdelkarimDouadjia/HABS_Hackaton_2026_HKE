@@ -181,3 +181,18 @@ class MedianBaselineChecks(unittest.TestCase):
         from .session_models import ARMS
         self.assertEqual(ARMS[:8], ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6"))
         self.assertTrue(all(a in ARMS and b in ARMS for a, b in CONTRASTS))
+
+    def test_median_predictions_ignore_held_outcomes_and_conditional_task_has_eight_arms(self):
+        from .median_baseline import common_median
+        f = synthetic()
+        train, held = f[f.participant_id.ne("fixture-0")], f[f.participant_id.eq("fixture-0")].copy()
+        cfg = protocol() | session_protocol()
+        a, _, _ = common_median(train, held, cfg, "pre_video", False)
+        held[cal.OUTCOMES] = 99.
+        b, _, _ = common_median(train, held, cfg, "pre_video", False)
+        np.testing.assert_array_equal(a, b)
+        f["rest_amplitude"] = f.participant_id.str.split("-").str[-1].astype(float) / 10
+        with threadpool_limits(limits=1):
+            r = study.evaluate(f, cfg, "observed_context_and_quality", "held_id", True)
+        self.assertEqual(set(r["budgets"]["5"]["overall"]["mae"]), {"M0", "full", "M1", "M2", "M3", "M4", "M5", "M6"})
+        self.assertTrue(all(not fit["median_arms"] for fit in r["fits"]))

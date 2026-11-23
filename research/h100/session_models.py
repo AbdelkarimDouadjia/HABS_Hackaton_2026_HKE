@@ -178,7 +178,8 @@ def evaluate_folds(frame, cfg, design, task, available):
         if not available:
             residual.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
         model, factor, n, ntune, (pen_eb, pen_rest) = train_calibrators(frame[outer != f], train_stim, cfg, task, available, scale, weights)
-        median = task == "pre_video"
+        # Median arms only in the gating cells (pre-video; strict designs and held-ID available) to bound runtime.
+        median = task == "pre_video" and (not available or design == "held_id")
         if median:
             residual_m, scale_m, _ = predictions(train, test, cfg, task, available, common_median)
             if not available:
