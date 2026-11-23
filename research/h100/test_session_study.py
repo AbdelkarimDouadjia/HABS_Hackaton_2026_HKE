@@ -94,6 +94,10 @@ class SessionChecks(unittest.TestCase):
         self.assertEqual(five["no_eye"]["status"],"scored")
         self.assertTrue(any(f["eb_identified_levels"] > 0 for f in r["fits"]))
         self.assertIn("excluding_design_cohort", five["strata"])
+        self.assertEqual(zero["M8"],zero["M9"])  # median baseline, no support
+        self.assertEqual(five["changes"]["mae"]["M7"],five["changes"]["mae"]["M8"])
+        self.assertIn("M5-M7", five["overall"]["comparisons"])
+        self.assertTrue(all(fit["median_arms"] and fit["median_rest_fit"] for fit in r["fits"]))
         with threadpool_limits(limits=1):
             strict = study.evaluate(f,self.cfg,"pre_video","held_id",False)
         z = strict["budgets"]["0"]["overall"]["mae"]
@@ -156,3 +160,24 @@ class SessionChecks(unittest.TestCase):
             r = ratings.prior_study(self.frame,self.cfg)["held_ids_themes"]
         self.assertEqual(r["status"],"scored")
         self.assertIn("retrospective_context_current_physiology",r["rating_valence"])
+
+
+class MedianBaselineChecks(unittest.TestCase):
+    def test_sparse_irls_matches_reference_irls(self):
+        from sklearn.linear_model import Ridge
+        from .median_baseline import irls_median_sparse
+        rng = np.random.default_rng(3)
+        x = np.column_stack([rng.normal(size=300), np.eye(6)[rng.integers(0, 6, 300)]])
+        y = x[:, 0] + rng.exponential(1., 300)
+        w = rng.uniform(.5, 2., 300)
+        m = Ridge(alpha=20.).fit(x, y, sample_weight=w)
+        for _ in range(15):
+            m = Ridge(alpha=20.).fit(x, y, sample_weight=w / np.maximum(np.abs(y - m.predict(x)), 1e-3))
+        beta = irls_median_sparse(x, y, w, 20.)
+        np.testing.assert_allclose(x @ beta[:-1] + beta[-1], m.predict(x), atol=1e-7)
+
+    def test_conditional_task_keeps_original_eight_arms(self):
+        from .session_study import CONTRASTS
+        from .session_models import ARMS
+        self.assertEqual(ARMS[:8], ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6"))
+        self.assertTrue(all(a in ARMS and b in ARMS for a, b in CONTRASTS))

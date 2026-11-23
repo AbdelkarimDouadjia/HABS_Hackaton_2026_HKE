@@ -8,7 +8,8 @@ from .session_models import ARMS, evaluate_folds, protocol
 from .session_bootstrap import BootstrapDevice, crossed
 
 CONTRASTS = [("M0","M1"), ("M0","M2"), ("M1","M3"), ("M3","M4"), ("M0","full"), ("full","M1"),
-             ("M3","M5"), ("M1","M6"), ("M6","M5"), ("M1","M5")]
+             ("M3","M5"), ("M1","M6"), ("M6","M5"), ("M1","M5"),
+             ("M5","M7"), ("M3","M7"), ("M1","M8"), ("M0","M9")]
 NO_EYE = {g: v for g, v in cal.TARGETS.items() if g != "Pupil"}
 
 
@@ -23,17 +24,18 @@ def score(meta, loss, cfg, device, cross):
            "query_key_sha256":grid_digest(m), "rest_available_sessions":session_count(m[m.rest_present])}
     if out["ids"] < 5:
         return out | {"status":"insufficient_ids"}
-    t = m[["participant_id","video","theme"]].reset_index(drop=True).join(pd.DataFrame(loss[good], columns=ARMS))
+    arms = ARMS[:loss.shape[1]]
+    t = m[["participant_id","video","theme"]].reset_index(drop=True).join(pd.DataFrame(loss[good], columns=arms))
     # Retain a single theme only if the actual scored ID/clip cell has unambiguous labeling.
     groups = t.groupby(["participant_id","video"], sort=True)
-    cells = groups[list(ARMS)].mean().join(groups.theme.first()).reset_index()
+    cells = groups[list(arms)].mean().join(groups.theme.first()).reset_index()
     agree = t.groupby("video").theme.nunique().le(1).all() and t.theme.ne("").all()
-    ids = cells.groupby("participant_id")[list(ARMS)].mean()
+    ids = cells.groupby("participant_id")[list(arms)].mean()
     rng = np.random.default_rng(cfg["seed"])
     sample = rng.integers(0,len(ids),(cfg["bootstrap_draws"],len(ids)))
     out["mae"] = ids.mean().to_dict()
     pairs = {}
-    for a,b in CONTRASTS:
+    for a,b in [(a, b) for a, b in CONTRASTS if a in arms and b in arms]:
         g = (ids[a]-ids[b]).to_numpy()
         avg = float(g.mean())
         loo = (g.sum()-g)/(len(g)-1)

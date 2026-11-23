@@ -19,6 +19,7 @@
   "candidate_contrast": ["M3", "M4"],
   "challenger_contrast": ["M3", "M5"],
   "challenger_secondary": [["M1", "M6"], ["M6", "M5"]],
+  "median_challenger_contrast": ["M5", "M7"],
   "gpu_atol": 1e-10,
   "gpu_rtol": 1e-9
 }

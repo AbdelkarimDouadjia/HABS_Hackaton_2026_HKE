@@ -8,8 +8,10 @@ from sklearn.linear_model import Ridge
 
 from . import calibration as cal
 from .ratings import fraction, grid_digest
+from .median_baseline import common_median
 
-ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6")
+# M7-M9 (median population baseline) exist only for the pre-video task; other tasks use the first eight.
+ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9")
 RESP = cal.OUTCOMES.index("resp_log_amplitude")
 CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
 LEVEL = np.array([c in sum(cal.LEVELS.values(), []) for c in cal.OUTCOMES])
@@ -43,14 +45,14 @@ def scale_for(train):
     return np.where(robust > 1e-10, robust, np.where(sd > 1e-10, sd, 1.))
 
 
-def predictions(train, held, cfg, task, available):
+def predictions(train, held, cfg, task, available, baseline=None):
     if not available:
         train = train.dropna(subset=cal.OUTCOMES)
     if len(train) < 30 or train.participant_id.nunique() < 2:
         raise ValueError("insufficient_training")
     if set(train.participant_id) & set(held.participant_id):
         raise ValueError("ID leakage")
-    y, fit_scale, _ = cal.common(train, held, cfg, task, available)
+    y, fit_scale, _ = (baseline or cal.common)(train, held, cfg, task, available)
     scale = scale_for(train)
     return pd.DataFrame((held[cal.OUTCOMES].to_numpy() - y * fit_scale) / scale,
                         columns=cal.OUTCOMES, index=held.index), scale, train
@@ -116,7 +118,7 @@ def rest_offset(model, amplitude):
     return rest
 
 
-def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights):
+def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights, baseline=None):
     inner = folds(outer, cfg["inner_folds"], "session-inner", cfg["seed"])
     profiles, tune, early = [], [], []
     for f in sorted(inner.unique()):
@@ -126,7 +128,7 @@ def train_calibrators(outer, pool_mask, cfg, task, available, scale, weights):
             continue
         if source.participant_id.nunique() < 2:
             continue
-        residual, subscale, _ = predictions(source, test, cfg, task, available)
+        residual, subscale, _ = predictions(source, test, cfg, task, available, baseline)
         if not available:
             residual.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
         for support, q in sessions(test, pool_mask, pool_mask, available):
@@ -176,6 +178,15 @@ def evaluate_folds(frame, cfg, design, task, available):
         if not available:
             residual.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
         model, factor, n, ntune, (pen_eb, pen_rest) = train_calibrators(frame[outer != f], train_stim, cfg, task, available, scale, weights)
+        median = task == "pre_video"
+        if median:
+            residual_m, scale_m, _ = predictions(train, test, cfg, task, available, common_median)
+            if not available:
+                residual_m.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
+            if not (np.array_equal(scale_m, scale) and np.array_equal(residual_m.isna().to_numpy(), residual.isna().to_numpy())):
+                raise ValueError("median_baseline_scale_or_mask_mismatch")
+            model_m, _, n_m, _, (pen_eb_m, pen_rest_m) = train_calibrators(frame[outer != f], train_stim, cfg, task, available,
+                                                                          scale, weights, common_median)
         trained = set(actual.participant_id)
         union |= trained
         seen = set(actual.video)
@@ -205,7 +216,17 @@ def evaluate_folds(frame, cfg, design, task, available):
                 if not (np.array_equal(m5[CHANGE], adaptive[CHANGE]) and np.array_equal(m6[CHANGE], adaptive[CHANGE])):
                     raise ValueError("change_coordinates_must_equal_adaptive")
                 shifts = [0., full, adaptive, rest, rest+remaining, rest+remaining*np.where(CHANGE, factor, 1.), m5, m6]
-                errors = np.stack([np.abs(base - delta) for delta in shifts], axis=1)
+                errors = [np.abs(base - delta) for delta in shifts]
+                if median:
+                    base_m = residual_m.loc[q.index].to_numpy()
+                    rest_m = rest_offset(model_m, q.rest_amplitude.iloc[0])
+                    adaptive_m = support_shift(support, residual_m, k, weights, 0.)
+                    remaining_m = support_shift(support, residual_m, k, weights, rest_m)
+                    m7 = rest_m + np.where(LEVEL, eb_shift(support, residual_m, k, rest_m, pen_rest_m), remaining_m)
+                    if not np.array_equal(m7[CHANGE], adaptive_m[CHANGE]):
+                        raise ValueError("change_coordinates_must_equal_adaptive")
+                    errors += [np.abs(base_m - delta) for delta in (m7, adaptive_m, 0.)]
+                errors = np.stack(errors, axis=1)
                 if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
                     raise ValueError("nonfinite_model_or_mask_mismatch")
                 meta = q[COLS].assign(rest_used=bool(usable), rest_present=np.isfinite(q.rest_amplitude),
@@ -218,5 +239,8 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "rest_training_profiles": n, "rest_fit": model is not None, "tuning_ids": ntune,
                      "change_multiplier": float(factor), "session_exclusions": audit,
                      "eb_identified_levels": int(np.isfinite(pen_eb[LEVEL]).sum()),
-                     "eb_rest_identified_levels": int(np.isfinite(pen_rest[LEVEL]).sum())})
+                     "eb_rest_identified_levels": int(np.isfinite(pen_rest[LEVEL]).sum()),
+                     "median_arms": median, "median_rest_fit": bool(median and model_m is not None),
+                     "median_rest_training_profiles": n_m if median else 0,
+                     "median_eb_rest_identified_levels": int(np.isfinite(pen_rest_m[LEVEL]).sum()) if median else 0})
     return batches, fits, len(union)
