@@ -1,5 +1,5 @@
 """Verified within-session resting respiration, using the archived measurement."""
-from collections import Counter
+from collections import Counter, defaultdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -7,9 +7,19 @@ from pathlib import Path
 import numpy as np
 import pyedflib
 
-from .definitions import RESP_COLS
-from .duration_physiology import respiration
+from .definitions import E_COLS, ECG_COLS, G_COLS, RESP_COLS
+from .duration_physiology import ecg, eda, eeg, respiration
 from .extract import digest, indices
+
+UV_UNITS = {"uV", "µV", "μV"}
+MULTIMODAL_KEYS = (
+    "rest_clean_0_1_relative",
+    "rest_clean_2_2_relative",
+    "rest_clean_1_3_relative",
+    "rest_rr_mad",
+    "rest_resp_log_amplitude",
+    "rest_eda_std",
+)
 
 
 def paths(record):
@@ -81,3 +91,149 @@ def amplitude(rec, cfg):
             return np.nan, "failed_signal_quality"
     except (OSError, RuntimeError, ValueError, IndexError, KeyError, TypeError, OverflowError, AttributeError):
         return np.nan, "invalid_rest_metadata_or_signal"
+
+
+def multimodal(rec, cfg):
+    """Extract verified pre-video [5, 65]s operator-matched EEG, ECG, Resp, and EDA resting features.
+
+    Strictly honors the zero-eye rule: gaze/pupil streams are explicitly dropped and never opened.
+    Uses the exact same identity, chronology, stream-ambiguity, header duration, and unit safeguards
+    as `amplitude()`.
+    """
+    out = dict.fromkeys(MULTIMODAL_KEYS, np.nan)
+    counts = Counter()
+    row = rec.trials[0]
+    bdf, mapping = paths(rec)
+    if not (bdf.is_file() and mapping.is_file()):
+        counts["rest_multimodal_missing_pair_sessions"] += 1
+        return out, dict(counts)
+    try:
+        metadata = json.loads(rec.metadata.read_text(encoding="utf-8-sig"))
+        export = metadata["dataset_export"]
+        segments = export["segments"]
+        rest, video = segments["resting-state"], segments["emotion-video"]
+        if (export["participant_id"] != row["participant_id"] or export["day"] != f"day{row['day']}"
+                or Path(rest["file"]).name != bdf.name or Path(rest["record_map"]).name != mapping.name):
+            counts["rest_multimodal_identity_mismatch_sessions"] += 1
+            return out, dict(counts)
+        start, duration, video_start = map(float, (rest["metadata_time_origin_s"], rest["duration_s"],
+                                                   video["metadata_time_origin_s"]))
+        onsets = [float(x["onset_s"]) for x in metadata["events"] if x["trial_type"] == "emotion_video"]
+        if (not onsets or not np.isfinite([start, duration, video_start, *onsets]).all() or duration <= 0
+                or start + duration > min(video_start, min(onsets))):
+            counts["rest_multimodal_chronology_invalid_sessions"] += 1
+            return out, dict(counts)
+        groups = json.loads(mapping.read_text(encoding="utf-8-sig"))["stream_map"]
+        by_name = defaultdict(list)
+        for group in groups.values():
+            for k, v in group.items():
+                by_name[k.casefold()].append(v)
+        by_name.pop("gaze", None)  # Explicitly never read gaze or pupil streams.
+        lo, hi = cfg["rest_window_seconds"]
+        min_sec = cfg["minimum_rest_seconds"]
+        with pyedflib.EdfReader(str(bdf), annotations_mode=0) as reader:
+            header_seconds = float(reader.getFileDuration())
+            if abs(header_seconds - duration) > 1.01:
+                counts["rest_multimodal_header_duration_mismatch_sessions"] += 1
+                return out, dict(counts)
+            stop = min(hi, duration, header_seconds)
+            labels = reader.getSignalLabels()
+            nsamples = reader.getNSamples()
+
+            # 1. Respiration (exact operator match to duration_physiology.respiration)
+            if len(by_name.get("resp", ())) == 1:
+                try:
+                    resp_chs = indices(by_name["resp"][0])
+                    if len(resp_chs) == 1:
+                        ch = resp_chs[0]
+                        if (0 <= ch < reader.signals_in_file and labels[ch].strip().casefold() == "resp"
+                                and reader.getPhysicalDimension(ch) == "AU"):
+                            fs = float(reader.getSampleFrequency(ch))
+                            if np.isfinite(fs) and fs >= 20:
+                                a, b = round(lo * fs), min(round(stop * fs), int(nsamples[ch]))
+                                if (b - a) / fs >= min_sec:
+                                    vals, q = respiration(reader.readSignal(ch, a, b - a), fs, (b - a) / fs)
+                                    val = vals[RESP_COLS.index("resp_log_amplitude")]
+                                    if q > 0 and np.isfinite(val):
+                                        out["rest_resp_log_amplitude"] = float(val)
+                                        counts["rest_multimodal_resp_usable_sessions"] += 1
+                except (OSError, RuntimeError, ValueError, IndexError, KeyError, TypeError, OverflowError, AttributeError, ZeroDivisionError):
+                    pass
+
+            # 2. ECG (exact operator match to duration_physiology.ecg)
+            if len(by_name.get("ecg", ())) == 1:
+                try:
+                    ecg_chs = indices(by_name["ecg"][0])
+                    if len(ecg_chs) == 1:
+                        ch = ecg_chs[0]
+                        unit = reader.getPhysicalDimension(ch) if 0 <= ch < reader.signals_in_file else ""
+                        if 0 <= ch < reader.signals_in_file and labels[ch].strip().casefold() == "ecg" and unit in (UV_UNITS | {"mV"}):
+                            fs = float(reader.getSampleFrequency(ch))
+                            if np.isfinite(fs) and fs >= 100:
+                                a, b = round(lo * fs), min(round(stop * fs), int(nsamples[ch]))
+                                if (b - a) / fs >= min_sec:
+                                    sig_ecg = reader.readSignal(ch, a, b - a) * (1000.0 if unit == "mV" else 1.0)
+                                    vals, q = ecg(sig_ecg, fs, (b - a) / fs)
+                                    val = vals[ECG_COLS.index("rr_mad")]
+                                    if q > 0 and np.isfinite(val):
+                                        out["rest_rr_mad"] = float(val)
+                                        counts["rest_multimodal_ecg_usable_sessions"] += 1
+                except (OSError, RuntimeError, ValueError, IndexError, KeyError, TypeError, OverflowError, AttributeError, ZeroDivisionError):
+                    pass
+
+            # 3. EEG (exact operator match to duration_physiology.eeg)
+            if len(by_name.get("eeg", ())) == 1:
+                try:
+                    eeg_chs = indices(by_name["eeg"][0])
+                    if eeg_chs and all(0 <= k < reader.signals_in_file for k in eeg_chs):
+                        fs = float(reader.getSampleFrequency(eeg_chs[0]))
+                        if (np.isfinite(fs) and fs >= 100
+                                and all(float(reader.getSampleFrequency(k)) == fs
+                                        and reader.getPhysicalDimension(k) in UV_UNITS for k in eeg_chs)):
+                            a = round(lo * fs)
+                            b = min(round(stop * fs), min(int(nsamples[k]) for k in eeg_chs))
+                            dur_eff = (b - a) / fs
+                            if dur_eff >= min_sec:
+                                names = [labels[k] for k in eeg_chs]
+                                arr = np.stack([reader.readSignal(k, a, b - a) for k in eeg_chs], axis=0)
+                                vals, q = eeg(arr, names, fs, dur_eff)
+                                if q > 0:
+                                    ok = False
+                                    for col in ("clean_0_1_relative", "clean_2_2_relative", "clean_1_3_relative"):
+                                        val = vals[E_COLS.index(col)]
+                                        if np.isfinite(val):
+                                            out[f"rest_{col}"] = float(val)
+                                            ok = True
+                                    if ok:
+                                        counts["rest_multimodal_eeg_usable_sessions"] += 1
+                except (OSError, RuntimeError, ValueError, IndexError, KeyError, TypeError, OverflowError, AttributeError, ZeroDivisionError):
+                    pass
+
+            # 4. EDA / GSR (exact operator match to duration_physiology.eda: eda_std)
+            if len(by_name.get("gsr", ())) == 1:
+                try:
+                    gsr_chs = indices(by_name["gsr"][0])
+                    if len(gsr_chs) == 1:
+                        ch = gsr_chs[0]
+                        unit = reader.getPhysicalDimension(ch) if 0 <= ch < reader.signals_in_file else ""
+                        if 0 <= ch < reader.signals_in_file and labels[ch].strip().casefold() == "gsr" and unit in UV_UNITS:
+                            fs = float(reader.getSampleFrequency(ch))
+                            if np.isfinite(fs) and fs >= 20:
+                                a0 = round(lo * fs)
+                                b = min(round(stop * fs), int(nsamples[ch]))
+                                dur_eff = (b - a0) / fs
+                                n_total = round((dur_eff + 2.0) * fs)
+                                a2 = b - n_total
+                                if a2 >= 0 and n_total > 0 and a2 + n_total <= int(nsamples[ch]) and dur_eff >= min_sec:
+                                    sig_eda = reader.readSignal(ch, a2, n_total)
+                                    vals, q = eda(sig_eda, fs, dur_eff)
+                                    val = vals[G_COLS.index("eda_std")]
+                                    if q > 0 and np.isfinite(val):
+                                        out["rest_eda_std"] = float(val)
+                                        counts["rest_multimodal_eda_usable_sessions"] += 1
+                except (OSError, RuntimeError, ValueError, IndexError, KeyError, TypeError, OverflowError, AttributeError, ZeroDivisionError):
+                    pass
+        return out, dict(counts)
+    except (OSError, RuntimeError, ValueError, IndexError, KeyError, TypeError, OverflowError, AttributeError, ZeroDivisionError):
+        counts["rest_multimodal_invalid_sessions"] += 1
+        return out, dict(counts)

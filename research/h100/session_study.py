@@ -10,7 +10,8 @@ from .session_bootstrap import BootstrapDevice, crossed
 CONTRASTS = [("M0","M1"), ("M0","M2"), ("M1","M3"), ("M3","M4"), ("M0","full"), ("full","M1"),
              ("M3","M5"), ("M1","M6"), ("M6","M5"), ("M1","M5"),
              ("M5","M7"), ("M3","M7"), ("M1","M8"), ("M0","M9"),
-             ("M7","M10"), ("M3","M10"), ("M5","M10"), ("M9","M11"), ("M8","M12")]
+             ("M7","M10"), ("M3","M10"), ("M5","M10"), ("M9","M11"), ("M8","M12"),
+             ("M10","M13"), ("M7","M13"), ("M3","M13"), ("M10","M14"), ("M7","M14"), ("M13","M14"), ("M11","M13")]
 NO_EYE = {g: v for g, v in cal.TARGETS.items() if g != "Pupil"}
 
 

@@ -64,8 +64,15 @@ def measure(rec: Recording, cfg):
             if cfg.get("session_experiment"):
                 amp, reason = session_rest.amplitude(rec, cfg["session_experiment"])
                 counts["rest_" + reason + "_sessions"] = 1
+                try:
+                    mrest, mcounts = session_rest.multimodal(rec, cfg["session_experiment"])
+                except Exception:  # M13/M14 inputs only: fall back to missing rest values, keep the recording.
+                    mrest = dict.fromkeys(session_rest.MULTIMODAL_KEYS, float("nan"))
+                    mcounts = {"rest_multimodal_exception_sessions": 1}
+                counts.update(mcounts)
                 for row in frame:
                     row["rest_amplitude"] = amp
+                    row.update(mrest)
             counts["successful_recordings"] = int(bool(frame))
             counts["zero_aligned_recordings"] = int(not frame)
             return frame, counts, time.perf_counter() - started

@@ -11,9 +11,10 @@ from .ratings import fraction, grid_digest
 from functools import partial
 
 from .median_baseline import common_median, select_alphas
+from . import robust_rest_eb
 
-# M7-M9 (median population baseline) exist only for the pre-video task; other tasks use the first eight.
-ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12")
+# M7-M14 exist only for the pre-video gating cells; conditional and non-gating cells use the first eight.
+ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "M14")
 RESP = cal.OUTCOMES.index("resp_log_amplitude")
 CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
 LEVEL = np.array([c in sum(cal.LEVELS.values(), []) for c in cal.OUTCOMES])
@@ -200,6 +201,10 @@ def evaluate_folds(frame, cfg, design, task, available):
                 raise ValueError("cv_baseline_scale_or_mask_mismatch")
             model_s, _, n_s, _, (_, pen_rest_s) = train_calibrators(frame[outer != f], train_stim, cfg, task, available,
                                                                    scale, weights, cv_baseline)
+            rest_m13, rules_m13, rest_m14, rules_m14 = robust_rest_eb.train_m13_calibrators(
+                frame[outer != f], train_stim, cfg, task, available, scale, cv_baseline,
+                folds_fn=folds, predictions_fn=predictions, sessions_fn=sessions, eb_penalty_fn=eb_penalty,
+            )
         trained = set(actual.participant_id)
         union |= trained
         seen = set(actual.video)
@@ -247,6 +252,10 @@ def evaluate_folds(frame, cfg, design, task, available):
                     if not np.array_equal(m10[CHANGE], adaptive_s[CHANGE]):
                         raise ValueError("change_coordinates_must_equal_adaptive")
                     errors += [np.abs(base_s - delta) for delta in (m10, 0., adaptive_s)]
+                    rdict_q = {rc: robust_rest_eb.rest_value_from(q, rc) for rc in robust_rest_eb.REST_FEATURE_COLS}
+                    m13 = robust_rest_eb.apply_eb(support, residual_s, k, robust_rest_eb.predict_rest(rest_m13, rdict_q), rules_m13)
+                    m14 = robust_rest_eb.apply_eb(support, residual_s, k, robust_rest_eb.predict_rest(rest_m14, rdict_q), rules_m14)
+                    errors += [np.abs(base_s - m13), np.abs(base_s - m14)]
                 errors = np.stack(errors, axis=1)
                 if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
                     raise ValueError("nonfinite_model_or_mask_mismatch")
@@ -267,5 +276,9 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "cv_alphas": alpha_s.tolist() if median else None,
                      "cv_selection_folds_used": alpha_folds if median else 0,
                      "cv_rest_fit": bool(median and model_s is not None),
-                     "cv_eb_rest_identified_levels": int(np.isfinite(pen_rest_s[LEVEL]).sum()) if median else 0})
+                     "cv_eb_rest_identified_levels": int(np.isfinite(pen_rest_s[LEVEL]).sum()) if median else 0,
+                     "m13_arms": median,
+                     "m13_rest_fitted_coords": len(rest_m13) if median else 0,
+                     "m14_rest_fitted_coords": len(rest_m14) if median else 0,
+                     "m13_active_eb_coords": sum(r[0] != "zero" for r in rules_m13) if median else 0})
     return batches, fits, len(union)
