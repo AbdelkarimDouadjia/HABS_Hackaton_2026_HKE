@@ -76,10 +76,12 @@ def select_alphas(train, cfg, folds=3):
     sd = y.std(axis=0)
     y = y / np.where(sd > 1e-12, sd, 1.)
     loss = np.zeros((len(ALPHA_GRID), len(cal.OUTCOMES)))
+    used = 0
     for k in range(folds):
         a, b = fold != k, fold == k
         if a.sum() < 30 or not b.any():
             continue
+        used += 1
         design = _design(numeric)
         xa, xat = _augment(design.fit_transform(strict[a]))
         xh, _ = _augment(design.transform(strict[b]))
@@ -89,7 +91,8 @@ def select_alphas(train, cfg, folds=3):
             for j in range(len(cal.OUTCOMES)):
                 beta = _irls_augmented(xa, xat, y[a, j], w, alpha, SELECTION_ITERATIONS)
                 loss[gi, j] += pd.Series(np.abs(y[b, j] - xh @ beta)).groupby(pid).mean().mean()
-    return np.array([ALPHA_GRID[i] for i in loss.argmin(axis=0)])
+    # No usable selection fold -> all alphas equal the inherited penalty (M10 = M7); reported via `used`.
+    return np.array([ALPHA_GRID[i] for i in loss.argmin(axis=0)]), used
 
 
 def common_median(train, held, cfg, task, available, alphas=None):

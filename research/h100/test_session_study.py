@@ -206,7 +206,23 @@ class MedianBaselineChecks(unittest.TestCase):
         from .median_baseline import ALPHA_GRID, select_alphas
         f = synthetic()
         cfg = protocol() | session_protocol()
-        a = select_alphas(f, cfg)
-        self.assertEqual(len(a), len(cal.OUTCOMES))
+        a, used = select_alphas(f, cfg)
+        self.assertEqual((len(a), used), (len(cal.OUTCOMES), 3))
         self.assertTrue(set(a.tolist()) <= set(ALPHA_GRID))
-        np.testing.assert_array_equal(a, select_alphas(f.sample(frac=1., random_state=3), cfg))
+        np.testing.assert_array_equal(a, select_alphas(f.sample(frac=1., random_state=3), cfg)[0])
+        # Only the rows passed in matter: rows outside the training set (e.g. held IDs) cannot change the choice.
+        train = f[f.participant_id.ne("fixture-0")]
+        held = f[f.participant_id.eq("fixture-0")].copy()
+        held[cal.OUTCOMES] = 1e6
+        np.testing.assert_array_equal(select_alphas(train, cfg)[0],
+                                      select_alphas(pd.concat([train]).copy(), cfg)[0])
+
+    def test_alpha_twenty_everywhere_reproduces_the_m7_baseline_bit_for_bit(self):
+        from .median_baseline import common_median
+        f = synthetic()
+        cfg = protocol() | session_protocol()
+        train, held = f[f.participant_id.ne("fixture-0")], f[f.participant_id.eq("fixture-0")]
+        for available in (False, True):
+            a, _, _ = common_median(train, held, cfg, "pre_video", available)
+            b, _, _ = common_median(train, held, cfg, "pre_video", available, alphas=np.full(len(cal.OUTCOMES), float(cfg["ridge_alpha"])))
+            np.testing.assert_array_equal(a, b)

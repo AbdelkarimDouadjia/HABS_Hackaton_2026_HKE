@@ -191,7 +191,7 @@ def evaluate_folds(frame, cfg, design, task, available):
             model_m, _, n_m, _, (pen_eb_m, pen_rest_m) = train_calibrators(frame[outer != f], train_stim, cfg, task, available,
                                                                           scale, weights, common_median)
             # M10-M12: per-coordinate penalty chosen once per outer fold on that fold's training rows only.
-            alpha_s = select_alphas(train, cfg)
+            alpha_s, alpha_folds = select_alphas(train, cfg)
             cv_baseline = partial(common_median, alphas=alpha_s)
             residual_s, scale_s, _ = predictions(train, test, cfg, task, available, cv_baseline)
             if not available:
@@ -265,6 +265,7 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "median_rest_training_profiles": n_m if median else 0,
                      "median_eb_rest_identified_levels": int(np.isfinite(pen_rest_m[LEVEL]).sum()) if median else 0,
                      "cv_alphas": alpha_s.tolist() if median else None,
+                     "cv_selection_folds_used": alpha_folds if median else 0,
                      "cv_rest_fit": bool(median and model_s is not None),
                      "cv_eb_rest_identified_levels": int(np.isfinite(pen_rest_s[LEVEL]).sum()) if median else 0})
     return batches, fits, len(union)
