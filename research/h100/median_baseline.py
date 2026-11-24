@@ -6,13 +6,17 @@ effective penalty is alpha/2 relative to the L1 loss). Fitted by IRLS with spars
 equations so that it scales to the mounted training sets.
 """
 import numpy as np
+import pandas as pd
 from scipy import sparse
 
 from . import calibration as cal
-from .ratings import CONTEXT_CATEGORICAL, CONTEXT_NUMERIC, columns, id_weights  # noqa: F401 (columns = reference design)
+from .ratings import CONTEXT_CATEGORICAL, CONTEXT_NUMERIC, columns, fraction, id_weights  # noqa: F401 (columns = reference design)
 
 ITERATIONS = 15
 EPS = 1e-3
+# M10: per-coordinate penalty grid and the cheaper iteration budget used only inside the nested selection.
+ALPHA_GRID = (20., 100., 500., 2500., 1e4, 1e5)
+SELECTION_ITERATIONS = 8
 
 
 def _weighted_ridge(xa, xat, y, w, alpha):
@@ -21,6 +25,18 @@ def _weighted_ridge(xa, xat, y, w, alpha):
     gram = (xat @ xa.multiply(w[:, None]).tocsc()).toarray()
     gram[np.diag_indices(xa.shape[1] - 1)] += alpha
     return np.linalg.solve(gram, xat @ (w * y))
+
+
+def _augment(x):
+    xa = sparse.hstack([sparse.csr_matrix(x), sparse.csr_matrix(np.ones((x.shape[0], 1)))], format="csr")
+    return xa, xa.T.tocsr()
+
+
+def _irls_augmented(xa, xat, y, w, alpha, iterations=ITERATIONS, eps=EPS):
+    beta = _weighted_ridge(xa, xat, y, w, alpha)
+    for _ in range(iterations):
+        beta = _weighted_ridge(xa, xat, y, w / np.maximum(np.abs(y - xa @ beta), eps), alpha)
+    return beta
 
 
 def irls_median_sparse(x, y, w, alpha, iterations=ITERATIONS, eps=EPS, trace=None):
@@ -49,13 +65,40 @@ def _design(numeric):
         sparse_threshold=1.0)
 
 
-def common_median(train, held, cfg, task, available):
+def select_alphas(train, cfg, folds=3):
+    """M10: per-coordinate penalty by nested recorded-ID CV on the complete-case training rows only (ID-balanced
+    MAE; ties -> smaller alpha). No held, query or held-stimulus rows enter (caller passes training rows)."""
+    strict = train.dropna(subset=cal.OUTCOMES)
+    numeric = [name for name in CONTEXT_NUMERIC if name != "duration"]
+    ids = sorted(strict.participant_id.unique(), key=lambda x: (fraction(x, cfg["seed"], "alpha-select"), x))
+    fold = strict.participant_id.map({p: i % folds for i, p in enumerate(ids)}).to_numpy()
+    y = strict[cal.OUTCOMES].to_numpy(float)
+    sd = y.std(axis=0)
+    y = y / np.where(sd > 1e-12, sd, 1.)
+    loss = np.zeros((len(ALPHA_GRID), len(cal.OUTCOMES)))
+    for k in range(folds):
+        a, b = fold != k, fold == k
+        if a.sum() < 30 or not b.any():
+            continue
+        design = _design(numeric)
+        xa, xat = _augment(design.fit_transform(strict[a]))
+        xh, _ = _augment(design.transform(strict[b]))
+        w = np.asarray(id_weights(strict[a]), float)
+        pid = strict.participant_id.to_numpy()[b]
+        for gi, alpha in enumerate(ALPHA_GRID):
+            for j in range(len(cal.OUTCOMES)):
+                beta = _irls_augmented(xa, xat, y[a, j], w, alpha, SELECTION_ITERATIONS)
+                loss[gi, j] += pd.Series(np.abs(y[b, j] - xh @ beta)).groupby(pid).mean().mean()
+    return np.array([ALPHA_GRID[i] for i in loss.argmin(axis=0)])
+
+
+def common_median(train, held, cfg, task, available, alphas=None):
     if task != "pre_video":
         raise ValueError("The median baseline is defined for the pre-video task only.")
     numeric = [name for name in CONTEXT_NUMERIC if name != "duration"]
     designs = {}
 
-    def fit(source, outcome):
+    def fit(source, outcome, coords):
         outcome = np.asarray(outcome, float).reshape(len(source), -1)
         scale = outcome.std(axis=0)
         scale = np.where(scale > 1e-12, scale, 1.)
@@ -67,12 +110,13 @@ def common_median(train, held, cfg, task, available):
         xs, xh, w = designs[key]
         pred = np.empty((xh.shape[0], outcome.shape[1]))
         for j in range(outcome.shape[1]):
-            beta = irls_median_sparse(xs, outcome[:, j] / scale[j], w, cfg["ridge_alpha"])
+            alpha = cfg["ridge_alpha"] if alphas is None else float(alphas[coords[j]])
+            beta = irls_median_sparse(xs, outcome[:, j] / scale[j], w, alpha)
             pred[:, j] = xh @ beta[:-1] + beta[-1]
         return pred, scale
 
     if not available:
-        predictions, scale = fit(train, train[cal.OUTCOMES].to_numpy())
+        predictions, scale = fit(train, train[cal.OUTCOMES].to_numpy(), list(range(len(cal.OUTCOMES))))
         return predictions, scale, dict.fromkeys(cal.OUTCOMES, len(train))
     predictions = np.full((len(held), len(cal.OUTCOMES)), np.nan)
     scales, counts = np.ones(len(cal.OUTCOMES)), {}
@@ -80,6 +124,6 @@ def common_median(train, held, cfg, task, available):
         observed = train.loc[train[feature].notna()]
         counts[feature] = len(observed)
         if len(observed) >= 30 and observed.participant_id.nunique() >= 2:
-            p, s = fit(observed, observed[feature].to_numpy())
+            p, s = fit(observed, observed[feature].to_numpy(), [i])
             predictions[:, i], scales[i] = p[:, 0], s[0]
     return predictions, scales, counts

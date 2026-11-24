@@ -98,6 +98,10 @@ class SessionChecks(unittest.TestCase):
         self.assertEqual(five["changes"]["mae"]["M7"],five["changes"]["mae"]["M8"])
         self.assertIn("M5-M7", five["overall"]["comparisons"])
         self.assertTrue(all(fit["median_arms"] and fit["median_rest_fit"] for fit in r["fits"]))
+        self.assertEqual(zero["M11"],zero["M12"])  # nested-alpha baseline, no support
+        self.assertEqual(five["changes"]["mae"]["M10"],five["changes"]["mae"]["M12"])
+        self.assertIn("M7-M10", five["overall"]["comparisons"])
+        self.assertTrue(all(fit["cv_rest_fit"] and len(fit["cv_alphas"]) == len(cal.OUTCOMES) for fit in r["fits"]))
         with threadpool_limits(limits=1):
             strict = study.evaluate(f,self.cfg,"pre_video","held_id",False)
         z = strict["budgets"]["0"]["overall"]["mae"]
@@ -195,4 +199,14 @@ class MedianBaselineChecks(unittest.TestCase):
         with threadpool_limits(limits=1):
             r = study.evaluate(f, cfg, "observed_context_and_quality", "held_id", True)
         self.assertEqual(set(r["budgets"]["5"]["overall"]["mae"]), {"M0", "full", "M1", "M2", "M3", "M4", "M5", "M6"})
+        self.assertTrue(all(fit["cv_alphas"] is None for fit in r["fits"]))
         self.assertTrue(all(not fit["median_arms"] for fit in r["fits"]))
+
+    def test_alpha_selection_uses_training_rows_only_and_is_deterministic(self):
+        from .median_baseline import ALPHA_GRID, select_alphas
+        f = synthetic()
+        cfg = protocol() | session_protocol()
+        a = select_alphas(f, cfg)
+        self.assertEqual(len(a), len(cal.OUTCOMES))
+        self.assertTrue(set(a.tolist()) <= set(ALPHA_GRID))
+        np.testing.assert_array_equal(a, select_alphas(f.sample(frac=1., random_state=3), cfg))

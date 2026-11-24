@@ -8,10 +8,12 @@ from sklearn.linear_model import Ridge
 
 from . import calibration as cal
 from .ratings import fraction, grid_digest
-from .median_baseline import common_median
+from functools import partial
+
+from .median_baseline import common_median, select_alphas
 
 # M7-M9 (median population baseline) exist only for the pre-video task; other tasks use the first eight.
-ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9")
+ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12")
 RESP = cal.OUTCOMES.index("resp_log_amplitude")
 CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
 LEVEL = np.array([c in sum(cal.LEVELS.values(), []) for c in cal.OUTCOMES])
@@ -188,6 +190,16 @@ def evaluate_folds(frame, cfg, design, task, available):
                 raise ValueError("median_baseline_scale_or_mask_mismatch")
             model_m, _, n_m, _, (pen_eb_m, pen_rest_m) = train_calibrators(frame[outer != f], train_stim, cfg, task, available,
                                                                           scale, weights, common_median)
+            # M10-M12: per-coordinate penalty chosen once per outer fold on that fold's training rows only.
+            alpha_s = select_alphas(train, cfg)
+            cv_baseline = partial(common_median, alphas=alpha_s)
+            residual_s, scale_s, _ = predictions(train, test, cfg, task, available, cv_baseline)
+            if not available:
+                residual_s.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
+            if not (np.array_equal(scale_s, scale) and np.array_equal(residual_s.isna().to_numpy(), residual.isna().to_numpy())):
+                raise ValueError("cv_baseline_scale_or_mask_mismatch")
+            model_s, _, n_s, _, (_, pen_rest_s) = train_calibrators(frame[outer != f], train_stim, cfg, task, available,
+                                                                   scale, weights, cv_baseline)
         trained = set(actual.participant_id)
         union |= trained
         seen = set(actual.video)
@@ -227,6 +239,14 @@ def evaluate_folds(frame, cfg, design, task, available):
                     if not np.array_equal(m7[CHANGE], adaptive_m[CHANGE]):
                         raise ValueError("change_coordinates_must_equal_adaptive")
                     errors += [np.abs(base_m - delta) for delta in (m7, adaptive_m, 0.)]
+                    base_s = residual_s.loc[q.index].to_numpy()
+                    rest_s = rest_offset(model_s, q.rest_amplitude.iloc[0])
+                    adaptive_s = support_shift(support, residual_s, k, weights, 0.)
+                    remaining_s = support_shift(support, residual_s, k, weights, rest_s)
+                    m10 = rest_s + np.where(LEVEL, eb_shift(support, residual_s, k, rest_s, pen_rest_s), remaining_s)
+                    if not np.array_equal(m10[CHANGE], adaptive_s[CHANGE]):
+                        raise ValueError("change_coordinates_must_equal_adaptive")
+                    errors += [np.abs(base_s - delta) for delta in (m10, 0., adaptive_s)]
                 errors = np.stack(errors, axis=1)
                 if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
                     raise ValueError("nonfinite_model_or_mask_mismatch")
@@ -243,5 +263,8 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "eb_rest_identified_levels": int(np.isfinite(pen_rest[LEVEL]).sum()),
                      "median_arms": median, "median_rest_fit": bool(median and model_m is not None),
                      "median_rest_training_profiles": n_m if median else 0,
-                     "median_eb_rest_identified_levels": int(np.isfinite(pen_rest_m[LEVEL]).sum()) if median else 0})
+                     "median_eb_rest_identified_levels": int(np.isfinite(pen_rest_m[LEVEL]).sum()) if median else 0,
+                     "cv_alphas": alpha_s.tolist() if median else None,
+                     "cv_rest_fit": bool(median and model_s is not None),
+                     "cv_eb_rest_identified_levels": int(np.isfinite(pen_rest_s[LEVEL]).sum()) if median else 0})
     return batches, fits, len(union)
