@@ -11,11 +11,14 @@ CONTRASTS = [("M0","M1"), ("M0","M2"), ("M1","M3"), ("M3","M4"), ("M0","full"), 
              ("M3","M5"), ("M1","M6"), ("M6","M5"), ("M1","M5"),
              ("M5","M7"), ("M3","M7"), ("M1","M8"), ("M0","M9"),
              ("M7","M10"), ("M3","M10"), ("M5","M10"), ("M9","M11"), ("M8","M12"),
-             ("M10","M13"), ("M7","M13"), ("M3","M13"), ("M10","M14"), ("M7","M14"), ("M13","M14"), ("M11","M13")]
+             ("M10","M13"), ("M7","M13"), ("M3","M13"), ("M10","M14"), ("M7","M14"), ("M13","M14"), ("M11","M13"),
+             ("M17","M13"), ("M17","M15"), ("M15","M13"), ("M17","M16"), ("M16","M13")]
+# Cross-visit rest node (CROSS_DAY_REST_FREEZE.md): only these pairs, to bound bootstrap cost.
+CROSS_DAY_PAIRS = [("M17","M13"), ("M17","M15"), ("M15","M13"), ("M17","M16"), ("M16","M13"), ("M11","M13"), ("M10","M13")]
 NO_EYE = {g: v for g, v in cal.TARGETS.items() if g != "Pupil"}
 
 
-def score(meta, loss, cfg, device, cross):
+def score(meta, loss, cfg, device, cross, pairs=None):
     good = np.isfinite(loss[:,0])
     if not (np.isfinite(loss) == good[:,None]).all():
         raise ValueError("unmatched_coordinates")
@@ -37,7 +40,7 @@ def score(meta, loss, cfg, device, cross):
     sample = rng.integers(0,len(ids),(cfg["bootstrap_draws"],len(ids)))
     out["mae"] = ids.mean().to_dict()
     pairs = {}
-    for a,b in [(a, b) for a, b in CONTRASTS if a in arms and b in arms]:
+    for a,b in [(a, b) for a, b in (pairs or CONTRASTS) if a in arms and b in arms]:
         g = (ids[a]-ids[b]).to_numpy()
         avg = float(g.mean())
         loo = (g.sum()-g)/(len(g)-1)
@@ -95,6 +98,22 @@ def summarize(batches, cfg, device, available):
                         strata["missing_"+modality] = ~np.isfinite(e[:,0,idx]).all(axis=1)
                 item["strata"] = {s:score(m.loc[mask],loss[np.asarray(mask)],cfg,device,s.startswith("cohort_") or s=="excluding_design_cohort")
                                   for s,mask in strata.items()}
+        # Cross-visit rest node: scored after every pre-existing node, so no existing value can change.
+        if "prior_day_rest" in m.columns and m.prior_day_rest.any() and e.shape[1] >= len(ARMS):
+            keep = np.asarray(m.prior_day_rest, dtype=bool)
+            cross_domains = {"overall": cal.TARGETS}
+            if k in (0, cfg["primary_budget"]):
+                cross_domains |= {"levels": cal.LEVELS, "no_eye": NO_EYE,
+                                  **{g: {g: cal.TARGETS[g]} for g in ("EEG", "ECG", "Respiration")}}
+            for name, groups in cross_domains.items():
+                modal = [average(e[:,:,[cal.OUTCOMES.index(c) for c in cols]],2) for cols in groups.values()]
+                loss = average(np.stack(modal,axis=2),2)
+                node = score(m.loc[keep], loss[keep], cfg, device,
+                             name == "overall" and k in (0, cfg["primary_budget"]), CROSS_DAY_PAIRS)
+                if name == "overall":
+                    item["cross_day"] = node
+                else:
+                    item.setdefault("cross_day_domains", {})[name] = node
         result[str(k)] = item
     return result
 

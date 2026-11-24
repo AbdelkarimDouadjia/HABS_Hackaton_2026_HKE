@@ -22,6 +22,7 @@
   "median_challenger_contrast": ["M5", "M7"],
   "cvalpha_challenger_contrast": ["M7", "M10"],
   "m13_challenger_contrast": ["M10", "M13"],
+  "cross_day_rest_contrasts": [["M17", "M13"], ["M17", "M15"], ["M15", "M13"], ["M17", "M16"]],
   "gpu_atol": 1e-10,
   "gpu_rtol": 1e-9
 }

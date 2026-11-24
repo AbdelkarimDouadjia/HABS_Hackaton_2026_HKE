@@ -11,10 +11,12 @@ from .ratings import fraction, grid_digest
 from functools import partial
 
 from .median_baseline import common_median, select_alphas
-from . import robust_rest_eb
+from . import cross_day_rest, robust_rest_eb
 
 # M7-M14 exist only for the pre-video gating cells; conditional and non-gating cells use the first eight.
-ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "M14")
+# M15-M17: cross-visit rest mechanism arms (CROSS_DAY_REST_FREEZE.md); M13 rest models and EB rules, other rest input.
+ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "M14",
+        "M15", "M16", "M17")
 RESP = cal.OUTCOMES.index("resp_log_amplitude")
 CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
 LEVEL = np.array([c in sum(cal.LEVELS.values(), []) for c in cal.OUTCOMES])
@@ -210,6 +212,9 @@ def evaluate_folds(frame, cfg, design, task, available):
         seen = set(actual.video)
         fit_queries = []
         audit = {"invalid_chronology_or_cohort_sessions":0, "no_late_matched_queries_sessions":0}
+        rest_tab = cross_day_rest.session_rest_table(test) if median else {}
+        donors = cross_day_rest.donor_map(rest_tab, cfg["seed"]) if median else {}
+        cross_sessions = donor_sessions = 0
         for support, q in sessions(test, train_stim, query_stim, available, audit, design == "all_days_held_id"):
             q = q[residual.loc[q.index].notna().any(axis=1)]
             if q.empty:
@@ -225,6 +230,12 @@ def evaluate_folds(frame, cfg, design, task, available):
             if usable:
                 center, spread, bias, slope = model
                 rest[RESP] = bias + slope * np.clip((q.rest_amplitude.iloc[0]-center)/spread, -4, 4)
+            key = (str(q.participant_id.iloc[0]), float(q.day.iloc[0]))
+            prev_rest = cross_day_rest.previous_visit(rest_tab, *key) if median else None
+            donor_rest = rest_tab.get(donors.get(key)) if median else None
+            prior_day = bool(median and cross_day_rest.complete(rest_tab.get(key)) and cross_day_rest.complete(prev_rest))
+            cross_sessions += prior_day
+            donor_sessions += donor_rest is not None
             for k in cfg["support_budgets"]:
                 full = support_shift(support, residual, k, np.ones_like(weights), 0.)
                 adaptive = full * weights
@@ -256,11 +267,17 @@ def evaluate_folds(frame, cfg, design, task, available):
                     m13 = robust_rest_eb.apply_eb(support, residual_s, k, robust_rest_eb.predict_rest(rest_m13, rdict_q), rules_m13)
                     m14 = robust_rest_eb.apply_eb(support, residual_s, k, robust_rest_eb.predict_rest(rest_m14, rdict_q), rules_m14)
                     errors += [np.abs(base_s - m13), np.abs(base_s - m14)]
+                    no_rest = np.zeros(len(cal.OUTCOMES))
+                    p15 = robust_rest_eb.predict_rest(rest_m13, prev_rest) if prev_rest is not None else no_rest
+                    p16 = robust_rest_eb.predict_rest(rest_m13, donor_rest) if donor_rest is not None else no_rest
+                    errors += [np.abs(base_s - robust_rest_eb.apply_eb(support, residual_s, k, p, rules_m13))
+                               for p in (p15, p16, no_rest)]
                 errors = np.stack(errors, axis=1)
                 if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
                     raise ValueError("nonfinite_model_or_mask_mismatch")
                 meta = q[COLS].assign(rest_used=bool(usable), rest_present=np.isfinite(q.rest_amplitude),
-                                      seen=q.video.isin(seen), complete=np.isfinite(base).all(axis=1))
+                                      seen=q.video.isin(seen), complete=np.isfinite(base).all(axis=1),
+                                      prior_day_rest=prior_day)
                 batches[k].append((meta, errors))
         fq = pd.concat(fit_queries) if fit_queries else test.iloc[0:0]
         fits.append({"fold": int(f), "status": "scored" if len(fq) else "empty_grid",
@@ -280,5 +297,6 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "m13_arms": median,
                      "m13_rest_fitted_coords": len(rest_m13) if median else 0,
                      "m14_rest_fitted_coords": len(rest_m14) if median else 0,
-                     "m13_active_eb_coords": sum(r[0] != "zero" for r in rules_m13) if median else 0})
+                     "m13_active_eb_coords": sum(r[0] != "zero" for r in rules_m13) if median else 0,
+                     "m15_prior_visit_sessions": int(cross_sessions), "m16_donor_sessions": int(donor_sessions)})
     return batches, fits, len(union)
