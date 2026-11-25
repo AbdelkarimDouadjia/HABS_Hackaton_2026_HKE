@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhysioTrust studio</title>
+<style>
+:root{--paper:#EEF2F4;--panel:#F8FAFB;--ink:#1B2733;--soft:#4A5866;--rule:#C5CED6;--band:#2F7F86;--band2:#9CCBCF;
+--amber:#9A5B00;--red:#A3312F;--ok:#2D6A3E;--focus:#1F5FBF}
+@media (prefers-color-scheme:dark){:root{--paper:#141B22;--panel:#1B242D;--ink:#E3EAF0;--soft:#A7B4C0;--rule:#34424F;
+--band:#5FB5BC;--band2:#2D5E63;--amber:#E0A040;--red:#E07A76;--ok:#79C08B;--focus:#8AB4F8}}
+*{box-sizing:border-box}
+html{font-size:17px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Charter,"Bitstream Charter","Sitka Text",Cambria,Georgia,serif;
+line-height:1.5;font-variant-numeric:tabular-nums}
+.shell{display:grid;grid-template-columns:13rem minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--rule);padding:1.5rem 1rem;position:sticky;top:0;height:100vh}
+nav h1{font-size:1.25rem;margin:0 0 .25rem;letter-spacing:.01em}
+nav p{font-size:.8rem;color:var(--soft);margin:0 0 1.5rem}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;
+padding:.35rem .6rem;font:inherit;font-size:.95rem;color:var(--ink);cursor:pointer}
+nav button[aria-current="page"]{border-left-color:var(--band);font-weight:700}
+main{padding:1.5rem 2.25rem 4rem;max-width:72rem}
+.notice{border-left:3px solid var(--amber);padding:.5rem .9rem;background:var(--panel);font-size:.9rem;max-width:76ch}
+h2{font-size:1.6rem;margin:1.25rem 0 .3rem;font-weight:600}
+h3{font-size:1.1rem;margin:1.5rem 0 .4rem}
+p.lead{max-width:70ch;color:var(--soft);margin-top:0}
+section{display:none}section.on{display:block}
+label{font-size:.9rem;color:var(--soft)}
+select,button.act,textarea{font:inherit;font-size:.95rem;color:var(--ink);background:var(--panel);border:1px solid var(--rule);
+border-radius:3px;padding:.35rem .6rem}
+button.act{cursor:pointer;border-color:var(--band);font-weight:600}
+button.act:hover{background:var(--band);color:var(--paper)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:.75rem;align-items:end;flex-wrap:wrap;margin:.75rem 0}
+.scroll{overflow-x:auto;max-width:100%}
+#evview td:nth-child(3){min-width:22rem}#evview td:nth-child(1){white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.5rem 0 1rem}
+th,td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+td.n{text-align:right;white-space:nowrap}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.4rem 1.5rem;font-size:.9rem;margin:.75rem 0}
+.meta b{display:block;font-weight:600}
+.flag-caution{color:var(--amber);font-weight:700}.flag-typical{color:var(--ok);font-weight:700}
+.refusal{border-left:3px solid var(--red);padding:.5rem .9rem;background:var(--panel)}
+.warn{color:var(--amber)}
+.chart svg{display:block;max-width:100%}
+.axis{stroke:var(--rule)}.tick{fill:var(--soft);font-size:11px}
+.small{font-size:.85rem;color:var(--soft)}
+code{font-family:inherit;background:var(--panel);padding:0 .2rem}
+details{margin:.5rem 0}summary{cursor:pointer;color:var(--soft)}
+textarea{width:100%;min-height:14rem;font-size:.8rem;font-family:Consolas,monospace}
+@media (max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule)}
+nav button{display:inline-block;width:auto}main{padding:1rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="Sections">
+  <h1>PhysioTrust</h1>
+  <p>Pre-video physiological prediction that says how far to trust itself. No eye data.</p>
+  <button data-s="predict" aria-current="page">Run a prediction</button>
+  <button data-s="failures">How it refuses</button>
+  <button data-s="budgets">Calibration budget</button>
+  <button data-s="reliability">Reliability on H100</button>
+  <button data-s="rest">Resting recording</button>
+  <button data-s="evidence">Evidence</button>
+</nav>
+<main>
+<p class="notice" id="notice">Loading the engine status.</p>
+
+<section id="predict" class="on">
+  <h2>Run a prediction</h2>
+  <p class="lead">Pick a synthetic session and a calibration budget. The engine predicts the 10 physiological coordinates
+  of later clips from that session's first clips and its resting recording, then attaches intervals and a reliability
+  flag where the evidence supports them.</p>
+  <div class="row">
+    <div><label for="case">Demonstration session</label><br><select id="case"></select></div>
+    <button class="act" id="run">Run the engine</button>
+  </div>
+  <div id="out"></div>
+  <details><summary>Edit the request yourself</summary>
+    <p class="small">Any JSON request in this shape is run by the real engine. Query clips must not carry targets.</p>
+    <textarea id="req" spellcheck="false" aria-label="Request JSON"></textarea>
+    <div class="row"><button class="act" id="runjson">Run this request</button></div>
+  </details>
+</section>
+
+<section id="failures">
+  <h2>How it refuses</h2>
+  <p class="lead">Inputs outside the validated protocol are refused with a stable code instead of being silently
+  repaired. Two cases are accepted but carry a warning.</p>
+  <table><thead><tr><th>Input</th><th>Engine answer</th></tr></thead><tbody id="fails"></tbody></table>
+</section>
+
+<section id="budgets">
+  <h2>How much calibration a session needs</h2>
+  <p class="lead">Local C2 study (32 people, exposed development cohort, pre-registered, exploratory). The same later
+  clips are predicted at every budget. A budget is a count of nominal slots, not of usable clips.</p>
+  <div id="budgetview"></div>
+</section>
+
+<section id="reliability">
+  <h2>Reliability on the full H100 data</h2>
+  <p class="lead">Pre-registered replication at budget 5: 109 people, 4,195 later clips, seventh look at the same
+  population. Intervals are empirically calibrated (cross-fitted, participant-cluster conformal style); coverage is
+  marginal, per coordinate.</p>
+  <div id="relview"></div>
+</section>
+
+<section id="rest">
+  <h2>What a resting recording adds</h2>
+  <p class="lead">H100 mechanism test with no calibration clips (62 people with recordings on two visits, all arms on the
+  same queries, no-eye scoring). The strict population is defined by complete data on all 12 coordinates, so eye
+  availability decides who is scored, although eye values are not scored.</p>
+  <div id="restview"></div>
+</section>
+
+<section id="evidence">
+  <h2>Evidence</h2>
+  <p class="lead">Every number in this studio comes from this registry, extracted by script from a receipt whose sha256
+  is listed. Negative results are part of it.</p>
+  <div id="evview"></div>
+</section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f=(x,d=3)=>x==null?"–":Number(x).toFixed(d);
+const pct=(x,d=1)=>x==null?"–":(x>0?"+":"")+Number(x).toFixed(d)+"%";
+let DEMO,EV,HEALTH;
+async function j(u,o){const r=await fetch(u,o);return {status:r.status,body:await r.json()}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","page");
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.s));});
+const claim=id=>EV.claims.find(c=>c.id===id);
+const wrapTables=()=>document.querySelectorAll("main table").forEach(t=>{if(!t.parentElement.classList.contains("scroll")){
+  const d=document.createElement("div");d.className="scroll";t.before(d);d.append(t)}});
+new MutationObserver(wrapTables).observe(document.querySelector("main"),{childList:true,subtree:true});
+
+function bars(q){ // one row per coordinate: 90% outer line, 80% band, point
+  const rows=Object.entries(q.coordinates);const W=520,H=26*rows.length+30,L=200,R=W-20;
+  let lo=Infinity,hi=-Infinity;rows.forEach(([_,c])=>{[c.prediction,...(c.interval90||[])].forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}})});
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Predictions with intervals">`;
+  rows.forEach(([t,c],i)=>{const y=20+i*26,sc=v=>L+(R-L)*((v-lo)/((hi-lo)||1));
+    s+=`<text x="0" y="${y+4}" class="tick">${esc(t)} (${esc(c.modality)})</text>`;
+    if(c.interval90){s+=`<line x1="${sc(c.interval90[0])}" x2="${sc(c.interval90[1])}" y1="${y}" y2="${y}" stroke="var(--band)" stroke-width="1.5"/>`;
+      s+=`<line x1="${sc(c.interval90[0])}" x2="${sc(c.interval90[0])}" y1="${y-5}" y2="${y+5}" stroke="var(--band)"/><line x1="${sc(c.interval90[1])}" x2="${sc(c.interval90[1])}" y1="${y-5}" y2="${y+5}" stroke="var(--band)"/>`;
+      s+=`<rect x="${sc(c.interval80[0])}" y="${y-4}" width="${Math.max(1,sc(c.interval80[1])-sc(c.interval80[0]))}" height="8" fill="var(--band2)"/>`}
+    if(c.prediction!=null)s+=`<circle cx="${sc(c.prediction)}" cy="${y}" r="3.5" fill="var(--ink)"/>`;});
+  return s+`<text x="${L}" y="${H-4}" class="tick">${f(lo,2)}</text><text x="${R}" y="${H-4}" class="tick" text-anchor="end">${f(hi,2)}</text></svg>`;}
+
+function render(res){
+  if(res.status!==200){$("#out").innerHTML=`<div class="refusal"><b>Refused: ${esc(res.body.error)}</b><br>${esc(res.body.message||"")}</div>`;return}
+  const o=res.body,r=o.reliability,q=o.queries[0];
+  let h=`<div class="meta"><div><b>Calibration</b>${o.budget.nominal_slots} nominal slots, ${o.budget.usable_support_clips} usable clips</div>
+  <div><b>Intervals</b>${o.interval_type==="none"?"not returned at this budget":o.interval_type+" (80% band, 90% line)"}</div>
+  <div><b>Reliability</b>${r.available?`<span class="flag-${r.flag}">${r.flag}</span>, score ${f(r.score,2)} (higher than ${f(r.calibration_percentile,0)}% of calibration sessions)`:"not returned: "+esc(r.reason)}</div>
+  <div><b>Rest features given</b>${o.rest.features_given.length} of ${(HEALTH&&HEALTH.restCount)||o.rest.features_given.length}</div></div>`;
+  if(o.warnings.length)h+=`<p class="warn">${o.warnings.map(esc).join("<br>")}</p>`;
+  h+=`<h3>Clip ${q.order} (${esc(q.video)})</h3><div class="chart">${bars(q)}</div>`;
+  h+=`<table><thead><tr><th>Coordinate</th><th>Modality</th><th class="n">Prediction</th><th class="n">80% interval</th><th class="n">90% interval</th><th class="n">Support obs.</th></tr></thead><tbody>`;
+  for(const [t,c] of Object.entries(q.coordinates))h+=`<tr><td>${esc(t)}</td><td>${esc(c.modality)}</td><td class="n">${f(c.prediction)}</td><td class="n">${c.interval80?f(c.interval80[0])+" to "+f(c.interval80[1]):"–"}</td><td class="n">${c.interval90?f(c.interval90[0])+" to "+f(c.interval90[1]):"–"}</td><td class="n">${c.support_observations}</td></tr>`;
+  h+=`</tbody></table><p class="small">${esc(o.units)} ${o.queries.length} query clips returned; the chart shows the first. Capability: ${esc(o.capability.reason)}. Engine code sha256 ${esc(o.provenance.engine_code_sha256.slice(0,16))}…</p>`;
+  $("#out").innerHTML=h;}
+
+async function runReq(req){$("#out").innerHTML="<p class='small'>Running…</p>";render(await j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req)}))}
+
+function budgetView(){const c=claim("REL-C2-BUDGETS");if(!c){$("#budgetview").innerHTML="<p>Not yet measured: the local study has not been run.</p>";return}
+  let h=`<table><thead><tr><th>Budget</th><th class="n">Usable clips</th><th class="n">Point MAE</th><th class="n">Coverage 80 / 90</th><th class="n">Interval score vs one-size, 80 / 90</th><th class="n">Session ranking, better than random</th><th class="n">Flagged vs unflagged MAE</th><th>Engine returns</th></tr></thead><tbody>`;
+  const cap=CAP.matrix.budgets;
+  for(const k of ["0","1","3","5","10"]){const b=c.budgets[k];if(!b)continue;const fl=b.flag;
+    h+=`<tr><td>${k}</td><td class="n">${f(b.mean_usable_support_clips,1)}</td><td class="n">${f(b.mae)}</td><td class="n">${f(b.coverage["80"].personal,3)} / ${f(b.coverage["90"].personal,3)}</td>
+    <td class="n">${pct(b.interval_score_gain_vs_global_percent["80"])} / ${pct(b.interval_score_gain_vs_global_percent["90"])}</td><td class="n">${pct(b.aurc_gain_vs_random_percent)}</td>
+    <td class="n">${fl["flagged-unflagged"]==null?"–":f(fl["flagged-unflagged"])+" ["+f(fl.id_ci95[0])+", "+f(fl.id_ci95[1])+"]"}</td><td>${esc(cap[k].intervals)} intervals${cap[k].flag?", flag":""}</td></tr>`}
+  h+=`</tbody></table><p class="small">Positive interval-score and ranking values mean the personal intervals are better. Point MAE is in normalized units on matched coordinates. "Engine returns" is generated from these results by the frozen rule in capabilities.json. ${esc(c.limitations.join(" "))}</p>`;
+  $("#budgetview").innerHTML=h;}
+
+function relView(){const c=claim("REL-H100-B5"),d=claim("REL-H100-DOUBLE-UNSEEN"),dec=claim("REL-H100-DECISION");
+  let h=`<table><thead><tr><th>Level</th><th>Intervals</th><th class="n">Coverage</th><th class="n">Width</th><th class="n">Interval score</th><th class="n">People &gt; 10 points under</th></tr></thead><tbody>`;
+  for(const lv of ["80","90"])for(const a of ["personal","global","raw","shuffled"]){const x=c.intervals[lv];
+    h+=`<tr><td>${lv}%</td><td>${a}</td><td class="n">${f(x.coverage[a])}</td><td class="n">${f(x.width[a],2)}</td><td class="n">${f(x.interval_score[a],3)}</td><td class="n">${x.ids_under_by_10pp[a]} of ${c.population.ids}</td></tr>`}
+  h+=`</tbody></table>`;
+  h+=`<div class="meta"><div><b>Better than one-size intervals</b>${pct(c.intervals["80"].gains.global.percent)} at 80%, ${pct(c.intervals["90"].gains.global.percent)} at 90% (people-bootstrap CI lower bounds ${f(c.intervals["80"].gains.global.id_ci95[0])} and ${f(c.intervals["90"].gains.global.id_ci95[0])})</div>
+  <div><b>Ranking sessions by trust</b>area under the error–coverage curve ${f(c.selective["random-personal_aurc"].percent,1)}% below random; Spearman ${f(c.selective.spearman_personal_score_vs_error,2)}</div>
+  <div><b>New person and new theme</b>coverage ${f(d.intervals["80"].coverage.personal)} / ${f(d.intervals["90"].coverage.personal)}; ${pct(d.intervals["90"].gains.global.percent)} at 90%</div>
+  <div><b>Extra clips by uncertainty</b>${f(c.acquisition.guided_at_half.value,4)} [${f(c.acquisition.guided_at_half.id_ci95[0],4)}, ${f(c.acquisition.guided_at_half.id_ci95[1],4)}]: not detectably better than random</div></div>`;
+  h+=`<h3>By modality (90% interval score, lower is better)</h3><table><thead><tr><th>Modality</th><th class="n">Personal</th><th class="n">One-size</th><th class="n">Change</th><th class="n">Personal coverage</th></tr></thead><tbody>`;
+  const mi=c.intervals["90"].modality_interval_score;for(const m of Object.keys(mi.personal))h+=`<tr><td>${esc(m)}</td><td class="n">${f(mi.personal[m],2)}</td><td class="n">${f(mi.global[m],2)}</td><td class="n">${(d=>Math.abs(d)<0.5?"0%":pct(d,0))(100*(mi.personal[m]-mi.global[m])/mi.global[m])}</td><td class="n">${f(c.intervals["90"].modality_coverage_personal[m])}</td></tr>`;
+  h+=`</tbody></table><p class="small">Frozen decision: ${Object.entries(dec.rules).map(([k,v])=>esc(k)+" "+(v?"passed":"failed")).join("; ")}. ${esc(c.limitations.join(" "))}</p>`;
+  $("#relview").innerHTML=h;}
+
+function restView(){const c=claim("REST-CROSSVISIT");let h=`<table><thead><tr><th>Information added</th><th class="n">Error change</th><th class="n">95% CI (people)</th><th class="n">People better / worse</th></tr></thead><tbody>`;
+  const names={"same_session_rest (M17->M13)":"Rest from this session","previous_visit_rest (M17->M15)":"Rest from an earlier visit","session_specific_extra (M15->M13)":"This session over an earlier visit","other_person_rest (M17->M16)":"Another person's rest (control)"};
+  for(const [k,v] of Object.entries(c.contrasts))h+=`<tr><td>${esc(names[k]||k)}</td><td class="n">${pct(v.percent,2)}</td><td class="n">[${f(v.id_ci95[0])}, ${f(v.id_ci95[1])}]</td><td class="n">${v.ids_improved} / ${v.ids_worsened}</td></tr>`;
+  h+=`</tbody></table><p>About ${f(100*c.derived.retention,0)}% of the benefit of this session's rest carries over from an earlier visit; another person's rest makes predictions worse.</p><p class="small">${esc(c.limitations.join(" "))}</p>`;
+  $("#restview").innerHTML=h;}
+
+function evView(){let h=`<table><thead><tr><th>Claim</th><th>Status</th><th>Statement</th><th>Source</th></tr></thead><tbody>`;
+  for(const c of EV.claims)h+=`<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(c.wording)}${c.protocol?`<br><span class="small">Protocol: ${esc(c.protocol)}</span>`:""}${c.limitations?`<br><span class="small">Limits: ${esc(c.limitations.join(" "))}</span>`:""}</td><td class="small">${esc(c.source.file)}<br>sha256 ${esc(c.source.sha256.slice(0,12))}…</td></tr>`;
+  $("#evview").innerHTML=h+"</tbody></table>";}
+
+let CAP;
+(async()=>{const [hh,dd,ee,cc]=await Promise.all([j("/api/health"),j("/api/demo"),j("/api/evidence"),j("/api/capabilities")]);
+  HEALTH=hh.body;DEMO=dd.body;EV=ee.body;CAP=cc.body;HEALTH.restCount=CAP.rest_features.length;
+  $("#notice").innerHTML=`Demonstration mode. The engine running here is the real eye-free M18 code, fitted ${HEALTH.fit_seconds} s ago on a
+  synthetic cohort of ${HEALTH.fit.training_participants} invented people; it contains no HABS participant data. Measured research
+  results on the other pages come from the evidence registry.`;
+  DEMO.cases.forEach((c,i)=>$("#case").add(new Option(c.label,i)));$("#case").value=String(DEMO.cases.findIndex(c=>c.id==="A-b5"));
+  const sync=()=>$("#req").value=JSON.stringify(DEMO.cases[$("#case").value].request,null,1);sync();$("#case").onchange=sync;
+  $("#run").onclick=()=>runReq(DEMO.cases[$("#case").value].request);
+  $("#runjson").onclick=()=>{try{runReq(JSON.parse($("#req").value))}catch(e){$("#out").innerHTML=`<div class="refusal"><b>The request is not valid JSON.</b> ${esc(e.message)}</div>`}};
+  const rows=await Promise.all(DEMO.failures.map(x=>j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x.request)})));
+  $("#fails").innerHTML=DEMO.failures.map((x,i)=>{const r=rows[i];return `<tr><td>${esc(x.label)}</td><td>${r.status===200?"Accepted. "+r.body.warnings.map(esc).join(" "):`<b>${esc(r.body.error)}</b>: ${esc(r.body.message)}`}</td></tr>`}).join("");
+  budgetView();relView();restView();evView();runReq(DEMO.cases[$("#case").value].request);})();
+</script>
+</body>
+</html>

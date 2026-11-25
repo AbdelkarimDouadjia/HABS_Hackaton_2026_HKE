@@ -1,0 +1,224 @@
+"""Build physiotrust/evidence.json: every number the studio shows, extracted by code from its receipt or decision file.
+
+    python -m physiotrust.tools.build_evidence --workspace F:/HABS_Competition_Sprint_2026          # write
+    python -m physiotrust.tools.build_evidence --workspace F:/HABS_Competition_Sprint_2026 --check  # compare
+
+Each claim records its source path (relative to the workspace) and that file's sha256. Aggregates only: the source
+receipts were privacy-checked (no participant codes, no per-ID values) and nothing finer is extracted.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+OUT = Path(__file__).resolve().parents[1] / "evidence.json"
+# Neutral receipt aliases. The local workspace paths behind them live in a local-only map (SOURCES_LOCAL.json, not
+# part of the repository), so no machine-specific folder name is published.
+RERUN = "h100-56bb131/team30_full_data_research.json"
+DECISION = "h100-56bb131/RELIABILITY_DECISION.json"
+DECISION_V5 = "scorer-v5/RELIABILITY_DECISION_V5_ENFORCED.json"
+LOCAL = "local-c2/RESULTS_E1_E2.json"
+INDEX = "research-index/RESEARCH_INDEX.md"
+SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
+JOB = "20261125T065018-a0c31f"
+REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _r(x, n=6):
+    return None if x is None else round(float(x), n)
+
+
+def _cmp(c):
+    return {"gain": _r(c["gain"]), "percent": _r(c.get("percent"), 3), "id_ci95": [_r(v) for v in c["id_ci95"]],
+            "ids_improved": c.get("improved"), "ids_worsened": c.get("worsened")}
+
+
+class _Workspace:
+    def __init__(self, ws: Path):
+        self.root, self.map = ws, json.loads((ws / SOURCES).read_text(encoding="utf-8"))
+
+    def __truediv__(self, alias: str) -> Path:
+        return self.root / self.map[alias]
+
+
+def build(root: Path) -> dict:
+    ws = _Workspace(root)
+    src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
+    rec = json.loads((ws / RERUN).read_text(encoding="utf-8"))
+    claims = []
+    strict = rec["session/pre_video/held_id/strict"]["matched"]["budgets"]["5"]["no_eye"]
+    claims.append({
+        "id": "PRED-STRICT-B5", "category": "historical", "status": "H100 measured (exposed population)",
+        "wording": "Historical strict benchmark: M13 is the lowest measured no-eye MAE; M18 equals it within 0.01%.",
+        "protocol": "pre-video, held ID, strict complete-case (pupil-conditioned population), budget 5, no-eye scoring",
+        "population": {"ids": strict["ids"], "queries": strict["queries"]}, "metric": "normalized MAE (lower is better)",
+        "values": {k: _r(v) for k, v in sorted(strict["mae"].items(), key=lambda kv: kv[1]) if k != "full"},
+        "contrasts": {k: _cmp(strict["comparisons"][k]) for k in ("M13-M18", "M7-M13", "M10-M13")},
+        "derived": {"M0_to_M13_percent": _r(100 * (strict["mae"]["M0"] - strict["mae"]["M13"]) / strict["mae"]["M0"], 2)},
+        "limitations": ["Population is complete-case on 12 coordinates including pupil: eye availability decides who is "
+                        "scored, although pupil is not scored.", "Exposed: seventh look at the non-C1 data.",
+                        "M7 remains the formally retained champion; M13 failed its advancement gate."],
+        "revision": REV, "job": JOB, "source": src(RERUN)})
+    avail = rec["session/pre_video/held_id/available"]["matched"]["budgets"]
+    curve = {}
+    for b in ("0", "1", "3", "5", "10"):
+        node = (avail.get(b) or {}).get("no_eye")
+        if node:
+            curve[b] = {"ids": node["ids"], "queries": node["queries"],
+                        "mae": {m: _r(node["mae"][m]) for m in ("M0", "M11", "M13", "M18") if m in node["mae"]}}
+    claims.append({
+        "id": "PRED-AVAIL-BUDGET", "category": "historical", "status": "H100 measured (exposed population)",
+        "wording": "Available-coordinate design, budget 5: M18 (the engine's point predictor) equals M13 within 0.01%.",
+        "protocol": "pre-video, held ID, available coordinates, no-eye scoring; budgets are nominal support slots",
+        "metric": "normalized MAE", "values": curve,
+        "contrast_b5": _cmp(avail["5"]["no_eye"]["comparisons"]["M13-M18"]),
+        "limitations": ["H100 receipts store no-eye scores only at budget 5; other budgets hold an aggregate that includes "
+                        "pupil and is deliberately not shown. The no-eye budget curve comes from local E2 (REL-C2-BUDGETS).",
+                        "Do not compare with the strict design: different populations.",
+                        "Nominal slots are not usable clips (repeats and missing slots do not calibrate).",
+                        "Denominators can differ between budgets; compare models within a budget."],
+        "revision": REV, "job": JOB, "source": src(RERUN)})
+    cd = rec["session/pre_video/held_id/strict"]["matched"]["budgets"]["0"]["cross_day_domains"]["no_eye"]
+    claims.append({
+        "id": "REST-CROSSVISIT", "category": "historical", "status": "H100 pre-registered mechanism test (exposed)",
+        "wording": "About half of the resting-state benefit carries over to another visit; another person's rest hurts.",
+        "protocol": "pre-video, held ID, strict, budget 0, cross-day subset (all arms on identical queries), no-eye",
+        "population": {"ids": cd["ids"], "queries": cd["queries"]}, "metric": "normalized MAE gain (positive = better)",
+        "contrasts": {"same_session_rest (M17->M13)": _cmp(cd["comparisons"]["M17-M13"]),
+                      "previous_visit_rest (M17->M15)": _cmp(cd["comparisons"]["M17-M15"]),
+                      "session_specific_extra (M15->M13)": _cmp(cd["comparisons"]["M15-M13"]),
+                      "other_person_rest (M17->M16)": _cmp(cd["comparisons"]["M17-M16"])},
+        "derived": {"retention": _r(cd["comparisons"]["M17-M15"]["gain"] / cd["comparisons"]["M17-M13"]["gain"], 3)},
+        "limitations": ["Mechanism test at zero support; not a decomposition into stable traits.",
+                        "Pre-registered label was MIXED.", "Strict population is pupil-conditioned."],
+        "revision": "3dd3c23 (values unchanged at 56bb131)", "job": JOB, "source": src(RERUN)})
+    for key, cid, design in (("reliability/pre_video/held_id/available", "REL-H100-B5", "held ID"),
+                             ("reliability/pre_video/held_theme/available", "REL-H100-DOUBLE-UNSEEN", "held theme")):
+        n = rec[key]["reliability"]
+        iv = n["intervals"]
+        claims.append({
+            "id": cid, "category": "exposed-development replication" if cid == "REL-H100-B5" else "descriptive",
+            "status": "H100 pre-registered" + (" (primary; labels match local C2)" if cid == "REL-H100-B5" else
+                                               " (reported, not gated)"),
+            "wording": ("After 5 calibration clips, a session's own residual spread gives calibrated intervals with lower "
+                        "interval score than one-size intervals, and ranks sessions by reliability." if cid == "REL-H100-B5"
+                        else "The same intervals stay calibrated for a new person watching a new theme."),
+            "protocol": f"pre-video, {design}, available coordinates, no-eye, budget 5, participant-cluster conformal",
+            "population": {"ids": n["ids"], "queries": n["queries"]},
+            "intervals": {lv: {"coverage": {a: _r(iv[lv][a]["coverage"], 4) for a in ("personal", "global", "raw", "shuffled")},
+                               "coverage_ci95_personal": [_r(v, 4) for v in iv[lv]["personal"]["coverage_ci95"]],
+                               "width": {a: _r(iv[lv][a]["width"], 4) for a in ("personal", "global", "raw", "shuffled")},
+                               "interval_score": {a: _r(iv[lv][a]["interval_score"], 4) for a in ("personal", "global", "raw", "shuffled")},
+                               "ids_under_by_10pp": {a: iv[lv][a]["ids_under_by_10pp"] for a in ("personal", "global", "raw", "shuffled")},
+                               "gains": {c: {"percent": _r(iv[lv][f"{c}-personal"]["percent"], 3),
+                                             "id_ci95": [_r(v) for v in iv[lv][f"{c}-personal"]["id_ci95"]]}
+                                         for c in ("global", "shuffled", "raw")},
+                               "modality_interval_score": {a: {m: _r(v, 4) for m, v in iv[lv][a]["modality_interval_score"].items()}
+                                                           for a in ("personal", "global")},
+                               "modality_coverage_personal": {m: _r(v, 4) for m, v in iv[lv]["personal"]["modality_coverage"].items()}}
+                          for lv in ("80", "90")},
+            "selective": {"aurc": {k: _r(v) for k, v in n["selective"]["aurc"].items()},
+                          "r50": {k: _r(v) for k, v in n["selective"]["r50"].items()},
+                          "random-personal_aurc": {"percent": _r(n["selective"]["random-personal_aurc"]["percent"], 3),
+                                                   "id_ci95": [_r(v) for v in n["selective"]["random-personal_aurc"]["id_ci95"]]},
+                          "spearman_personal_score_vs_error": _r(n["selective"]["spearman_personal_score_vs_L5"], 3)},
+            "acquisition": {"mean_gain_5_to_10_percent": _r(n["acquisition"]["mean_gain_5_to_10_percent"], 3),
+                            "guided_at_half": {"value": _r(n["acquisition"]["personal@0.5"]["value"]),
+                                               "id_ci95": [_r(v) for v in n["acquisition"]["personal@0.5"]["id_ci95"]]},
+                            "spearman_score_vs_gain": _r(n["acquisition"]["spearman_personal_score_vs_gain"], 3)},
+            "conformal_cap_hits": n["conformal_cap_hits"], "tau_fallbacks": n.get("tau_fallbacks"),
+            "limitations": ["Seventh exposed look; pooled sample, 81% cohort 2; not independent confirmation.",
+                            "Coverage is marginal over IDs and per coordinate (cross-fitted, no exact guarantee).",
+                            "Selected-half error is a subset error, not a whole-population improvement.",
+                            "Computed on CPU inside the HABS H100 job; GPU use by this endpoint is not claimed."],
+            "revision": REV, "job": JOB, "source": src(RERUN)})
+    dec = json.loads((ws / DECISION).read_text(encoding="utf-8"))
+    p = dec["primary"]
+    claims.append({
+        "id": "REL-H100-DECISION", "category": "historical", "status": "frozen scorer output",
+        "wording": "Pre-registered decision on H100: R1, R2, R3, S1 pass; S2 (leave-one-out beats raw) and A1 (guided "
+                   "acquisition) fail. Every rule outcome and all four labels match the local C2 study.",
+        "rules": {k: p[k] for k in ("R1_validity", "R2_sharper_than_global", "R3_beats_shuffled", "S1_selective",
+                                   "S2_loo_beats_raw_ranking", "A1_guided_acquisition")},
+        "labels": {k: p[k] for k in ("label_replicates_local_reliability", "label_hard_is_not_fixable", "label_ranking",
+                                     "label_guided_acquisition_helps")},
+        "run_valid": dec["run_valid"], "revision": REV, "job": JOB, "source": src(DECISION)})
+    if (ws / DECISION_V5).exists():
+        v5 = json.loads((ws / DECISION_V5).read_text(encoding="utf-8"))
+        claims.append({
+            "id": "VAL-SCORER-V5", "category": "validity correction", "status": "verified locally",
+            "wording": "The frozen V5 rule (0 conformal cap hits) was not enforced by the scorer; enforcing it leaves the "
+                       "H100 decision byte-identical (0 cap hits).",
+            "identical_to_historical_decision": _sha(ws / DECISION_V5) == _sha(ws / DECISION),
+            "run_valid": v5["run_valid"], "source": src(DECISION_V5)})
+    if (ws / LOCAL).exists():
+        loc = json.loads((ws / LOCAL).read_text(encoding="utf-8"))
+        claims.append({
+            "id": "ENG-EYEFREE-PARITY", "category": "validity", "status": "local C2 (exposed development cohort)",
+            "wording": "The engine, which never receives an eye column, reproduces the published M18 reliability path bit for "
+                       "bit on C2 (identity on H100 is expected but untested).",
+            "pass": loc["E1"]["pass"], "max_abs_difference": loc["E1"]["max_abs_difference"],
+            "queries_only_original": loc["E1"]["queries_only_original"],
+            "queries_only_original_with_finite_non_eye_target": loc["E1"]["queries_only_original_with_finite_non_eye_target"],
+            "data": loc["data"], "source": src(LOCAL)})
+        budgets = {}
+        for k, v in loc["E2"].items():
+            iv, sel = v["node"]["intervals"], v["node"]["selective"]
+            budgets[k] = {"ids": v["node"]["ids"], "queries": v["node"]["queries"],
+                          "mean_usable_support_clips": _r(v["mean_usable_support_clips"], 2),
+                          "mae": _r(v["node"]["mae_no_eye_by_budget"]["5"]),
+                          "coverage": {lv: {a: _r(iv[lv][a]["coverage"], 4) for a in ("personal", "global")} for lv in iv},
+                          "interval_score_gain_vs_global_percent": {lv: _r(iv[lv]["global-personal"]["percent"], 3) for lv in iv},
+                          "interval_score_gain_vs_global_ci95": {lv: [_r(x) for x in iv[lv]["global-personal"]["id_ci95"]] for lv in iv},
+                          "raw_minus_personal_percent": {lv: _r(iv[lv]["raw-personal"]["percent"], 3) for lv in iv},
+                          "aurc_gain_vs_random_percent": _r(sel["random-personal_aurc"]["percent"], 3),
+                          "aurc_gain_ci95": [_r(x) for x in sel["random-personal_aurc"]["id_ci95"]],
+                          "flag": v["flag"], "rules": v["rules"], "cap_hits": v["node"]["conformal_cap_hits"]}
+        claims.append({
+            "id": "REL-C2-BUDGETS", "category": "exposed-development (new endpoint)", "status": "local C2 pre-registered, exploratory",
+            "wording": "How much calibration a session needs before its own residuals improve intervals and flags.",
+            "protocol": "pre-video, held ID, available, no-eye; budgets 0/1/3/5/10 on identical queries (order > 10)",
+            "budgets": budgets,
+            "limitations": ["32 IDs, one exposed cohort; exploratory only.",
+                            "At budget 0 personal equals global by construction."], "source": src(LOCAL)})
+    negatives = [
+        ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
+        ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),
+        ("NEG-M13-GATE", "M13 is the lowest measured strict MAE but failed its pre-registered advancement gate; M7 stays champion."),
+        ("NEG-VIDEO-PROFILE", "Earlier-visit video profiles do not help; recalibrate each session."),
+        ("NEG-STIMULUS-SHRINKAGE", "Stimulus-reliability shrinkage failed."),
+        ("NEG-FORGETTING", "Forgetting-weighted calibration failed."),
+        ("NEG-RANK-ONE", "The rank-one person-by-stimulus interaction model failed."),
+    ]
+    for cid, text in negatives:
+        claims.append({"id": cid, "category": "negative result", "status": "recorded in the research index",
+                       "wording": text, "source": src(INDEX)})
+    return {"schema": 1, "note": "Aggregates only. Every value is extracted by physiotrust/tools/build_evidence.py; "
+                                 "negative-result entries point to the research index (not re-extracted).",
+            "claims": claims}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    text = json.dumps(build(args.workspace), indent=1, allow_nan=False) + "\n"
+    if args.check:
+        same = OUT.exists() and OUT.read_text(encoding="utf-8") == text
+        print("evidence matches sources" if same else "evidence differs from sources")
+        return 0 if same else 1
+    OUT.write_text(text, encoding="utf-8")
+    print(f"wrote {OUT} ({len(json.loads(text)['claims'])} claims)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

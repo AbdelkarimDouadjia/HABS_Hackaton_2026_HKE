@@ -1,0 +1,296 @@
+"""Engine tests on synthetic data only.  python -m unittest discover -s physiotrust/tests -t ."""
+from __future__ import annotations
+
+import copy
+import io
+import json
+import threading
+import tokenize
+import unittest
+import urllib.error
+import urllib.request
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from threadpoolctl import threadpool_limits
+
+from physiotrust import engine as E, reliability as rel, synthetic as S
+from physiotrust.method import reliability_intervals as ri, session_models as sm
+from physiotrust.tools import vendor_method
+
+PKG = Path(E.__file__).resolve().parent
+warnings.simplefilter("ignore")
+
+
+class Fork(unittest.TestCase):
+    def test_fork_is_exactly_the_generated_code(self):
+        for name, text in vendor_method.generate().items():
+            self.assertEqual((PKG / "method" / name).read_bytes(), text.encode("utf-8"), name)
+
+    def test_no_eye_tokens_in_engine_code(self):
+        # No executable name or string in the engine or fork refers to eye content. The only exceptions are the
+        # rejection pattern itself (engine.py) and the deliberately invalid demo input (server.py).
+        content = __import__("re").compile(r"(?i)pupil|gaze")
+        for p in sorted([*PKG.glob("*.py"), *PKG.glob("method/*.py")]):
+            for tok in tokenize.generate_tokens(io.StringIO(p.read_text(encoding="utf-8")).readline):
+                if tok.type in (tokenize.NAME, tokenize.STRING) and content.search(tok.string):
+                    allowed = (p.name == "engine.py" and "pupil|gaze" in tok.string) or \
+                              (p.name == "server.py" and tok.string == '"pupil_level"')
+                    self.assertTrue(allowed, f"{p.name}: {tok.string[:60]}")
+
+    def test_schema_equals_published_non_eye_definitions(self):
+        from research.h100 import definitions as d
+        from physiotrust.method import schema
+        self.assertEqual(schema.E_COLS, d.E_COLS)
+        self.assertEqual((schema.ECG_COLS, schema.G_COLS, schema.RESP_COLS), (d.ECG_COLS, d.G_COLS, d.RESP_COLS))
+        self.assertEqual(len(E.TARGETS), 10)
+        self.assertFalse(E.eye_columns([*schema.FEATURES, *schema.QUALITY, *E.TARGETS, *E.REST]))
+
+
+class EngineFixture(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with threadpool_limits(limits=1):
+            cls.train = S.cohort(n_people=16, clips=24, seed=11)
+            cls.eng = E.Engine()
+            cls.report = cls.eng.fit(cls.train)
+            cls.new = S.cohort(n_people=2, seed=12, id_prefix="new")
+            cls.req = S.request_from(cls.new, "new000", 5)
+
+
+class Parity(EngineFixture):
+    def test_population_and_records_equal_published_fit_m18(self):
+        frame = pd.concat([self.train, S.cohort(n_people=3, seed=13, id_prefix="held")], ignore_index=True)
+        test = frame.iloc[len(self.train):]  # one table with unique row labels, as in the published code
+        cfg = E.config()
+        stim = pd.Series(True, index=frame.index)
+        with threadpool_limits(limits=1):
+            residual, rest_m, rules = ri.fit_m18(self.train, test, stim, cfg, True)
+            ref = ri.session_records(test, residual, rest_m, rules, stim, stim, True)
+            mine = E.evaluation_records(self.eng.population, test)
+        r2, _ = self.eng.population.residualize(test)
+        np.testing.assert_array_equal(residual.to_numpy(), r2.to_numpy())
+        self.assertEqual([r["pid"] for r in ref], [r["pid"] for r in mine])
+        for a, b in zip(ref, mine):
+            for k in ri.BUDGETS:
+                np.testing.assert_array_equal(a["err"][k], b["err"][k])
+            np.testing.assert_array_equal(a["loo"], b["loo"][5])
+            np.testing.assert_array_equal(a["raw"], b["raw"][5])
+
+    def test_budget5_calibration_equals_published(self):
+        folds = sm.folds(self.train, 3, "reliability-cal", E.config()["seed"])
+        stim = pd.Series(True, index=self.train.index)
+        with threadpool_limits(limits=1):
+            ref = sum(ri.run_folds(self.train, folds, stim, stim, E.config(), True).values(), [])
+        tau, tau_raw, _ = ri.fold_priors(ref)
+        mult, caps = ri.calibrate(ref, tau, tau_raw)
+        c = self.eng.calibration[5]
+        np.testing.assert_array_equal(tau, c["tau"])
+        np.testing.assert_array_equal(tau_raw, c["tau_raw"])
+        for key in [(a, lv) for a in rel.ARMS for lv in rel.LEVELS]:
+            np.testing.assert_array_equal(mult[key], c["mult"][key])
+
+    def test_request_path_equals_evaluation_path(self):
+        # Same session through predict() (query targets withheld) and through evaluation_records (targets known).
+        out = self.eng.predict(self.req)
+        s = self.new[self.new.participant_id.eq("new000")]
+        rec = E.evaluation_records(self.eng.population, s)[0]
+        residual, base = self.eng.population.residualize(s)
+        idx = list(rec["index"]).index(s.index[s.order.eq(out["queries"][0]["order"])][0])
+        pos = list(s.index).index(rec["index"][idx])
+        for j, t in enumerate(E.TARGETS):
+            truth = s[t].iloc[pos]
+            pred = out["queries"][0]["coordinates"][t]["prediction"]
+            if np.isfinite(truth) and pred is not None:
+                err = abs(truth - pred) / self.eng.population.scale[j]
+                self.assertAlmostEqual(err, rec["err"][5][idx, j], places=9)
+
+
+class Behaviour(EngineFixture):
+    def test_fit_report(self):
+        self.assertEqual(self.report["training_participants"], 16)
+        self.assertTrue(all(v == 0 for v in self.report["conformal_cap_hits"].values()))
+
+    def test_prediction_shape_and_intervals(self):
+        out = self.eng.predict(self.req)
+        self.assertEqual(out["status"], "ok")
+        self.assertEqual(out["interval_type"], E.capabilities()["budgets"]["5"]["intervals"])
+        for q in out["queries"]:
+            self.assertEqual(set(q["coordinates"]), set(E.TARGETS))
+            for c in q["coordinates"].values():
+                if c["prediction"] is not None and "interval90" in c:
+                    lo8, hi8 = c["interval80"]
+                    lo9, hi9 = c["interval90"]
+                    self.assertTrue(lo9 <= lo8 <= c["prediction"] <= hi8 <= hi9)
+        self.assertEqual(json.dumps(out, allow_nan=False), json.dumps(self.eng.predict(self.req), allow_nan=False))
+
+    def test_every_budget_runs_and_respects_capabilities(self):
+        for b in rel.BUDGETS:
+            out = self.eng.predict(dict(self.req, budget=b))
+            cap = E.capabilities()["budgets"][str(b)]
+            has = "interval90" in next(iter(out["queries"][0]["coordinates"].values()))
+            self.assertEqual(has, cap["intervals"] in ("personal", "global"), b)
+            self.assertEqual(out["reliability"]["available"], cap["flag"], b)
+        zero = self.eng.predict(dict(self.req, budget=0))
+        self.assertEqual(zero["budget"]["usable_support_clips"], 0)
+
+    def test_missing_rest_and_missing_slots_are_warnings(self):
+        self.assertTrue(any("resting" in w for w in self.eng.predict(dict(self.req, rest={}))["warnings"]))
+        late = dict(self.req, support=[s for s in self.req["support"] if s["order"] > 5])
+        self.assertTrue(any("no support clip" in w for w in self.eng.predict(late)["warnings"]))
+
+    def test_unknown_cohort_and_malformed_nesting(self):
+        self.refuse(dict(self.req, cohort="elsewhere"), "UNKNOWN_COHORT")
+        q = copy.deepcopy(self.req)
+        q["support"][0]["observed"] = [1, 2]
+        self.refuse(q, "INVALID_CLIP")
+        self.refuse(dict(self.req, rest=[1]), "INVALID_REQUEST")
+        q = copy.deepcopy(self.req)
+        q["queries"][0]["video"] = "video_never_seen"
+        self.assertTrue(any("never seen" in w for w in self.eng.predict(q)["warnings"]))
+
+    def test_request_intervals_equal_calibrated_half_widths(self):
+        # The served half-width equals multiplier x scale x population scale at every budget that returns intervals.
+        s = self.new[self.new.participant_id.eq("new000")]
+        rec = E.evaluation_records(self.eng.population, s)[0]
+        for b in rel.BUDGETS:
+            cap = E.capabilities()["budgets"][str(b)]
+            if cap["intervals"] not in ("personal", "global"):
+                continue
+            out = self.eng.predict(dict(self.req, budget=b))
+            c = self.eng.calibration[b]
+            sig = rel.scales(rec["loo"][b], rec["raw"][b], c["tau"], c["tau_raw"])[cap["intervals"]]
+            for j, t in enumerate(E.TARGETS):
+                item = out["queries"][0]["coordinates"][t]
+                if item["prediction"] is None:
+                    continue
+                half = (item["interval90"][1] - item["interval90"][0]) / 2
+                self.assertAlmostEqual(half, c["mult"][(cap["intervals"], .90)][j] * sig[j] * self.eng.population.scale[j], 9)
+            if cap["flag"]:
+                self.assertAlmostEqual(out["reliability"]["score"], rel.score(c["mult"], rel.scales(
+                    rec["loo"][b], rec["raw"][b], c["tau"], c["tau_raw"])), 9)
+
+    def refuse(self, req, code):
+        with self.assertRaises(E.EngineError) as cm:
+            self.eng.predict(req)
+        self.assertEqual(cm.exception.code, code)
+
+    def test_refusals(self):
+        r = copy.deepcopy(self.req)
+        self.refuse(dict(r, budget=4), "UNSUPPORTED_BUDGET")
+        self.refuse(dict(r, budget="5"), "UNSUPPORTED_BUDGET")
+        self.refuse(dict(r, participant_id="example-id"), "IDENTIFIER_REJECTED")
+        self.refuse(dict(r, rest={"pupil_level": 1.0}), "EYE_DATA_REJECTED")
+        self.refuse(dict(r, rest={"rest_unknown": 1.0}), "UNKNOWN_REST_FEATURES")
+        self.refuse(dict(r, day=1), "UNSUPPORTED_CONFIGURATION")
+        self.refuse(dict(r, queries=[]), "NO_QUERIES")
+        q = copy.deepcopy(r)
+        q["queries"][0]["observed"] = {"rr_mad": 1.0}
+        self.refuse(q, "QUERY_TARGETS_GIVEN")
+        q = copy.deepcopy(r)
+        q["queries"] = [{k: v for k, v in q["support"][-1].items() if k != "observed"}]
+        q["support"] = q["support"][:-1]
+        self.refuse(q, "QUERY_OUTSIDE_VALIDATED_RANGE")
+        q = copy.deepcopy(r)
+        q["support"][1]["start_s"] = q["support"][0]["start_s"] + 1
+        self.refuse(q, "INVALID_CHRONOLOGY")
+        q = copy.deepcopy(r)
+        q["support"][0]["observed"]["pupil_late_change"] = 0.1
+        self.refuse(q, "EYE_DATA_REJECTED")
+        q = copy.deepcopy(r)
+        q["support"][0]["observed"]["rr_mad"] = float("nan")
+        self.refuse(q, "INVALID_TARGET_VALUE")
+        q = copy.deepcopy(r)
+        q["queries"][0]["video"] = q["support"][0]["video"]
+        self.refuse(q, "QUERY_VIDEO_IN_SUPPORT")
+
+    def test_training_validation(self):
+        with self.assertRaises(E.EngineError) as cm:
+            E.Engine().fit(self.train.assign(pupil_level=1.0))
+        self.assertEqual(cm.exception.code, "EYE_DATA_REJECTED")
+        with self.assertRaises(E.EngineError) as cm:
+            E.Engine().fit(self.train[self.train.participant_id.isin(self.train.participant_id.unique()[:5])])
+        self.assertEqual(cm.exception.code, "INSUFFICIENT_TRAINING")
+        with self.assertRaises(E.EngineError) as cm:
+            E.Engine().fit(self.train.drop(columns=["rr_mad"]))
+        self.assertEqual(cm.exception.code, "MISSING_COLUMNS")
+        with self.assertRaises(E.EngineError) as cm:
+            E.Engine().predict(self.req)
+        self.assertEqual(cm.exception.code, "NOT_FITTED")
+
+    def test_held_person_must_be_new(self):
+        with self.assertRaises(E.EngineError) as cm:
+            self.eng.population.residualize(self.train.head(3))
+        self.assertEqual(cm.exception.code, "ID_LEAKAGE")
+
+
+class Server(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from http.server import ThreadingHTTPServer
+        from physiotrust import server
+        with threadpool_limits(limits=1):
+            cls.app = server.App(people=16)
+        cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(cls.app))
+        cls.base = f"http://127.0.0.1:{cls.httpd.server_address[1]}"
+        threading.Thread(target=cls.httpd.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+
+    def call(self, path, body=None):
+        data = None if body is None else (body if isinstance(body, bytes) else json.dumps(body).encode())
+        req = urllib.request.Request(self.base + path, data=data, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req) as r:
+                return r.status, r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, e.read()
+
+    def test_endpoints(self):
+        for path in ("/api/health", "/api/capabilities", "/api/evidence", "/api/demo"):
+            status, body = self.call(path)
+            self.assertEqual(status, 200, path)
+            json.loads(body)
+        status, body = self.call("/")
+        self.assertEqual(status, 200)
+        self.assertIn(b"PhysioTrust", body)
+        self.assertEqual(self.call("/api/nothing")[0], 404)
+
+    def test_demo_cases_run_and_failures_refuse(self):
+        demo = json.loads(self.call("/api/demo")[1])
+        for case in demo["cases"]:
+            status, body = self.call("/api/predict", case["request"])
+            self.assertEqual(status, 200, case["id"])
+        codes = []
+        for case in demo["failures"]:
+            status, body = self.call("/api/predict", case["request"])
+            out = json.loads(body)
+            codes.append(out.get("error", "accepted"))
+            self.assertIn(status, (200, 422))
+        self.assertEqual(codes, ["EYE_DATA_REJECTED", "IDENTIFIER_REJECTED", "UNSUPPORTED_BUDGET",
+                                 "QUERY_OUTSIDE_VALIDATED_RANGE", "QUERY_TARGETS_GIVEN", "INVALID_CHRONOLOGY",
+                                 "UNKNOWN_TARGETS", "accepted", "accepted"])
+        self.assertEqual(self.call("/api/predict", b"{not json")[0], 400)
+
+    def test_served_evidence_matches_file(self):
+        self.assertEqual(json.loads(self.call("/api/evidence")[1]),
+                         json.loads((PKG / "evidence.json").read_text(encoding="utf-8")))
+
+
+class EvidenceSources(unittest.TestCase):
+    WS = Path("F:/HABS_Competition_Sprint_2026")
+
+    def test_evidence_regenerates_from_receipts(self):
+        from physiotrust.tools import build_evidence
+        if not (self.WS / build_evidence.SOURCES).exists():
+            self.skipTest("receipts not available on this machine")
+        built = json.dumps(build_evidence.build(self.WS), indent=1, allow_nan=False) + "\n"
+        self.assertEqual(built, (PKG / "evidence.json").read_text(encoding="utf-8"))
+
+
+if __name__ == "__main__":
+    unittest.main()

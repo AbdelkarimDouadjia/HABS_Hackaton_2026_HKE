@@ -1,0 +1,1043 @@
+{
+ "schema": 1,
+ "note": "Aggregates only. Every value is extracted by physiotrust/tools/build_evidence.py; negative-result entries point to the research index (not re-extracted).",
+ "claims": [
+  {
+   "id": "PRED-STRICT-B5",
+   "category": "historical",
+   "status": "H100 measured (exposed population)",
+   "wording": "Historical strict benchmark: M13 is the lowest measured no-eye MAE; M18 equals it within 0.01%.",
+   "protocol": "pre-video, held ID, strict complete-case (pupil-conditioned population), budget 5, no-eye scoring",
+   "population": {
+    "ids": 78,
+    "queries": 2620
+   },
+   "metric": "normalized MAE (lower is better)",
+   "values": {
+    "M13": 1.014935,
+    "M18": 1.014966,
+    "M14": 1.015799,
+    "M10": 1.030492,
+    "M15": 1.030788,
+    "M17": 1.03772,
+    "M7": 1.045945,
+    "M16": 1.052169,
+    "M12": 1.06393,
+    "M8": 1.076947,
+    "M5": 1.099735,
+    "M6": 1.105878,
+    "M4": 1.111315,
+    "M3": 1.114421,
+    "M1": 1.133915,
+    "M11": 1.140693,
+    "M9": 1.151465,
+    "M2": 1.173215,
+    "M0": 1.213914
+   },
+   "contrasts": {
+    "M13-M18": {
+     "gain": -3.2e-05,
+     "percent": -0.003,
+     "id_ci95": [
+      -0.000939,
+      0.000798
+     ],
+     "ids_improved": 42,
+     "ids_worsened": 36
+    },
+    "M7-M13": {
+     "gain": 0.03101,
+     "percent": 2.965,
+     "id_ci95": [
+      0.016013,
+      0.049657
+     ],
+     "ids_improved": 60,
+     "ids_worsened": 18
+    },
+    "M10-M13": {
+     "gain": 0.015558,
+     "percent": 1.51,
+     "id_ci95": [
+      0.000977,
+      0.033368
+     ],
+     "ids_improved": 48,
+     "ids_worsened": 30
+    }
+   },
+   "derived": {
+    "M0_to_M13_percent": 16.39
+   },
+   "limitations": [
+    "Population is complete-case on 12 coordinates including pupil: eye availability decides who is scored, although pupil is not scored.",
+    "Exposed: seventh look at the non-C1 data.",
+    "M7 remains the formally retained champion; M13 failed its advancement gate."
+   ],
+   "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+   "job": "20261125T065018-a0c31f",
+   "source": {
+    "file": "h100-56bb131/team30_full_data_research.json",
+    "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+   }
+  },
+  {
+   "id": "PRED-AVAIL-BUDGET",
+   "category": "historical",
+   "status": "H100 measured (exposed population)",
+   "wording": "Available-coordinate design, budget 5: M18 (the engine's point predictor) equals M13 within 0.01%.",
+   "protocol": "pre-video, held ID, available coordinates, no-eye scoring; budgets are nominal support slots",
+   "metric": "normalized MAE",
+   "values": {
+    "5": {
+     "ids": 109,
+     "queries": 4195,
+     "mae": {
+      "M0": 1.126843,
+      "M11": 1.074114,
+      "M13": 0.931693,
+      "M18": 0.931744
+     }
+    }
+   },
+   "contrast_b5": {
+    "gain": -5.1e-05,
+    "percent": -0.005,
+    "id_ci95": [
+     -0.000489,
+     0.000446
+    ],
+    "ids_improved": 51,
+    "ids_worsened": 58
+   },
+   "limitations": [
+    "H100 receipts store no-eye scores only at budget 5; other budgets hold an aggregate that includes pupil and is deliberately not shown. The no-eye budget curve comes from local E2 (REL-C2-BUDGETS).",
+    "Do not compare with the strict design: different populations.",
+    "Nominal slots are not usable clips (repeats and missing slots do not calibrate).",
+    "Denominators can differ between budgets; compare models within a budget."
+   ],
+   "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+   "job": "20261125T065018-a0c31f",
+   "source": {
+    "file": "h100-56bb131/team30_full_data_research.json",
+    "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+   }
+  },
+  {
+   "id": "REST-CROSSVISIT",
+   "category": "historical",
+   "status": "H100 pre-registered mechanism test (exposed)",
+   "wording": "About half of the resting-state benefit carries over to another visit; another person's rest hurts.",
+   "protocol": "pre-video, held ID, strict, budget 0, cross-day subset (all arms on identical queries), no-eye",
+   "population": {
+    "ids": 62,
+    "queries": 2078
+   },
+   "metric": "normalized MAE gain (positive = better)",
+   "contrasts": {
+    "same_session_rest (M17->M13)": {
+     "gain": 0.087936,
+     "percent": 7.786,
+     "id_ci95": [
+      0.066099,
+      0.109831
+     ],
+     "ids_improved": 56,
+     "ids_worsened": 6
+    },
+    "previous_visit_rest (M17->M15)": {
+     "gain": 0.042959,
+     "percent": 3.804,
+     "id_ci95": [
+      0.025695,
+      0.06152
+     ],
+     "ids_improved": 47,
+     "ids_worsened": 15
+    },
+    "session_specific_extra (M15->M13)": {
+     "gain": 0.044977,
+     "percent": 4.14,
+     "id_ci95": [
+      0.025887,
+      0.064253
+     ],
+     "ids_improved": 52,
+     "ids_worsened": 10
+    },
+    "other_person_rest (M17->M16)": {
+     "gain": -0.077952,
+     "percent": -6.902,
+     "id_ci95": [
+      -0.101582,
+      -0.057686
+     ],
+     "ids_improved": 9,
+     "ids_worsened": 53
+    }
+   },
+   "derived": {
+    "retention": 0.489
+   },
+   "limitations": [
+    "Mechanism test at zero support; not a decomposition into stable traits.",
+    "Pre-registered label was MIXED.",
+    "Strict population is pupil-conditioned."
+   ],
+   "revision": "3dd3c23 (values unchanged at 56bb131)",
+   "job": "20261125T065018-a0c31f",
+   "source": {
+    "file": "h100-56bb131/team30_full_data_research.json",
+    "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+   }
+  },
+  {
+   "id": "REL-H100-B5",
+   "category": "exposed-development replication",
+   "status": "H100 pre-registered (primary; labels match local C2)",
+   "wording": "After 5 calibration clips, a session's own residual spread gives calibrated intervals with lower interval score than one-size intervals, and ranks sessions by reliability.",
+   "protocol": "pre-video, held ID, available coordinates, no-eye, budget 5, participant-cluster conformal",
+   "population": {
+    "ids": 109,
+    "queries": 4195
+   },
+   "intervals": {
+    "80": {
+     "coverage": {
+      "personal": 0.8115,
+      "global": 0.8133,
+      "raw": 0.8106,
+      "shuffled": 0.7929
+     },
+     "coverage_ci95_personal": [
+      0.7973,
+      0.8254
+     ],
+     "width": {
+      "personal": 2.8253,
+      "global": 2.8133,
+      "raw": 2.8648,
+      "shuffled": 2.8353
+     },
+     "interval_score": {
+      "personal": 5.3893,
+      "global": 5.5841,
+      "raw": 5.4025,
+      "shuffled": 5.7808
+     },
+     "ids_under_by_10pp": {
+      "personal": 7,
+      "global": 14,
+      "raw": 11,
+      "shuffled": 22
+     },
+     "gains": {
+      "global": {
+       "percent": 3.489,
+       "id_ci95": [
+        0.064809,
+        0.309013
+       ]
+      },
+      "shuffled": {
+       "percent": 6.773,
+       "id_ci95": [
+        0.234632,
+        0.548354
+       ]
+      },
+      "raw": {
+       "percent": 0.244,
+       "id_ci95": [
+        -0.01319,
+        0.0385
+       ]
+      }
+     },
+     "modality_interval_score": {
+      "personal": {
+       "ECG": 5.5088,
+       "EDA": 11.7615,
+       "EEG": 3.0434,
+       "Respiration": 4.6483
+      },
+      "global": {
+       "ECG": 6.0149,
+       "EDA": 12.0018,
+       "EEG": 3.048,
+       "Respiration": 4.7728
+      }
+     },
+     "modality_coverage_personal": {
+      "ECG": 0.8124,
+      "EDA": 0.8123,
+      "EEG": 0.8101,
+      "Respiration": 0.8107
+     }
+    },
+    "90": {
+     "coverage": {
+      "personal": 0.9125,
+      "global": 0.9143,
+      "raw": 0.912,
+      "shuffled": 0.8958
+     },
+     "coverage_ci95_personal": [
+      0.9029,
+      0.9217
+     ],
+     "width": {
+      "personal": 4.7183,
+      "global": 4.8032,
+      "raw": 4.7417,
+      "shuffled": 4.7389
+     },
+     "interval_score": {
+      "personal": 7.4374,
+      "global": 7.8467,
+      "raw": 7.4394,
+      "shuffled": 8.2181
+     },
+     "ids_under_by_10pp": {
+      "personal": 4,
+      "global": 6,
+      "raw": 4,
+      "shuffled": 12
+     },
+     "gains": {
+      "global": {
+       "percent": 5.216,
+       "id_ci95": [
+        0.107449,
+        0.702807
+       ]
+      },
+      "shuffled": {
+       "percent": 9.5,
+       "id_ci95": [
+        0.411341,
+        1.163607
+       ]
+      },
+      "raw": {
+       "percent": 0.027,
+       "id_ci95": [
+        -0.057424,
+        0.05372
+       ]
+      }
+     },
+     "modality_interval_score": {
+      "personal": {
+       "ECG": 7.3625,
+       "EDA": 17.8739,
+       "EEG": 3.7359,
+       "Respiration": 6.2888
+      },
+      "global": {
+       "ECG": 8.5886,
+       "EDA": 18.4015,
+       "EEG": 3.7387,
+       "Respiration": 6.4998
+      }
+     },
+     "modality_coverage_personal": {
+      "ECG": 0.9139,
+      "EDA": 0.914,
+      "EEG": 0.9095,
+      "Respiration": 0.9118
+     }
+    }
+   },
+   "selective": {
+    "aurc": {
+     "oracle_error": 0.667786,
+     "personal": 0.813687,
+     "random": 0.931744,
+     "raw": 0.811708
+    },
+    "r50": {
+     "full": 0.931744,
+     "personal": 0.80994,
+     "raw": 0.812726
+    },
+    "random-personal_aurc": {
+     "percent": 12.671,
+     "id_ci95": [
+      0.059873,
+      0.173693
+     ]
+    },
+    "spearman_personal_score_vs_error": 0.453
+   },
+   "acquisition": {
+    "mean_gain_5_to_10_percent": 1.372,
+    "guided_at_half": {
+     "value": 0.000839,
+     "id_ci95": [
+      -0.002014,
+      0.003955
+     ]
+    },
+    "spearman_score_vs_gain": -0.021
+   },
+   "conformal_cap_hits": 0,
+   "tau_fallbacks": 0,
+   "limitations": [
+    "Seventh exposed look; pooled sample, 81% cohort 2; not independent confirmation.",
+    "Coverage is marginal over IDs and per coordinate (cross-fitted, no exact guarantee).",
+    "Selected-half error is a subset error, not a whole-population improvement.",
+    "Computed on CPU inside the HABS H100 job; GPU use by this endpoint is not claimed."
+   ],
+   "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+   "job": "20261125T065018-a0c31f",
+   "source": {
+    "file": "h100-56bb131/team30_full_data_research.json",
+    "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+   }
+  },
+  {
+   "id": "REL-H100-DOUBLE-UNSEEN",
+   "category": "descriptive",
+   "status": "H100 pre-registered (reported, not gated)",
+   "wording": "The same intervals stay calibrated for a new person watching a new theme.",
+   "protocol": "pre-video, held theme, available coordinates, no-eye, budget 5, participant-cluster conformal",
+   "population": {
+    "ids": 109,
+    "queries": 1434
+   },
+   "intervals": {
+    "80": {
+     "coverage": {
+      "personal": 0.8139,
+      "global": 0.8145,
+      "raw": 0.8126,
+      "shuffled": 0.8006
+     },
+     "coverage_ci95_personal": [
+      0.7978,
+      0.8302
+     ],
+     "width": {
+      "personal": 2.7697,
+      "global": 2.7806,
+      "raw": 2.8031,
+      "shuffled": 2.7715
+     },
+     "interval_score": {
+      "personal": 5.3704,
+      "global": 5.5326,
+      "raw": 5.3686,
+      "shuffled": 5.6903
+     },
+     "ids_under_by_10pp": {
+      "personal": 13,
+      "global": 16,
+      "raw": 14,
+      "shuffled": 23
+     },
+     "gains": {
+      "global": {
+       "percent": 2.933,
+       "id_ci95": [
+        0.089399,
+        0.240082
+       ]
+      },
+      "shuffled": {
+       "percent": 5.622,
+       "id_ci95": [
+        0.225475,
+        0.417447
+       ]
+      },
+      "raw": {
+       "percent": -0.032,
+       "id_ci95": [
+        -0.031028,
+        0.024843
+       ]
+      }
+     },
+     "modality_interval_score": {
+      "personal": {
+       "ECG": 5.9263,
+       "EDA": 11.0044,
+       "EEG": 3.0851,
+       "Respiration": 4.6289
+      },
+      "global": {
+       "ECG": 6.2933,
+       "EDA": 11.3178,
+       "EEG": 3.0974,
+       "Respiration": 4.7115
+      }
+     },
+     "modality_coverage_personal": {
+      "ECG": 0.8197,
+      "EDA": 0.7985,
+      "EEG": 0.8118,
+      "Respiration": 0.8128
+     }
+    },
+    "90": {
+     "coverage": {
+      "personal": 0.9132,
+      "global": 0.916,
+      "raw": 0.913,
+      "shuffled": 0.9002
+     },
+     "coverage_ci95_personal": [
+      0.9016,
+      0.9249
+     ],
+     "width": {
+      "personal": 4.6376,
+      "global": 4.7796,
+      "raw": 4.6522,
+      "shuffled": 4.6434
+     },
+     "interval_score": {
+      "personal": 7.5163,
+      "global": 7.7938,
+      "raw": 7.4986,
+      "shuffled": 8.0755
+     },
+     "ids_under_by_10pp": {
+      "personal": 9,
+      "global": 5,
+      "raw": 6,
+      "shuffled": 12
+     },
+     "gains": {
+      "global": {
+       "percent": 3.561,
+       "id_ci95": [
+        0.08852,
+        0.499517
+       ]
+      },
+      "shuffled": {
+       "percent": 6.925,
+       "id_ci95": [
+        0.330693,
+        0.812369
+       ]
+      },
+      "raw": {
+       "percent": -0.236,
+       "id_ci95": [
+        -0.0856,
+        0.040753
+       ]
+      }
+     },
+     "modality_interval_score": {
+      "personal": {
+       "ECG": 8.2875,
+       "EDA": 16.6839,
+       "EEG": 3.7881,
+       "Respiration": 6.3325
+      },
+      "global": {
+       "ECG": 9.1207,
+       "EDA": 17.0835,
+       "EEG": 3.835,
+       "Respiration": 6.3985
+      }
+     },
+     "modality_coverage_personal": {
+      "ECG": 0.91,
+      "EDA": 0.9162,
+      "EEG": 0.9081,
+      "Respiration": 0.9158
+     }
+    }
+   },
+   "selective": {
+    "aurc": {
+     "oracle_error": 0.642458,
+     "personal": 0.839395,
+     "random": 0.923507,
+     "raw": 0.835904
+    },
+    "r50": {
+     "full": 0.923507,
+     "personal": 0.82997,
+     "raw": 0.815118
+    },
+    "random-personal_aurc": {
+     "percent": 9.108,
+     "id_ci95": [
+      0.016582,
+      0.14946
+     ]
+    },
+    "spearman_personal_score_vs_error": 0.272
+   },
+   "acquisition": {
+    "mean_gain_5_to_10_percent": 1.29,
+    "guided_at_half": {
+     "value": 0.000446,
+     "id_ci95": [
+      -0.002096,
+      0.003134
+     ]
+    },
+    "spearman_score_vs_gain": 0.001
+   },
+   "conformal_cap_hits": 0,
+   "tau_fallbacks": 0,
+   "limitations": [
+    "Seventh exposed look; pooled sample, 81% cohort 2; not independent confirmation.",
+    "Coverage is marginal over IDs and per coordinate (cross-fitted, no exact guarantee).",
+    "Selected-half error is a subset error, not a whole-population improvement.",
+    "Computed on CPU inside the HABS H100 job; GPU use by this endpoint is not claimed."
+   ],
+   "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+   "job": "20261125T065018-a0c31f",
+   "source": {
+    "file": "h100-56bb131/team30_full_data_research.json",
+    "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+   }
+  },
+  {
+   "id": "REL-H100-DECISION",
+   "category": "historical",
+   "status": "frozen scorer output",
+   "wording": "Pre-registered decision on H100: R1, R2, R3, S1 pass; S2 (leave-one-out beats raw) and A1 (guided acquisition) fail. Every rule outcome and all four labels match the local C2 study.",
+   "rules": {
+    "R1_validity": true,
+    "R2_sharper_than_global": true,
+    "R3_beats_shuffled": true,
+    "S1_selective": true,
+    "S2_loo_beats_raw_ranking": false,
+    "A1_guided_acquisition": false
+   },
+   "labels": {
+    "label_replicates_local_reliability": true,
+    "label_hard_is_not_fixable": true,
+    "label_ranking": "support_magnitude_suffices",
+    "label_guided_acquisition_helps": false
+   },
+   "run_valid": true,
+   "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+   "job": "20261125T065018-a0c31f",
+   "source": {
+    "file": "h100-56bb131/RELIABILITY_DECISION.json",
+    "sha256": "dee93bea72fa44ecafa487cd1f1e346e05143f5d525fbf190c781496655dc523"
+   }
+  },
+  {
+   "id": "VAL-SCORER-V5",
+   "category": "validity correction",
+   "status": "verified locally",
+   "wording": "The frozen V5 rule (0 conformal cap hits) was not enforced by the scorer; enforcing it leaves the H100 decision byte-identical (0 cap hits).",
+   "identical_to_historical_decision": true,
+   "run_valid": true,
+   "source": {
+    "file": "scorer-v5/RELIABILITY_DECISION_V5_ENFORCED.json",
+    "sha256": "dee93bea72fa44ecafa487cd1f1e346e05143f5d525fbf190c781496655dc523"
+   }
+  },
+  {
+   "id": "ENG-EYEFREE-PARITY",
+   "category": "validity",
+   "status": "local C2 (exposed development cohort)",
+   "wording": "The engine, which never receives an eye column, reproduces the published M18 reliability path bit for bit on C2 (identity on H100 is expected but untested).",
+   "pass": true,
+   "max_abs_difference": {
+    "err_b0": 0.0,
+    "err_b3": 0.0,
+    "err_b5": 0.0,
+    "err_b10": 0.0,
+    "loo_b5": 0.0,
+    "raw_b5": 0.0,
+    "sigma_personal_b5": 0.0,
+    "sigma_raw_b5": 0.0,
+    "multipliers": 0.0
+   },
+   "queries_only_original": 0,
+   "queries_only_original_with_finite_non_eye_target": 0,
+   "data": {
+    "cache_sha256": "181663717149106034bf79ec07308d6405ba24b91533cde6cadc90f551620c18",
+    "rows": 1656,
+    "ids": 32,
+    "eye_columns_dropped_for_engine": 24
+   },
+   "source": {
+    "file": "local-c2/RESULTS_E1_E2.json",
+    "sha256": "d52683669b50638c0f306db971f91443b0d08539f659f35ba18bcc2ae6132f43"
+   }
+  },
+  {
+   "id": "REL-C2-BUDGETS",
+   "category": "exposed-development (new endpoint)",
+   "status": "local C2 pre-registered, exploratory",
+   "wording": "How much calibration a session needs before its own residuals improve intervals and flags.",
+   "protocol": "pre-video, held ID, available, no-eye; budgets 0/1/3/5/10 on identical queries (order > 10)",
+   "budgets": {
+    "0": {
+     "ids": 32,
+     "queries": 1349,
+     "mean_usable_support_clips": 0.0,
+     "mae": 1.121201,
+     "coverage": {
+      "80": {
+       "personal": 0.8422,
+       "global": 0.8422
+      },
+      "90": {
+       "personal": 0.9417,
+       "global": 0.9417
+      }
+     },
+     "interval_score_gain_vs_global_percent": {
+      "80": 0.0,
+      "90": 0.0
+     },
+     "interval_score_gain_vs_global_ci95": {
+      "80": [
+       0.0,
+       0.0
+      ],
+      "90": [
+       0.0,
+       0.0
+      ]
+     },
+     "raw_minus_personal_percent": {
+      "80": 0.0,
+      "90": 0.0
+     },
+     "aurc_gain_vs_random_percent": -0.296,
+     "aurc_gain_ci95": [
+      -0.190883,
+      0.153392
+     ],
+     "flag": {
+      "share_flagged": 0.0,
+      "ids_flagged": 0,
+      "mae_flagged": null,
+      "mae_unflagged": 1.1212005551940103,
+      "flagged-unflagged": null,
+      "id_ci95": null,
+      "skipped_draws": 4000
+     },
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": false,
+      "F_flag": false
+     },
+     "cap_hits": 0
+    },
+    "1": {
+     "ids": 32,
+     "queries": 1349,
+     "mean_usable_support_clips": 0.94,
+     "mae": 1.121203,
+     "coverage": {
+      "80": {
+       "personal": 0.8397,
+       "global": 0.8447
+      },
+      "90": {
+       "personal": 0.9403,
+       "global": 0.9418
+      }
+     },
+     "interval_score_gain_vs_global_percent": {
+      "80": 3.206,
+      "90": 6.363
+     },
+     "interval_score_gain_vs_global_ci95": {
+      "80": [
+       0.109231,
+       0.383296
+      ],
+      "90": [
+       0.355685,
+       1.102229
+      ]
+     },
+     "raw_minus_personal_percent": {
+      "80": 0.036,
+      "90": 0.37
+     },
+     "aurc_gain_vs_random_percent": 18.416,
+     "aurc_gain_ci95": [
+      0.071586,
+      0.323152
+     ],
+     "flag": {
+      "share_flagged": 0.21875,
+      "ids_flagged": 7,
+      "mae_flagged": 1.6936809553891041,
+      "mae_unflagged": 0.9609088595622091,
+      "flagged-unflagged": 0.7327720958268951,
+      "id_ci95": [
+       0.2441795187956477,
+       1.2067251693545844
+      ],
+      "skipped_draws": 2
+     },
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "cap_hits": 0
+    },
+    "3": {
+     "ids": 32,
+     "queries": 1349,
+     "mean_usable_support_clips": 2.91,
+     "mae": 1.091679,
+     "coverage": {
+      "80": {
+       "personal": 0.8364,
+       "global": 0.8426
+      },
+      "90": {
+       "personal": 0.9368,
+       "global": 0.9411
+      }
+     },
+     "interval_score_gain_vs_global_percent": {
+      "80": 5.216,
+      "90": 7.933
+     },
+     "interval_score_gain_vs_global_ci95": {
+      "80": [
+       0.194982,
+       0.567374
+      ],
+      "90": [
+       0.311531,
+       1.371327
+      ]
+     },
+     "raw_minus_personal_percent": {
+      "80": -1.304,
+      "90": -3.114
+     },
+     "aurc_gain_vs_random_percent": 20.49,
+     "aurc_gain_ci95": [
+      0.099897,
+      0.336334
+     ],
+     "flag": {
+      "share_flagged": 0.3125,
+      "ids_flagged": 10,
+      "mae_flagged": 1.4734993969992902,
+      "mae_unflagged": 0.9181237427582016,
+      "flagged-unflagged": 0.5553756542410886,
+      "id_ci95": [
+       0.14829621549101293,
+       0.9652613900964279
+      ],
+      "skipped_draws": 0
+     },
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "cap_hits": 0
+    },
+    "5": {
+     "ids": 32,
+     "queries": 1349,
+     "mean_usable_support_clips": 4.78,
+     "mae": 1.074271,
+     "coverage": {
+      "80": {
+       "personal": 0.8352,
+       "global": 0.842
+      },
+      "90": {
+       "personal": 0.9385,
+       "global": 0.9411
+      }
+     },
+     "interval_score_gain_vs_global_percent": {
+      "80": 6.912,
+      "90": 10.146
+     },
+     "interval_score_gain_vs_global_ci95": {
+      "80": [
+       0.302488,
+       0.673471
+      ],
+      "90": [
+       0.502394,
+       1.587496
+      ]
+     },
+     "raw_minus_personal_percent": {
+      "80": -0.608,
+      "90": -1.402
+     },
+     "aurc_gain_vs_random_percent": 22.436,
+     "aurc_gain_ci95": [
+      0.118433,
+      0.336197
+     ],
+     "flag": {
+      "share_flagged": 0.25,
+      "ids_flagged": 8,
+      "mae_flagged": 1.66518846820098,
+      "mae_unflagged": 0.8772991746286265,
+      "flagged-unflagged": 0.7878892935723536,
+      "id_ci95": [
+       0.4180244788639672,
+       1.1297534921969354
+      ],
+      "skipped_draws": 0
+     },
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "cap_hits": 0
+    },
+    "10": {
+     "ids": 32,
+     "queries": 1349,
+     "mean_usable_support_clips": 9.56,
+     "mae": 1.065856,
+     "coverage": {
+      "80": {
+       "personal": 0.8318,
+       "global": 0.8417
+      },
+      "90": {
+       "personal": 0.9379,
+       "global": 0.9419
+      }
+     },
+     "interval_score_gain_vs_global_percent": {
+      "80": 9.961,
+      "90": 13.811
+     },
+     "interval_score_gain_vs_global_ci95": {
+      "80": [
+       0.421396,
+       0.98641
+      ],
+      "90": [
+       0.72515,
+       2.105148
+      ]
+     },
+     "raw_minus_personal_percent": {
+      "80": 1.109,
+      "90": 1.889
+     },
+     "aurc_gain_vs_random_percent": 23.286,
+     "aurc_gain_ci95": [
+      0.120715,
+      0.355475
+     ],
+     "flag": {
+      "share_flagged": 0.21875,
+      "ids_flagged": 7,
+      "mae_flagged": 1.73186943570332,
+      "mae_unflagged": 0.8793724642921416,
+      "flagged-unflagged": 0.8524969714111784,
+      "id_ci95": [
+       0.4418736642503849,
+       1.2166576214431593
+      ],
+      "skipped_draws": 0
+     },
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "cap_hits": 0
+    }
+   },
+   "limitations": [
+    "32 IDs, one exposed cohort; exploratory only.",
+    "At budget 0 personal equals global by construction."
+   ],
+   "source": {
+    "file": "local-c2/RESULTS_E1_E2.json",
+    "sha256": "d52683669b50638c0f306db971f91443b0d08539f659f35ba18bcc2ae6132f43"
+   }
+  },
+  {
+   "id": "NEG-GUIDED-ACQUISITION",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100).",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  },
+  {
+   "id": "NEG-LOO-SUPERIORITY",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed).",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  },
+  {
+   "id": "NEG-M13-GATE",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "M13 is the lowest measured strict MAE but failed its pre-registered advancement gate; M7 stays champion.",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  },
+  {
+   "id": "NEG-VIDEO-PROFILE",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "Earlier-visit video profiles do not help; recalibrate each session.",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  },
+  {
+   "id": "NEG-STIMULUS-SHRINKAGE",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "Stimulus-reliability shrinkage failed.",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  },
+  {
+   "id": "NEG-FORGETTING",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "Forgetting-weighted calibration failed.",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  },
+  {
+   "id": "NEG-RANK-ONE",
+   "category": "negative result",
+   "status": "recorded in the research index",
+   "wording": "The rank-one person-by-stimulus interaction model failed.",
+   "source": {
+    "file": "research-index/RESEARCH_INDEX.md",
+    "sha256": "3b83ff0a1c2d7e6bf8e2d453fadcb7d5430db8fe93ffa02ad04ed4ac50e83e15"
+   }
+  }
+ ]
+}
