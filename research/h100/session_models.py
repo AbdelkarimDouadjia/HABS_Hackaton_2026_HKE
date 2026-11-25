@@ -16,7 +16,9 @@ from . import cross_day_rest, robust_rest_eb
 # M7-M14 exist only for the pre-video gating cells; conditional and non-gating cells use the first eight.
 # M15-M17: cross-visit rest mechanism arms (CROSS_DAY_REST_FREEZE.md); M13 rest models and EB rules, other rest input.
 ARMS = ("M0", "full", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10", "M11", "M12", "M13", "M14",
-        "M15", "M16", "M17")
+        "M15", "M16", "M17", "M18")
+# M18 (EYE_FREE_SELECTION_FREEZE.md): M13 with non-eye penalties chosen on rows complete on the non-eye coordinates.
+NON_EYE_OUTCOMES = [c for c in cal.OUTCOMES if c not in cal.TARGETS["Pupil"]]
 RESP = cal.OUTCOMES.index("resp_log_amplitude")
 CHANGE = np.array([c in sum(cal.CHANGES.values(), []) for c in cal.OUTCOMES])
 LEVEL = np.array([c in sum(cal.LEVELS.values(), []) for c in cal.OUTCOMES])
@@ -207,6 +209,22 @@ def evaluate_folds(frame, cfg, design, task, available):
                 frame[outer != f], train_stim, cfg, task, available, scale, cv_baseline,
                 folds_fn=folds, predictions_fn=predictions, sessions_fn=sessions, eb_penalty_fn=eb_penalty,
             )
+            alpha_ne, _ = select_alphas(train, cfg, outcomes=NON_EYE_OUTCOMES)
+            alpha_18 = np.where(np.isnan(alpha_ne), alpha_s, alpha_ne)
+            m18_same = bool(np.array_equal(alpha_18, alpha_s))
+            if m18_same:  # identical penalties -> identical fits on every coordinate (exact invariant)
+                residual_18, rest_m18, rules_m18 = residual_s, rest_m13, rules_m13
+            else:
+                baseline_18 = partial(common_median, alphas=alpha_18)
+                residual_18, scale_18, _ = predictions(train, test, cfg, task, available, baseline_18)
+                if not available:
+                    residual_18.loc[test[cal.OUTCOMES].isna().any(axis=1)] = np.nan
+                if not (np.array_equal(scale_18, scale) and np.array_equal(residual_18.isna().to_numpy(), residual.isna().to_numpy())):
+                    raise ValueError("m18_baseline_scale_or_mask_mismatch")
+                rest_m18, rules_m18, _, _ = robust_rest_eb.train_m13_calibrators(
+                    frame[outer != f], train_stim, cfg, task, available, scale, baseline_18,
+                    folds_fn=folds, predictions_fn=predictions, sessions_fn=sessions, eb_penalty_fn=eb_penalty,
+                )
         trained = set(actual.participant_id)
         union |= trained
         seen = set(actual.video)
@@ -272,6 +290,8 @@ def evaluate_folds(frame, cfg, design, task, available):
                     p16 = robust_rest_eb.predict_rest(rest_m13, donor_rest) if donor_rest is not None else no_rest
                     errors += [np.abs(base_s - robust_rest_eb.apply_eb(support, residual_s, k, p, rules_m13))
                                for p in (p15, p16, no_rest)]
+                    m18 = robust_rest_eb.apply_eb(support, residual_18, k, robust_rest_eb.predict_rest(rest_m18, rdict_q), rules_m18)
+                    errors += [np.abs(residual_18.loc[q.index].to_numpy() - m18)]
                 errors = np.stack(errors, axis=1)
                 if np.isinf(errors).any() or not np.array_equal(np.isfinite(errors), np.broadcast_to(np.isfinite(base)[:,None,:], errors.shape)):
                     raise ValueError("nonfinite_model_or_mask_mismatch")
@@ -298,5 +318,6 @@ def evaluate_folds(frame, cfg, design, task, available):
                      "m13_rest_fitted_coords": len(rest_m13) if median else 0,
                      "m14_rest_fitted_coords": len(rest_m14) if median else 0,
                      "m13_active_eb_coords": sum(r[0] != "zero" for r in rules_m13) if median else 0,
-                     "m15_prior_visit_sessions": int(cross_sessions), "m16_donor_sessions": int(donor_sessions)})
+                     "m15_prior_visit_sessions": int(cross_sessions), "m16_donor_sessions": int(donor_sessions),
+                     "m18_penalties_changed": bool(median and not m18_same)})
     return batches, fits, len(union)

@@ -65,17 +65,19 @@ def _design(numeric):
         sparse_threshold=1.0)
 
 
-def select_alphas(train, cfg, folds=3):
+def select_alphas(train, cfg, folds=3, outcomes=None):
     """M10: per-coordinate penalty by nested recorded-ID CV on the complete-case training rows only (ID-balanced
     MAE; ties -> smaller alpha). No held, query or held-stimulus rows enter (caller passes training rows)."""
-    strict = train.dropna(subset=cal.OUTCOMES)
+    # `outcomes` (M18): select only these coordinates, on rows complete on them; others are returned as NaN.
+    selected = list(outcomes) if outcomes is not None else list(cal.OUTCOMES)
+    strict = train.dropna(subset=selected)
     numeric = [name for name in CONTEXT_NUMERIC if name != "duration"]
     ids = sorted(strict.participant_id.unique(), key=lambda x: (fraction(x, cfg["seed"], "alpha-select"), x))
     fold = strict.participant_id.map({p: i % folds for i, p in enumerate(ids)}).to_numpy()
-    y = strict[cal.OUTCOMES].to_numpy(float)
+    y = strict[selected].to_numpy(float)
     sd = y.std(axis=0)
     y = y / np.where(sd > 1e-12, sd, 1.)
-    loss = np.zeros((len(ALPHA_GRID), len(cal.OUTCOMES)))
+    loss = np.zeros((len(ALPHA_GRID), len(selected)))
     used = 0
     for k in range(folds):
         a, b = fold != k, fold == k
@@ -88,11 +90,16 @@ def select_alphas(train, cfg, folds=3):
         w = np.asarray(id_weights(strict[a]), float)
         pid = strict.participant_id.to_numpy()[b]
         for gi, alpha in enumerate(ALPHA_GRID):
-            for j in range(len(cal.OUTCOMES)):
+            for j in range(len(selected)):
                 beta = _irls_augmented(xa, xat, y[a, j], w, alpha, SELECTION_ITERATIONS)
                 loss[gi, j] += pd.Series(np.abs(y[b, j] - xh @ beta)).groupby(pid).mean().mean()
     # No usable selection fold -> all alphas equal the inherited penalty (M10 = M7); reported via `used`.
-    return np.array([ALPHA_GRID[i] for i in loss.argmin(axis=0)]), used
+    chosen = np.array([ALPHA_GRID[i] for i in loss.argmin(axis=0)])
+    if outcomes is None:
+        return chosen, used
+    full = np.full(len(cal.OUTCOMES), np.nan)
+    full[[cal.OUTCOMES.index(c) for c in selected]] = chosen
+    return full, used
 
 
 def common_median(train, held, cfg, task, available, alphas=None):
