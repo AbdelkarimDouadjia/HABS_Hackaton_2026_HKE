@@ -18,10 +18,13 @@ import numpy as np
 from threadpoolctl import threadpool_limits
 
 from . import calibration, cohort_filter, full_data, ratings, session_rest, session_models, session_study
+from . import reliability_intervals
 from .extract import FEATURES, Recording, digest, extract, frame_from, inventory
 
 REPORT = "team30_full_data_research.json"
 LOCAL_TRACK_BUDGET = {"calibration_seconds": 840, "rating_seconds": 720}
+RELIABILITY_STAGES = ("reliability/pre_video/held_id/available", "reliability/pre_video/held_theme/available")
+RELIABILITY_STAGE_SECONDS = 900
 ERRORS = (ValueError, OSError, RuntimeError, KeyError, IndexError, TypeError, AssertionError)
 
 
@@ -142,7 +145,10 @@ def measure_all(tasks, cfg, workers, max_seconds, *, pool_factory=None, clock=ti
 
 def write_track(name, frame, cfg, destination):
     with threadpool_limits(limits=1):
-        if name.startswith("session/"):
+        if name.startswith("reliability/"):
+            _, task, design, _population = name.split("/")
+            report = {"reliability": reliability_intervals.evaluate(frame, cfg, design, task, True)}
+        elif name.startswith("session/"):
             _, task, design, population = name.split("/")
             report = {"matched": session_study.evaluate(frame, cfg, task, design, population == "available",
                                                          use_cuda=cfg.get("science_cuda", False))}
@@ -394,13 +400,16 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
                            for design in ("held_id", "all_days_held_id", "held_clip", "held_theme")
                            for task in ("pre_video", "observed_context_and_quality")]
             phases = main_phases + [p for p in phases if p[0] != "track_a"] + [("prior_rating", 90), ("track_a", 340)]
+            # Reliability intervals (RELIABILITY_INTERVALS_FREEZE.md): appended after every existing stage and kept out of the
+            # completion gates below, so no earlier stage, budget or status can change.
+            phases = phases + [(name, RELIABILITY_STAGE_SECONDS) for name in RELIABILITY_STAGES]
         for track, budget in phases:
             if full_study:
                 budget = min(budget, deadline - time.monotonic() - full_data.PLAN["finalize_seconds"])
             if budget < 30:
                 report, phase = None, {"status": "skipped_for_finalization_budget"}
             else:
-                prospective = track.startswith("session/pre_video/")
+                prospective = track.startswith(("session/pre_video/", "reliability/pre_video/"))
                 analysis_frame = frame if prospective or not require_mount else frame.dropna(subset=ratings.RATINGS)
                 report, phase = run_track(track, analysis_frame, cfg, budget)
             if track.startswith("session/") and report:
@@ -421,7 +430,7 @@ def run(data_dir, out_dir, *, workers=4, limit=None, max_seconds=3600, require_m
             receipt["full_eligible_dataset_evaluated"] = bool(
                 all_evaluations and coverage["all_eligible_sessions_successful"] and len(tasks) == len(recordings))
         if require_mount:
-            required = [track for track, _ in phases if track not in ("track_a", "prior_rating")]
+            required = [track for track, _ in phases if track not in ("track_a", "prior_rating", *RELIABILITY_STAGES)]
             all_evaluations = all(receipt["analysis_stages"][track]["status"] == "computed" and
                                   all(receipt["analysis_stages"][track]["evaluated_sessions_by_design"].values())
                                   for track in required)
