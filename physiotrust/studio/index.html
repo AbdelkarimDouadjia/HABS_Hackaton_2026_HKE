@@ -112,6 +112,8 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   and 10 were evaluated. Nothing is shown between them.</p>
   <div id="frontier" class="chart"></div>
   <div id="budgetview"></div>
+  <h3>Measured on H100 with the eye-free raw pipeline (109 people)</h3>
+  <div id="h100budget"></div>
   <h3>Where the one-slot information comes from</h3>
   <div id="modview"></div>
 </section>
@@ -202,7 +204,7 @@ function render(res){
 
 async function runReq(req){$("#out").innerHTML="<p class='small'>Running…</p>";render(await j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req)}))}
 
-const STATUS_LABEL={historical_pipeline_h100:"Measured on H100 with the historical extraction (eye-free parity pending)",reported_not_gated_h100:"Reported on H100, not gated",
+const STATUS_LABEL={measured_eyefree_h100:"Measured on H100, eye-free raw pipeline (pre-registered, exposed population)",not_resolved_eyefree_h100:"Evaluated on H100 (eye-free): calibrated, but the personal gain was not resolved",evaluated_limited_eyefree_h100:"Evaluated on H100 for two held-out cohorts (shared stimuli); engine still needs a training cohort",historical_pipeline_h100:"Measured on H100 with the historical extraction",reported_not_gated_h100:"Reported on H100, not gated",
   locally_tested_exposed:"Measured on local C2 (pre-registered, exploratory)",tested_on_synthetic_data:"Tested on synthetic recordings only",
   synthetic_demonstration_only:"Synthetic demonstration",not_evaluated:"Not evaluated",unsupported:"Not supported (refused)"};
 const CAP_LABEL={point_prediction:"Point prediction",intervals:"Intervals",session_ranking:"Ranking sessions by reliability",
@@ -259,7 +261,13 @@ function budgetView(){const c=claim("REL-C2-BUDGETS");if(!c){$("#budgetview").in
     <td class="n">${pct(b.interval_score_gain_vs_global_percent["80"])} / ${pct(b.interval_score_gain_vs_global_percent["90"])}</td><td class="n">${pct(b.aurc_gain_vs_random_percent)}</td>
     <td class="n">${fl["flagged-unflagged"]==null?"–":f(fl["flagged-unflagged"])+" ["+f(fl.id_ci95[0])+", "+f(fl.id_ci95[1])+"]"}</td><td>${esc(cap[k].intervals)} intervals${cap[k].flag?", flag":""}</td></tr>`}
   h+=`</tbody></table><p class="small">Positive interval-score and ranking values mean the personal intervals are better. Point MAE is in normalized units on matched coordinates. "Engine returns" is generated from these results by the frozen rule in capabilities.json. ${esc(c.limitations.join(" "))}</p>`;
-  $("#budgetview").innerHTML=h;$("#frontier").innerHTML=frontier(c);modView();}
+  $("#budgetview").innerHTML=h;$("#frontier").innerHTML=frontier(c);h100Budget();modView();}
+function h100Budget(){const e=claim("H100-EYEFREE-E4"),p=claim("H100-EYEFREE-E3");if(!e){$("#h100budget").innerHTML="";return}
+  const a=e.accuracy;let h=`<p>${esc(e.wording)} One slot against none: point error ${f(a.difference_1_minus_0,4)} (90% interval ${f(a.id_ci90[0],4)} to ${f(a.id_ci90[1],4)}, margin ±${e.margin}); interval gain ${f(e.reliability.global_minus_personal_isc90,3)} (95% ${f(e.reliability.id_ci95[0],3)} to ${f(e.reliability.id_ci95[1],3)}).</p>
+  <table><thead><tr><th>Budget</th><th class="n">Usable clips (mean)</th><th class="n">Point MAE</th><th class="n">90% coverage personal / one-size</th><th class="n">Interval gain, 90% (95% CI, interval-score units)</th><th class="n">Ranking vs random</th><th>Frozen rules C / P / F</th></tr></thead><tbody>`;
+  for(const [k,v] of Object.entries(e.budgets)){const r=v.rules,y=x=>x?"yes":"no";
+    h+=`<tr><td>${k}</td><td class="n">${f(v.usable_support_mean,2)}</td><td class="n">${f(v.mae,4)}</td><td class="n">${f(v.coverage90.personal,3)} / ${f(v.coverage90.global,3)}</td><td class="n">${pct(v.interval_gain90_percent)} (${f(v.interval_gain90_ci95[0],2)} to ${f(v.interval_gain90_ci95[1],2)})</td><td class="n">${pct(v.aurc_gain_vs_random_percent)}</td><td>${y(r.C_calibrated)} / ${y(r.P_personal)} / ${y(r.F_flag)}</td></tr>`}
+  $("#h100budget").innerHTML=h+`</tbody></table><p class="small">${p?`Eye-free parity with the historical result: ${esc(p.parity)} (largest difference ${p.max_abs_difference.toExponential(1)}), ${p.extraction.eye_access_violations} eye-channel accesses. `:""}${esc(e.limitations.join(" "))} ${esc(e.note)}</p>`;}
 function modView(){const m=claim("REL-C2-MODALITY");if(!m){$("#modview").innerHTML="";return}
   const ci=x=>x==null?"–":f(x[0],2)+" to "+f(x[1],2);
   let h=`<table><thead><tr><th>Modality</th><th class="n">Interval-score gain at 1 slot</th><th class="n">95% interval over people (interval-score units)</th><th>Reading</th><th class="n">First-clip residual vs later error (Spearman)</th><th class="n">95% interval</th><th>Reading</th></tr></thead><tbody>`;
@@ -287,6 +295,13 @@ function restView(){const c=claim("REST-CROSSVISIT");let h=`<table><thead><tr><t
   h+=`</tbody></table><p>About ${f(100*c.derived.retention,0)}% of the benefit of this session's rest carries over from an earlier visit; another person's rest makes predictions worse.</p><p class="small">${esc(c.limitations.join(" "))}</p>`;
   $("#restview").innerHTML=h;}
 
+function loco(){const e=claim("H100-EYEFREE-E5");
+  if(!e)return [["New cohort (leave-one-cohort-out)","the whole cohort: fitting, normalization and calibration","not run","–","–","Not evaluated"]];
+  return Object.entries(e.cohorts).map(([c,v])=>v.status==="scored"?
+    [`Held-out cohort ${c} (leave-one-cohort-out)`,"the whole cohort: fitting, normalization, calibration (videos were seen in training)",
+     `H100 eye-free, ${v.held_ids} held IDs, ${v.training_ids} training IDs`,"90% interval-score gain, personal vs one-size, budget 5",
+     `${f(v.personal_gain_isc90,3)} (95% ${f(v.personal_gain_ci95[0],3)} to ${f(v.personal_gain_ci95[1],3)}); coverage ${f(v.budget5_coverage["90/personal"],3)}`,e.status]:
+    [`Held-out cohort ${c}`,"the whole cohort","no evaluable Day-2 sessions","–","–","Insufficient: not scored, not pooled"]);}
 function genView(){const b5=claim("REL-H100-B5"),du=claim("REL-H100-DOUBLE-UNSEEN"),cv=claim("REST-CROSSVISIT"),c2=claim("REL-C2-BUDGETS");
   const g=c=>{const i=c.intervals["90"].interval_score;return pct(100*(i.global-i.personal)/i.global)};
   const rows=[
@@ -294,13 +309,13 @@ function genView(){const b5=claim("REL-H100-B5"),du=claim("REL-H100-DOUBLE-UNSEE
    ["New person and new theme","the person and the stimulus theme","H100, "+du.population.ids+" IDs, "+du.population.queries+" clips","same",g(du),du.status],
    ["Calibration budget 0 to 10","the person; budget varies","local C2, "+c2.budgets["5"].ids+" IDs","same, by budget","see Calibration lab",c2.status],
    ["Another visit's rest","rest recorded on a different day","H100, "+cv.population.ids+" IDs","point MAE gain from rest",pct(cv.contrasts["previous_visit_rest (M17->M15)"].percent)+" (same-session "+pct(cv.contrasts["same_session_rest (M17->M13)"].percent)+")",cv.status],
-   ["New cohort (leave-one-cohort-out)","the whole cohort: fitting, normalization and calibration","not run","–","–","Not evaluated. Prepared as E5 in the eye-free H100 package; needs owner approval"]];
+   ...loco()];
   let h=`<table><thead><tr><th>Design</th><th>Unseen at test time</th><th>Population</th><th>Metric</th><th class="n">Result</th><th>Status</th></tr></thead><tbody>`;
   for(const r of rows)h+=`<tr>${r.map((v,i)=>`<td${i===4?' class="n"':""}>${esc(v)}</td>`).join("")}</tr>`;
   $("#genview").innerHTML=h+`</tbody></table><p class="small">All populations were examined before (exposed development); none of these is independent confirmation. Coverage is empirical and marginal; no exact guarantee is claimed under any shift.</p>`;}
 
 function decisionPolicies(){const b=claim("REL-H100-B5"),s=b.selective,c=claim("REL-C2-BUDGETS"),fl=c.budgets["5"].flag;
-  const h100=`H100, budget 5, ${b.population.ids} people (historical extraction; eye-free parity pending)`,c2=`local C2, budget 5, ${c.budgets["5"].ids} people (exploratory)`;
+  const h100=`H100, budget 5, ${b.population.ids} people (historical extraction; reproduced exactly by the eye-free pipeline, E3)`,c2=`local C2, budget 5, ${c.budgets["5"].ids} people (exploratory)`;
   return [
    {id:"all",label:"Keep every session",kept:1,mae:s.r50.full,src:h100,note:"Reference: no prediction withheld."},
    {id:"random",label:"Keep a random half",kept:.5,mae:s.r50.full,src:h100,note:"In expectation the error equals keeping everyone: withholding at random buys nothing."},

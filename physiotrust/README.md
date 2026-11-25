@@ -112,7 +112,10 @@ Every prediction carries `passport` (`physiotrust.passport/1`), a machine-readab
 - **Model and protocol:** model version and source revision, protocol, inputs and usable support.
 - **Intervals:** the interval type, with a statement of what coverage means.
 - **Evidence status:** one entry per capability, from a fixed vocabulary (`EVIDENCE_STATUS` in `engine.py`):
-  - measured on H100 with the historical extraction (eye-free parity pending, E3);
+  - measured on H100 with the eye-free raw pipeline (E3–E5);
+  - evaluated on H100, eye-free, but the personal gain not resolved (budget 3);
+  - evaluated for two held-out cohorts only (shared stimuli);
+  - measured on H100 with the historical extraction (superseded where eye-free evidence exists);
   - reported on H100 but not gated;
   - measured on local C2;
   - tested on synthetic data only;
@@ -125,9 +128,13 @@ Every prediction carries `passport` (`physiotrust.passport/1`), a machine-readab
 
 **Rules the tests enforce** (`test_engine.py`):
 
-- **No inherited status.** An output never inherits a status from another protocol. The 75th-percentile caution
-  threshold is always "local C2" or "unsupported", even at budget 5 where the H100 ranking is measured. A new cohort
-  is "not evaluated". Choosing who needs more calibration is "unsupported".
+- **No inherited status.** An output never inherits a status from another protocol or another budget.
+  - Each budget's interval and caution-flag statuses come from that budget's own eye-free H100 rules (E4). At
+    budget 3 the personal-interval gain is "not resolved".
+  - The caution threshold is measured on pooled H100 sessions, not under cohort shift, and the passport says so.
+  - A new cohort is "evaluated, limited" only at budgets 0 and 5, the budgets E5 judged; otherwise it is "not
+    evaluated". The engine still refuses cohorts it was not trained on.
+  - Choosing who needs more calibration is "unsupported".
 - **No correctness claims.** The passport states no probability that a prediction is correct. Interval coverage is
   described as empirical, marginal and per coordinate.
 
@@ -166,7 +173,36 @@ recordings. All other features are identical.
 python -m physiotrust.tools.vendor_raw --check
 ```
 
-## Cloud package (prepared, not dispatched)
+## Cloud study E3–E5 (run once on H100, 2026-11-25)
+
+Run `45691026926`, organizer job `20261125T200319-2db263`, commit `787e845`. These are exposed populations, not an
+independent holdout. Every value is in `evidence.json` (`H100-EYEFREE-E3/E4/E5`).
+
+- **E3, identical:** with no eye channel read, the raw-recording pipeline reproduces the historical M18 reliability
+  result on the same 109 people and 4,195 clips. The largest difference is 5e-14.
+- **E4, inconclusive:** at one slot the personal intervals beat one-size intervals (95% interval above 0). Point
+  accuracy was not shown equivalent within ±0.01; the 90% interval runs from −0.0107 to +0.0026.
+- **E5:** held-out cohorts 2 and 3 did not under-cover by more than 5 points, and showed a personal interval gain.
+  Cohort 2's lower bound, 0.012, only just excludes 0. Cohorts 4 and 5 had no evaluable Day-2 sessions, and the
+  stimuli were shared with training.
+
+**Scoring note:** the frozen scorer first refused the receipt, because the code fingerprint was built in a
+platform-dependent file order. All per-file hashes were identical, and the result was scored after a Linux-equivalent
+provenance check. The ordering is now platform-independent (`cloud.code_manifest`).
+
+**Capability matrix:**
+
+```powershell
+python -m physiotrust.tools.capability_matrix --results <E1/E2 receipt> --eyefree <scored E3–E5 decision> --check
+```
+
+The `h100_eyefree` blocks are mapped from the frozen C, P and F rules.
+
+- **What they change:** passport statuses, capability reasons and evidence IDs. The engine fingerprint changes with
+  them.
+- **What they do not change:** the returned interval type, the flag and every number.
+
+## Cloud package
 
 `cloud.py` is the eye-free H100 study frozen in `FREEZE_E3_E5.md`:
 

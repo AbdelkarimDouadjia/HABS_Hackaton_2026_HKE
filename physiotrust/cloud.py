@@ -56,7 +56,8 @@ def code_manifest() -> dict:
                     HERE / "capabilities.json"])
     digest = {p.relative_to(HERE).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
               for p in files if p.is_file() and p.suffix in {".py", ".json", ".md"}}
-    whole = hashlib.sha256("".join(f"{k}\t{v}\n" for k, v in digest.items()).encode()).hexdigest()
+    # sorted on the POSIX path string: identical on Windows and Linux (Path ordering is case-insensitive on Windows)
+    whole = hashlib.sha256("".join(f"{k}\t{digest[k]}\n" for k in sorted(digest)).encode()).hexdigest()
     return {"files": digest, "sha256": whole}
 
 

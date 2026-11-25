@@ -44,9 +44,15 @@ SOURCE_REVISION = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
 # Fixed vocabulary of evidence statuses carried by every Reliability Passport (see passport()).
 EVIDENCE_STATUS = {
     "historical_pipeline_h100": ("measured on H100 under a pre-registered protocol with the historical extraction, which "
-                                 "also read eye streams (exposed population); the eye-free pipeline's H100 parity is "
-                                 "pending (E3)"),
+                                 "also read eye streams (exposed population); used only where no eye-free H100 evidence "
+                                 "exists"),
     "reported_not_gated_h100": "reported on H100 with the historical extraction, not decided by a pre-registered rule",
+    "measured_eyefree_h100": ("measured on H100 with the eye-free raw pipeline under a pre-registered rule (E3-E5; exposed "
+                              "population, not independent confirmation)"),
+    "not_resolved_eyefree_h100": ("evaluated on H100 with the eye-free raw pipeline; intervals stayed calibrated but the "
+                                  "pre-registered personal-versus-one-size gain was not resolved (95% interval includes 0)"),
+    "evaluated_limited_eyefree_h100": ("evaluated on H100 for two held-out cohorts with stimuli shared with training (E5); "
+                                       "the engine still accepts only cohorts present in its training data"),
     "locally_tested_exposed": ("measured on local C2 features from the historical extraction, eye columns removed "
                                "before the engine (pre-registered, exposed, exploratory)"),
     "tested_on_synthetic_data": "verified by tests on synthetic recordings only; no HABS measurement",
@@ -395,7 +401,29 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
     """
     by_modality = {m: int(sum(n_obs[t] for t in TARGETS if MODALITY[t] == m)) for m in sorted(set(MODALITY.values()))}
     intervals = cap["intervals"]
-    status = {
+    h = cap.get("h100_eyefree")
+    if h:  # the eye-free pipeline's own H100 evidence (E3-E5) replaces the historical-pipeline statuses
+        rank = {"measured": "measured_eyefree_h100", "not_resolved": "not_resolved_eyefree_h100"}.get(h["ranking_and_flag"],
+                                                                                                         "unsupported")
+        allc = capabilities()
+        status = {
+            "point_prediction": "measured_eyefree_h100",
+            "intervals": ("unsupported" if intervals not in ("personal", "global") else
+                          {"measured": "measured_eyefree_h100", "not_resolved": "not_resolved_eyefree_h100"}.get(
+                              h["intervals"], "unsupported")),
+            "session_ranking": rank if cap["flag"] else "unsupported",
+            "caution_threshold_75th_percentile": rank if cap["flag"] else "unsupported",
+            "unseen_stimulus": ("reported_not_gated_h100" if k == 5 else "not_evaluated") if unseen_stimulus else None,
+            # E5 judged budgets 0 and 5 only
+            "new_cohort": ("evaluated_limited_eyefree_h100" if "h100_eyefree_transfer" in allc and k in (0, 5)
+                           else "not_evaluated"),
+            "eye_free_raw_extraction": ("measured_eyefree_h100" if allc.get("eyefree_parity", {}).get("E3") == "identical"
+                                        else "tested_on_synthetic_data"),
+            "additional_calibration_targeting": "unsupported",
+        }
+    else:
+        status = None
+    status = status or {
         "point_prediction": "historical_pipeline_h100" if k == 5 else _status(cap["evidence"]),
         "intervals": (_status(cap["evidence"]) if intervals in ("personal", "global") else "unsupported"),
         "session_ranking": ("historical_pipeline_h100" if k == 5 else _status(cap["evidence"])) if cap["flag"] else "unsupported",
@@ -422,7 +450,7 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
                     "reliability_score": ("mean 90% half-width; ranks sessions; not a probability" if cap["flag"]
                                           else None)},
         "evidence_status": {key: value for key, value in status.items() if value is not None},
-        "evidence_ids": list(cap["evidence"]),
+        "evidence_ids": list(cap["evidence"]) + list((h or {}).get("evidence", [])),
         "status_vocabulary": EVIDENCE_STATUS,
         "instance": {"reference_population": reference,
                      "status": "synthetic_demonstration_only" if synthetic else "fitted_by_caller",
@@ -431,7 +459,9 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
                         "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session",
                         "nominal calibration slots are not acquisition time",
                         "research coordinates, not clinical measurements; no emotion, attention or memory output"],
-        "unvalidated_conditions": list(warnings),
+        "unvalidated_conditions": list(warnings) + (
+            ["the caution threshold was measured on pooled H100 sessions, not under cohort shift"]
+            if status.get("caution_threshold_75th_percentile") == "measured_eyefree_h100" else []),
     }
 
 

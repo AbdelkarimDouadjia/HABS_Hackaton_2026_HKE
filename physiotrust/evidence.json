@@ -680,7 +680,7 @@
    "id": "ENG-EYEFREE-PARITY",
    "category": "validity",
    "status": "local C2 (exposed development cohort)",
-   "wording": "The engine, which never receives an eye column, reproduces the published M18 reliability path bit for bit on C2 (identity on H100 is expected but untested).",
+   "wording": "The engine, which never receives an eye column, reproduces the published M18 reliability path bit for bit on C2 (identity on H100 was later shown by E3, claim H100-EYEFREE-E3).",
    "pass": true,
    "max_abs_difference": {
     "err_b0": 0.0,
@@ -1244,13 +1244,294 @@
    }
   },
   {
+   "id": "H100-EYEFREE-E3",
+   "category": "validity (pre-registered, exact parity)",
+   "status": "H100 eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "With no eye channel read at any stage, the raw-recording pipeline reproduces the historical M18 reliability result on the same population.",
+   "parity": "identical",
+   "max_abs_difference": 5.240252676230739e-14,
+   "population": {
+    "ids": 109,
+    "queries": 4195,
+    "query_key_sha256": "5f56efa24c70c97c8ed20aae25309004ab62539b4c262aeaee018ae6db2c3d0b"
+   },
+   "extraction": {
+    "recordings_planned": 324,
+    "successful": 322,
+    "zero_aligned": 2,
+    "timed_out": 0,
+    "wall_seconds": 259.2,
+    "eye_access_violations": 0
+   },
+   "elapsed_seconds": 463.0,
+   "device": "cpu",
+   "workflow_run": 45691026926,
+   "job": "20261125T200319-2db263",
+   "revision": "787e8459ea63cd3c77c3c778daa29905a5b9cbf6",
+   "provenance_verified": true,
+   "note": "scored with the frozen rules after a Linux-equivalent provenance check (cross-platform ordering defect in the aggregate fingerprint; all 31 per-file hashes identical)",
+   "source": {
+    "file": "h100-787e845/physiotrust_eyefree_study.json",
+    "sha256": "24716e3f55d77027843adb68a2518a4dc5b67350418242cf1ce3db92e995e82b"
+   }
+  },
+  {
+   "id": "H100-EYEFREE-E4",
+   "category": "pre-registered primary contrast",
+   "status": "H100 eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Frozen label: inconclusive. At one calibration slot the personal-interval gain was positive (95% ID bootstrap above 0; exposed population, not confirmatory), but point-accuracy equivalence within the margin was not shown.",
+   "label": "inconclusive",
+   "H4_supported": false,
+   "margin": 0.01,
+   "accuracy": {
+    "mae_0": 0.96527,
+    "mae_1": 0.961197,
+    "difference_1_minus_0": -0.004073,
+    "id_ci90": [
+     -0.010675,
+     0.002577
+    ]
+   },
+   "reliability": {
+    "global_minus_personal_isc90": 0.198522,
+    "id_ci95": [
+     0.076962,
+     0.373154
+    ]
+   },
+   "ids": 109,
+   "budgets": {
+    "0": {
+     "mae": 0.96527,
+     "coverage90": {
+      "personal": 0.9132,
+      "global": 0.9132
+     },
+     "interval_gain90_percent": -0.0,
+     "interval_gain90_ci95": [
+      -0.0,
+      0.0
+     ],
+     "aurc_gain_vs_random_percent": -2.461,
+     "flagged_minus_unflagged": null,
+     "flag_ci95": null,
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": false,
+      "F_flag": false
+     },
+     "usable_support_mean": 0.0,
+     "sessions_below_nominal": 0
+    },
+    "1": {
+     "mae": 0.961197,
+     "coverage90": {
+      "personal": 0.9124,
+      "global": 0.9136
+     },
+     "interval_gain90_percent": 2.476,
+     "interval_gain90_ci95": [
+      0.076962,
+      0.373154
+     ],
+     "aurc_gain_vs_random_percent": 10.093,
+     "flagged_minus_unflagged": 0.276224,
+     "flag_ci95": [
+      0.089589,
+      0.472324
+     ],
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "usable_support_mean": 0.936,
+     "sessions_below_nominal": 7
+    },
+    "3": {
+     "mae": 0.942485,
+     "coverage90": {
+      "personal": 0.9115,
+      "global": 0.9134
+     },
+     "interval_gain90_percent": 3.137,
+     "interval_gain90_ci95": [
+      -0.058891,
+      0.524542
+     ],
+     "aurc_gain_vs_random_percent": 12.289,
+     "flagged_minus_unflagged": 0.367651,
+     "flag_ci95": [
+      0.191991,
+      0.547168
+     ],
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": false,
+      "F_flag": true
+     },
+     "usable_support_mean": 2.844,
+     "sessions_below_nominal": 15
+    },
+    "5": {
+     "mae": 0.931744,
+     "coverage90": {
+      "personal": 0.9125,
+      "global": 0.9143
+     },
+     "interval_gain90_percent": 5.216,
+     "interval_gain90_ci95": [
+      0.107449,
+      0.702807
+     ],
+     "aurc_gain_vs_random_percent": 12.671,
+     "flagged_minus_unflagged": 0.434199,
+     "flag_ci95": [
+      0.249783,
+      0.615039
+     ],
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "usable_support_mean": 4.743,
+     "sessions_below_nominal": 24
+    },
+    "10": {
+     "mae": 0.918964,
+     "coverage90": {
+      "personal": 0.9111,
+      "global": 0.9147
+     },
+     "interval_gain90_percent": 7.997,
+     "interval_gain90_ci95": [
+      0.31754,
+      0.953851
+     ],
+     "aurc_gain_vs_random_percent": 15.407,
+     "flagged_minus_unflagged": 0.51544,
+     "flag_ci95": [
+      0.361506,
+      0.672875
+     ],
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "usable_support_mean": 9.523,
+     "sessions_below_nominal": 43
+    }
+   },
+   "limitations": [
+    "Eighth exposed look at the same non-C1 population; not independent confirmation.",
+    "Budget-matched queries at policy level (all sessions); nominal slots are not acquisition time."
+   ],
+   "workflow_run": 45691026926,
+   "job": "20261125T200319-2db263",
+   "revision": "787e8459ea63cd3c77c3c778daa29905a5b9cbf6",
+   "provenance_verified": true,
+   "note": "scored with the frozen rules after a Linux-equivalent provenance check (cross-platform ordering defect in the aggregate fingerprint; all 31 per-file hashes identical)",
+   "source": {
+    "file": "h100-787e845/physiotrust_eyefree_study.json",
+    "sha256": "24716e3f55d77027843adb68a2518a4dc5b67350418242cf1ce3db92e995e82b"
+   }
+  },
+  {
+   "id": "H100-EYEFREE-E5",
+   "category": "pre-registered generalization (leave-one-cohort-out)",
+   "status": "H100 eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Held out entirely, cohorts 2 and 3 did not under-cover by more than 5 points and showed a personal interval gain; cohorts 4 and 5 had no evaluable Day-2 sessions.",
+   "scored_cohorts": [
+    "2",
+    "3"
+   ],
+   "calibration_transfers": true,
+   "personalization_transfers": true,
+   "cohorts": {
+    "2": {
+     "status": "scored",
+     "held_ids": 88,
+     "cold_start_global_coverage": {
+      "80": 0.8468,
+      "90": 0.9355
+     },
+     "budget5_coverage": {
+      "80/personal": 0.8438,
+      "80/global": 0.8414,
+      "90/personal": 0.9419,
+      "90/global": 0.9373
+     },
+     "personal_gain_isc90": 0.594726,
+     "personal_gain_ci95": [
+      0.011761,
+      1.162148
+     ],
+     "calibration_within_5pp": true,
+     "personalization_transfers": true,
+     "training_ids": 91,
+     "query_video_seen_in_training_share": 1.0
+    },
+    "3": {
+     "status": "scored",
+     "held_ids": 21,
+     "cold_start_global_coverage": {
+      "80": 0.8156,
+      "90": 0.9203
+     },
+     "budget5_coverage": {
+      "80/personal": 0.8114,
+      "80/global": 0.8171,
+      "90/personal": 0.9092,
+      "90/global": 0.9184
+     },
+     "personal_gain_isc90": 0.251394,
+     "personal_gain_ci95": [
+      0.078328,
+      0.415652
+     ],
+     "calibration_within_5pp": true,
+     "personalization_transfers": true,
+     "training_ids": 173,
+     "query_video_seen_in_training_share": 1.0
+    },
+    "4": {
+     "status": "insufficient_held_ids",
+     "training_ids": 156,
+     "query_video_seen_in_training_share": null
+    },
+    "5": {
+     "status": "insufficient_held_ids",
+     "training_ids": 189,
+     "query_video_seen_in_training_share": null
+    }
+   },
+   "limitations": [
+    "Observed coverage under cohort shift; no exact guarantee.",
+    "All held-out query videos were also seen in training: cohort shift, not stimulus novelty.",
+    "Only two cohorts could be scored. Cohort 2's personal-gain lower bound (0.012) only just excludes 0 and depends on the bootstrap draw; cohort 3 has 21 IDs, where percentile bootstrap intervals tend to be too narrow.",
+    "The coverage rule tests under-coverage only; cohort 2 over-covers (0.847 at 80%).",
+    "Only budgets 0 and 5 were judged; the caution threshold was not tested under cohort shift."
+   ],
+   "workflow_run": 45691026926,
+   "job": "20261125T200319-2db263",
+   "revision": "787e8459ea63cd3c77c3c778daa29905a5b9cbf6",
+   "provenance_verified": true,
+   "note": "scored with the frozen rules after a Linux-equivalent provenance check (cross-platform ordering defect in the aggregate fingerprint; all 31 per-file hashes identical)",
+   "source": {
+    "file": "h100-787e845/DECISION_E3_E5_LINUX_EQUIVALENT.json",
+    "sha256": "23398f1814859826972493ec0ea57321305138ee0b5d81186706b3a1f3dfcbdf"
+   }
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",
    "wording": "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100).",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   },
   {
@@ -1260,7 +1541,7 @@
    "wording": "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed).",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   },
   {
@@ -1270,7 +1551,7 @@
    "wording": "M13 is the lowest measured strict MAE but failed its pre-registered advancement gate; M7 stays champion.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   },
   {
@@ -1280,7 +1561,7 @@
    "wording": "Earlier-visit video profiles do not help; recalibrate each session.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   },
   {
@@ -1290,7 +1571,7 @@
    "wording": "Stimulus-reliability shrinkage failed.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   },
   {
@@ -1300,7 +1581,7 @@
    "wording": "Forgetting-weighted calibration failed.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   },
   {
@@ -1310,7 +1591,7 @@
    "wording": "The rank-one person-by-stimulus interaction model failed.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
+    "sha256": "983744c0ca2e151c9b2f3400a4401b61e133fb53227ef08bf00984dd9388a556"
    }
   }
  ]

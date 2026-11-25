@@ -149,19 +149,30 @@ class Behaviour(EngineFixture):
             self.assertEqual(p["schema"], "physiotrust.passport/1")
             self.assertTrue(set(p["evidence_status"].values()) <= vocab, b)
             st = p["evidence_status"]
-            # nothing measured on H100 except budget 5; the local threshold never inherits the H100 ranking status
-            self.assertEqual(st["intervals"] == "historical_pipeline_h100", b == 5)
-            self.assertNotIn("measured_research_protocol", st.values())  # no H100 status for the eye-free path yet
-            self.assertIn(st["caution_threshold_75th_percentile"], ("locally_tested_exposed", "unsupported"))
-            self.assertEqual(st["session_ranking"] == "unsupported", not cap["flag"])
-            self.assertEqual(st["new_cohort"], "not_evaluated")
+            # statuses come from this budget's own eye-free H100 rules (E3-E5), never from another budget or protocol
+            h = cap["h100_eyefree"]
+            self.assertNotIn("historical_pipeline_h100", st.values())
+            self.assertNotIn("measured_research_protocol", st.values())
+            expect = {"measured": "measured_eyefree_h100", "not_resolved": "not_resolved_eyefree_h100"}
+            self.assertEqual(st["intervals"], expect[h["intervals"]], b)
+            self.assertEqual(st["intervals"] == "not_resolved_eyefree_h100", b == 3)  # P failed at budget 3 on H100
+            if cap["flag"]:
+                self.assertEqual(st["session_ranking"], expect[h["ranking_and_flag"]])
+                self.assertEqual(st["caution_threshold_75th_percentile"], st["session_ranking"])
+            else:
+                self.assertEqual((st["session_ranking"], st["caution_threshold_75th_percentile"]), ("unsupported",) * 2)
+            # E5 judged budgets 0 and 5 only (two cohorts, shared stimuli)
+            self.assertEqual(st["new_cohort"], "evaluated_limited_eyefree_h100" if b in (0, 5) else "not_evaluated")
+            if cap["flag"]:
+                self.assertTrue(any("not under cohort shift" in w for w in p["unvalidated_conditions"]))
             self.assertEqual(st["additional_calibration_targeting"], "unsupported")
-            self.assertEqual(st["eye_free_raw_extraction"], "tested_on_synthetic_data")
+            self.assertEqual(st["eye_free_raw_extraction"], "measured_eyefree_h100")
+            self.assertTrue({"H100-EYEFREE-E3", "H100-EYEFREE-E4"} <= set(p["evidence_ids"]))
             self.assertEqual(p["inputs"]["usable_support_clips"], out["budget"]["usable_support_clips"])
             self.assertEqual(p["inputs"]["eye_data"], "rejected")
             self.assertEqual(p["instance"]["status"], "fitted_by_caller")
             self.assertIn("not a probability", p["outputs"]["interval_meaning"])
-            self.assertEqual(p["unvalidated_conditions"], out["warnings"])
+            self.assertEqual(p["unvalidated_conditions"][:len(out["warnings"])], out["warnings"])
             text = json.dumps(p).lower()
             for word in ("guarantee of correctness", "probability of being correct", "confidence: "):
                 self.assertNotIn(word, text)

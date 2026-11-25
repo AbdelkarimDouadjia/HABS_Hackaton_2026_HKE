@@ -23,6 +23,8 @@ DECISION_V5 = "scorer-v5/RELIABILITY_DECISION_V5_ENFORCED.json"
 LOCAL = "local-c2/RESULTS_E1_E2.json"
 LOCAL_F1 = "local-c2/RESULTS_F1.json"
 LOCAL_F2 = "local-c2/RESULTS_F2.json"
+EYEFREE = "h100-787e845/physiotrust_eyefree_study.json"
+EYEFREE_DECISION = "h100-787e845/DECISION_E3_E5_LINUX_EQUIVALENT.json"
 INDEX = "research-index/RESEARCH_INDEX.md"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
@@ -84,6 +86,84 @@ def _one_slot(f1: dict, source: dict) -> dict:
                              if acc["equivalent_within_margin"] else
                              "Equivalence was not shown: a near-zero mean difference does not establish 'unchanged'.")],
             "source": source}
+
+
+def _eyefree(r: dict, dec: dict, source: dict, source_decision: dict) -> list:
+    """E3-E5 on H100 (run 45691026926, job 20261125T200319-2db263, commit 787e845), scored by the frozen rules after the
+    owner-approved Linux-equivalent provenance check (all per-file hashes identical)."""
+    d = dec["decision"]
+    run = {"workflow_run": 45691026926, "job": "20261125T200319-2db263", "revision": "787e8459ea63cd3c77c3c778daa29905a5b9cbf6"}
+    prov = {"provenance_verified": dec["provenance_verified"],
+            "note": "scored with the frozen rules after a Linux-equivalent provenance check (cross-platform ordering defect in "
+                    "the aggregate fingerprint; all 31 per-file hashes identical)"}
+    x, h = r["extraction"], r["E3_E4"]
+    e3 = {"id": "H100-EYEFREE-E3", "category": "validity (pre-registered, exact parity)",
+          "status": "H100 eye-free raw pipeline, frozen rule (exposed population)",
+          "wording": "With no eye channel read at any stage, the raw-recording pipeline reproduces the historical M18 "
+                     "reliability result on the same population.",
+          "parity": d["E3"]["parity"], "max_abs_difference": d["E3"]["max_abs_difference"],
+          "population": {"ids": d["E3"]["observed"]["ids"], "queries": d["E3"]["observed"]["queries"],
+                         "query_key_sha256": d["E3"]["observed"]["query_key_sha256"]},
+          "extraction": {"recordings_planned": x["recordings_planned"], "successful": x["counts"].get("successful_recordings"),
+                         "zero_aligned": x["counts"].get("zero_aligned_recordings"),
+                         "timed_out": x["counts"].get("timed_out_recordings"), "wall_seconds": _r(x["wall_seconds"], 1),
+                         "eye_access_violations": x["eye_access_violations"]},
+          "elapsed_seconds": _r(r["elapsed_seconds"], 1), "device": r["device"], **run, **prov, "source": source}
+    rows = {}
+    for k, v in h["budgets"].items():
+        n, iv = v["node"], v["node"]["intervals"]
+        rows[k] = {"mae": _r(n["mae_no_eye_by_budget"]["5"]),
+                   "coverage90": {a: _r(iv["90"][a]["coverage"], 4) for a in ("personal", "global")},
+                   "interval_gain90_percent": _r(iv["90"]["global-personal"]["percent"], 3),
+                   "interval_gain90_ci95": [_r(z) for z in iv["90"]["global-personal"]["id_ci95"]],
+                   "aurc_gain_vs_random_percent": _r(n["selective"]["random-personal_aurc"]["percent"], 3),
+                   "flagged_minus_unflagged": _r(v["flag"]["flagged-unflagged"]),
+                   "flag_ci95": None if v["flag"]["id_ci95"] is None else [_r(z) for z in v["flag"]["id_ci95"]],
+                   "rules": v["rules"], "usable_support_mean": _r(h["usable_support"][k]["mean"], 3),
+                   "sessions_below_nominal": h["usable_support"][k]["sessions_below_nominal"]}
+    one = h["one_slot_contrast"]
+    e4 = {"id": "H100-EYEFREE-E4", "category": "pre-registered primary contrast",
+          "status": "H100 eye-free raw pipeline, frozen rule (exposed population)",
+          "wording": f"Frozen label: {d['E4']['label']}. At one calibration slot the personal-interval gain was positive "
+                     "(95% ID bootstrap above 0; exposed population, not confirmatory), but point-accuracy equivalence "
+                     "within the margin was not shown.",
+          "label": d["E4"]["label"], "H4_supported": d["E4"]["H4_supported"], "margin": d["E4"]["margin"],
+          "accuracy": {"mae_0": _r(one["accuracy"]["mae_0"]), "mae_1": _r(one["accuracy"]["mae_1"]),
+                       "difference_1_minus_0": _r(one["accuracy"]["difference_1_minus_0"]),
+                       "id_ci90": [_r(z) for z in one["accuracy"]["id_ci90"]]},
+          "reliability": {"global_minus_personal_isc90": _r(one["reliability"]["global_minus_personal_isc90"]),
+                          "id_ci95": [_r(z) for z in one["reliability"]["id_ci95"]]},
+          "ids": one["ids"], "budgets": rows,
+          "limitations": ["Eighth exposed look at the same non-C1 population; not independent confirmation.",
+                          "Budget-matched queries at policy level (all sessions); nominal slots are not acquisition time."],
+          **run, **prov, "source": source}
+    cohorts = {}
+    for c, v in d["E5"]["cohorts"].items():
+        row = {"status": v["status"]}
+        if v["status"] == "scored":
+            row |= {"held_ids": v["held_ids"], "cold_start_global_coverage": {lv: _r(z, 4) for lv, z in v["cold_start_global_coverage"].items()},
+                    "budget5_coverage": {k2: _r(z, 4) for k2, z in v["budget5_coverage"].items()},
+                    "personal_gain_isc90": _r(v["personal_gain_isc90"]), "personal_gain_ci95": [_r(z) for z in v["personal_gain_ci95"]],
+                    "calibration_within_5pp": v["calibration_within_5pp"], "personalization_transfers": v["personalization_transfers"]}
+        node = r["E5"].get(c, {})
+        row["training_ids"] = node.get("training_ids")
+        row["query_video_seen_in_training_share"] = node.get("query_video_seen_in_training_share")
+        cohorts[c] = row
+    e5 = {"id": "H100-EYEFREE-E5", "category": "pre-registered generalization (leave-one-cohort-out)",
+          "status": "H100 eye-free raw pipeline, frozen rule (exposed population)",
+          "wording": "Held out entirely, cohorts 2 and 3 did not under-cover by more than 5 points and showed a personal "
+                     "interval gain; cohorts 4 and 5 had no evaluable Day-2 sessions.",
+          "scored_cohorts": d["E5"]["scored_cohorts"], "calibration_transfers": d["E5"]["calibration_transfers"],
+          "personalization_transfers": d["E5"]["personalization_transfers"], "cohorts": cohorts,
+          "limitations": ["Observed coverage under cohort shift; no exact guarantee.",
+                          "All held-out query videos were also seen in training: cohort shift, not stimulus novelty.",
+                          "Only two cohorts could be scored. Cohort 2's personal-gain lower bound (0.012) only just "
+                          "excludes 0 and depends on the bootstrap draw; cohort 3 has 21 IDs, where percentile bootstrap "
+                          "intervals tend to be too narrow.",
+                          "The coverage rule tests under-coverage only; cohort 2 over-covers (0.847 at 80%).",
+                          "Only budgets 0 and 5 were judged; the caution threshold was not tested under cohort shift."],
+          **run, **prov, "source": source_decision}
+    return [e3, e4, e5]
 
 
 def build(root: Path) -> dict:
@@ -205,7 +285,7 @@ def build(root: Path) -> dict:
         claims.append({
             "id": "ENG-EYEFREE-PARITY", "category": "validity", "status": "local C2 (exposed development cohort)",
             "wording": "The engine, which never receives an eye column, reproduces the published M18 reliability path bit for "
-                       "bit on C2 (identity on H100 is expected but untested).",
+                       "bit on C2 (identity on H100 was later shown by E3, claim H100-EYEFREE-E3).",
             "pass": loc["E1"]["pass"], "max_abs_difference": loc["E1"]["max_abs_difference"],
             "queries_only_original": loc["E1"]["queries_only_original"],
             "queries_only_original_with_finite_non_eye_target": loc["E1"]["queries_only_original_with_finite_non_eye_target"],
@@ -253,6 +333,9 @@ def build(root: Path) -> dict:
                             "the reason (for example no usable EDA value at slot 1) was not verified.",
                             "A positive association is not a causal mechanism."],
             "source": src(LOCAL_F2)})
+    if EYEFREE in ws.map and (ws / EYEFREE).exists():
+        claims += _eyefree(json.loads((ws / EYEFREE).read_text(encoding="utf-8")),
+                           json.loads((ws / EYEFREE_DECISION).read_text(encoding="utf-8")), src(EYEFREE), src(EYEFREE_DECISION))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

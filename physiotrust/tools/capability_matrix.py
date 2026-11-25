@@ -1,9 +1,14 @@
 """Regenerate physiotrust/capabilities.json from measured results by the rule frozen in RESEARCH_EVIDENCE/physiotrust/FREEZE.md.
 
-    python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--check]
+    python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
+
+With --eyefree (the scored E3-E5 decision on H100, eye-free raw pipeline), each budget also gets an `h100_eyefree`
+block mapped mechanically from that run's frozen rules: intervals "measured" if P_k (budget 0: if C_k), "not_resolved"
+if only C_k, else "not_calibrated"; ranking and caution flag "measured" if F_k, else "not_resolved". These are evidence
+statuses for the passport; the returned interval arm and flag stay governed by the local rule above.
 """
 from __future__ import annotations
 
@@ -40,12 +45,41 @@ def matrix(results: dict) -> dict:
                                  "(rule frozen in FREEZE.md before the run)", "budgets": budgets}
 
 
+def eyefree(cap: dict, decision: dict) -> dict:
+    d = decision["decision"]
+    if not decision.get("provenance_verified") or d.get("status") != "scored" or d["E3"]["eye_free_gate"] != "pass":
+        raise SystemExit("eye-free decision is not a verified, scored receipt")
+    for k, rules in d["E4"]["frozen_rules_by_budget"].items():
+        c, p, f = rules["C_calibrated"], rules["P_personal"], rules["F_flag"]
+        intervals = ("measured" if c else "not_calibrated") if k == "0" else \
+            "measured" if p else "not_resolved" if c else "not_calibrated"
+        cap["budgets"][k]["reason"] += (
+            f"; eye-free H100 (E4, exposed): intervals {intervals.replace('_', ' ')}"
+            + ("" if k == "0" else f", ranking and caution flag {'measured' if f else 'not resolved'}")
+            + (" (the personal-versus-one-size gain was not resolved; intervals stay calibrated)" if intervals == "not_resolved" else ""))
+        cap["budgets"][k]["h100_eyefree"] = {"point_prediction": "measured", "intervals": intervals,
+                                             "ranking_and_flag": None if k == "0" else ("measured" if f else "not_resolved"),
+                                             "evidence": ["H100-EYEFREE-E3", "H100-EYEFREE-E4"]}
+    e5 = d["E5"]
+    cap["h100_eyefree_transfer"] = {"scored_cohorts": e5["scored_cohorts"],
+                                    "calibration_transfers": e5["calibration_transfers"],
+                                    "personalization_transfers": e5["personalization_transfers"],
+                                    "stimuli": "shared with training", "evidence": ["H100-EYEFREE-E5"]}
+    cap["eyefree_parity"] = {"E3": d["E3"]["parity"], "evidence": ["H100-EYEFREE-E3"]}
+    cap["rule"] += "; h100_eyefree blocks from the scored E3-E5 decision (frozen rules C/P/F mapped as documented)"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
+    parser.add_argument("--eyefree", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    text = json.dumps(matrix(json.loads(args.results.read_text(encoding="utf-8"))), indent=2) + "\n"
+    cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
+    if args.eyefree:
+        cap = eyefree(cap, json.loads(args.eyefree.read_text(encoding="utf-8")))
+    text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text
         print("capabilities match results" if same else "capabilities differ from results")

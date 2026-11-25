@@ -128,6 +128,21 @@ class Guards(unittest.TestCase):
                 cloud._write(Path(tmp) / "x.json", {"note": "P9001"})
             cloud._write(Path(tmp) / "y.json", {"note": "aggregate"})
 
+    def test_code_fingerprint_is_platform_independent(self):
+        # The E3-E5 receipt exposed this: Path ordering is case-insensitive on Windows, so the aggregate must be built
+        # from the sorted POSIX strings, which gives the same value on every platform.
+        import hashlib
+        m = cloud.code_manifest()
+        files = m["files"]
+        self.assertIn("FREEZE_E3_E5.md", files)
+
+        def agg(keys):
+            return hashlib.sha256("".join(f"{k}\t{files[k]}\n" for k in keys).encode()).hexdigest()
+
+        self.assertEqual(m["sha256"], agg(sorted(files)))
+        self.assertNotEqual(sorted(files), sorted(files, key=str.lower))  # the two orders really differ here
+        self.assertNotEqual(m["sha256"], agg(sorted(files, key=str.lower)))
+
     def test_mounted_mode_reads_only_the_mount(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(ValueError):
