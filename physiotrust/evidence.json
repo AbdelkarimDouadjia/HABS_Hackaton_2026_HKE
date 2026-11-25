@@ -368,7 +368,24 @@
       0.173693
      ]
     },
-    "spearman_personal_score_vs_error": 0.453
+    "spearman_personal_score_vs_error": 0.453,
+    "keep_reliable_half_gain": {
+     "gain": 0.121804,
+     "percent": 13.073,
+     "id_ci95": [
+      0.061656,
+      0.193279
+     ],
+     "ids_improved": null,
+     "ids_worsened": null
+    },
+    "raw_minus_personal_aurc": {
+     "gain": -0.00198,
+     "id_ci95": [
+      -0.014646,
+      0.010557
+     ]
+    }
    },
    "acquisition": {
     "mean_gain_5_to_10_percent": 1.372,
@@ -379,7 +396,8 @@
       0.003955
      ]
     },
-    "spearman_score_vs_gain": -0.021
+    "spearman_score_vs_gain": -0.021,
+    "guided_share_of_oracle_at_half": 0.092
    },
    "conformal_cap_hits": 0,
    "tau_fallbacks": 0,
@@ -573,7 +591,24 @@
       0.14946
      ]
     },
-    "spearman_personal_score_vs_error": 0.272
+    "spearman_personal_score_vs_error": 0.272,
+    "keep_reliable_half_gain": {
+     "gain": 0.093537,
+     "percent": 10.128,
+     "id_ci95": [
+      0.026741,
+      0.168212
+     ],
+     "ids_improved": null,
+     "ids_worsened": null
+    },
+    "raw_minus_personal_aurc": {
+     "gain": -0.003491,
+     "id_ci95": [
+      -0.028341,
+      0.020583
+     ]
+    }
    },
    "acquisition": {
     "mean_gain_5_to_10_percent": 1.29,
@@ -584,7 +619,8 @@
       0.003134
      ]
     },
-    "spearman_score_vs_gain": 0.001
+    "spearman_score_vs_gain": 0.001,
+    "guided_share_of_oracle_at_half": 0.05
    },
    "conformal_cap_hits": 0,
    "tau_fallbacks": 0,
@@ -1118,13 +1154,103 @@
    }
   },
   {
+   "id": "REL-C2-MODALITY",
+   "category": "exposed-development (descriptive mechanism check)",
+   "status": "local C2, frozen before the run (FREEZE_F2.md), descriptive",
+   "wording": "At one calibration slot the interval gain is resolved only for ECG; the first clip's residual size tracks later error size for cardiac and respiratory coordinates.",
+   "budget": 1,
+   "level": 90,
+   "interval_gain_by_modality": {
+    "ECG": {
+     "ids": 31,
+     "percent_of_global": 20.12,
+     "id_ci95": [
+      1.287833,
+      4.800417
+     ],
+     "reading": "shown"
+    },
+    "EDA": {
+     "ids": 25,
+     "percent_of_global": 0.0,
+     "id_ci95": [
+      0.0,
+      0.0
+     ],
+     "reading": "not resolved"
+    },
+    "EEG": {
+     "ids": 32,
+     "percent_of_global": -1.45,
+     "id_ci95": [
+      -0.185991,
+      0.036113
+     ],
+     "reading": "not resolved"
+    },
+    "Respiration": {
+     "ids": 32,
+     "percent_of_global": 1.22,
+     "id_ci95": [
+      -0.088024,
+      0.235091
+     ],
+     "reading": "not resolved"
+    }
+   },
+   "slot1_residual_vs_later_error": {
+    "ECG": {
+     "sessions": 30,
+     "mean_spearman": 0.452,
+     "id_ci95": [
+      0.127,
+      0.693
+     ],
+     "reading": "positive"
+    },
+    "EDA": {
+     "sessions": 30,
+     "mean_spearman": null,
+     "id_ci95": null,
+     "reading": "undefined"
+    },
+    "EEG": {
+     "sessions": 30,
+     "mean_spearman": 0.107,
+     "id_ci95": [
+      -0.093,
+      0.287
+     ],
+     "reading": "not resolved"
+    },
+    "Respiration": {
+     "sessions": 30,
+     "mean_spearman": 0.63,
+     "id_ci95": [
+      0.406,
+      0.788
+     ],
+     "reading": "positive"
+    }
+   },
+   "limitations": [
+    "32 IDs, one exposed cohort; descriptive, four modalities without multiplicity correction.",
+    "EDA: the association is undefined (no variation in any draw) and the interval gain is exactly 0; the reason (for example no usable EDA value at slot 1) was not verified.",
+    "A positive association is not a causal mechanism."
+   ],
+   "source": {
+    "file": "local-c2/RESULTS_F2.json",
+    "sha256": "0e47dbe366ec7283f644efa2a83d1d7f0681604445f34fa240007df4a093a74a"
+   }
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",
    "wording": "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100).",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   },
   {
@@ -1134,7 +1260,7 @@
    "wording": "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed).",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   },
   {
@@ -1144,7 +1270,7 @@
    "wording": "M13 is the lowest measured strict MAE but failed its pre-registered advancement gate; M7 stays champion.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   },
   {
@@ -1154,7 +1280,7 @@
    "wording": "Earlier-visit video profiles do not help; recalibrate each session.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   },
   {
@@ -1164,7 +1290,7 @@
    "wording": "Stimulus-reliability shrinkage failed.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   },
   {
@@ -1174,7 +1300,7 @@
    "wording": "Forgetting-weighted calibration failed.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   },
   {
@@ -1184,7 +1310,7 @@
    "wording": "The rank-one person-by-stimulus interaction model failed.",
    "source": {
     "file": "research-index/RESEARCH_INDEX.md",
-    "sha256": "4337afe1e6aff61ad1263a96b8ce0ca30d2b561ada705033507be184196d15bc"
+    "sha256": "9b39ed4e5f57422b51a8483f7e49c8382a1826b142aa1acdeac60657dde88cdd"
    }
   }
  ]

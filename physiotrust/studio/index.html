@@ -66,6 +66,7 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <button data-s="reliability">Reliability on H100</button>
   <button data-s="rest">Resting recording</button>
   <button data-s="general">Generalization map</button>
+  <button data-s="decide">Decision lab</button>
   <button data-s="evidence">Evidence</button>
 </nav>
 <main>
@@ -111,6 +112,8 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   and 10 were evaluated. Nothing is shown between them.</p>
   <div id="frontier" class="chart"></div>
   <div id="budgetview"></div>
+  <h3>Where the one-slot information comes from</h3>
+  <div id="modview"></div>
 </section>
 
 <section id="reliability">
@@ -134,6 +137,17 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <p class="lead">What was unseen at test time in each evaluation, on which population, and with which metric. Rows
   use different metrics and populations, so compare within a row, never across rows.</p>
   <div id="genview"></div>
+</section>
+
+<section id="decide">
+  <h2>Research decision lab</h2>
+  <p class="lead">What happens when a study keeps only some sessions' predictions? Every number here was measured, not
+  modelled. Retained-subset error is the error of the predictions you keep. It is not an improvement for the whole
+  population, and withholding sessions has a cost of its own.</p>
+  <div class="row"><div><label for="policy">Retention policy</label><br><select id="policy"></select></div></div>
+  <div id="decideout"></div>
+  <h3>Should you collect more calibration clips?</h3>
+  <div id="acqout"></div>
 </section>
 
 <section id="evidence">
@@ -245,7 +259,13 @@ function budgetView(){const c=claim("REL-C2-BUDGETS");if(!c){$("#budgetview").in
     <td class="n">${pct(b.interval_score_gain_vs_global_percent["80"])} / ${pct(b.interval_score_gain_vs_global_percent["90"])}</td><td class="n">${pct(b.aurc_gain_vs_random_percent)}</td>
     <td class="n">${fl["flagged-unflagged"]==null?"–":f(fl["flagged-unflagged"])+" ["+f(fl.id_ci95[0])+", "+f(fl.id_ci95[1])+"]"}</td><td>${esc(cap[k].intervals)} intervals${cap[k].flag?", flag":""}</td></tr>`}
   h+=`</tbody></table><p class="small">Positive interval-score and ranking values mean the personal intervals are better. Point MAE is in normalized units on matched coordinates. "Engine returns" is generated from these results by the frozen rule in capabilities.json. ${esc(c.limitations.join(" "))}</p>`;
-  $("#budgetview").innerHTML=h;$("#frontier").innerHTML=frontier(c);}
+  $("#budgetview").innerHTML=h;$("#frontier").innerHTML=frontier(c);modView();}
+function modView(){const m=claim("REL-C2-MODALITY");if(!m){$("#modview").innerHTML="";return}
+  const ci=x=>x==null?"–":f(x[0],2)+" to "+f(x[1],2);
+  let h=`<table><thead><tr><th>Modality</th><th class="n">Interval-score gain at 1 slot</th><th class="n">95% interval over people (interval-score units)</th><th>Reading</th><th class="n">First-clip residual vs later error (Spearman)</th><th class="n">95% interval</th><th>Reading</th></tr></thead><tbody>`;
+  for(const k of Object.keys(m.interval_gain_by_modality)){const g=m.interval_gain_by_modality[k],a=m.slot1_residual_vs_later_error[k];
+    h+=`<tr><td>${esc(k)}</td><td class="n">${pct(g.percent_of_global)}</td><td class="n">${ci(g.id_ci95)}</td><td>${esc(g.reading)}</td><td class="n">${a.mean_spearman==null?"–":f(a.mean_spearman,2)}</td><td class="n">${ci(a.id_ci95)}</td><td>${esc(a.reading)}</td></tr>`}
+  $("#modview").innerHTML=h+`</tbody></table><p class="small">${esc(m.status)}. ${esc(m.limitations.join(" "))}</p>`;}
 
 function relView(){const c=claim("REL-H100-B5"),d=claim("REL-H100-DOUBLE-UNSEEN"),dec=claim("REL-H100-DECISION");
   let h=`<table><thead><tr><th>Level</th><th>Intervals</th><th class="n">Coverage</th><th class="n">Width</th><th class="n">Interval score</th><th class="n">People &gt; 10 points under</th></tr></thead><tbody>`;
@@ -279,6 +299,31 @@ function genView(){const b5=claim("REL-H100-B5"),du=claim("REL-H100-DOUBLE-UNSEE
   for(const r of rows)h+=`<tr>${r.map((v,i)=>`<td${i===4?' class="n"':""}>${esc(v)}</td>`).join("")}</tr>`;
   $("#genview").innerHTML=h+`</tbody></table><p class="small">All populations were examined before (exposed development); none of these is independent confirmation. Coverage is empirical and marginal; no exact guarantee is claimed under any shift.</p>`;}
 
+function decisionPolicies(){const b=claim("REL-H100-B5"),s=b.selective,c=claim("REL-C2-BUDGETS"),fl=c.budgets["5"].flag;
+  const h100=`H100, budget 5, ${b.population.ids} people (historical extraction; eye-free parity pending)`,c2=`local C2, budget 5, ${c.budgets["5"].ids} people (exploratory)`;
+  return [
+   {id:"all",label:"Keep every session",kept:1,mae:s.r50.full,src:h100,note:"Reference: no prediction withheld."},
+   {id:"random",label:"Keep a random half",kept:.5,mae:s.r50.full,src:h100,note:"In expectation the error equals keeping everyone: withholding at random buys nothing."},
+   {id:"half",label:"Keep the more reliable half (personal score)",kept:.5,mae:s.r50.personal,src:h100,
+    ci:s.keep_reliable_half_gain.id_ci95,gain:s.keep_reliable_half_gain,note:"The policy PhysioTrust's score supports. The whole-population error does not change; half the sessions get no prediction."},
+   {id:"raw",label:"Keep the half with the smallest calibration residuals (simple baseline)",kept:.5,mae:s.r50.raw,src:h100,
+    note:`A one-line baseline does as well: ranking quality differs from the personal score by ${f(s.raw_minus_personal_aurc.gain,4)} AURC (95% interval ${f(s.raw_minus_personal_aurc.id_ci95[0],4)} to ${f(s.raw_minus_personal_aurc.id_ci95[1],4)}).`},
+   {id:"flag",label:"Withhold sessions the caution flag marks",kept:1-fl.share_flagged,mae:fl.mae_unflagged,src:c2,
+    note:`Flagged sessions had a mean error of ${f(fl.mae_flagged)} against ${f(fl.mae_unflagged)} for the others (difference 95% interval ${f(fl.id_ci95[0])} to ${f(fl.id_ci95[1])}). The 75th-percentile threshold was measured on local C2 only.`},
+   {id:"oracle",label:"Oracle: keep the half with the truly lowest error (unreachable)",kept:.5,mae:null,src:h100,
+    note:`Not a policy, an upper bound: the area under its risk-coverage curve is ${f(s.aurc.oracle_error)}, against ${f(s.aurc.personal)} for the personal score and ${f(s.aurc.random)} at random.`}];}
+function decideView(){const P=decisionPolicies(),p=P.find(x=>x.id===$("#policy").value)||P[0],ref=P[0].mae;
+  let h=`<div class="meta"><div><b>Sessions with a prediction</b>${Math.round(100*p.kept)}%</div>
+  <div><b>Mean error of kept predictions</b>${p.mae==null?"not a deployable value":f(p.mae)+(p.mae!==ref&&p.src===P[0].src?` (${pct(100*(p.mae-ref)/ref)} against keeping all)`:"")}</div>
+  <div><b>Evidence</b>${esc(p.src)}</div></div><p>${esc(p.note)}</p>`;
+  if(p.ci)h+=`<p class="small">Gain from keeping the reliable half: ${f(p.gain.gain)} normalized MAE, 95% interval over people ${f(p.ci[0])} to ${f(p.ci[1])}.</p>`;
+  h+=`<table><thead><tr><th>Policy</th><th class="n">Kept</th><th class="n">Error of kept</th><th>Evidence</th></tr></thead><tbody>`+
+    P.map(x=>`<tr${x.id===p.id?' style="font-weight:600"':""}><td>${esc(x.label)}</td><td class="n">${Math.round(100*x.kept)}%</td><td class="n">${x.mae==null?"–":f(x.mae)}</td><td>${esc(x.src)}</td></tr>`).join("")+
+    `</tbody></table><p class="small">Only the coverage levels shown were measured (all sessions, half of them, and the flag's own share). Nothing in between is interpolated. Errors are mean per-person normalized MAE at budget 5 on no-eye coordinates. Comparing rows from different populations is not valid.</p>`;
+  $("#decideout").innerHTML=h;
+  const a=claim("REL-H100-B5").acquisition;
+  $("#acqout").innerHTML=`<p>Going from 5 to 10 calibration slots lowered the mean error by ${f(a.mean_gain_5_to_10_percent,1)}% on H100 (an average; no interval is recorded for it). Using the reliability score to choose <i>who</i> gets the extra clips was tested and failed: the gain over random choice was ${f(a.guided_at_half.value,4)} (95% interval ${f(a.guided_at_half.id_ci95[0],4)} to ${f(a.guided_at_half.id_ci95[1],4)}), ${a.guided_share_of_oracle_at_half==null?"":Math.round(100*a.guided_share_of_oracle_at_half)+"% of what a perfect choice would gain; "}the correlation between score and gain was ${f(a.spearman_score_vs_gain,3)}. PhysioTrust therefore refuses to target extra calibration: the passport marks it unsupported.</p>`;}
+
 function evView(){let h=`<table><thead><tr><th>Claim</th><th>Status</th><th>Statement</th><th>Source</th></tr></thead><tbody>`;
   for(const c of EV.claims)h+=`<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(c.wording)}${c.protocol?`<br><span class="small">Protocol: ${esc(c.protocol)}</span>`:""}${c.limitations?`<br><span class="small">Limits: ${esc(c.limitations.join(" "))}</span>`:""}</td><td class="small">${esc(c.source.file)}<br>sha256 ${esc(c.source.sha256.slice(0,12))}…</td></tr>`;
   $("#evview").innerHTML=h+"</tbody></table>";}
@@ -297,7 +342,7 @@ let CAP;
   $("#runjson").onclick=()=>{try{runReq(JSON.parse($("#req").value))}catch(e){$("#out").innerHTML=`<div class="refusal"><b>The request is not valid JSON.</b> ${esc(e.message)}</div>`}};
   const rows=await Promise.all(DEMO.failures.map(x=>j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x.request)})));
   $("#fails").innerHTML=DEMO.failures.map((x,i)=>{const r=rows[i];return `<tr><td>${esc(x.label)}</td><td>${r.status===200?"Accepted. "+r.body.warnings.map(esc).join(" "):`<b>${esc(r.body.error)}</b>: ${esc(r.body.message)}`}</td></tr>`}).join("");
-  budgetView();relView();restView();genView();evView();runReq(DEMO.cases[$("#case").value].request);})();
+  budgetView();relView();restView();genView();decisionPolicies().forEach(p=>$("#policy").add(new Option(p.label,p.id)));$("#policy").value="half";$("#policy").onchange=decideView;decideView();evView();runReq(DEMO.cases[$("#case").value].request);})();
 </script>
 </body>
 </html>

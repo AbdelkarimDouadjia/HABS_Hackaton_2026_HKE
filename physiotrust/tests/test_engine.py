@@ -308,13 +308,27 @@ class Server(unittest.TestCase):
                                  "UNKNOWN_TARGETS", "accepted", "accepted"])
         self.assertEqual(self.call("/api/predict", b"{not json")[0], 400)
 
+    def test_decision_lab_and_modality_check_are_served_from_measured_evidence(self):
+        ev = json.loads(self.call("/api/evidence")[1])
+        ids = {c["id"]: c for c in ev["claims"]}
+        sel = ids["REL-H100-B5"]["selective"]
+        self.assertLess(sel["r50"]["personal"], sel["r50"]["full"])
+        self.assertEqual(len(sel["keep_reliable_half_gain"]["id_ci95"]), 2)
+        self.assertIn("guided_share_of_oracle_at_half", ids["REL-H100-B5"]["acquisition"])
+        if "REL-C2-MODALITY" in ids:
+            readings = {v["reading"] for v in ids["REL-C2-MODALITY"]["interval_gain_by_modality"].values()}
+            self.assertTrue(readings <= {"shown", "shown worse", "not resolved", "undefined"})
+        page = self.call("/")[1]
+        for marker in (b'id="decide"', b"Research decision lab", b"Nothing in between is interpolated", b'id="modview"'):
+            self.assertIn(marker, page)
+
     def test_served_evidence_matches_file(self):
         self.assertEqual(json.loads(self.call("/api/evidence")[1]),
                          json.loads((PKG / "evidence.json").read_text(encoding="utf-8")))
 
 
 class EvidenceSources(unittest.TestCase):
-    WS = Path(os.environ.get("PHYSIOTRUST_WORKSPACE", "F:/HABS_Competition_Sprint_2026"))  # receipts are local-only
+    WS = Path(os.environ.get("PHYSIOTRUST_WORKSPACE", "."))  # the receipts live in the team's local workspace only
 
     def test_evidence_regenerates_from_receipts(self):
         from physiotrust.tools import build_evidence

@@ -16,7 +16,7 @@ It never uses eye-tracking data. Inputs that contain any eye field are rejected.
 |---|---|
 | Point predictor | **Executes.** The published M18 code (`research/h100` at `56bb131`), run through a generated eye-free fork (`method/`). The fork differs from the published code only by the edit list in `tools/vendor_method.py`; a test regenerates it byte for byte. |
 | Reliability (intervals, score, flag) | **Executes.** `reliability.py`; at budget 5 it equals the published H100 reliability code (tested). |
-| Equality with M18 on real data | **Measured:** bit-for-bit on local C2 with eye columns removed (E1, `RESEARCH_EVIDENCE/physiotrust/RESULTS.md`). |
+| Equality with M18 on real data | **Measured:** bit-for-bit on local C2 with eye columns removed (E1, `docs/RESULTS_E1_E2.md`). |
 | Which outputs each budget may return | `capabilities.json`, generated from measured results by a rule frozen before the run (`tools/capability_matrix.py`). |
 | Studio and API data | **Synthetic.** The server fits the real engine at startup on an invented cohort (`synthetic.py`). No HABS participant data, model weights or per-participant results ship with this package. |
 | Research results shown in the studio | Aggregates from `evidence.json`. Every value is extracted by `tools/build_evidence.py` from a receipt whose sha256 is recorded. |
@@ -49,7 +49,7 @@ It never uses eye-tracking data. Inputs that contain any eye field are rejected.
 
 **About the intervals:** they are *empirically calibrated, cross-fitted, participant-cluster conformal-style* intervals.
 Coverage is marginal and per coordinate. They carry no exact distribution-free guarantee
-(`RESEARCH_EVIDENCE/physiotrust/CONFORMAL_ASSUMPTIONS_AUDIT.md`).
+(`docs/CONFORMAL_ASSUMPTIONS_AUDIT.md`; leakage routes in `docs/LEAKAGE_LESSONS.md`).
 
 ## Run it
 

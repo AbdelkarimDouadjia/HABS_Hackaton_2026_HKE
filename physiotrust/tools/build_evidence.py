@@ -1,7 +1,7 @@
 """Build physiotrust/evidence.json: every number the studio shows, extracted by code from its receipt or decision file.
 
-    python -m physiotrust.tools.build_evidence --workspace F:/HABS_Competition_Sprint_2026          # write
-    python -m physiotrust.tools.build_evidence --workspace F:/HABS_Competition_Sprint_2026 --check  # compare
+    python -m physiotrust.tools.build_evidence --workspace <local workspace>          # write
+    python -m physiotrust.tools.build_evidence --workspace <local workspace> --check  # compare
 
 Each claim records its source path (relative to the workspace) and that file's sha256. Aggregates only: the source
 receipts were privacy-checked (no participant codes, no per-ID values) and nothing finer is extracted.
@@ -22,6 +22,7 @@ DECISION = "h100-56bb131/RELIABILITY_DECISION.json"
 DECISION_V5 = "scorer-v5/RELIABILITY_DECISION_V5_ENFORCED.json"
 LOCAL = "local-c2/RESULTS_E1_E2.json"
 LOCAL_F1 = "local-c2/RESULTS_F1.json"
+LOCAL_F2 = "local-c2/RESULTS_F2.json"
 INDEX = "research-index/RESEARCH_INDEX.md"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
@@ -165,11 +166,15 @@ def build(root: Path) -> dict:
                           "r50": {k: _r(v) for k, v in n["selective"]["r50"].items()},
                           "random-personal_aurc": {"percent": _r(n["selective"]["random-personal_aurc"]["percent"], 3),
                                                    "id_ci95": [_r(v) for v in n["selective"]["random-personal_aurc"]["id_ci95"]]},
-                          "spearman_personal_score_vs_error": _r(n["selective"]["spearman_personal_score_vs_L5"], 3)},
+                          "spearman_personal_score_vs_error": _r(n["selective"]["spearman_personal_score_vs_L5"], 3),
+                          "keep_reliable_half_gain": _cmp(n["selective"]["full-r50_personal"]),
+                          "raw_minus_personal_aurc": {"gain": _r(n["selective"]["raw-personal_aurc"]["gain"]),
+                                                      "id_ci95": [_r(v) for v in n["selective"]["raw-personal_aurc"]["id_ci95"]]}},
             "acquisition": {"mean_gain_5_to_10_percent": _r(n["acquisition"]["mean_gain_5_to_10_percent"], 3),
                             "guided_at_half": {"value": _r(n["acquisition"]["personal@0.5"]["value"]),
                                                "id_ci95": [_r(v) for v in n["acquisition"]["personal@0.5"]["id_ci95"]]},
-                            "spearman_score_vs_gain": _r(n["acquisition"]["spearman_personal_score_vs_gain"], 3)},
+                            "spearman_score_vs_gain": _r(n["acquisition"]["spearman_personal_score_vs_gain"], 3),
+                            "guided_share_of_oracle_at_half": _r(n["acquisition"]["personal@0.5"]["share_of_oracle"], 3)},
             "conformal_cap_hits": n["conformal_cap_hits"], "tau_fallbacks": n.get("tau_fallbacks"),
             "limitations": ["Seventh exposed look; pooled sample, 81% cohort 2; not independent confirmation.",
                             "Coverage is marginal over IDs and per coordinate (cross-fitted, no exact guarantee).",
@@ -229,6 +234,25 @@ def build(root: Path) -> dict:
                             "At budget 0 personal equals global by construction."], "source": src(LOCAL)})
     if LOCAL_F1 in ws.map and (ws / LOCAL_F1).exists():
         claims.append(_one_slot(json.loads((ws / LOCAL_F1).read_text(encoding="utf-8")), src(LOCAL_F1)))
+    if LOCAL_F2 in ws.map and (ws / LOCAL_F2).exists():
+        f2 = json.loads((ws / LOCAL_F2).read_text(encoding="utf-8"))
+        claims.append({
+            "id": "REL-C2-MODALITY", "category": "exposed-development (descriptive mechanism check)",
+            "status": "local C2, frozen before the run (FREEZE_F2.md), descriptive",
+            "wording": "At one calibration slot the interval gain is resolved only for ECG; the first clip's residual size "
+                       "tracks later error size for cardiac and respiratory coordinates.",
+            "budget": 1, "level": 90,
+            "interval_gain_by_modality": {k: {"ids": v["ids"], "percent_of_global": _r(v["percent_of_global"], 2),
+                                              "id_ci95": None if v["id_ci95"] is None else [_r(x) for x in v["id_ci95"]],
+                                              "reading": v["reading"]} for k, v in f2["interval_gain_by_modality"].items()},
+            "slot1_residual_vs_later_error": {k: {"sessions": v["sessions"], "mean_spearman": _r(v["mean_spearman"], 3),
+                                                  "id_ci95": None if v["id_ci95"] is None else [_r(x, 3) for x in v["id_ci95"]],
+                                                  "reading": v["reading"]} for k, v in f2["slot1_residual_vs_later_error"].items()},
+            "limitations": ["32 IDs, one exposed cohort; descriptive, four modalities without multiplicity correction.",
+                            "EDA: the association is undefined (no variation in any draw) and the interval gain is exactly 0; "
+                            "the reason (for example no usable EDA value at slot 1) was not verified.",
+                            "A positive association is not a causal mechanism."],
+            "source": src(LOCAL_F2)})
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

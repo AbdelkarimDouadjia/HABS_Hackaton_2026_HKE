@@ -122,6 +122,16 @@ class Guard(unittest.TestCase):
         with guard.open_reader(self.bdf, streams) as r, self.assertRaises(guard.EyeAccessError):
             r.readSignal(eye, 0, 10)
 
+    def test_no_passthrough_to_raw_reader_methods(self):
+        # Only the vetted API exists: any other pyedflib method (e.g. a digital-sample reader) is simply absent.
+        with guard.open_reader(self.bdf, self.streams) as r:
+            for name in ("read_digital_signal", "readsignal", "getSignalHeaders", "getHeader", "_reader_readSignal"):
+                self.assertFalse(hasattr(r, name), name)
+            public = {n for n in dir(r) if not n.startswith("_")}
+            self.assertEqual(public, {"readSignal", "getPhysicalDimension", "getSampleFrequency", "getLabel",
+                                      "getSignalLabels", "getNSamples", "getFileDuration", "readAnnotations", "close",
+                                      "signals_in_file", "channels_read"})
+
     def test_foreign_stream_refused(self):
         with self.assertRaises(guard.EyeAccessError):
             guard.open_reader(self.bdf, dict(self.streams, gaze={"channel_ranges": [0, 1]}))
