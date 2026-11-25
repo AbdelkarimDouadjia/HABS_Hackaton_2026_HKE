@@ -91,7 +91,8 @@ class CohortExclusionTests(unittest.TestCase):
     def test_exact_registered_entrypoint_calls_the_mounted_route(self):
         def substitute(value):
             return self.data if str(value)=="/data" else Path(value)
-        with patch.object(official,"Path",side_effect=substitute), patch.object(runner,"process") as route:
+        # The eye-free package routes the organizer mount to physiotrust.cloud (physiotrust/FREEZE_E3_E5.md).
+        with patch.object(official,"Path",side_effect=substitute), patch("physiotrust.cloud.process") as route:
             official.process(self.data,self.out)
             route.assert_called_once_with(self.data,self.out)
 
