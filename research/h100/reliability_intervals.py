@@ -357,6 +357,7 @@ def evaluate(frame, cfg, design="held_id", task="pre_video", available=True):
     """Aggregate reliability node for one design (available coordinates, pre-video, no-eye scoring)."""
     if task != "pre_video" or not available:
         raise ValueError("reliability intervals are defined for pre_video / available only")
+    cfg = cfg | sm.protocol()  # the runner passes runner.protocol() only; merge exactly as session_study.evaluate does
     held, caps, fallbacks, info = held_with_intervals(frame, cfg, design, available)
     ids = id_table(held)
     if len(ids) < 5:

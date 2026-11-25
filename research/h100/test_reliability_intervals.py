@@ -94,6 +94,16 @@ class Pipeline(unittest.TestCase):
         for lv in ("80", "90"):
             self.assertTrue(0 <= node["intervals"][lv]["personal"]["coverage"] <= 1)
 
+    def test_stage_runs_with_runner_config_only(self):
+        # The H100 runner passes runner.protocol() alone; the session protocol must be merged inside (as session_study does).
+        with tempfile.TemporaryDirectory() as d, threadpool_limits(limits=1):
+            path = Path(d) / "r.json"
+            runner.write_track(runner.RELIABILITY_STAGES[0], self.frame, runner.protocol(), path)
+            node = json.loads(path.read_text(encoding="utf-8"))["reliability"]
+            runner.write_track(runner.RELIABILITY_STAGES[0], self.frame, CFG, Path(d) / "merged.json")
+            merged = json.loads((Path(d) / "merged.json").read_text(encoding="utf-8"))["reliability"]
+        self.assertEqual(node, merged)
+
     def test_theme_design_runs_with_guards(self):
         with threadpool_limits(limits=1):
             node = ri.evaluate(self.frame, CFG, "held_theme")
