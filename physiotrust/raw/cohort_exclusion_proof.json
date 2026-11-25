@@ -1,0 +1,23 @@
+{
+  "ambiguous_recorded_codes_excluded": 37,
+  "c1_mixed_codes_excluded": 0,
+  "c1_recorded_codes_excluded": 113,
+  "invalid_code_rows": {},
+  "labeled_codes_before_cohort_exclusion": 317,
+  "masked_recorded_codes_excluded": 29,
+  "mixed_cohort_recorded_codes_excluded": 0,
+  "non_c1_codes_passing_table_checks": 211,
+  "observed_recorded_codes": 383,
+  "passed": true,
+  "policy": "pinned_release_non_c1_v1",
+  "protected_codes_c1_in_participant_table": 36,
+  "protected_codes_c1_in_trial_table": 36,
+  "protected_codes_checked": 36,
+  "protected_codes_covered_by_c1_exclusion": 36,
+  "protected_codes_not_covered": 0,
+  "protected_codes_with_verified_day2_session_identity": 36,
+  "source_metadata_sha256": {
+    "labels_train.csv": "c981a6836dfcd6af2b4c68ca3fab0283453f934522217b7b5c66e03119430fcd",
+    "participants_train.csv": "07377e3eb5e972c6a283c0ec2a38665c561426a24cdcfddf50d54665dd92a9b5"
+  }
+}
