@@ -44,6 +44,11 @@ def _blob(path: str) -> str:
     return out.stdout.decode("utf-8").replace("\r\n", "\n")
 
 
+def _checked_out(path: Path) -> bytes:
+    """File bytes with CRLF folded to LF: Windows checkouts with core.autocrlf rewrite line endings."""
+    return path.read_bytes().replace(b"\r\n", b"\n")
+
+
 def generate() -> dict[str, str]:
     files = {}
     for name in MODULES:
@@ -67,7 +72,7 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     files = generate()
-    differ = [n for n, t in files.items() if not (TARGET / n).exists() or (TARGET / n).read_bytes() != t.encode()]
+    differ = [n for n, t in files.items() if not (TARGET / n).exists() or _checked_out(TARGET / n) != t.encode()]
     if args.check:
         print("fork matches generator" if not differ else f"fork differs: {differ}")
         return 1 if differ else 0

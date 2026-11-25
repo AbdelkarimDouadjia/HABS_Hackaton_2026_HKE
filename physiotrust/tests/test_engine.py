@@ -27,7 +27,7 @@ warnings.simplefilter("ignore")
 class Fork(unittest.TestCase):
     def test_fork_is_exactly_the_generated_code(self):
         for name, text in vendor_method.generate().items():
-            self.assertEqual((PKG / "method" / name).read_bytes(), text.encode("utf-8"), name)
+            self.assertEqual(vendor_method._checked_out(PKG / "method" / name), text.encode("utf-8"), name)
 
     def test_no_eye_tokens_in_engine_code(self):
         # No executable name or string in the engine or fork refers to eye content. The only exceptions are the
