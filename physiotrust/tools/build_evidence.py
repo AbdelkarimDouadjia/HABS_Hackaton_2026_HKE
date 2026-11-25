@@ -21,6 +21,7 @@ RERUN = "h100-56bb131/team30_full_data_research.json"
 DECISION = "h100-56bb131/RELIABILITY_DECISION.json"
 DECISION_V5 = "scorer-v5/RELIABILITY_DECISION_V5_ENFORCED.json"
 LOCAL = "local-c2/RESULTS_E1_E2.json"
+LOCAL_F1 = "local-c2/RESULTS_F1.json"
 INDEX = "research-index/RESEARCH_INDEX.md"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
@@ -46,6 +47,42 @@ class _Workspace:
 
     def __truediv__(self, alias: str) -> Path:
         return self.root / self.map[alias]
+
+
+def _one_slot(f1: dict, source: dict) -> dict:
+    """F1 (FREEZE_E3_E5.md section 2). The wording is generated from the results by the frozen interpretation rules."""
+    one, ctrl = f1["F1"]["F1b_one_slot_contrast"], f1["F1"]["F1c_controls_at_one_slot"]["90"]
+    pos = lambda c: c["gain"] > 0 and c["id_ci95"][0] > 0
+    personal = pos(ctrl["shuffled-personal"])
+    acc, rel = one["accuracy"], one["reliability"]
+    wording = (f"With one calibration slot the point error is "
+               f"{'equivalent to no calibration within the frozen margin' if acc['equivalent_within_margin'] else 'not shown equivalent to no calibration'}"
+               f", while personal 90% intervals {'already score better than one-size intervals' if rel['positive'] else 'do not score better than one-size intervals'}.")
+    raw_lo, raw_hi = ctrl["raw-personal"]["id_ci95"]
+    controls = (f"Wrong-person control: a scale borrowed from another session "
+                f"{'scores worse (95% interval above 0)' if personal else 'is not shown to score worse'}. "
+                f"Residual-only control: the leave-one-out scale is "
+                f"{'better than' if raw_lo > 0 else 'worse than' if raw_hi < 0 else 'not shown to differ from'} "
+                f"the plain support residual.")
+    usable = {k: {"mean": _r(v["mean"], 3), "sessions_with_zero": v["sessions_with_zero"], "sessions": v["sessions"]}
+              for k, v in f1["F1"]["F1a_usable_support"].items()}
+    return {"id": "REL-C2-ONE-SLOT", "category": "exposed-development (mechanism check)",
+            "status": "local C2 pre-registered (FREEZE_E3_E5.md section 2), exploratory",
+            "wording": wording, "margin": one["margin"], "ids": one["ids"],
+            "accuracy": {"mae_0": _r(acc["mae_0"]), "mae_1": _r(acc["mae_1"]),
+                         "difference_1_minus_0": _r(acc["difference_1_minus_0"], 7),
+                         "id_ci90": [_r(x, 7) for x in acc["id_ci90"]], "equivalent_within_margin": acc["equivalent_within_margin"]},
+            "reliability": {"global_minus_personal_isc90": _r(rel["global_minus_personal_isc90"]),
+                            "id_ci95": [_r(x) for x in rel["id_ci95"]], "positive": rel["positive"]},
+            "controls": {name: _cmp(ctrl[name]) for name in ("global-personal", "shuffled-personal", "raw-personal")},
+            "controls_text": controls, "usable_support_by_budget": usable,
+            "checks": {"E2_regression_pass": f1["E2_regression"]["pass"], "parity_method_pass": f1["parity_method_check"]["pass"]},
+            "limitations": ["32 IDs, one exposed cohort; supports no claim alone. E4 was frozen before F1 ran; F1 only "
+                            "indicates the precision E4 can expect.",
+                            ("Equivalence holds within the frozen margin of 0.01 normalized MAE, not exact equality."
+                             if acc["equivalent_within_margin"] else
+                             "Equivalence was not shown: a near-zero mean difference does not establish 'unchanged'.")],
+            "source": source}
 
 
 def build(root: Path) -> dict:
@@ -107,7 +144,7 @@ def build(root: Path) -> dict:
             "id": cid, "category": "exposed-development replication" if cid == "REL-H100-B5" else "descriptive",
             "status": "H100 pre-registered" + (" (primary; labels match local C2)" if cid == "REL-H100-B5" else
                                                " (reported, not gated)"),
-            "wording": ("After 5 calibration clips, a session's own residual spread gives calibrated intervals with lower "
+            "wording": ("With 5 nominal calibration slots, a session's own residual spread gives calibrated intervals with lower "
                         "interval score than one-size intervals, and ranks sessions by reliability." if cid == "REL-H100-B5"
                         else "The same intervals stay calibrated for a new person watching a new theme."),
             "protocol": f"pre-video, {design}, available coordinates, no-eye, budget 5, participant-cluster conformal",
@@ -177,6 +214,8 @@ def build(root: Path) -> dict:
                           "coverage": {lv: {a: _r(iv[lv][a]["coverage"], 4) for a in ("personal", "global")} for lv in iv},
                           "interval_score_gain_vs_global_percent": {lv: _r(iv[lv]["global-personal"]["percent"], 3) for lv in iv},
                           "interval_score_gain_vs_global_ci95": {lv: [_r(x) for x in iv[lv]["global-personal"]["id_ci95"]] for lv in iv},
+                          "interval_score_gain_vs_global_ci95_percent": {lv: [_r(100 * x / iv[lv]["global"]["interval_score"], 3)
+                                                                         for x in iv[lv]["global-personal"]["id_ci95"]] for lv in iv},
                           "raw_minus_personal_percent": {lv: _r(iv[lv]["raw-personal"]["percent"], 3) for lv in iv},
                           "aurc_gain_vs_random_percent": _r(sel["random-personal_aurc"]["percent"], 3),
                           "aurc_gain_ci95": [_r(x) for x in sel["random-personal_aurc"]["id_ci95"]],
@@ -188,6 +227,8 @@ def build(root: Path) -> dict:
             "budgets": budgets,
             "limitations": ["32 IDs, one exposed cohort; exploratory only.",
                             "At budget 0 personal equals global by construction."], "source": src(LOCAL)})
+    if LOCAL_F1 in ws.map and (ws / LOCAL_F1).exists():
+        claims.append(_one_slot(json.loads((ws / LOCAL_F1).read_text(encoding="utf-8")), src(LOCAL_F1)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

@@ -62,9 +62,10 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <p>Pre-video physiological prediction that says how far to trust itself. No eye data.</p>
   <button data-s="predict" aria-current="page">Run a prediction</button>
   <button data-s="failures">How it refuses</button>
-  <button data-s="budgets">Calibration budget</button>
+  <button data-s="budgets">Calibration lab</button>
   <button data-s="reliability">Reliability on H100</button>
   <button data-s="rest">Resting recording</button>
+  <button data-s="general">Generalization map</button>
   <button data-s="evidence">Evidence</button>
 </nav>
 <main>
@@ -95,9 +96,20 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
 </section>
 
 <section id="budgets">
-  <h2>How much calibration a session needs</h2>
-  <p class="lead">Local C2 study (32 people, exposed development cohort, pre-registered, exploratory). The same later
-  clips are predicted at every budget. A budget is a count of nominal slots, not of usable clips.</p>
+  <h2>Calibration lab</h2>
+  <p class="lead">Calibration can serve two purposes: making the prediction more accurate, and telling how far to
+  trust it. Here the engine runs one synthetic session at every validated budget, so you can see what each extra
+  calibration clip changes. Below that are the measured results on HABS data.</p>
+  <div class="row">
+    <div><label for="labcase">Synthetic session</label><br><select id="labcase"></select></div>
+    <button class="act" id="labrun">Run every budget</button>
+  </div>
+  <div id="labout"></div>
+  <h3>Measured: calibration for accuracy versus calibration for trust</h3>
+  <p class="lead">Local C2 study: 32 people, an exposed development cohort, pre-registered and exploratory. The same
+  later clips are predicted at every budget. A budget counts nominal slots, not usable clips. Only budgets 0, 1, 3, 5
+  and 10 were evaluated. Nothing is shown between them.</p>
+  <div id="frontier" class="chart"></div>
   <div id="budgetview"></div>
 </section>
 
@@ -115,6 +127,13 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   same queries, no-eye scoring). The strict population is defined by complete data on all 12 coordinates, so eye
   availability decides who is scored, although eye values are not scored.</p>
   <div id="restview"></div>
+</section>
+
+<section id="general">
+  <h2>Generalization map</h2>
+  <p class="lead">What was unseen at test time in each evaluation, on which population, and with which metric. Rows
+  use different metrics and populations, so compare within a row, never across rows.</p>
+  <div id="genview"></div>
 </section>
 
 <section id="evidence">
@@ -164,9 +183,59 @@ function render(res){
   h+=`<table><thead><tr><th>Coordinate</th><th>Modality</th><th class="n">Prediction</th><th class="n">80% interval</th><th class="n">90% interval</th><th class="n">Support obs.</th></tr></thead><tbody>`;
   for(const [t,c] of Object.entries(q.coordinates))h+=`<tr><td>${esc(t)}</td><td>${esc(c.modality)}</td><td class="n">${f(c.prediction)}</td><td class="n">${c.interval80?f(c.interval80[0])+" to "+f(c.interval80[1]):"–"}</td><td class="n">${c.interval90?f(c.interval90[0])+" to "+f(c.interval90[1]):"–"}</td><td class="n">${c.support_observations}</td></tr>`;
   h+=`</tbody></table><p class="small">${esc(o.units)} ${o.queries.length} query clips returned; the chart shows the first. Capability: ${esc(o.capability.reason)}. Engine code sha256 ${esc(o.provenance.engine_code_sha256.slice(0,16))}…</p>`;
+  if(o.passport)h+=passportView(o.passport);
   $("#out").innerHTML=h;}
 
 async function runReq(req){$("#out").innerHTML="<p class='small'>Running…</p>";render(await j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req)}))}
+
+const STATUS_LABEL={historical_pipeline_h100:"Measured on H100 with the historical extraction (eye-free parity pending)",reported_not_gated_h100:"Reported on H100, not gated",
+  locally_tested_exposed:"Measured on local C2 (pre-registered, exploratory)",tested_on_synthetic_data:"Tested on synthetic recordings only",
+  synthetic_demonstration_only:"Synthetic demonstration",not_evaluated:"Not evaluated",unsupported:"Not supported (refused)"};
+const CAP_LABEL={point_prediction:"Point prediction",intervals:"Intervals",session_ranking:"Ranking sessions by reliability",
+  caution_threshold_75th_percentile:"Caution threshold (75th percentile)",unseen_stimulus:"Video or theme not seen in training",
+  new_cohort:"Cohort not seen in training",eye_free_raw_extraction:"Eye-free extraction from raw recordings",
+  additional_calibration_targeting:"Choosing who needs more calibration"};
+function passportView(p){let h=`<h3>Reliability passport</h3><p class="small">What this output rests on. Statuses describe
+  the method as measured on HABS data. This engine instance was fitted on a ${esc(p.instance.reference_population)}, so its
+  numbers illustrate the method and measure nothing. Intervals: ${esc(p.outputs.interval_meaning)}.</p>
+  <table><thead><tr><th>Capability</th><th>Evidence status</th></tr></thead><tbody>`;
+  for(const [k,v] of Object.entries(p.evidence_status))h+=`<tr><td>${esc(CAP_LABEL[k]||k)}</td><td>${esc(STATUS_LABEL[v]||v)}</td></tr>`;
+  return h+`</tbody></table><details><summary>Passport as JSON (machine-readable)</summary><textarea readonly aria-label="Passport JSON">${esc(JSON.stringify(p,null,1))}</textarea></details>`;}
+
+async function lab(){const who=$("#labcase").value;$("#labout").innerHTML="<p class='small'>Running five budgets…</p>";
+  const runs=[];for(const k of [0,1,3,5,10]){const c=DEMO.cases.find(x=>x.id===`${who}-b${k}`);if(!c)continue;
+    runs.push([k,await j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(c.request)})])}
+  const z=o=>o.queries.flatMap(q=>Object.values(q.coordinates).map(c=>c.normalized_residual));
+  const base=runs.find(([k,r])=>k===0&&r.status===200);const z0=base?z(base[1].body):null;
+  let h=`<table><thead><tr><th>Budget</th><th class="n">Usable clips</th><th class="n">Point predictions moved</th><th>Intervals</th><th class="n">Reliability score</th><th>Flag</th></tr></thead><tbody>`;
+  for(const [k,r] of runs){if(r.status!==200){h+=`<tr><td>${k}</td><td colspan="5">Refused: ${esc(r.body.error)}</td></tr>`;continue}
+    const o=r.body,zz=z(o),moved=z0?zz.reduce((a,v,i)=>a+Math.abs((v??0)-(z0[i]??0)),0)/zz.length:null,rl=o.reliability;
+    h+=`<tr><td>${k}</td><td class="n">${o.budget.usable_support_clips}</td><td class="n">${k===0?"reference":f(moved)}</td><td>${esc(o.interval_type)}</td>
+    <td class="n">${rl.available?f(rl.score,2):"–"}</td><td>${rl.available?`<span class="flag-${rl.flag}">${rl.flag}</span>`:"not returned"}</td></tr>`}
+  $("#labout").innerHTML=h+`</tbody></table><p class="small">"Point predictions moved" is the mean absolute change of the
+  personal offset from budget 0, in population-scale units, over all query clips and coordinates. The reliability score
+  is the mean 90% half-width in the same units. This session is synthetic: it shows how the engine reacts to more
+  calibration and supports no claim about HABS data.</p>`;}
+
+function frontier(c){ // discrete evaluated budgets only; no line between them
+  const ks=["0","1","3","5","10"].filter(k=>c.budgets[k]);const W=560,H=250,L=56,R=W-18,T=18,B=H-46;
+  const mae0=c.budgets["0"].mae;const acc=ks.map(k=>100*(mae0-c.budgets[k].mae)/mae0);
+  const rel=ks.map(k=>c.budgets[k].interval_score_gain_vs_global_percent["90"]);
+  const ci=ks.map(k=>(c.budgets[k].interval_score_gain_vs_global_ci95_percent||{})["90"]||null);
+  const vals=[...acc,...rel,...ci.flat().filter(v=>v!=null),0];const lo=Math.min(...vals)-1,hi=Math.max(...vals)+1;
+  const x=i=>L+(R-L)*(i+.5)/ks.length,y=v=>T+(B-T)*(hi-v)/(hi-lo);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Accuracy gain and interval gain by calibration budget">`;
+  s+=`<line x1="${L}" x2="${R}" y1="${y(0)}" y2="${y(0)}" class="axis"/>`;
+  for(let v=Math.ceil(lo/5)*5;v<=hi;v+=5)s+=`<text x="${L-6}" y="${y(v)+4}" class="tick" text-anchor="end">${v}%</text>`;
+  ks.forEach((k,i)=>{s+=`<text x="${x(i)}" y="${B+18}" class="tick" text-anchor="middle">${k}</text>`;
+    if(ci[i])s+=`<line x1="${x(i)+7}" x2="${x(i)+7}" y1="${y(ci[i][0])}" y2="${y(ci[i][1])}" stroke="var(--band)" stroke-width="2"/>`;
+    s+=`<circle cx="${x(i)+7}" cy="${y(rel[i])}" r="4.5" fill="var(--band)"/>`;
+    s+=`<rect x="${x(i)-11}" y="${y(acc[i])-4}" width="8" height="8" fill="var(--ink)"/>`;});
+  s+=`<text x="${(L+R)/2}" y="${H-6}" class="tick" text-anchor="middle">calibration budget (nominal slots); only these five were evaluated</text></svg>`;
+  return s+`<p class="small"><b>Squares:</b> point-error reduction against budget 0 (accuracy). <b>Dots:</b> interval-score
+  gain of personal over one-size 90% intervals (trust), with a 95% interval over people.${claim("REL-C2-ONE-SLOT")?" "+oneSlot():""}</p>`;}
+function oneSlot(){const o=claim("REL-C2-ONE-SLOT"),a=o.accuracy;
+  return `One-slot test, frozen before the run: the point-error change from 0 to 1 slot is ${f(a.difference_1_minus_0,6)} (90% interval ${f(a.id_ci90[0],4)} to ${f(a.id_ci90[1],4)}, margin ±${o.margin}); equivalent within the margin: ${a.equivalent_within_margin?"yes":"no"}. ${esc(o.controls_text)}`;}
 
 function budgetView(){const c=claim("REL-C2-BUDGETS");if(!c){$("#budgetview").innerHTML="<p>Not yet measured: the local study has not been run.</p>";return}
   let h=`<table><thead><tr><th>Budget</th><th class="n">Usable clips</th><th class="n">Point MAE</th><th class="n">Coverage 80 / 90</th><th class="n">Interval score vs one-size, 80 / 90</th><th class="n">Session ranking, better than random</th><th class="n">Flagged vs unflagged MAE</th><th>Engine returns</th></tr></thead><tbody>`;
@@ -176,7 +245,7 @@ function budgetView(){const c=claim("REL-C2-BUDGETS");if(!c){$("#budgetview").in
     <td class="n">${pct(b.interval_score_gain_vs_global_percent["80"])} / ${pct(b.interval_score_gain_vs_global_percent["90"])}</td><td class="n">${pct(b.aurc_gain_vs_random_percent)}</td>
     <td class="n">${fl["flagged-unflagged"]==null?"–":f(fl["flagged-unflagged"])+" ["+f(fl.id_ci95[0])+", "+f(fl.id_ci95[1])+"]"}</td><td>${esc(cap[k].intervals)} intervals${cap[k].flag?", flag":""}</td></tr>`}
   h+=`</tbody></table><p class="small">Positive interval-score and ranking values mean the personal intervals are better. Point MAE is in normalized units on matched coordinates. "Engine returns" is generated from these results by the frozen rule in capabilities.json. ${esc(c.limitations.join(" "))}</p>`;
-  $("#budgetview").innerHTML=h;}
+  $("#budgetview").innerHTML=h;$("#frontier").innerHTML=frontier(c);}
 
 function relView(){const c=claim("REL-H100-B5"),d=claim("REL-H100-DOUBLE-UNSEEN"),dec=claim("REL-H100-DECISION");
   let h=`<table><thead><tr><th>Level</th><th>Intervals</th><th class="n">Coverage</th><th class="n">Width</th><th class="n">Interval score</th><th class="n">People &gt; 10 points under</th></tr></thead><tbody>`;
@@ -198,6 +267,18 @@ function restView(){const c=claim("REST-CROSSVISIT");let h=`<table><thead><tr><t
   h+=`</tbody></table><p>About ${f(100*c.derived.retention,0)}% of the benefit of this session's rest carries over from an earlier visit; another person's rest makes predictions worse.</p><p class="small">${esc(c.limitations.join(" "))}</p>`;
   $("#restview").innerHTML=h;}
 
+function genView(){const b5=claim("REL-H100-B5"),du=claim("REL-H100-DOUBLE-UNSEEN"),cv=claim("REST-CROSSVISIT"),c2=claim("REL-C2-BUDGETS");
+  const g=c=>{const i=c.intervals["90"].interval_score;return pct(100*(i.global-i.personal)/i.global)};
+  const rows=[
+   ["New person (held ID)","the person; their later clips","H100, "+b5.population.ids+" IDs, "+b5.population.queries+" clips","90% interval score, personal vs one-size",g(b5),b5.status],
+   ["New person and new theme","the person and the stimulus theme","H100, "+du.population.ids+" IDs, "+du.population.queries+" clips","same",g(du),du.status],
+   ["Calibration budget 0 to 10","the person; budget varies","local C2, "+c2.budgets["5"].ids+" IDs","same, by budget","see Calibration lab",c2.status],
+   ["Another visit's rest","rest recorded on a different day","H100, "+cv.population.ids+" IDs","point MAE gain from rest",pct(cv.contrasts["previous_visit_rest (M17->M15)"].percent)+" (same-session "+pct(cv.contrasts["same_session_rest (M17->M13)"].percent)+")",cv.status],
+   ["New cohort (leave-one-cohort-out)","the whole cohort: fitting, normalization and calibration","not run","–","–","Not evaluated. Prepared as E5 in the eye-free H100 package; needs owner approval"]];
+  let h=`<table><thead><tr><th>Design</th><th>Unseen at test time</th><th>Population</th><th>Metric</th><th class="n">Result</th><th>Status</th></tr></thead><tbody>`;
+  for(const r of rows)h+=`<tr>${r.map((v,i)=>`<td${i===4?' class="n"':""}>${esc(v)}</td>`).join("")}</tr>`;
+  $("#genview").innerHTML=h+`</tbody></table><p class="small">All populations were examined before (exposed development); none of these is independent confirmation. Coverage is empirical and marginal; no exact guarantee is claimed under any shift.</p>`;}
+
 function evView(){let h=`<table><thead><tr><th>Claim</th><th>Status</th><th>Statement</th><th>Source</th></tr></thead><tbody>`;
   for(const c of EV.claims)h+=`<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(c.wording)}${c.protocol?`<br><span class="small">Protocol: ${esc(c.protocol)}</span>`:""}${c.limitations?`<br><span class="small">Limits: ${esc(c.limitations.join(" "))}</span>`:""}</td><td class="small">${esc(c.source.file)}<br>sha256 ${esc(c.source.sha256.slice(0,12))}…</td></tr>`;
   $("#evview").innerHTML=h+"</tbody></table>";}
@@ -211,10 +292,12 @@ let CAP;
   DEMO.cases.forEach((c,i)=>$("#case").add(new Option(c.label,i)));$("#case").value=String(DEMO.cases.findIndex(c=>c.id==="A-b5"));
   const sync=()=>$("#req").value=JSON.stringify(DEMO.cases[$("#case").value].request,null,1);sync();$("#case").onchange=sync;
   $("#run").onclick=()=>runReq(DEMO.cases[$("#case").value].request);
+  [...new Set(DEMO.cases.map(c=>c.id.split("-")[0]))].forEach(w=>$("#labcase").add(new Option("Synthetic person "+w,w)));
+  $("#labrun").onclick=lab;
   $("#runjson").onclick=()=>{try{runReq(JSON.parse($("#req").value))}catch(e){$("#out").innerHTML=`<div class="refusal"><b>The request is not valid JSON.</b> ${esc(e.message)}</div>`}};
   const rows=await Promise.all(DEMO.failures.map(x=>j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x.request)})));
   $("#fails").innerHTML=DEMO.failures.map((x,i)=>{const r=rows[i];return `<tr><td>${esc(x.label)}</td><td>${r.status===200?"Accepted. "+r.body.warnings.map(esc).join(" "):`<b>${esc(r.body.error)}</b>: ${esc(r.body.message)}`}</td></tr>`}).join("");
-  budgetView();relView();restView();evView();runReq(DEMO.cases[$("#case").value].request);})();
+  budgetView();relView();restView();genView();evView();runReq(DEMO.cases[$("#case").value].request);})();
 </script>
 </body>
 </html>

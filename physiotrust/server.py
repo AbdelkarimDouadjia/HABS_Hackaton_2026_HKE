@@ -40,6 +40,7 @@ class App:
         t = time.perf_counter()
         self.train = synthetic.cohort(n_people=people, seed=seed)
         self.engine = E.Engine()
+        self.engine.reference = "synthetic cohort (demonstration only)"
         self.fit_report = self.engine.fit(self.train)
         self.fit_seconds = round(time.perf_counter() - t, 2)
         self.lock = threading.Lock()
@@ -51,7 +52,7 @@ class App:
         labels = ["Synthetic person A", "Synthetic person B", "Synthetic person C", "Synthetic person D"]
         cases = []
         for pid, label in zip(sorted(people.participant_id.unique()), labels):
-            for budget in (0, 3, 5, 10):
+            for budget in (0, 1, 3, 5, 10):
                 cases.append({"id": f"{label[-1]}-b{budget}", "label": f"{label}, budget {budget}",
                               "request": synthetic.request_from(people, pid, budget)})
         base = synthetic.request_from(people, sorted(people.participant_id.unique())[0], 5)
@@ -101,6 +102,7 @@ class App:
         return {"matrix": E.capabilities(), "targets": {t: E.MODALITY[t] for t in E.TARGETS},
                 "rest_features": E.REST, "clip_fields": list(E.CLIP_FIELDS), "budgets": list(E.rel.BUDGETS),
                 "levels": [80, 90], "eye_data": "rejected (organizer restriction)",
+                "evidence_status_vocabulary": E.EVIDENCE_STATUS,
                 "not_supported": ["emotion, attention or memory scores", "arbitrary videos or advertisements",
                                   "clinical measurements", "eye-tracking inputs", "queries inside the calibration window",
                                   "days other than the validated Day-2 session protocol"]}

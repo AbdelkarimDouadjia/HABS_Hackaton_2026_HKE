@@ -91,3 +91,95 @@ out = eng.predict(synthetic.request_from(synthetic.cohort(1, seed=9, id_prefix="
 | `GET /api/evidence` | Evidence registry |
 | `GET /api/demo` | Synthetic requests and failure cases |
 | `POST /api/predict` | Prediction. Refusals return HTTP 422 with a stable `error` code |
+
+**Response fields** (`POST /api/predict`):
+
+| Field | Meaning |
+|---|---|
+| `queries[].coordinates.<target>` | `prediction`, `interval80` and `interval90` (when the budget supports intervals), `normalized_residual`, `support_observations` |
+| `budget` | Nominal slots, usable support clips, observations per target |
+| `reliability` | `score` (mean 90% half-width), `calibration_percentile`, `flag` (`typical` or `caution`) where supported; otherwise a reason |
+| `warnings` | Accepted but unvalidated conditions (missing rest, missing slots, unseen video or theme, repeats) |
+| `passport` | The Reliability Passport (below) |
+| `provenance` | Point predictor, engine code sha256, fit report |
+
+## Reliability Passport
+
+Every prediction carries `passport` (`physiotrust.passport/1`), a machine-readable record of what the output rests on.
+
+**What it contains:**
+
+- **Model and protocol:** model version and source revision, protocol, inputs and usable support.
+- **Intervals:** the interval type, with a statement of what coverage means.
+- **Evidence status:** one entry per capability, from a fixed vocabulary (`EVIDENCE_STATUS` in `engine.py`):
+  - measured on H100 with the historical extraction (eye-free parity pending, E3);
+  - reported on H100 but not gated;
+  - measured on local C2;
+  - tested on synthetic data only;
+  - synthetic demonstration;
+  - not evaluated;
+  - unsupported.
+- **Evidence IDs:** links into `evidence.json`.
+- **Instance:** the reference population this instance was fitted on.
+- **Limitations and conditions:** fixed limitations, plus this request's unvalidated conditions.
+
+**Rules the tests enforce** (`test_engine.py`):
+
+- **No inherited status.** An output never inherits a status from another protocol. The 75th-percentile caution
+  threshold is always "local C2" or "unsupported", even at budget 5 where the H100 ranking is measured. A new cohort
+  is "not evaluated". Choosing who needs more calibration is "unsupported".
+- **No correctness claims.** The passport states no probability that a prediction is correct. Interval coverage is
+  described as empirical, marginal and per coordinate.
+
+## Eye-free raw pathway (`raw/`)
+
+`raw/` reads HABS BDF recordings without ever accessing an eye-tracking channel.
+
+**How it is built:**
+
+- **Generated fork:** it is generated from the historical extractor by `tools/vendor_raw.py`, using count-checked
+  edits that remove the pupil and gaze code.
+- **Hand-written guard:** `raw/guard.py` reduces record maps to the EEG, ECG, GSR and Resp streams. It wraps every
+  BDF reader so that any per-channel access outside them raises an error, and counts the attempt.
+
+**What the tests show** (`test_raw.py`):
+
+- On synthetic recordings that carry pupil, gaze and optical-axis channels, the fork's non-eye features equal the
+  historical extractor's.
+- The output is identical with or without eye channels in the files.
+- A read spy sees no eye-channel read by the fork. The same spy does see the historical extractor's reads, which
+  confirms that the spy works.
+
+**How EEG is read:** channel by channel through the same guard. MNE is not used, because its BDF reader converts
+every channel of a record, eye channels included, before it selects EEG.
+
+**Numerical effect:** EEG features differ from the historical MNE path by at most about 3e-13 on synthetic
+recordings. All other features are identical.
+
+**Stated limits:**
+
+- The BDF header of every channel is parsed when a file is opened, and the guard reads labels to recognize eye
+  channels.
+- Buffered file I/O below the API can hold bytes of neighbouring channels, which this code never interprets.
+
+```powershell
+python -m physiotrust.tools.vendor_raw --check
+```
+
+## Cloud package (prepared, not dispatched)
+
+`cloud.py` is the eye-free H100 study frozen in `FREEZE_E3_E5.md`:
+
+- **E3:** clean raw execution and exact parity with the historical reliability node.
+- **E4:** reliability before accuracy at one calibration slot.
+- **E5:** leave-one-cohort-out.
+
+`score_cloud.py` refuses malformed, incomplete or non-finite receipts before applying the frozen rules.
+
+**Fixture mode** runs the whole path on a synthetic release, from raw BDF to the scorer:
+
+```powershell
+python -m physiotrust.cloud --data <synthetic release> --out <fresh folder>
+```
+
+**Organizer mount:** the mounted run enters through `process.py`. Dispatch requires the owner's explicit approval.

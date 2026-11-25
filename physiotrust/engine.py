@@ -40,6 +40,20 @@ MIN_TRAINING_IDS = 12
 MAX_QUERIES = 200
 CALIBRATION_FOLDS = 3
 CAUTION_QUANTILE = 0.75
+SOURCE_REVISION = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
+# Fixed vocabulary of evidence statuses carried by every Reliability Passport (see passport()).
+EVIDENCE_STATUS = {
+    "historical_pipeline_h100": ("measured on H100 under a pre-registered protocol with the historical extraction, which "
+                                 "also read eye streams (exposed population); the eye-free pipeline's H100 parity is "
+                                 "pending (E3)"),
+    "reported_not_gated_h100": "reported on H100 with the historical extraction, not decided by a pre-registered rule",
+    "locally_tested_exposed": ("measured on local C2 features from the historical extraction, eye columns removed "
+                               "before the engine (pre-registered, exposed, exploratory)"),
+    "tested_on_synthetic_data": "verified by tests on synthetic recordings only; no HABS measurement",
+    "synthetic_demonstration_only": "this fitted instance was trained on synthetic data: its numbers illustrate the method",
+    "not_evaluated": "never evaluated; the output is not validated for this condition",
+    "unsupported": "refused by the engine",
+}
 
 
 class EngineError(ValueError):
@@ -265,6 +279,7 @@ class Engine:
         self.population = None
         self.calibration = None
         self.fit_report = None
+        self.reference = "caller-supplied training table"
 
     def fit(self, frame: pd.DataFrame) -> dict:
         frame = validate_training(frame)
@@ -359,8 +374,65 @@ class Engine:
             "reliability": reliability, "warnings": warnings, "capability": cap,
             "provenance": {"point_predictor": "M18 (eye-free fork of research/h100 at 56bb131)",
                            "engine_code_sha256": code_fingerprint(), "fit": self.fit_report},
+            "passport": passport(k, cap, n_obs, int(len(usable)), rest_used, bool(new_v or new_t), warnings,
+                                 self.reference, self.fit_report),
             "units": "prediction and intervals are in each target's feature units; normalized_residual is the "
                      "personal offset in population-scale units. Research coordinates, not clinical measurements."}
+
+
+def _status(evidence_ids) -> str:
+    if any(e.startswith("REL-H100") or e.startswith("PRED-") for e in evidence_ids):
+        return "historical_pipeline_h100"
+    return "locally_tested_exposed" if any(e.startswith("REL-C2") for e in evidence_ids) else "not_evaluated"
+
+
+def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, reference, fit_report) -> dict:
+    """Reliability Passport: what this prediction is, what it rests on, and what it is not. Machine-readable.
+
+    Evidence statuses describe the *method* as measured on HABS data (aggregate receipts, evidence.json); the
+    `instance` block says what this particular fitted engine was trained on. Neither is a guarantee of correctness:
+    interval coverage is an empirical, marginal, per-coordinate property of evaluated populations.
+    """
+    by_modality = {m: int(sum(n_obs[t] for t in TARGETS if MODALITY[t] == m)) for m in sorted(set(MODALITY.values()))}
+    intervals = cap["intervals"]
+    status = {
+        "point_prediction": "historical_pipeline_h100" if k == 5 else _status(cap["evidence"]),
+        "intervals": (_status(cap["evidence"]) if intervals in ("personal", "global") else "unsupported"),
+        "session_ranking": ("historical_pipeline_h100" if k == 5 else _status(cap["evidence"])) if cap["flag"] else "unsupported",
+        "caution_threshold_75th_percentile": "locally_tested_exposed" if cap["flag"] else "unsupported",
+        "unseen_stimulus": ("reported_not_gated_h100" if k == 5 else "not_evaluated") if unseen_stimulus else None,
+        "new_cohort": "not_evaluated",
+        "eye_free_raw_extraction": "tested_on_synthetic_data",
+        "additional_calibration_targeting": "unsupported",
+    }
+    synthetic = str(reference).startswith("synthetic")
+    return {
+        "schema": "physiotrust.passport/1",
+        "model": {"point_predictor": "M18, eye-free fork", "source_revision": SOURCE_REVISION,
+                  "engine_code_sha256": code_fingerprint()},
+        "protocol": {"task": TASK, "session": "Day-2 session protocol", "support": "first exposures with order <= budget",
+                     "queries": "later clips (order > 10), first exposures, after the support window",
+                     "evaluated_budgets": list(rel.BUDGETS), "interval_levels": [int(lv * 100) for lv in rel.LEVELS]},
+        "inputs": {"modalities": ["EEG", "ECG", "EDA", "Respiration"], "eye_data": "rejected",
+                   "rest_features_given": rest_used, "nominal_budget": k, "usable_support_clips": usable,
+                   "support_observations_by_modality": by_modality},
+        "outputs": {"intervals": intervals,
+                    "interval_meaning": ("empirical marginal coverage per coordinate on the evaluated populations; "
+                                         "not a probability that this prediction is correct"),
+                    "reliability_score": ("mean 90% half-width; ranks sessions; not a probability" if cap["flag"]
+                                          else None)},
+        "evidence_status": {key: value for key, value in status.items() if value is not None},
+        "evidence_ids": list(cap["evidence"]),
+        "status_vocabulary": EVIDENCE_STATUS,
+        "instance": {"reference_population": reference,
+                     "status": "synthetic_demonstration_only" if synthetic else "fitted_by_caller",
+                     "training_participants": (fit_report or {}).get("training_participants")},
+        "limitations": ["exposed development populations only; no independent holdout",
+                        "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session",
+                        "nominal calibration slots are not acquisition time",
+                        "research coordinates, not clinical measurements; no emotion, attention or memory output"],
+        "unvalidated_conditions": list(warnings),
+    }
 
 
 def _num(x):

@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import io
 import json
+import os
 import threading
 import tokenize
 import unittest
@@ -31,9 +32,13 @@ class Fork(unittest.TestCase):
 
     def test_no_eye_tokens_in_engine_code(self):
         # No executable name or string in the engine or fork refers to eye content. The only exceptions are the
-        # rejection pattern itself (engine.py) and the deliberately invalid demo input (server.py).
+        # rejection pattern itself (engine.py), the deliberately invalid demo input (server.py) and the synthetic
+        # recording writer, whose eye channels exist so that tests can prove they are never read (synthetic_raw.py).
+        # The raw-recording fork has its own token test (test_raw.py).
         content = __import__("re").compile(r"(?i)pupil|gaze")
         for p in sorted([*PKG.glob("*.py"), *PKG.glob("method/*.py")]):
+            if p.name == "synthetic_raw.py":
+                continue
             for tok in tokenize.generate_tokens(io.StringIO(p.read_text(encoding="utf-8")).readline):
                 if tok.type in (tokenize.NAME, tokenize.STRING) and content.search(tok.string):
                     allowed = (p.name == "engine.py" and "pupil|gaze" in tok.string) or \
@@ -135,6 +140,31 @@ class Behaviour(EngineFixture):
             self.assertEqual(out["reliability"]["available"], cap["flag"], b)
         zero = self.eng.predict(dict(self.req, budget=0))
         self.assertEqual(zero["budget"]["usable_support_clips"], 0)
+
+    def test_passport_statuses_follow_the_evidence_not_the_code(self):
+        vocab = set(E.EVIDENCE_STATUS)
+        for b in rel.BUDGETS:
+            out = self.eng.predict(dict(self.req, budget=b))
+            p, cap = out["passport"], E.capabilities()["budgets"][str(b)]
+            self.assertEqual(p["schema"], "physiotrust.passport/1")
+            self.assertTrue(set(p["evidence_status"].values()) <= vocab, b)
+            st = p["evidence_status"]
+            # nothing measured on H100 except budget 5; the local threshold never inherits the H100 ranking status
+            self.assertEqual(st["intervals"] == "historical_pipeline_h100", b == 5)
+            self.assertNotIn("measured_research_protocol", st.values())  # no H100 status for the eye-free path yet
+            self.assertIn(st["caution_threshold_75th_percentile"], ("locally_tested_exposed", "unsupported"))
+            self.assertEqual(st["session_ranking"] == "unsupported", not cap["flag"])
+            self.assertEqual(st["new_cohort"], "not_evaluated")
+            self.assertEqual(st["additional_calibration_targeting"], "unsupported")
+            self.assertEqual(st["eye_free_raw_extraction"], "tested_on_synthetic_data")
+            self.assertEqual(p["inputs"]["usable_support_clips"], out["budget"]["usable_support_clips"])
+            self.assertEqual(p["inputs"]["eye_data"], "rejected")
+            self.assertEqual(p["instance"]["status"], "fitted_by_caller")
+            self.assertIn("not a probability", p["outputs"]["interval_meaning"])
+            self.assertEqual(p["unvalidated_conditions"], out["warnings"])
+            text = json.dumps(p).lower()
+            for word in ("guarantee of correctness", "probability of being correct", "confidence: "):
+                self.assertNotIn(word, text)
 
     def test_missing_rest_and_missing_slots_are_warnings(self):
         self.assertTrue(any("resting" in w for w in self.eng.predict(dict(self.req, rest={}))["warnings"]))
@@ -265,6 +295,8 @@ class Server(unittest.TestCase):
         for case in demo["cases"]:
             status, body = self.call("/api/predict", case["request"])
             self.assertEqual(status, 200, case["id"])
+            self.assertEqual(json.loads(body)["passport"]["instance"]["status"], "synthetic_demonstration_only")
+        self.assertEqual({c["id"].split("-b")[1] for c in demo["cases"]}, {"0", "1", "3", "5", "10"})
         codes = []
         for case in demo["failures"]:
             status, body = self.call("/api/predict", case["request"])
@@ -282,7 +314,7 @@ class Server(unittest.TestCase):
 
 
 class EvidenceSources(unittest.TestCase):
-    WS = Path("F:/HABS_Competition_Sprint_2026")
+    WS = Path(os.environ.get("PHYSIOTRUST_WORKSPACE", "F:/HABS_Competition_Sprint_2026"))  # receipts are local-only
 
     def test_evidence_regenerates_from_receipts(self):
         from physiotrust.tools import build_evidence
