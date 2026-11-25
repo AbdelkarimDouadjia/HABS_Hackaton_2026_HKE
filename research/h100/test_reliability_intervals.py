@@ -144,6 +144,16 @@ class Scorer(unittest.TestCase):
         self.assertIn("code_provenance_unchecked", out["validity_problems"])
         self.assertIn("internal_m18_parity_mae", out["validity_problems"])
 
+    def test_v5_requires_zero_conformal_cap_hits(self):
+        # Frozen V5: 0 cap hits. Only the integer 0 passes; missing, malformed, negative and positive counts fail.
+        for caps, ok in [(0, True), (None, False), ("0", False), (0.0, False), (False, False), (-1, False),
+                         (1, False), (3, False)]:
+            node = self.node()
+            if caps is not None:
+                node["conformal_cap_hits"] = caps
+            out = score_reliability.score_receipts({"reliability/pre_video/held_id/available": {"reliability": node}}, {})
+            self.assertEqual("primary_conformal_cap_hits" not in out["validity_problems"], ok, caps)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,10 @@ def _gain(node, key):
     return None if g is None or ci is None else {"gain": g, "id_ci95": list(ci), "percent": _finite(c.get("percent"))}
 
 
+def _zero_count(value):
+    return type(value) is int and value == 0  # bool, float, str, None, negative and positive all fail
+
+
 def _positive(x):
     return x is not None and x["gain"] > 0 and x["id_ci95"][0] > 0
 
@@ -85,6 +89,8 @@ def score_receipts(new: dict, old: dict, *, raw_new_text: str | None = None, exp
         problems.append("internal_m18_parity_query_hash")
     if node.get("status") != "scored" or (_finite(node.get("ids")) or 0) < MIN_IDS:
         problems.append("primary_not_scored")
+    if not _zero_count(node.get("conformal_cap_hits")):  # V5 as frozen: 0 cap hits; missing or malformed fails too
+        problems.append("primary_conformal_cap_hits")
     primary = rules(node) if node.get("status") == "scored" else {"complete": False}
     if not primary.get("complete"):
         problems.append("primary_rules_incomplete")
