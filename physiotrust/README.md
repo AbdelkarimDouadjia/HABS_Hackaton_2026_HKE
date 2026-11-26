@@ -25,9 +25,11 @@ It never uses eye-tracking data. Inputs that contain any eye field are rejected.
 
 | Nominal support slots | Point prediction | Intervals | Caution flag | Evidence |
 |---|---|---|---|---|
-| 0 | yes | one-size | no | local C2, exploratory |
-| 1, 3, 10 | yes | personal | yes | local C2, exploratory (32 IDs) |
-| 5 | yes | personal | yes | Intervals and ranking: H100 pre-registered replication (109 IDs, exposed, pooled). Flag threshold: local C2 |
+| 0 | yes | one-size | no | Eye-free H100 E4 (109 IDs, exposed, pooled): one-size intervals calibrated (C pass); local C2 exploratory (32 IDs) |
+| 1 | yes | personal | yes | Eye-free H100 E4 (109 IDs, exposed, pooled): intervals, ranking, and caution flag measured (C/P/F pass; E4 one-slot point-equivalence inconclusive); local C2 exploratory (32 IDs) |
+| 3 | yes | personal | yes | Eye-free H100 E4 (109 IDs, exposed, pooled): intervals calibrated (C pass), personal-vs-one-size gain not resolved (P fail), ranking and caution flag measured (F pass); local C2 exploratory (32 IDs) |
+| 5 | yes | personal | yes | Eye-free H100 E3–E5 (109 IDs, exposed, pooled; LOCO cohorts 2 & 3, shared stimuli): intervals, ranking, and caution flag measured (C/P/F pass); historical H100 replication (`REL-H100-B5`); local C2 exploratory (32 IDs) |
+| 10 | yes | personal | yes | Eye-free H100 E4 (109 IDs, exposed, pooled): intervals, ranking, and caution flag measured (C/P/F pass); local C2 exploratory (32 IDs) |
 
 **Not supported, and refused or never claimed:**
 
@@ -53,8 +55,8 @@ Coverage is marginal and per coordinate. They carry no exact distribution-free g
 
 ## Run it
 
-From the repository root, using the team's Python environment (numpy, pandas, scipy, scikit-learn, threadpoolctl; no
-web framework needed):
+From the repository root, using the team's Python environment (`numpy`, `pandas`, `scipy`, `scikit-learn`, `threadpoolctl`,
+plus `pyedflib` for `raw/` and cloud packages; no web framework needed):
 
 ```powershell
 python -m physiotrust.server --port 8765
@@ -71,15 +73,21 @@ python -m physiotrust.tools.vendor_method --check
 ```
 
 ```powershell
+python -m physiotrust.tools.reproduce
+```
+
+```powershell
 python -m physiotrust.tools.bench --people 40
 ```
 
 **From Python:**
 
 ```python
-from physiotrust import engine, synthetic
+from physiotrust import engine, gateway, synthetic
 eng = engine.Engine(); eng.fit(training_table)          # four-modality table, no eye columns
-out = eng.predict(synthetic.request_from(synthetic.cohort(1, seed=9, id_prefix="x"), "x000", budget=5))
+req = synthetic.request_from(synthetic.cohort(1, seed=9, id_prefix="x"), "x000", budget=5)
+out = eng.predict(req)
+decision = gateway.EvidenceGateway(eng).decide(req)     # physiotrust.decision/1 verdict + bound evidence
 ```
 
 ## API (local only)
@@ -91,6 +99,7 @@ out = eng.predict(synthetic.request_from(synthetic.cohort(1, seed=9, id_prefix="
 | `GET /api/evidence` | Evidence registry |
 | `GET /api/demo` | Synthetic requests and failure cases |
 | `POST /api/predict` | Prediction. Refusals return HTTP 422 with a stable `error` code |
+| `POST /api/decide` | Evidence-to-Decision Gateway (`EvidenceGateway`, schema `physiotrust.decision/1`). Accepts a prediction request or `{"request": ..., "policy": ...}`; returns `RETAIN`, `FLAG_CAUTION`, `EXPLORATORY`, or `REFUSE` (HTTP 422) with bound `evidence.json` citations |
 
 **Response fields** (`POST /api/predict`):
 
@@ -120,6 +129,8 @@ Every prediction carries `passport` (`physiotrust.passport/1`), a machine-readab
   - measured on local C2;
   - tested on synthetic data only;
   - synthetic demonstration;
+  - unverified configuration (overrides frozen evaluated protocol; HABS evidence statuses do not apply);
+  - degraded calibration (cap hits, scale fallbacks, non-finite multipliers, or degenerate calibration scores; not scientifically validated);
   - not evaluated;
   - unsupported.
 - **Evidence IDs:** links into `evidence.json`.
@@ -137,6 +148,31 @@ Every prediction carries `passport` (`physiotrust.passport/1`), a machine-readab
   - Choosing who needs more calibration is "unsupported".
 - **No correctness claims.** The passport states no probability that a prediction is correct. Interval coverage is
   described as empirical, marginal and per coordinate.
+- **Configuration and calibration integrity** (`test_hardening_and_gateway.py`): overriding the frozen engine
+  configuration strips inherited HABS evidence claims (`unverified_configuration`), degraded calibration is flagged
+  explicitly (`degraded_calibration`), `fit()` is transactional, and fit-time provenance is immutable.
+
+## Evidence-to-Decision Gateway (`gateway.py`)
+
+`EvidenceGateway` wraps a fitted `Engine` and emits a deterministic `physiotrust.decision/1` envelope (`POST /api/decide`
+or `gateway.EvidenceGateway(eng).decide(request, policy=...)`) with one of four verdicts:
+
+- **`RETAIN`**: frozen configuration, healthy calibration, non-synthetic instance, resolved eye-free H100 support for
+  intervals and flag, and session reliability within the policy threshold.
+- **`FLAG_CAUTION`**: applicability gates pass, but the session reliability percentile exceeds the policy caution
+  threshold (default 75th percentile) or unvalidated input warnings (missing rest, unseen stimulus, missing support)
+  are present.
+- **`EXPLORATORY`**: prediction is returned, but applicability is incomplete (e.g., synthetic demonstration instance,
+  budget 0 without flag support, budget 3 where personal interval gain is unresolved, or non-frozen configuration /
+  degraded calibration when explicitly permitted by policy).
+- **`REFUSE`** (HTTP 422): invalid/eye-bearing input, strict policy violation, or unsupported research action. In
+  particular, `action="guided_acquisition"` is refused with `UNSUPPORTED_RESEARCH_ACTION` citing
+  `NEG-GUIDED-ACQUISITION` and `REL-H100-DECISION`, and out-of-scope applications (emotion, attention, memory,
+  advertising, clinical decisions) are refused with `OUT_OF_SCOPE_APPLICATION`.
+
+`EvidenceGateway.select_batch(requests, retention_rate=0.5)` implements fixed-budget selective retention
+(`physiotrust.batch_selection/1`), ranking eligible sessions by pre-query reliability score without ever retaining
+refused or unscorable requests.
 
 ## Eye-free raw pathway (`raw/`)
 
@@ -202,20 +238,35 @@ The `h100_eyefree` blocks are mapped from the frozen C, P and F rules.
   them.
 - **What they do not change:** the returned interval type, the flag and every number.
 
-## Cloud package
+## Cloud packages
 
-`cloud.py` is the eye-free H100 study frozen in `FREEZE_E3_E5.md`:
+**Completed E3–E5 study** (`cloud.py`, frozen in `FREEZE_E3_E5.md`, scored by `score_cloud.py`):
 
 - **E3:** clean raw execution and exact parity with the historical reliability node.
 - **E4:** reliability before accuracy at one calibration slot.
-- **E5:** leave-one-cohort-out.
+- **E5:** leave-one-cohort-out on Day-2 sessions.
 
 `score_cloud.py` refuses malformed, incomplete or non-finite receipts before applying the frozen rules.
+
+**Next full-dataset campaign E6–E7** (`campaign_e6_e7.py`, frozen in `FREEZE_E6_E7.md`, scored by `score_e6_e7.py`):
+
+- **Stage A:** complete Cohort × Day coverage and missingness audit across all authorized non-C1 days (Days 1–3) and
+  cohorts (Cohorts 2–5).
+- **E6 (Day-1 strictly separated):** Day-1 held-ID budget curve (0/1/3/5/10) and one-slot contrast (`E6a`), Day-1
+  4-cohort Leave-One-Cohort-Out covering previously unscorable Cohorts 4 and 5 (`E6b`), and Day-1 held-theme
+  double-unseen check (`E6c`).
+- **E7 (modality reliability mechanism):** proper 90% interval-score decomposition, usable support rate, error ranking,
+  and heteroscedasticity across EEG, ECG, EDA, and Respiration with Holm-Bonferroni multiplicity control, evaluated
+  separately on clean Day-2 and Day-1 sessions (never pooled).
+- Executes its four analysis stages (`E6a_E7_day1`, `E6b_day1_loco`, `E6c_day1_held_theme`, `E7_day2`) concurrently in
+  bounded single-threaded worker processes; `score_e6_e7.py` enforces fail-closed provenance and eye-violation checks.
 
 **Fixture mode** runs the whole path on a synthetic release, from raw BDF to the scorer:
 
 ```powershell
 python -m physiotrust.cloud --data <synthetic release> --out <fresh folder>
+python -m physiotrust.campaign_e6_e7 --data <synthetic release> --out <fresh folder>
 ```
 
-**Organizer mount:** the mounted run enters through `process.py`. Dispatch requires the owner's explicit approval.
+**Organizer mount:** the mounted run currently enters E3–E5 through `process.py`. Switching `process.py` to
+`campaign_e6_e7` and dispatching require separate explicit owner approvals.

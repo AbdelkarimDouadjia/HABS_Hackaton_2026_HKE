@@ -31,6 +31,9 @@ TARGETS = list(cal.OUTCOMES)
 MODALITY = {c: m for m, cols in cal.TARGETS.items() for c in cols}
 REST = list(rr.REST_FEATURE_COLS)
 CLIP_FIELDS = ("order", "video", "theme", "category", "start_s", "end_s", "duration", "exposure")
+ALLOWED_CLIP_KEYS = frozenset((*CLIP_FIELDS, "observed"))
+REQUEST_FIELDS = frozenset(("budget", "day", "cohort", "rest", "support", "queries"))
+INSTANCE_KINDS = frozenset(("caller_supplied", "synthetic_demonstration"))
 REQUIRED_TRAINING = ("participant_id", "day", "cohort", *CLIP_FIELDS)
 ROW_COLUMNS = [*REQUIRED_TRAINING, *TARGETS, *REST]
 EYE = re.compile(r"(?i)pupil|gaze|(^|_)eye(_|$)|eyetrack")
@@ -57,6 +60,11 @@ EVIDENCE_STATUS = {
                                "before the engine (pre-registered, exposed, exploratory)"),
     "tested_on_synthetic_data": "verified by tests on synthetic recordings only; no HABS measurement",
     "synthetic_demonstration_only": "this fitted instance was trained on synthetic data: its numbers illustrate the method",
+    "unverified_configuration": ("engine configuration overrides the frozen evaluated protocol; HABS method evidence "
+                                 "statuses do not apply to this output"),
+    "degraded_calibration": ("this fitted instance encountered calibration cap hits, scale fallbacks, non-finite "
+                             "multipliers, or degenerate calibration scores; computational output is not scientifically "
+                             "validated"),
     "not_evaluated": "never evaluated; the output is not validated for this condition",
     "unsupported": "refused by the engine",
 }
@@ -83,16 +91,67 @@ def capabilities() -> dict:
 
 
 def code_fingerprint() -> str:
-    """sha256 over the engine and fork sources (sorted paths), reported with every prediction."""
+    """sha256 over the engine and fork sources (POSIX-sorted paths), reported with every prediction."""
     h = hashlib.sha256()
-    for p in sorted([*HERE.glob("*.py"), *HERE.glob("method/*.py"), *HERE.glob("method/*.json"), HERE / "capabilities.json"]):
+    paths = sorted([*HERE.glob("*.py"), *HERE.glob("method/*.py"), *HERE.glob("method/*.json"), HERE / "capabilities.json"],
+                   key=lambda p: p.relative_to(HERE).as_posix())
+    for p in paths:
         h.update(p.relative_to(HERE).as_posix().encode() + b"\0" + p.read_bytes().replace(b"\r\n", b"\n") + b"\0")
     return h.hexdigest()
+
+
+def _cfg_equal(a, b) -> bool:
+    """Strict structural equality for protocol values (prevents Python bool==int coercion, e.g. True == 1)."""
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_cfg_equal(a[k], b[k]) for k in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return type(a) is type(b) and len(a) == len(b) and all(_cfg_equal(x, y) for x, y in zip(a, b))
+    return bool(a == b)
+
+
+def config_overrides(cfg: dict) -> dict:
+    """Keys in `cfg` that differ from (or are missing from) the frozen evaluated protocol."""
+    frozen = config()
+    overrides = {k: v for k, v in cfg.items() if k not in frozen or not _cfg_equal(frozen[k], v)}
+    for k in frozen:
+        if k not in cfg:
+            overrides[k] = "<missing>"
+    return overrides
 
 
 # ---------------------------------------------------------------- input validation
 def eye_columns(columns) -> list[str]:
     return [str(c) for c in columns if EYE.search(str(c))]
+
+
+def _nested_keys(obj, prefix: str = "") -> list[tuple[str, str]]:
+    """Collect every (leaf_key, dotted_path) inside nested dicts/lists so forbidden keys cannot hide in nested structures."""
+    found: list[tuple[str, str]] = []
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            ks = str(k)
+            path = f"{prefix}.{ks}" if prefix else ks
+            found.append((ks, path))
+            found.extend(_nested_keys(v, path))
+    elif isinstance(obj, list):
+        for i, item in enumerate(obj):
+            found.extend(_nested_keys(item, f"{prefix}[{i}]"))
+    return found
+
+
+def _is_finite_number(v) -> bool:
+    return not isinstance(v, bool) and isinstance(v, (int, float, np.integer, np.floating)) and bool(np.isfinite(float(v)))
+
+
+def _exact_positive_int(v) -> int | None:
+    if not _is_finite_number(v):
+        return None
+    fv = float(v)
+    if not fv.is_integer() or fv < 1:
+        return None
+    return int(fv)
 
 
 def strip_eye(frame: pd.DataFrame) -> tuple[pd.DataFrame, int]:
@@ -112,16 +171,35 @@ def validate_training(frame: pd.DataFrame) -> pd.DataFrame:
         raise EngineError("MISSING_COLUMNS", "required training columns are absent", {"columns": missing})
     numeric = [*TARGETS, "day", "order", "exposure", "duration", "start_s", "end_s",
                *[c for c in REST if c in frame.columns]]
-    bad_type = [c for c in numeric if not pd.api.types.is_numeric_dtype(frame[c])]
+    bad_type = [c for c in numeric if not pd.api.types.is_numeric_dtype(frame[c]) or pd.api.types.is_bool_dtype(frame[c])]
     if bad_type:
         raise EngineError("NON_NUMERIC_COLUMNS", "these columns must be numeric", {"columns": bad_type})
     values = frame[TARGETS].to_numpy(float)
     if np.isinf(values).any():
         raise EngineError("NON_FINITE_TARGETS", "targets must be finite or missing (NaN), never infinite")
-    if frame.participant_id.isna().any() or frame[["day", "order", "start_s", "end_s"]].isna().any().any():
-        raise EngineError("MISSING_KEYS", "participant_id, day, order, start_s and end_s must be present on every row")
+    rest_present = [c for c in REST if c in frame.columns]
+    if rest_present and np.isinf(frame[rest_present].to_numpy(float)).any():
+        raise EngineError("NON_FINITE_REST", "rest features must be finite or missing (NaN), never infinite")
+    if frame.participant_id.isna().any() or frame[["day", "order", "start_s", "end_s", "duration", "exposure"]].isna().any().any():
+        raise EngineError("MISSING_KEYS", "participant_id, day, order, start_s, end_s, duration and exposure must be present on every row")
+    if frame.cohort.isna().any() or frame.cohort.astype(str).str.strip().eq("").any():
+        raise EngineError("INVALID_COHORT", "cohort must be a non-empty value on every training row")
+    timing = frame[["day", "order", "start_s", "end_s", "duration", "exposure"]].to_numpy(float)
+    if not np.isfinite(timing).all():
+        raise EngineError("NON_FINITE_TIMING", "day, order, start_s, end_s, duration and exposure must be finite")
+    day_vals = frame.day.to_numpy(float)
+    if (day_vals < 1).any() or not np.all(np.equal(np.mod(day_vals, 1), 0)):
+        raise EngineError("INVALID_DAY", "day values must be positive integers")
     if (frame.end_s <= frame.start_s).any():
         raise EngineError("INVALID_CHRONOLOGY", "every clip must end after it starts")
+    if (frame.duration <= 0).any():
+        raise EngineError("INVALID_DURATION", "every clip duration must be strictly positive")
+    ord_vals = frame.order.to_numpy(float)
+    exp_vals = frame.exposure.to_numpy(float)
+    if (ord_vals < 1).any() or not np.all(np.equal(np.mod(ord_vals, 1), 0)):
+        raise EngineError("INVALID_ORDER", "clip order values must be positive integers")
+    if (exp_vals < 1).any() or not np.all(np.equal(np.mod(exp_vals, 1), 0)):
+        raise EngineError("INVALID_EXPOSURE", "clip exposure values must be positive integers")
     n_ids = frame.participant_id.nunique()
     if n_ids < MIN_TRAINING_IDS:
         raise EngineError("INSUFFICIENT_TRAINING", f"at least {MIN_TRAINING_IDS} training participants are needed",
@@ -140,18 +218,36 @@ def _clip_rows(clips, kind, rest, cohort):
             raise EngineError("INVALID_CLIP", f"{kind}[{i}] must be an object")
         if eye := eye_columns([*clip, *(clip.get("observed") or {})]):
             raise EngineError("EYE_DATA_REJECTED", "eye-tracking fields are not accepted", {"fields": eye})
+        extra = sorted(set(clip) - ALLOWED_CLIP_KEYS)
+        if extra:
+            raise EngineError("UNEXPECTED_FIELDS", f"{kind}[{i}] contains unexpected fields", {"fields": extra})
         miss = [f for f in CLIP_FIELDS if clip.get(f) is None]
         if miss:
             raise EngineError("MISSING_CLIP_FIELDS", f"{kind}[{i}] lacks required fields", {"fields": miss})
-        row = {"participant_id": REQUEST_PID, "day": 2, "cohort": cohort, **{f: clip[f] for f in CLIP_FIELDS}}
-        try:
-            for f in ("order", "start_s", "end_s", "duration", "exposure"):
-                row[f] = float(row[f])
-            for f in ("video", "theme", "category"):
-                row[f] = str(row[f])
-        except (TypeError, ValueError):
-            raise EngineError("INVALID_CLIP", f"{kind}[{i}] has a non-numeric timing or order field") from None
-        observed = clip.get("observed") or {}
+        row = {"participant_id": REQUEST_PID, "day": 2, "cohort": cohort}
+        order = _exact_positive_int(clip["order"])
+        if order is None:
+            raise EngineError("INVALID_ORDER", f"{kind}[{i}].order must be a positive integer")
+        exposure = _exact_positive_int(clip["exposure"])
+        if exposure is None:
+            raise EngineError("INVALID_EXPOSURE", f"{kind}[{i}].exposure must be a positive integer")
+        row["order"], row["exposure"] = float(order), float(exposure)
+        for f in ("start_s", "end_s", "duration"):
+            if not _is_finite_number(clip[f]):
+                raise EngineError("NON_FINITE_TIMING", f"{kind}[{i}].{f} must be a finite number")
+            row[f] = float(clip[f])
+        if row["start_s"] < 0:
+            raise EngineError("INVALID_CHRONOLOGY", f"{kind}[{i}].start_s must be non-negative")
+        if row["duration"] <= 0:
+            raise EngineError("INVALID_DURATION", f"{kind}[{i}].duration must be strictly positive")
+        for f in ("video", "theme", "category"):
+            val = clip[f]
+            if not isinstance(val, str) or not val.strip():
+                raise EngineError("INVALID_CLIP", f"{kind}[{i}].{f} must be a non-empty string")
+            row[f] = val
+        observed = clip.get("observed")
+        if observed is None:
+            observed = {}
         if not isinstance(observed, dict):
             raise EngineError("INVALID_CLIP", f"{kind}[{i}].observed must be an object of target values")
         if kind == "queries" and observed:
@@ -161,7 +257,7 @@ def _clip_rows(clips, kind, rest, cohort):
             raise EngineError("UNKNOWN_TARGETS", "unknown target names in support clip", {"targets": unknown})
         for t in TARGETS:
             v = observed.get(t)
-            if v is not None and not (isinstance(v, (int, float)) and np.isfinite(v)):
+            if v is not None and not _is_finite_number(v):
                 raise EngineError("INVALID_TARGET_VALUE", f"{kind}[{i}].{t} must be a finite number or null")
             row[t] = np.nan if v is None else float(v)
         row.update({c: rest.get(c, np.nan) for c in REST})
@@ -173,28 +269,39 @@ def parse_request(request: dict) -> tuple[pd.DataFrame, pd.DataFrame, int]:
     """Build (support, queries, budget) from a JSON-style request. Rejects anything outside the validated protocol."""
     if not isinstance(request, dict):
         raise EngineError("INVALID_REQUEST", "request must be a JSON object")
-    if eye := eye_columns([*request, *(request.get("rest") or {})]):
-        raise EngineError("EYE_DATA_REJECTED", "eye-tracking fields are not accepted", {"fields": eye})
-    if ident := [k for k in request if IDENTIFIER.search(k)]:
-        raise EngineError("IDENTIFIER_REJECTED", "requests must not contain participant identifiers", {"fields": ident})
+    all_keys = _nested_keys(request)
+    if eye := [path for leaf, path in all_keys if EYE.search(leaf)]:
+        raise EngineError("EYE_DATA_REJECTED", "eye-tracking fields are not accepted", {"fields": eye[:20]})
+    if ident := [path for leaf, path in all_keys if IDENTIFIER.search(leaf)]:
+        raise EngineError("IDENTIFIER_REJECTED", "requests must not contain participant identifiers", {"fields": ident[:20]})
+    extra_top = sorted(set(request) - REQUEST_FIELDS)
+    if extra_top:
+        raise EngineError("UNEXPECTED_FIELDS", "request contains unexpected top-level fields", {"fields": extra_top})
     budget = request.get("budget")
     if type(budget) is not int or budget not in rel.BUDGETS:
         raise EngineError("UNSUPPORTED_BUDGET", f"budget must be one of {list(rel.BUDGETS)} nominal support slots",
                           {"budget": budget})
-    if request.get("day", 2) != 2:
+    day = request.get("day", 2)
+    if type(day) is not int or day != 2:
         raise EngineError("UNSUPPORTED_CONFIGURATION", "only the validated Day-2 session protocol is supported")
-    rest = request.get("rest") or {}
+    rest = request.get("rest")
+    if rest is None:
+        rest = {}
     if not isinstance(rest, dict):
         raise EngineError("INVALID_REQUEST", "rest must be an object of resting feature values")
     unknown = sorted(set(rest) - set(REST))
     if unknown:
         raise EngineError("UNKNOWN_REST_FEATURES", "unknown rest feature names", {"features": unknown})
-    bad = [k for k, v in rest.items() if v is not None and not (isinstance(v, (int, float)) and np.isfinite(v))]
+    bad = [k for k, v in rest.items() if v is not None and not _is_finite_number(v)]
     if bad:
         raise EngineError("INVALID_REST_VALUE", "rest features must be finite numbers or null", {"features": bad})
     rest = {k: (np.nan if v is None else float(v)) for k, v in rest.items()}
-    cohort = str(request.get("cohort", ""))
-    support, queries = request.get("support") or [], request.get("queries") or []
+    raw_cohort = request.get("cohort", "")
+    if not isinstance(raw_cohort, str) or not raw_cohort.strip():
+        raise EngineError("INVALID_COHORT", "cohort must be a non-empty string")
+    cohort = raw_cohort
+    support = [] if request.get("support") is None else request["support"]
+    queries = [] if request.get("queries") is None else request["queries"]
     if not isinstance(support, list) or not isinstance(queries, list):
         raise EngineError("INVALID_REQUEST", "support and queries must be lists")
     if not queries:
@@ -221,6 +328,8 @@ def parse_request(request: dict) -> tuple[pd.DataFrame, pd.DataFrame, int]:
         raise EngineError("QUERY_REPEAT_EXPOSURE", "queries must be first exposures, as validated")
     if len(s) and q.video.isin(s.video).any():
         raise EngineError("QUERY_VIDEO_IN_SUPPORT", "a query video already appears in the support clips")
+    if (len(s) and s.duplicated(subset=["video", "exposure"]).any()) or q.duplicated(subset=["video", "exposure"]).any():
+        raise EngineError("DUPLICATE_OBSERVATION", "duplicate (video, exposure) observations are not allowed in one session")
     return s, q, budget
 
 
@@ -279,34 +388,69 @@ def evaluation_records(pop: Population, test: pd.DataFrame, budgets=rel.BUDGETS)
 
 
 # ---------------------------------------------------------------- engine
+def _training_summary_digest(frame: pd.DataFrame) -> str:
+    """Aggregate-only digest of training table shape, cohorts, and target moments (never hashes participant IDs)."""
+    payload = {
+        "rows": int(len(frame)),
+        "participants": int(frame.participant_id.nunique()),
+        "cohorts": sorted(frame.cohort.astype(str).unique()),
+        "days": sorted(int(d) for d in frame.day.unique()),
+        "target_means": [None if not np.isfinite(m) else round(float(m), 8)
+                         for m in frame[TARGETS].mean(skipna=True).to_numpy(float)],
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+
+
 class Engine:
     def __init__(self, cfg: dict | None = None):
         self.cfg = config() | (cfg or {})
         self.population = None
         self.calibration = None
         self.fit_report = None
+        self._instance_origin: str | None = None
+        self._fit_cfg_overrides: dict = {}
         self.reference = "caller-supplied training table"
 
-    def fit(self, frame: pd.DataFrame) -> dict:
-        frame = validate_training(frame)
-        self.population = Population(frame, self.cfg)
-        folds = sm.folds(frame, CALIBRATION_FOLDS, "reliability-cal", self.cfg["seed"])
+    def fit(self, frame: pd.DataFrame, *, instance_kind: str = "caller_supplied",
+            reference_label: str | None = None) -> dict:
+        if instance_kind not in INSTANCE_KINDS:
+            raise EngineError("INVALID_INSTANCE_KIND", f"instance_kind must be one of {sorted(INSTANCE_KINDS)}")
+        validated = validate_training(frame)
+        # Transactional installation: build every artifact locally before replacing any instance state.
+        overrides = config_overrides(self.cfg)
+        pop = Population(validated, self.cfg)
+        folds = sm.folds(validated, CALIBRATION_FOLDS, "reliability-cal", self.cfg["seed"])
         cal_recs = []
         for f in sorted(folds.unique()):
-            cal_recs += evaluation_records(Population(frame[folds != f], self.cfg), frame[folds == f])
+            cal_recs += evaluation_records(Population(validated[folds != f], self.cfg), validated[folds == f])
         if len({r["pid"] for r in cal_recs}) < 5:
             raise EngineError("INSUFFICIENT_CALIBRATION", "fewer than 5 calibration participants have usable sessions")
-        self.calibration = {k: rel.calibrate(cal_recs, k) for k in rel.BUDGETS}
-        self.fit_report = {"training_rows": int(len(frame)), "training_participants": int(frame.participant_id.nunique()),
-                           "calibration_sessions": len(cal_recs),
-                           "calibration_participants": len({r["pid"] for r in cal_recs}),
-                           "conformal_cap_hits": {str(k): int(c["caps"]) for k, c in self.calibration.items()},
-                           "scale_fallbacks": {str(k): int(c["fallbacks"]) for k, c in self.calibration.items()},
-                           "rest_calibrated_coordinates": sorted(TARGETS[j] for j in self.population.rest_m)}
+        calibration = {k: rel.calibrate(cal_recs, k) for k in rel.BUDGETS}
+        fit_report = {
+            "training_rows": int(len(validated)),
+            "training_participants": int(validated.participant_id.nunique()),
+            "calibration_sessions": len(cal_recs),
+            "calibration_participants": len({r["pid"] for r in cal_recs}),
+            "conformal_cap_hits": {str(k): int(c["caps"]) for k, c in calibration.items()},
+            "scale_fallbacks": {str(k): int(c["fallbacks"]) for k, c in calibration.items()},
+            "calibration_health": {str(k): dict(c["health"]) for k, c in calibration.items()},
+            "rest_calibrated_coordinates": sorted(TARGETS[j] for j in pop.rest_m),
+            "config_matches_frozen": len(overrides) == 0,
+            "config_overrides": sorted(overrides),
+            "instance_origin": instance_kind,
+            "training_summary_sha256": _training_summary_digest(validated),
+        }
+        self.population = pop
+        self.calibration = calibration
+        self.fit_report = fit_report
+        self._instance_origin = instance_kind
+        self._fit_cfg_overrides = dict(overrides)
+        if reference_label is not None:
+            self.reference = str(reference_label)
         return self.fit_report
 
     def _require_fit(self):
-        if self.population is None:
+        if self.population is None or self.calibration is None or self.fit_report is None:
             raise EngineError("NOT_FITTED", "the engine has not been fitted")
 
     def predict(self, request: dict) -> dict:
@@ -324,16 +468,44 @@ class Engine:
         residual.loc[queries.index] = np.nan  # query targets are unknown by construction
         prior, shift, diag = _session_core(self.population, support, queries, residual, (k,))
         c = self.calibration[k]
+        cal_health = c.get("health") or {
+            "conformal_cap_hits": int(c["caps"]),
+            "scale_fallbacks": int(c["fallbacks"]),
+            "nonfinite_multipliers": 0,
+            "finite_calibration_scores": int(np.isfinite(c["calibration_scores"]).sum()),
+            "score_spread": float(np.nanstd(c["calibration_scores"])) if np.isfinite(c["calibration_scores"]).any() else 0.0,
+            "intervals_healthy": bool(c["caps"] == 0 and c["fallbacks"] == 0),
+            "ranking_healthy": bool(c["caps"] == 0 and c["fallbacks"] == 0),
+            "healthy": bool(c["caps"] == 0 and c["fallbacks"] == 0),
+        }
         loo, raw = diag[k]
         sigma = rel.scales(loo, raw, c["tau"], c["tau_raw"])
         arm = cap["intervals"]
         warnings = [f"{repeats} repeated-exposure support clip(s) ignored (only first exposures calibrate)"] if repeats else []
+        live_overrides = sorted(set(self._fit_cfg_overrides) | set(config_overrides(self.cfg)))
+        cfg_frozen = len(live_overrides) == 0
+        if not cfg_frozen:
+            warnings.append(f"engine configuration overrides frozen protocol ({', '.join(live_overrides)}): "
+                            "HABS evidence statuses do not apply")
         if arm not in ("personal", "global"):
             warnings.append(f"intervals unavailable at budget {k}: {cap['reason']}")
+        intervals_degraded = not bool(cal_health["intervals_healthy"])
+        if intervals_degraded and arm in ("personal", "global"):
+            fb_count = cal_health.get("relevant_scale_fallbacks", cal_health["scale_fallbacks"])
+            warnings.append(f"calibration degraded at budget {k} "
+                            f"(caps={cal_health['conformal_cap_hits']}, fallbacks={fb_count}, "
+                            f"nonfinite_multipliers={cal_health['nonfinite_multipliers']}): "
+                            "intervals are computational only, not scientifically validated")
         usable = support[support.order.le(k)]
+        usable_with_obs = usable[usable[TARGETS].notna().any(axis=1)]
+        usable_clips = int(len(usable_with_obs))
         n_obs = {t: int(usable[t].notna().sum()) for t in TARGETS}
-        if k and len(usable) == 0:
-            warnings.append(f"no support clip falls in nominal slots 1..{k}: prediction uses population and rest only")
+        if k and usable_clips == 0:
+            if len(usable) == 0:
+                warnings.append(f"no support clip falls in nominal slots 1..{k}: prediction uses population and rest only")
+            else:
+                warnings.append(f"support clip(s) in nominal slots 1..{k} carry zero finite target observations: "
+                                "prediction uses population and rest only")
         rest_used = sorted({spec for spec in REST if np.isfinite(rr.rest_value_from(queries, spec))})
         rest_coords = sorted(TARGETS[j] for j in self.population.rest_m)
         if not rest_used:
@@ -347,6 +519,7 @@ class Engine:
             warnings.append(f"{len(new_t)} query theme(s) never seen in training")
         out_q = []
         bq = base[len(support):]
+        nonfinite_interval_served = False
         for i, (idx, qrow) in enumerate(queries.iterrows()):
             coords = {}
             for j, t in enumerate(TARGETS):
@@ -357,31 +530,56 @@ class Engine:
                 if arm in ("personal", "global"):
                     for lv in rel.LEVELS:
                         w = float(c["mult"][(arm, lv)][j] * sigma[arm][j])
-                        item[f"interval{int(lv * 100)}"] = [_num(pred - self.population.scale[j] * w),
-                                                            _num(pred + self.population.scale[j] * w)]
+                        lo, hi = _num(pred - self.population.scale[j] * w), _num(pred + self.population.scale[j] * w)
+                        if lo is None or hi is None:
+                            nonfinite_interval_served = True
+                            item[f"interval{int(lv * 100)}"] = None
+                        else:
+                            item[f"interval{int(lv * 100)}"] = [lo, hi]
                 coords[t] = item
             out_q.append({"order": int(qrow.order), "video": qrow.video, "coordinates": coords})
+        if nonfinite_interval_served:
+            intervals_degraded = True
+            warnings.append("one or more interval half-widths were non-finite and were withheld as null")
+        ranking_degraded = False
         reliability = {"available": bool(cap["flag"])}
         if cap["flag"]:
             s = rel.score(c["mult"], sigma)
-            cs = c["calibration_scores"]
-            reliability |= {"score": s, "calibration_percentile": float(100 * np.mean(cs <= s)),
-                            "caution_threshold": float(np.quantile(cs, CAUTION_QUANTILE)),
-                            "flag": "caution" if s > np.quantile(cs, CAUTION_QUANTILE) else "typical",
-                            "meaning": "score = mean 90% half-width (normalized units); 'caution' = above the 75th "
-                                       "percentile of calibration sessions. It ranks sessions; it is not a probability."}
+            cs = np.asarray(c["calibration_scores"], dtype=float)
+            finite_cs = cs[np.isfinite(cs)]
+            if intervals_degraded or not bool(cal_health.get("ranking_healthy", True)):
+                ranking_degraded = True
+                reliability = {"available": False, "reason": "degraded_calibration",
+                               "finite_calibration_scores": int(finite_cs.size)}
+                warnings.append(f"reliability score/flag suppressed at budget {k}: calibration is degraded")
+            elif not np.isfinite(s) or finite_cs.size < 5 or float(np.std(finite_cs)) <= 1e-12:
+                ranking_degraded = True
+                reliability = {"available": False, "reason": "degenerate_calibration_scores",
+                               "finite_calibration_scores": int(finite_cs.size)}
+                warnings.append(f"reliability score/flag suppressed at budget {k}: degenerate or non-finite calibration scores")
+            else:
+                thr = float(np.quantile(finite_cs, CAUTION_QUANTILE))
+                reliability |= {"score": float(s), "calibration_percentile": float(100 * np.mean(finite_cs <= s)),
+                                "caution_threshold": thr,
+                                "flag": "caution" if s > thr else "typical",
+                                "meaning": "score = mean 90% half-width (normalized units); 'caution' = above the 75th "
+                                           "percentile of calibration sessions. It ranks sessions; it is not a probability."}
         else:
             reliability["reason"] = cap["reason"]
         return {
             "status": "ok", "task": "pre-video prediction of 10 normalized physiological coordinates (no eye data)",
-            "budget": {"nominal_slots": k, "usable_support_clips": int(len(usable)), "observations_by_target": n_obs},
+            "budget": {"nominal_slots": k, "usable_support_clips": usable_clips, "observations_by_target": n_obs},
             "rest": {"features_given": rest_used, "rest_calibrated_targets": rest_coords},
             "interval_type": arm, "levels": [int(lv * 100) for lv in rel.LEVELS], "queries": out_q,
             "reliability": reliability, "warnings": warnings, "capability": cap,
             "provenance": {"point_predictor": "M18 (eye-free fork of research/h100 at 56bb131)",
-                           "engine_code_sha256": code_fingerprint(), "fit": self.fit_report},
-            "passport": passport(k, cap, n_obs, int(len(usable)), rest_used, bool(new_v or new_t), warnings,
-                                 self.reference, self.fit_report),
+                           "engine_code_sha256": code_fingerprint(), "fit": self.fit_report,
+                           "config_matches_frozen": cfg_frozen, "config_overrides": live_overrides,
+                           "instance_origin": self._instance_origin},
+            "passport": passport(k, cap, n_obs, usable_clips, rest_used, bool(new_v or new_t), warnings,
+                                 self.reference, self.fit_report, config_matches_frozen=cfg_frozen,
+                                 config_overrides_list=live_overrides, instance_origin=self._instance_origin,
+                                 intervals_degraded=intervals_degraded, ranking_degraded=ranking_degraded),
             "units": "prediction and intervals are in each target's feature units; normalized_residual is the "
                      "personal offset in population-scale units. Research coordinates, not clinical measurements."}
 
@@ -392,12 +590,16 @@ def _status(evidence_ids) -> str:
     return "locally_tested_exposed" if any(e.startswith("REL-C2") for e in evidence_ids) else "not_evaluated"
 
 
-def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, reference, fit_report) -> dict:
+def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, reference, fit_report, *,
+             config_matches_frozen: bool = True, config_overrides_list: list[str] | None = None,
+             instance_origin: str | None = None, intervals_degraded: bool = False,
+             ranking_degraded: bool = False) -> dict:
     """Reliability Passport: what this prediction is, what it rests on, and what it is not. Machine-readable.
 
-    Evidence statuses describe the *method* as measured on HABS data (aggregate receipts, evidence.json); the
-    `instance` block says what this particular fitted engine was trained on. Neither is a guarantee of correctness:
-    interval coverage is an empirical, marginal, per-coordinate property of evaluated populations.
+    Evidence statuses describe the *method* as measured on HABS data (aggregate receipts, evidence.json) ONLY when the
+    engine runs the frozen evaluated configuration and healthy calibration; the `instance` block says what this
+    particular fitted engine was trained on. Neither is a guarantee of correctness: interval coverage is an empirical,
+    marginal, per-coordinate property of evaluated populations.
     """
     by_modality = {m: int(sum(n_obs[t] for t in TARGETS if MODALITY[t] == m)) for m in sorted(set(MODALITY.values()))}
     intervals = cap["intervals"]
@@ -433,11 +635,33 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "eye_free_raw_extraction": "tested_on_synthetic_data",
         "additional_calibration_targeting": "unsupported",
     }
-    synthetic = str(reference).startswith("synthetic")
+    evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
+    overrides_out = list(config_overrides_list or [])
+    if not config_matches_frozen:
+        for key in ("point_prediction", "intervals", "session_ranking", "caution_threshold_75th_percentile",
+                    "unseen_stimulus", "new_cohort"):
+            if status.get(key) not in (None, "unsupported"):
+                status[key] = "unverified_configuration"
+        evidence_ids = []
+    else:
+        if intervals_degraded and status.get("intervals") not in (None, "unsupported"):
+            status["intervals"] = "degraded_calibration"
+        if (ranking_degraded or intervals_degraded):
+            for key in ("session_ranking", "caution_threshold_75th_percentile"):
+                if status.get(key) not in (None, "unsupported"):
+                    status[key] = "degraded_calibration"
+    # Instance provenance is governed by fit-time origin, never by a caller-mutable string prefix.
+    if instance_origin is None:
+        origin = "synthetic_demonstration" if str(reference).startswith("synthetic") else "caller_supplied"
+    else:
+        origin = instance_origin
+    synthetic = origin == "synthetic_demonstration"
     return {
         "schema": "physiotrust.passport/1",
         "model": {"point_predictor": "M18, eye-free fork", "source_revision": SOURCE_REVISION,
-                  "engine_code_sha256": code_fingerprint()},
+                  "engine_code_sha256": code_fingerprint(),
+                  "config_matches_frozen": bool(config_matches_frozen),
+                  "config_overrides": overrides_out},
         "protocol": {"task": TASK, "session": "Day-2 session protocol", "support": "first exposures with order <= budget",
                      "queries": "later clips (order > 10), first exposures, after the support window",
                      "evaluated_budgets": list(rel.BUDGETS), "interval_levels": [int(lv * 100) for lv in rel.LEVELS]},
@@ -447,14 +671,18 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "outputs": {"intervals": intervals,
                     "interval_meaning": ("empirical marginal coverage per coordinate on the evaluated populations; "
                                          "not a probability that this prediction is correct"),
-                    "reliability_score": ("mean 90% half-width; ranks sessions; not a probability" if cap["flag"]
-                                          else None)},
+                    "reliability_score": ("mean 90% half-width; ranks sessions; not a probability"
+                                          if (cap["flag"] and not ranking_degraded) else None)},
         "evidence_status": {key: value for key, value in status.items() if value is not None},
-        "evidence_ids": list(cap["evidence"]) + list((h or {}).get("evidence", [])),
+        "evidence_ids": evidence_ids,
         "status_vocabulary": EVIDENCE_STATUS,
-        "instance": {"reference_population": reference,
+        "instance": {"origin": origin,
+                     "caller_label": str(reference),
+                     "reference_population": reference,
                      "status": "synthetic_demonstration_only" if synthetic else "fitted_by_caller",
-                     "training_participants": (fit_report or {}).get("training_participants")},
+                     "trained_on_habs": False,
+                     "training_participants": (fit_report or {}).get("training_participants"),
+                     "training_summary_sha256": (fit_report or {}).get("training_summary_sha256")},
         "limitations": ["exposed development populations only; no independent holdout",
                         "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session",
                         "nominal calibration slots are not acquisition time",

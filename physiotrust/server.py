@@ -12,6 +12,7 @@ GET  /api/capabilities  per-budget capability matrix and input schema
 GET  /api/evidence      aggregate evidence registry
 GET  /api/demo          synthetic demonstration requests and failure cases
 POST /api/predict       run the engine on a request (JSON); refusals return HTTP 422 with a stable error code
+POST /api/decide        run the Evidence-to-Decision Gateway on a request (+ optional policy); REFUSE returns HTTP 422
 """
 from __future__ import annotations
 
@@ -28,6 +29,7 @@ import numpy as np
 import pandas as pd
 
 from . import engine as E
+from . import gateway as G
 from . import synthetic
 
 HERE = Path(__file__).resolve().parent
@@ -40,8 +42,9 @@ class App:
         t = time.perf_counter()
         self.train = synthetic.cohort(n_people=people, seed=seed)
         self.engine = E.Engine()
-        self.engine.reference = "synthetic cohort (demonstration only)"
-        self.fit_report = self.engine.fit(self.train)
+        self.fit_report = self.engine.fit(self.train, instance_kind="synthetic_demonstration",
+                                          reference_label="synthetic cohort (demonstration only)")
+        self.gateway = G.EvidenceGateway(self.engine)
         self.fit_seconds = round(time.perf_counter() - t, 2)
         self.lock = threading.Lock()
         self.latencies: list[float] = []
@@ -87,6 +90,21 @@ class App:
             finally:
                 self.latencies.append(time.perf_counter() - t)
         out["provenance"]["fitted_on"] = "synthetic cohort (demonstration only)"
+        return out
+
+    def decide(self, body):
+        if isinstance(body, dict) and "request" in body and set(body) <= {"request", "policy"}:
+            req, pol = body["request"], body.get("policy")
+        else:
+            req, pol = body, None
+        with self.lock:
+            t = time.perf_counter()
+            try:
+                out = self.gateway.decide(req, pol)
+            finally:
+                self.latencies.append(time.perf_counter() - t)
+        if out.get("prediction") is not None:
+            out["prediction"]["provenance"]["fitted_on"] = "synthetic cohort (demonstration only)"
         return out
 
     def health(self):
@@ -135,16 +153,24 @@ def make_handler(app: App):
             self._send(404, {"error": "NOT_FOUND"})
 
         def do_POST(self):
-            if self.path != "/api/predict":
+            if self.path not in ("/api/predict", "/api/decide"):
                 return self._send(404, {"error": "NOT_FOUND"})
-            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                return self._send(400, {"error": "INVALID_BODY_SIZE"})
             if length <= 0 or length > MAX_BODY:
                 return self._send(413 if length > MAX_BODY else 400, {"error": "INVALID_BODY_SIZE"})
             try:
-                request = json.loads(self.rfile.read(length))
+                def _reject_constant(name):
+                    raise ValueError(f"non-finite JSON constant: {name}")
+                request = json.loads(self.rfile.read(length), parse_constant=_reject_constant)
             except (ValueError, UnicodeDecodeError):
                 return self._send(400, {"error": "INVALID_JSON", "message": "request body is not valid JSON"})
             try:
+                if self.path == "/api/decide":
+                    decision = app.decide(request)
+                    return self._send(422 if decision["verdict"] == "REFUSE" else 200, decision)
                 return self._send(200, app.predict(request))
             except E.EngineError as err:
                 return self._send(422, err.as_dict())
