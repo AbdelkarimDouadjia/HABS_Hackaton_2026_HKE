@@ -34,9 +34,9 @@ def safe_input(data_dir,name):
 def process(data_dir:Path,out_dir:Path)->None:
     data_dir,out_dir=Path(data_dir),Path(out_dir)
     if data_dir.resolve() == Path("/data"):
-        # Cross-day calibration survival study E8 (physiotrust/FREEZE_E8.md). The completed E3-E5 and E6-E7 studies stay
-        # in physiotrust/cloud.py and physiotrust/campaign_e6_e7.py.
-        from physiotrust.campaign_e8 import process as run_mounted_study
+        # Calibration-input degradation study E10 (physiotrust/FREEZE_E10.md). The completed E3-E5, E6-E7 and E8 studies stay
+        # in physiotrust/cloud.py, physiotrust/campaign_e6_e7.py and physiotrust/campaign_e8.py.
+        from physiotrust.campaign_e10 import process as run_mounted_study
         return run_mounted_study(data_dir, out_dir)
     out_dir.mkdir(parents=True,exist_ok=True)
     if (out_dir/'predictions.csv').exists():raise FileExistsError('Use a fresh output directory')
