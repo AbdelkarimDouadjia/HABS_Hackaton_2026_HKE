@@ -98,6 +98,23 @@ def capabilities() -> dict:
     return json.loads((HERE / "capabilities.json").read_text(encoding="utf-8"))
 
 
+def _degradation_warnings(by_modality: dict, k: int) -> list:
+    """Unvalidated conditions measured by E10 (synthetic perturbations): a modality with no usable support at a positive
+    budget, and a sensor gain change between calibration and use."""
+    deg = capabilities().get("degradation")
+    if not deg:
+        return []
+    if k <= 0:
+        return []
+    out = [f"no usable support for {m} at this budget: its intervals may under-cover (in E10, removing a modality's "
+           f"calibration clips made its own intervals under-cover for EEG and respiration; not observed for ECG or EDA)"
+           for m, n in sorted(by_modality.items()) if n == 0]
+    if deg.get("H3_resp_gain") == "under_covers":
+        out.append("a respiration-belt gain change (synthetic x2) between calibration and use was not detected by the "
+                   "personal reliability score and broke respiration intervals (E10); other sensors untested")
+    return out
+
+
 def _day1_failed() -> list:
     return list(capabilities().get("h100_eyefree_transfer", {}).get("day1", {}).get("calibration_failed_cohorts", []))
 
@@ -658,6 +675,8 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "additional_calibration_targeting": "unsupported",
     }
     evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
+    if capabilities().get("degradation"):
+        evidence_ids += list(capabilities()["degradation"]["evidence"])
     # decided before any configuration override rewrites new_cohort, so the warning survives it
     cohort_warning = bool(status.get("new_cohort") == "evaluated_limited_eyefree_h100" and _day1_failed())
     overrides_out = list(config_overrides_list or [])
@@ -719,7 +738,7 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
             if status.get("caution_threshold_75th_percentile") == "measured_eyefree_h100" else []) + (
             [f"under cohort shift on Day 1, one-size intervals were not calibrated within 5 points (at cold start and "
              f"at budget 5) in cohort(s) {', '.join(_day1_failed())} (E6b); intervals for a new cohort may under-cover"]
-            if cohort_warning else []),
+            if cohort_warning else []) + _degradation_warnings(by_modality, k),
     }
 
 

@@ -178,6 +178,9 @@ class Behaviour(EngineFixture):
             self.assertEqual(st["earlier_visit_calibration"], "not_supported_eyefree_habs")
             warned = any("cohort(s) 5" in w for w in p["unvalidated_conditions"])
             self.assertEqual(warned, b in (0, 5), b)
+            # E10: the sensor-gain blind spot is always stated; evidence cites E10
+            self.assertEqual(any("gain change" in w for w in p["unvalidated_conditions"]), b > 0, b)
+            self.assertIn("HABS-E10-DEGRADATION", p["evidence_ids"])
             self.assertTrue({"H100-EYEFREE-E3", "H100-EYEFREE-E4"} <= set(p["evidence_ids"]))
             self.assertEqual(p["inputs"]["usable_support_clips"], out["budget"]["usable_support_clips"])
             self.assertEqual(p["inputs"]["eye_data"], "rejected")
@@ -187,6 +190,13 @@ class Behaviour(EngineFixture):
             text = json.dumps(p).lower()
             for word in ("guarantee of correctness", "probability of being correct", "confidence: "):
                 self.assertNotIn(word, text)
+
+    def test_missing_modality_support_is_flagged_from_e10(self):
+        w = E._degradation_warnings({"ECG": 3, "EDA": 0, "EEG": 5, "Respiration": 5}, 5)
+        self.assertTrue(any("no usable support for EDA" in x for x in w))
+        self.assertFalse(any("no usable support for ECG" in x for x in w))
+        zero = E._degradation_warnings({"EDA": 0}, 0)
+        self.assertFalse(any("no usable support" in x or "gain change" in x for x in zero))
 
     def test_missing_rest_and_missing_slots_are_warnings(self):
         self.assertTrue(any("resting" in w for w in self.eng.predict(dict(self.req, rest={}))["warnings"]))

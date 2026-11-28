@@ -30,6 +30,8 @@ E67 = "habs-6d3db43/physiotrust_e6_e7_study.json"
 E67_DECISION = "habs-6d3db43/DECISION_E6_E7.json"
 E8_RECEIPT = "habs-e9d6239/physiotrust_e8_study.json"
 E8_DECISION = "habs-e9d6239/DECISION_E8.json"
+E10_RECEIPT = "habs-b670df3/physiotrust_e10_study.json"
+E10_DECISION = "habs-b670df3/DECISION_E10.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -366,6 +368,57 @@ def _campaigns(r67: dict, d67: dict, r8: dict, d8: dict, s67: dict, sd67: dict, 
     return [e6a, e6b, e6c, e7, e8]
 
 
+def _degradation(r: dict, d: dict, s10: dict, sd10: dict) -> dict:
+    """E10 (run 46197330913, commit b670df3), scored by its frozen scorer at the dispatched commit. Numbers come from
+    the receipt or the decision; wording is generated from them. Every perturbation is synthetic."""
+    e, p = r["E10"], d["primary"]
+    sc = e["scenarios"]
+    drop = {"DROP_EEG": "EEG", "DROP_ECG": "ECG", "DROP_EDA": "EDA", "DROP_RESP": "Respiration"}
+    rows = {}
+    for s, v in sc.items():
+        det = v.get("detection_vs_natural") or {}
+        rows[s] = {"mae": _r(v["mae"]), "respiration_mae": _r(v["respiration_mae"]),
+                   "coverage90": {a: _r(v["intervals"]["90"][a]["coverage"], 4) for a in ("personal", "global", "raw")},
+                   "interval_score90": {a: _r(v["intervals"]["90"][a]["interval_score"], 4) for a in ("personal", "global", "raw")},
+                   "caution_share": _r(v["caution_share"], 4),
+                   "detection_rate": {k: _r(det[k]["detection_rate"], 3) for k in det}}
+        if s in drop:
+            rows[s]["dropped_modality_coverage"] = {lv: _r(v["modality_coverage_personal"][lv][drop[s]], 4)
+                                                    for lv in ("80", "90")}
+    g = p["global_minus_personal_isc90"]
+    resp = d["H3"]["respiration_personal_coverage90"]
+    under = [f"{drop[s]} {rows[s]['dropped_modality_coverage']['90']:.3f}" for s in drop
+             if rows[s]["dropped_modality_coverage"]["90"] < 0.85]
+    held = [drop[s] for s in drop if rows[s]["dropped_modality_coverage"]["90"] >= 0.85]
+    wording = (f"Primary (noise on every calibration clip): {p['label'].replace('_', ' ')}; personal 90% coverage "
+               f"{p['personal_coverage90']:.3f}, one-size {p['global_coverage90']:.3f}, one-size minus personal interval "
+               f"score {g['mean']:+.3f} (95% {g['id_ci95'][0]:+.3f} to {g['id_ci95'][1]:+.3f}). Pooled intervals stay "
+               f"calibrated with one modality removed; descriptively (0.85 used as a reading, not a frozen rule), the "
+               f"removed modality's own 90% intervals fall below 0.85 for {', '.join(under) or 'none'} and not for "
+               f"{', '.join(held) or 'none'} (EDA rarely has usable support). A respiration-belt gain change (x2) at "
+               f"calibration drops respiration coverage to {resp:.3f}, and the personal reliability score does not react.")
+    return {"id": "HABS-E10-DEGRADATION", "category": "pre-registered stress test (synthetic perturbations)",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "primary": {"label": p["label"], "personal_coverage90": _r(p["personal_coverage90"], 4),
+                        "global_coverage90": _r(p["global_coverage90"], 4),
+                        "global_minus_personal_isc90": _r(g["mean"]), "id_ci95": [_r(z) for z in g["id_ci95"]]},
+            "H2": d["H2"], "H3": {"label": d["H3"]["label"], "respiration_personal_coverage90": _r(resp, 4),
+                                  "respiration_mae_change": _r(d["H3"]["respiration_mae_change"])},
+            "scenarios": rows, "ids": sc["NATURAL"]["ids"], "queries": sc["NATURAL"]["queries"],
+            "query_key_sha256": e["query_key_sha256"],
+            "limitations": ["Every perturbation is synthetic and of a single size (noise 1 normalized unit, gain x2 in raw "
+                            "log-amplitude units); not real sensor failures.",
+                            "The NATURAL scenario replays the published budget-5 result deterministically; it is a "
+                            "regression check, not independent confirmation.",
+                            "Under noise, part of the personal widening is mechanical (noise inflates the left-out support "
+                            "residuals).",
+                            "H2 pools coverage over modalities; the dropped modality's own coverage is descriptive.",
+                            "Eleventh exposed look; uncertainty by recorded ID only."],
+            "workflow_run": 46197330913, "job": "20261128T223517-407728",
+            "revision": "b670df3aa321b5e8baa257eff6ee8a42287669b1", "device": r["device"],
+            "source": sd10, "sources": [s10, sd10]}
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -540,6 +593,10 @@ def build(root: Path) -> dict:
         load = lambda alias: json.loads((ws / alias).read_text(encoding="utf-8"))  # noqa: E731
         claims += _campaigns(load(E67), load(E67_DECISION), load(E8_RECEIPT), load(E8_DECISION),
                              src(E67), src(E67_DECISION), src(E8_RECEIPT), src(E8_DECISION))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E10_RECEIPT, E10_DECISION)):
+        claims.append(_degradation(json.loads((ws / E10_RECEIPT).read_text(encoding="utf-8")),
+                                   json.loads((ws / E10_DECISION).read_text(encoding="utf-8")),
+                                   src(E10_RECEIPT), src(E10_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

@@ -28,9 +28,9 @@ PhysioTrust predicts **10 normalized four-modality physiological coordinates** (
 | Pre-query reliability layer | [`physiotrust/reliability.py`](physiotrust/reliability.py) | Participant-cluster split-conformal 80% / 90% prediction intervals, session reliability score, and 75th-percentile caution flag. |
 | Reliability Passport | [`physiotrust/engine.py`](physiotrust/engine.py) (`physiotrust.passport/1`) | Machine-readable provenance and evidence status bound strictly to the frozen evaluated configuration and calibration health. |
 | Evidence-to-Decision Gateway | [`physiotrust/gateway.py`](physiotrust/gateway.py) (`physiotrust.decision/1`) | Executable research-use contract (`RETAIN`, `FLAG_CAUTION`, `EXPLORATORY`, `REFUSE`) plus fixed-budget batch selective retention. |
-| Evidence registry & capabilities | [`physiotrust/evidence.json`](physiotrust/evidence.json), [`physiotrust/capabilities.json`](physiotrust/capabilities.json) | 21 aggregate claims with source SHA-256 hashes (including negative results) and frozen capability gating. |
+| Evidence registry & capabilities | [`physiotrust/evidence.json`](physiotrust/evidence.json), [`physiotrust/capabilities.json`](physiotrust/capabilities.json) | 27 aggregate claims with source SHA-256 hashes (including negative results, E6–E8 and E10) and frozen capability gating. |
 | Local API & synthetic Studio | [`physiotrust/server.py`](physiotrust/server.py), [`physiotrust/studio/`](physiotrust/studio/) | Standard-library HTTP API (`/api/predict`, `/api/decide`, `/api/evidence`, `/api/capabilities`) fitted on visibly synthetic data. |
-| Frozen cloud studies & scorers | [`physiotrust/cloud.py`](physiotrust/cloud.py), [`physiotrust/campaign_e6_e7.py`](physiotrust/campaign_e6_e7.py) | Fail-closed HABS cloud studies: completed E3–E5 ([`FREEZE_E3_E5.md`](physiotrust/FREEZE_E3_E5.md)) and next full-dataset campaign E6–E7 ([`FREEZE_E6_E7.md`](physiotrust/FREEZE_E6_E7.md)). |
+| Frozen cloud studies & scorers | [`physiotrust/cloud.py`](physiotrust/cloud.py), [`physiotrust/campaign_e6_e7.py`](physiotrust/campaign_e6_e7.py), [`physiotrust/campaign_e8.py`](physiotrust/campaign_e8.py), [`physiotrust/campaign_e10.py`](physiotrust/campaign_e10.py) | Fail-closed HABS studies, each run once and scored by its frozen scorer: E3–E5 ([`FREEZE_E3_E5.md`](physiotrust/FREEZE_E3_E5.md)), E6–E7 ([`FREEZE_E6_E7.md`](physiotrust/FREEZE_E6_E7.md)), E8 ([`FREEZE_E8.md`](physiotrust/FREEZE_E8.md)) and E10 ([`FREEZE_E10.md`](physiotrust/FREEZE_E10.md)). |
 
 ---
 
@@ -100,8 +100,16 @@ python -m physiotrust.server --port 8765
 ```
 
 **Authorized full-data reproduction (HABS host `/data` mount only):**
-- Active `/data` route (`process.py`): Full-dataset Day-1 / 4-cohort LOCO + modality-mechanism study [`physiotrust/campaign_e6_e7.py`](physiotrust/campaign_e6_e7.py) (frozen in [`physiotrust/FREEZE_E6_E7.md`](physiotrust/FREEZE_E6_E7.md), scored by `python -m physiotrust.score_e6_e7`).
-- Completed E3–E5 study (preserved unchanged): `physiotrust.cloud.process` (frozen in [`physiotrust/FREEZE_E3_E5.md`](physiotrust/FREEZE_E3_E5.md), scored by `python -m physiotrust.score_cloud`).
+- **Hand-in `/data` route (`process.py`):** the frozen eye-free study E3–E5, `physiotrust.cloud.process`. It is
+  frozen in [`physiotrust/FREEZE_E3_E5.md`](physiotrust/FREEZE_E3_E5.md) and scored by `python -m physiotrust.score_cloud`.
+  It is designed to reproduce the headline reliability results; it was last executed at `787e845`. A fresh run would be a new exposed
+  look (it needs owner approval); its E3 parity against the pinned historical targets is scored, not assumed.
+- **Completed campaigns, each run once and preserved:**
+  - E6–E7: [`campaign_e6_e7.py`](physiotrust/campaign_e6_e7.py), commit `6d3db43`.
+  - E8: [`campaign_e8.py`](physiotrust/campaign_e8.py), commit `e9d6239`.
+  - E10: [`campaign_e10.py`](physiotrust/campaign_e10.py), commit `b670df3`.
+
+  Each receipt can be rescored only from a worktree at its dispatched commit.
 
 ---
 

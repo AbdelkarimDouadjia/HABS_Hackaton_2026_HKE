@@ -1,6 +1,7 @@
 """HABS process(data_dir,out_dir): the verified reference, not the alpha starter.
 
-Default: reproduce the fixed released-data C4 research benchmark.
+Organizer mount (/data): run the frozen eye-free study E3-E5 (physiotrust/cloud.py; hand-in route).
+Other data_dir default: reproduce the fixed released-data C4 research benchmark.
 Explicit project fixture mode: fit authorized training rows and infer target-free queries.
 Neither mode claims an organizer-approved hidden-test schema or input permission.
 """
@@ -34,9 +35,10 @@ def safe_input(data_dir,name):
 def process(data_dir:Path,out_dir:Path)->None:
     data_dir,out_dir=Path(data_dir),Path(out_dir)
     if data_dir.resolve() == Path("/data"):
-        # Calibration-input degradation study E10 (physiotrust/FREEZE_E10.md). The completed E3-E5, E6-E7 and E8 studies stay
-        # in physiotrust/cloud.py, physiotrust/campaign_e6_e7.py and physiotrust/campaign_e8.py.
-        from physiotrust.campaign_e10 import process as run_mounted_study
+        # Hand-in route: the frozen eye-free study E3-E5 behind the headline claims (physiotrust/FREEZE_E3_E5.md, scored by
+        # physiotrust/score_cloud.py). The completed E6-E7, E8 and E10 campaigns stay in their modules and are rescored
+        # only at their dispatched commits (6d3db43, e9d6239, b670df3).
+        from physiotrust.cloud import process as run_mounted_study
         return run_mounted_study(data_dir, out_dir)
     out_dir.mkdir(parents=True,exist_ok=True)
     if (out_dir/'predictions.csv').exists():raise FileExistsError('Use a fresh output directory')

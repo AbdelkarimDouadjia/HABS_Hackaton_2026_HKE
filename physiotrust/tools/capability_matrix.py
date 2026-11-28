@@ -1,7 +1,7 @@
 """Regenerate physiotrust/capabilities.json from measured results by the rule frozen in RESEARCH_EVIDENCE/physiotrust/FREEZE.md.
 
     python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
-        [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--check]
+        [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -104,11 +104,31 @@ def campaigns(cap: dict, d67: dict, d8: dict) -> dict:
     return cap
 
 
+def degradation(cap: dict, d10: dict) -> dict:
+    """E10 labels and the two blind spots it measured; evidence statuses and passport warnings only."""
+    if d10.get("status") != "scored" or d10.get("eye_free_gate") != "pass":
+        raise SystemExit("E10 decision is not a scored, eye-free receipt")
+    cap["degradation"] = {"H1_noisy_calibration": d10["primary"]["label"], "H2_calibrated": d10["H2"],
+                          "H3_resp_gain": d10["H3"]["label"],
+                          # EEG/respiration under-coverage when dropped: descriptive figures from the E10 receipt
+                          # (modality_coverage_personal), see claim HABS-E10-DEGRADATION
+                          "blind_spots": ["a modality without usable support: its own intervals may under-cover "
+                                          "(descriptive; EEG and respiration did in E10, ECG and EDA did not)",
+                                          "a respiration-belt gain change (synthetic x2) between calibration and use: "
+                                          "not detected by the personal reliability score; other sensors untested"]
+                          if d10["H3"]["label"] == "under_covers" else
+                          ["a modality without usable support: its own intervals may under-cover (descriptive)"],
+                          "perturbations": "synthetic", "evidence": ["HABS-E10-DEGRADATION"]}
+    cap["rule"] += "; degradation from the scored E10 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--eyefree", type=Path)
     parser.add_argument("--campaigns", type=Path, nargs=2, metavar=("DECISION_E6_E7", "DECISION_E8"))
+    parser.add_argument("--degradation", type=Path, metavar="DECISION_E10")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -118,6 +138,8 @@ def main() -> int:
         if not args.eyefree:
             raise SystemExit("--campaigns requires --eyefree")
         cap = campaigns(cap, *(json.loads(p.read_text(encoding="utf-8")) for p in args.campaigns))
+    if args.degradation:
+        cap = degradation(cap, json.loads(args.degradation.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text

@@ -2305,6 +2305,236 @@
    ]
   },
   {
+   "id": "HABS-E10-DEGRADATION",
+   "category": "pre-registered stress test (synthetic perturbations)",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Primary (noise on every calibration clip): not resolved; personal 90% coverage 0.939, one-size 0.904, one-size minus personal interval score +0.018 (95% -0.292 to +0.294). Pooled intervals stay calibrated with one modality removed; descriptively (0.85 used as a reading, not a frozen rule), the removed modality's own 90% intervals fall below 0.85 for EEG 0.837, Respiration 0.805 and not for ECG, EDA (EDA rarely has usable support). A respiration-belt gain change (x2) at calibration drops respiration coverage to 0.655, and the personal reliability score does not react.",
+   "primary": {
+    "label": "not_resolved",
+    "personal_coverage90": 0.9392,
+    "global_coverage90": 0.9041,
+    "global_minus_personal_isc90": 0.01787,
+    "id_ci95": [
+     -0.292083,
+     0.293892
+    ]
+   },
+   "H2": {
+    "NOISE_ECG": "calibrated",
+    "DROP_EEG": "calibrated",
+    "DROP_ECG": "calibrated",
+    "DROP_EDA": "calibrated",
+    "DROP_RESP": "calibrated"
+   },
+   "H3": {
+    "label": "under_covers",
+    "respiration_personal_coverage90": 0.655,
+    "respiration_mae_change": 0.327422
+   },
+   "scenarios": {
+    "NATURAL": {
+     "mae": 0.931744,
+     "respiration_mae": 0.800446,
+     "coverage90": {
+      "personal": 0.9125,
+      "global": 0.9143,
+      "raw": 0.912
+     },
+     "interval_score90": {
+      "personal": 7.4374,
+      "global": 7.8467,
+      "raw": 7.4394
+     },
+     "caution_share": 0.2294,
+     "detection_rate": {}
+    },
+    "NOISE_ALL": {
+     "mae": 0.9676,
+     "respiration_mae": 0.846087,
+     "coverage90": {
+      "personal": 0.9392,
+      "global": 0.9041,
+      "raw": 0.9294
+     },
+     "interval_score90": {
+      "personal": 7.9009,
+      "global": 7.9188,
+      "raw": 7.7421
+     },
+     "caution_share": 0.6972,
+     "detection_rate": {
+      "personal_score": 0.991,
+      "raw_score": 0.991,
+      "missing_support_count": 0.5
+     }
+    },
+    "NOISE_ECG": {
+     "mae": 0.938142,
+     "respiration_mae": 0.800446,
+     "coverage90": {
+      "personal": 0.9174,
+      "global": 0.9137,
+      "raw": 0.9173
+     },
+     "interval_score90": {
+      "personal": 7.5637,
+      "global": 7.8642,
+      "raw": 7.5266
+     },
+     "caution_share": 0.2936,
+     "detection_rate": {
+      "personal_score": 0.94,
+      "raw_score": 0.95,
+      "missing_support_count": 0.5
+     }
+    },
+    "RESP_GAIN": {
+     "mae": 1.02447,
+     "respiration_mae": 1.127869,
+     "coverage90": {
+      "personal": 0.8397,
+      "global": 0.8469,
+      "raw": 0.8754
+     },
+     "interval_score90": {
+      "personal": 8.0013,
+      "global": 8.2844,
+      "raw": 7.7724
+     },
+     "caution_share": 0.2294,
+     "detection_rate": {
+      "personal_score": 0.518,
+      "raw_score": 0.734,
+      "missing_support_count": 0.5
+     }
+    },
+    "DROP_EEG": {
+     "mae": 0.983337,
+     "respiration_mae": 0.800446,
+     "coverage90": {
+      "personal": 0.8921,
+      "global": 0.8874,
+      "raw": 0.8904
+     },
+     "interval_score90": {
+      "personal": 7.7831,
+      "global": 8.2131,
+      "raw": 7.7679
+     },
+     "caution_share": 0.2294,
+     "detection_rate": {
+      "personal_score": 0.651,
+      "raw_score": 0.569,
+      "missing_support_count": 1.0
+     },
+     "dropped_modality_coverage": {
+      "80": 0.71,
+      "90": 0.8366
+     }
+    },
+    "DROP_ECG": {
+     "mae": 0.96249,
+     "respiration_mae": 0.800446,
+     "coverage90": {
+      "personal": 0.9066,
+      "global": 0.9091,
+      "raw": 0.9057
+     },
+     "interval_score90": {
+      "personal": 8.0748,
+      "global": 8.1767,
+      "raw": 8.1045
+     },
+     "caution_share": 0.2385,
+     "detection_rate": {
+      "personal_score": 0.72,
+      "raw_score": 0.674,
+      "missing_support_count": 0.995
+     },
+     "dropped_modality_coverage": {
+      "80": 0.8095,
+      "90": 0.8906
+     }
+    },
+    "DROP_EDA": {
+     "mae": 0.93155,
+     "respiration_mae": 0.800446,
+     "coverage90": {
+      "personal": 0.9129,
+      "global": 0.914,
+      "raw": 0.9123
+     },
+     "interval_score90": {
+      "personal": 7.5077,
+      "global": 7.8462,
+      "raw": 7.5057
+     },
+     "caution_share": 0.2477,
+     "detection_rate": {
+      "personal_score": 0.587,
+      "raw_score": 0.606,
+      "missing_support_count": 0.835
+     },
+     "dropped_modality_coverage": {
+      "80": 0.8108,
+      "90": 0.9153
+     }
+    },
+    "DROP_RESP": {
+     "mae": 0.992055,
+     "respiration_mae": 1.011169,
+     "coverage90": {
+      "personal": 0.8815,
+      "global": 0.8811,
+      "raw": 0.8815
+     },
+     "interval_score90": {
+      "personal": 7.933,
+      "global": 8.2948,
+      "raw": 7.9019
+     },
+     "caution_share": 0.2202,
+     "detection_rate": {
+      "personal_score": 0.661,
+      "raw_score": 0.596,
+      "missing_support_count": 1.0
+     },
+     "dropped_modality_coverage": {
+      "80": 0.662,
+      "90": 0.8049
+     }
+    }
+   },
+   "ids": 109,
+   "queries": 4195,
+   "query_key_sha256": "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c",
+   "limitations": [
+    "Every perturbation is synthetic and of a single size (noise 1 normalized unit, gain x2 in raw log-amplitude units); not real sensor failures.",
+    "The NATURAL scenario replays the published budget-5 result deterministically; it is a regression check, not independent confirmation.",
+    "Under noise, part of the personal widening is mechanical (noise inflates the left-out support residuals).",
+    "H2 pools coverage over modalities; the dropped modality's own coverage is descriptive.",
+    "Eleventh exposed look; uncertainty by recorded ID only."
+   ],
+   "workflow_run": 46197330913,
+   "job": "20261128T223517-407728",
+   "revision": "b670df3aa321b5e8baa257eff6ee8a42287669b1",
+   "device": "cpu",
+   "source": {
+    "file": "habs-b670df3/DECISION_E10.json",
+    "sha256": "eb206655104cd4e0fbe6b361d104561d6f8139feb0c92464f9250b0339496baf"
+   },
+   "sources": [
+    {
+     "file": "habs-b670df3/physiotrust_e10_study.json",
+     "sha256": "dc95d52369252a8eb0beb1b0c22ee592c667fdf702d79e80e00407de60a98ffe"
+    },
+    {
+     "file": "habs-b670df3/DECISION_E10.json",
+     "sha256": "eb206655104cd4e0fbe6b361d104561d6f8139feb0c92464f9250b0339496baf"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

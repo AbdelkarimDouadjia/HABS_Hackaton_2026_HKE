@@ -291,6 +291,41 @@ Both frozen aggregates are therefore false, and the passport names cohort 5 as a
 **Rescoring:** each receipt can be rescored only from a worktree at its dispatched commit, `6d3db43` for E6–E7 and
 `e9d6239` for E8. Later commits change the code fingerprint, and the scorers then refuse by design.
 
+## Campaign E10 on HABS (2026-11-28): synthetic degradation of calibration inputs
+
+**Run:** `46197330913`, job `20261128T223517-407728`, commit `b670df3`. It ran on CPU on the HABS runner, and this
+was the eleventh look at the data. The registry ID is `HABS-E10-DEGRADATION`.
+
+**What was perturbed:** only the calibration clips and rest features. Query outcomes, the model and the calibration
+were never changed.
+
+- **Unchanged inputs:** they replay the published budget-5 result. This is a regression check, not independent
+  confirmation.
+- **Noise on every calibration clip (primary):** not resolved. Personal intervals became conservative (90% coverage
+  0.939) and lost their interval-score advantage. One-size intervals stayed at 0.904.
+- **One modality removed:** pooled coverage stays calibrated, but the removed modality's own intervals under-cover
+  (EEG 0.837, respiration 0.805 at 90%).
+- **Respiration gain doubled at calibration:** respiration coverage falls to 0.655, and the personal reliability
+  score does not react (the raw score does).
+
+**In the passport:** both blind spots are unvalidated conditions. One appears when a modality has no usable support
+in the request. The other, the sensor gain change, is always stated.
+
+## Hand-in route
+
+`process.py` sends the organizer mount (`/data`) to the frozen E3–E5 study (`physiotrust.cloud.process`), the study
+behind the headline claims. Score its output with `python -m physiotrust.score_cloud`.
+
+- **Last executed:** at `787e845`.
+- **A fresh run:** it would be a new exposed look and needs owner approval.
+- **Parity:** its E3 parity against the pinned historical targets is scored, not assumed.
+- **Output:** the route writes study JSON, not `predictions.csv`. Check the organizer's hand-in instructions before
+  relying on it.
+
+The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`) and E10
+(`campaign_e10.py`). Their receipts can be rescored only from a worktree at their dispatched commits: `6d3db43`,
+`e9d6239` and `b670df3`.
+
 ## Cloud packages
 
 **Completed E3–E5 study** (`cloud.py`, frozen in `FREEZE_E3_E5.md`, scored by `score_cloud.py`):
@@ -301,7 +336,7 @@ Both frozen aggregates are therefore false, and the passport names cohort 5 as a
 
 `score_cloud.py` refuses malformed, incomplete or non-finite receipts before applying the frozen rules.
 
-**Next full-dataset campaign E6–E7** (`campaign_e6_e7.py`, frozen in `FREEZE_E6_E7.md`, scored by `score_e6_e7.py`):
+**Completed full-dataset campaign E6–E7** (`campaign_e6_e7.py`, frozen in `FREEZE_E6_E7.md`, scored by `score_e6_e7.py`; run once at `6d3db43`):
 
 - **Stage A:** complete Cohort × Day coverage and missingness audit across all authorized non-C1 days (Days 1–3) and
   cohorts (Cohorts 2–5).
@@ -319,7 +354,9 @@ Both frozen aggregates are therefore false, and the passport names cohort 5 as a
 ```powershell
 python -m physiotrust.cloud --data <synthetic release> --out <fresh folder>
 python -m physiotrust.campaign_e6_e7 --data <synthetic release> --out <fresh folder>
+python -m physiotrust.campaign_e8 --data <synthetic release> --out <fresh folder>
+python -m physiotrust.campaign_e10 --data <synthetic release> --out <fresh folder>
 ```
 
-**Organizer mount:** the mounted run currently enters E3–E5 through `process.py`. Switching `process.py` to
-`campaign_e6_e7` and dispatching require separate explicit owner approvals.
+**Organizer mount:** the mounted run enters E3–E5 through `process.py` (the hand-in route). Routing it to another
+campaign, and any dispatch, require separate explicit owner approvals.
