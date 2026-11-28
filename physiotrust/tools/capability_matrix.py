@@ -1,6 +1,7 @@
 """Regenerate physiotrust/capabilities.json from measured results by the rule frozen in RESEARCH_EVIDENCE/physiotrust/FREEZE.md.
 
-    python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>] [--check]
+    python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
+        [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -70,15 +71,53 @@ def eyefree(cap: dict, decision: dict) -> dict:
     return cap
 
 
+def campaigns(cap: dict, d67: dict, d8: dict) -> dict:
+    """Day-1 statuses (E6a frozen rules), Day-1 cohort transfer (E6b) and the repeat-visit outcome (E8), mapped by the
+    same rule as eyefree(). Evidence statuses only: returned outputs stay governed by the Day-2 rules above."""
+    for d in (d67, d8):
+        if d.get("status") != "scored" or d.get("eye_free_gate") != "pass":
+            raise SystemExit("campaign decision is not a scored, eye-free receipt")
+    for k, rules in d67["E6"]["day1_held_id"]["frozen_rules_by_budget"].items():
+        c, p, f = rules["C_calibrated"], rules["P_personal"], rules["F_flag"]
+        intervals = ("measured" if c else "not_calibrated") if k == "0" else \
+            "measured" if p else "not_resolved" if c else "not_calibrated"
+        cap["budgets"][k]["day1_eyefree"] = {"intervals": intervals,
+                                             "ranking_and_flag": None if k == "0" else ("measured" if f else "not_resolved"),
+                                             "evidence": ["HABS-E6A-DAY1"]}
+    lo = d67["E6"]["day1_loco"]
+    cap["h100_eyefree_transfer"]["day1"] = {
+        "scored_cohorts": lo["scored_cohorts"], "calibration_transfers": lo["calibration_transfers"],
+        "personalization_transfers": lo["personalization_transfers"],
+        "calibration_failed_cohorts": sorted(c for c, v in lo["cohorts"].items()
+                                             if v.get("status") == "scored" and not v["calibration_within_5pp"]),
+        "personalization_not_resolved_cohorts": sorted(c for c, v in lo["cohorts"].items()
+                                                       if v.get("status") == "scored" and not v["personalization_transfers"]),
+        "stimuli": "shared with training", "evidence": ["HABS-E6B-DAY1-LOCO"]}
+    t = d8["transitions"]
+    supported = t["T2"]["H1_label"] == "earlier_visit_improves_cold_start"
+    cap["repeat_visit"] = {"earlier_visit_prior": "supported" if supported else "not_supported",
+                           "label_note": "H2 uses the H1 label vocabulary for the five-clip contrast",
+                           "day2": {"H1_cold_start": t["T2"]["H1_label"], "H2_five_clips": t["T2"]["H2_label"]},
+                           "day3": {"H1_cold_start": t["T3"]["H1_label"], "H2_five_clips": t["T3"]["H2_label"]},
+                           "guidance": "recalibrate each session", "evidence": ["HABS-E8-CROSSDAY"]}
+    cap["rule"] += "; day1_eyefree, transfer.day1 and repeat_visit from the scored E6-E7 and E8 decisions"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--eyefree", type=Path)
+    parser.add_argument("--campaigns", type=Path, nargs=2, metavar=("DECISION_E6_E7", "DECISION_E8"))
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
     if args.eyefree:
         cap = eyefree(cap, json.loads(args.eyefree.read_text(encoding="utf-8")))
+    if args.campaigns:
+        if not args.eyefree:
+            raise SystemExit("--campaigns requires --eyefree")
+        cap = campaigns(cap, *(json.loads(p.read_text(encoding="utf-8")) for p in args.campaigns))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text

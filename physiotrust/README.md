@@ -229,14 +229,67 @@ provenance check. The ordering is now platform-independent (`cloud.code_manifest
 **Capability matrix:**
 
 ```powershell
-python -m physiotrust.tools.capability_matrix --results <E1/E2 receipt> --eyefree <scored E3–E5 decision> --check
+python -m physiotrust.tools.capability_matrix --results <E1/E2 receipt> --eyefree <scored E3–E5 decision> --campaigns <scored E6–E7 decision> <scored E8 decision> --check
 ```
 
-The `h100_eyefree` blocks are mapped from the frozen C, P and F rules.
+The `h100_eyefree` and `day1_eyefree` blocks are mapped from the frozen C, P and F rules of E4 (Day 2) and E6a (Day 1).
+`h100_eyefree_transfer.day1` records the E6b cohort transfer, and `repeat_visit` records E8.
 
 - **What they change:** passport statuses, capability reasons and evidence IDs. The engine fingerprint changes with
   them.
 - **What they do not change:** the returned interval type, the flag and every number.
+
+## Campaigns E6–E7 and E8 on HABS (2026-11-26 and 2026-11-28)
+
+**Runs** (aggregate receipts; exposed populations, ninth and tenth looks; CPU on the HABS runner):
+
+- **E6–E7:** run `45882971119`, job `20261126T192220-9a9e41`, commit `6d3db43`.
+- **E8:** run `46179945928`, job `20261128T191320-c0b17c`, commit `e9d6239`.
+
+Each was scored by its frozen scorer at the dispatched commit. The registry IDs are `HABS-E6A-DAY1`,
+`HABS-E6B-DAY1-LOCO`, `HABS-E6C-DAY1-HELD-THEME`, `HABS-E7-MODALITY` and `HABS-E8-CROSSDAY`.
+
+**E6a, Day 1 (188 people):**
+
+- **Frozen label:** `no_reliability_gain`: the one-slot interval gain is not resolved.
+- **Accuracy:** one slot lowered point error by more than 0.01. This is descriptive; no superiority test was frozen.
+- **Rules by budget:** intervals are calibrated at every budget. Personal intervals pass from budget 3 and the
+  caution flag from budget 1. At budget 5 the interval gain is +6.5%.
+
+**E6b, Day-1 new cohort:**
+
+- **Transfer:** cohorts 2 and 4 transfer.
+- **Cohort 3:** the personal gain is not resolved.
+- **Cohort 5 (14 people):** one-size intervals under-cover (0.706 at 80% at cold start; 0.844 at 90% at budget
+  5).
+
+Both frozen aggregates are therefore false, and the passport names cohort 5 as an unvalidated condition.
+
+**E6c, Day 1, new person and held-out theme:** the interval gain is +6.4%.
+
+**E7, which signal carries reliability:**
+
+- **Interval gain, at five slots:** ECG and respiration on both days; EDA on Day 1 only; EEG never. At one slot,
+  Day 1 confirms none and Day 2 confirms ECG only.
+- **Ranking:** every modality ranks errors at five slots.
+- **Not interpretable:** one-slot EDA readings, which have no usable support.
+
+**E8, a returning person:** recalibrate each session.
+
+- **Primary:** adding an earlier visit to today's rest gave no practically relevant gain. The primary label is not
+  resolved: −0.011, 95% [−0.027, +0.002].
+- **At five clips:** it was worse (secondary): −0.009, 95% [−0.018, −0.0005].
+- **Earlier visit alone, shrunk:** it recovers about a third of the five-clip gain.
+- **Day 3 (25 people):** all labels are not resolved, in the same direction.
+
+**In the passport:**
+
+- **Earlier-visit calibration:** `earlier_visit_calibration` is `not_supported_eyefree_habs`. The engine does not
+  offer it.
+- **Day-1 statuses:** they use the `_habs` vocabulary, since E6–E8 ran on the HABS runner's CPU.
+
+**Rescoring:** each receipt can be rescored only from a worktree at its dispatched commit, `6d3db43` for E6–E7 and
+`e9d6239` for E8. Later commits change the code fingerprint, and the scorers then refuse by design.
 
 ## Cloud packages
 

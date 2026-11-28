@@ -204,13 +204,14 @@ function render(res){
 
 async function runReq(req){$("#out").innerHTML="<p class='small'>Running…</p>";render(await j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req)}))}
 
-const STATUS_LABEL={measured_eyefree_h100:"Measured on H100, eye-free raw pipeline (pre-registered, exposed population)",not_resolved_eyefree_h100:"Evaluated on H100 (eye-free): calibrated, but the personal gain was not resolved",evaluated_limited_eyefree_h100:"Evaluated on H100 for two held-out cohorts (shared stimuli); engine still needs a training cohort",historical_pipeline_h100:"Measured on H100 with the historical extraction",reported_not_gated_h100:"Reported on H100, not gated",
+const STATUS_LABEL={measured_eyefree_h100:"Measured on H100, eye-free raw pipeline (pre-registered, exposed population)",not_resolved_eyefree_h100:"Evaluated on H100 (eye-free): calibrated, but the personal gain was not resolved",evaluated_limited_eyefree_h100:"Evaluated for held-out cohorts (shared stimuli; on Day 1 calibration did not transfer to every cohort); engine still needs a training cohort",measured_eyefree_habs:"Measured on the HABS runner, eye-free (CPU; pre-registered, exposed population)",not_resolved_eyefree_habs:"Evaluated on the HABS runner (eye-free): calibrated, but the personal gain was not resolved",not_supported_eyefree_habs:"Evaluated on the HABS runner (eye-free) and not supported",historical_pipeline_h100:"Measured on H100 with the historical extraction",reported_not_gated_h100:"Reported on H100, not gated",
   locally_tested_exposed:"Measured on local C2 (pre-registered, exploratory)",tested_on_synthetic_data:"Tested on synthetic recordings only",
   synthetic_demonstration_only:"Synthetic demonstration",not_evaluated:"Not evaluated",unsupported:"Not supported (refused)"};
 const CAP_LABEL={point_prediction:"Point prediction",intervals:"Intervals",session_ranking:"Ranking sessions by reliability",
   caution_threshold_75th_percentile:"Caution threshold (75th percentile)",unseen_stimulus:"Video or theme not seen in training",
   new_cohort:"Cohort not seen in training",eye_free_raw_extraction:"Eye-free extraction from raw recordings",
-  additional_calibration_targeting:"Choosing who needs more calibration"};
+  additional_calibration_targeting:"Choosing who needs more calibration",day1_intervals:"Intervals on a first visit (Day 1)",
+  day1_session_ranking:"Ranking sessions on a first visit (Day 1)",earlier_visit_calibration:"Calibrating from an earlier visit"};
 function passportView(p){let h=`<h3>Reliability passport</h3><p class="small">What this output rests on. Statuses describe
   the method as measured on HABS data. This engine instance was fitted on a ${esc(p.instance.reference_population)}, so its
   numbers illustrate the method and measure nothing. Intervals: ${esc(p.outputs.interval_meaning)}.</p>
@@ -301,7 +302,13 @@ function loco(){const e=claim("H100-EYEFREE-E5");
     [`Held-out cohort ${c} (leave-one-cohort-out)`,"the whole cohort: fitting, normalization, calibration (videos were seen in training)",
      `H100 eye-free, ${v.held_ids} held IDs, ${v.training_ids} training IDs`,"90% interval-score gain, personal vs one-size, budget 5",
      `${f(v.personal_gain_isc90,3)} (95% ${f(v.personal_gain_ci95[0],3)} to ${f(v.personal_gain_ci95[1],3)}); coverage ${f(v.budget5_coverage["90/personal"],3)}`,e.status]:
-    [`Held-out cohort ${c}`,"the whole cohort","no evaluable Day-2 sessions","–","–","Insufficient: not scored, not pooled"]);}
+    [`Held-out cohort ${c}`,"the whole cohort","no evaluable Day-2 sessions","–","–","Insufficient: not scored, not pooled"]).concat(loco1());}
+function loco1(){const e=claim("HABS-E6B-DAY1-LOCO");if(!e)return [];
+  return Object.entries(e.cohorts).filter(([c,v])=>v.status==="scored").map(([c,v])=>
+    [`Held-out cohort ${c}, Day 1 (leave-one-cohort-out)`,"the whole cohort (videos were seen in training)",
+     `HABS runner (CPU), eye-free, ${v.held_ids} held IDs, ${v.training_ids} training IDs`,"90% interval-score gain, personal vs one-size, budget 5",
+     `${f(v.personal_gain_isc90,3)} (95% ${f(v.personal_gain_ci95[0],3)} to ${f(v.personal_gain_ci95[1],3)}); cold-start coverage ${f(v.cold_start_global_coverage["80"],3)} / ${f(v.cold_start_global_coverage["90"],3)} at 80 / 90`,
+     v.calibration_within_5pp?(v.personalization_transfers?"Transfers":"Calibrated; personal gain not resolved"):"One-size intervals not calibrated within 5 points (cold start and budget 5)"]);}
 function genView(){const b5=claim("REL-H100-B5"),du=claim("REL-H100-DOUBLE-UNSEEN"),cv=claim("REST-CROSSVISIT"),c2=claim("REL-C2-BUDGETS");
   const g=c=>{const i=c.intervals["90"].interval_score;return pct(100*(i.global-i.personal)/i.global)};
   const rows=[

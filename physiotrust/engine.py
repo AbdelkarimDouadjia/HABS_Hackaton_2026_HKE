@@ -54,8 +54,16 @@ EVIDENCE_STATUS = {
                               "population, not independent confirmation)"),
     "not_resolved_eyefree_h100": ("evaluated on H100 with the eye-free raw pipeline; intervals stayed calibrated but the "
                                   "pre-registered personal-versus-one-size gain was not resolved (95% interval includes 0)"),
-    "evaluated_limited_eyefree_h100": ("evaluated on H100 for two held-out cohorts with stimuli shared with training (E5); "
-                                       "the engine still accepts only cohorts present in its training data"),
+    "evaluated_limited_eyefree_h100": ("evaluated on HABS for held-out cohorts with stimuli shared with training (Day 2: "
+                                       "cohorts 2-3, E5; Day 1: cohorts 2-5, E6b, where calibration did not transfer to "
+                                       "every cohort); the engine still accepts only cohorts present in its training data"),
+    "measured_eyefree_habs": ("measured on the HABS runner (CPU; no GPU use claimed) with the eye-free raw pipeline "
+                              "under a pre-registered rule (E6a, Day 1; exposed population, not independent confirmation)"),
+    "not_resolved_eyefree_habs": ("evaluated on the HABS runner (CPU) with the eye-free raw pipeline (E6a, Day 1); "
+                                  "intervals stayed calibrated but the pre-registered personal gain was not resolved"),
+    "not_supported_eyefree_habs": ("evaluated on the HABS runner (CPU) with the eye-free raw pipeline under a "
+                                   "pre-registered rule and not supported (E8; exposed population); the engine does not "
+                                   "offer it"),
     "locally_tested_exposed": ("measured on local C2 features from the historical extraction, eye columns removed "
                                "before the engine (pre-registered, exposed, exploratory)"),
     "tested_on_synthetic_data": "verified by tests on synthetic recordings only; no HABS measurement",
@@ -88,6 +96,10 @@ def config() -> dict:
 
 def capabilities() -> dict:
     return json.loads((HERE / "capabilities.json").read_text(encoding="utf-8"))
+
+
+def _day1_failed() -> list:
+    return list(capabilities().get("h100_eyefree_transfer", {}).get("day1", {}).get("calibration_failed_cohorts", []))
 
 
 def code_fingerprint() -> str:
@@ -623,6 +635,16 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
                                         else "tested_on_synthetic_data"),
             "additional_calibration_targeting": "unsupported",
         }
+        d1 = cap.get("day1_eyefree")
+        if d1:  # Day-1 evidence (E6a): reported next to the Day-2 statuses that govern the outputs
+            m = {"measured": "measured_eyefree_habs", "not_resolved": "not_resolved_eyefree_habs"}
+            status["day1_intervals"] = m.get(d1["intervals"], "unsupported")
+            status["day1_session_ranking"] = (None if d1["ranking_and_flag"] is None
+                                              else m.get(d1["ranking_and_flag"], "unsupported"))
+        rv = allc.get("repeat_visit")
+        if rv:  # E8: whether an earlier visit improves today's calibration
+            status["earlier_visit_calibration"] = ("not_supported_eyefree_habs" if rv["earlier_visit_prior"] == "not_supported"
+                                                   else "measured_eyefree_habs")
     else:
         status = None
     status = status or {
@@ -636,10 +658,13 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "additional_calibration_targeting": "unsupported",
     }
     evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
+    # decided before any configuration override rewrites new_cohort, so the warning survives it
+    cohort_warning = bool(status.get("new_cohort") == "evaluated_limited_eyefree_h100" and _day1_failed())
     overrides_out = list(config_overrides_list or [])
     if not config_matches_frozen:
         for key in ("point_prediction", "intervals", "session_ranking", "caution_threshold_75th_percentile",
-                    "unseen_stimulus", "new_cohort"):
+                    "unseen_stimulus", "new_cohort", "day1_intervals", "day1_session_ranking",
+                    "earlier_visit_calibration"):
             if status.get(key) not in (None, "unsupported"):
                 status[key] = "unverified_configuration"
         evidence_ids = []
@@ -647,9 +672,11 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         if intervals_degraded and status.get("intervals") not in (None, "unsupported"):
             status["intervals"] = "degraded_calibration"
         if (ranking_degraded or intervals_degraded):
-            for key in ("session_ranking", "caution_threshold_75th_percentile"):
+            for key in ("session_ranking", "caution_threshold_75th_percentile", "day1_session_ranking"):
                 if status.get(key) not in (None, "unsupported"):
                     status[key] = "degraded_calibration"
+        if intervals_degraded and status.get("day1_intervals") not in (None, "unsupported"):
+            status["day1_intervals"] = "degraded_calibration"
     # Instance provenance is governed by fit-time origin, never by a caller-mutable string prefix.
     if instance_origin is None:
         origin = "synthetic_demonstration" if str(reference).startswith("synthetic") else "caller_supplied"
@@ -689,7 +716,10 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
                         "research coordinates, not clinical measurements; no emotion, attention or memory output"],
         "unvalidated_conditions": list(warnings) + (
             ["the caution threshold was measured on pooled H100 sessions, not under cohort shift"]
-            if status.get("caution_threshold_75th_percentile") == "measured_eyefree_h100" else []),
+            if status.get("caution_threshold_75th_percentile") == "measured_eyefree_h100" else []) + (
+            [f"under cohort shift on Day 1, one-size intervals were not calibrated within 5 points (at cold start and "
+             f"at budget 5) in cohort(s) {', '.join(_day1_failed())} (E6b); intervals for a new cohort may under-cover"]
+            if cohort_warning else []),
     }
 
 

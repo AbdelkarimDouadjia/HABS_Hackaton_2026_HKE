@@ -26,6 +26,10 @@ LOCAL_F2 = "local-c2/RESULTS_F2.json"
 EYEFREE = "h100-787e845/physiotrust_eyefree_study.json"
 EYEFREE_DECISION = "h100-787e845/DECISION_E3_E5_LINUX_EQUIVALENT.json"
 INDEX = "research-index/RESEARCH_INDEX.md"
+E67 = "habs-6d3db43/physiotrust_e6_e7_study.json"
+E67_DECISION = "habs-6d3db43/DECISION_E6_E7.json"
+E8_RECEIPT = "habs-e9d6239/physiotrust_e8_study.json"
+E8_DECISION = "habs-e9d6239/DECISION_E8.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -164,6 +168,202 @@ def _eyefree(r: dict, dec: dict, source: dict, source_decision: dict) -> list:
                           "Only budgets 0 and 5 were judged; the caution threshold was not tested under cohort shift."],
           **run, **prov, "source": source_decision}
     return [e3, e4, e5]
+
+
+def _first(decision_node: dict, rule: str):
+    """Smallest budget from which a frozen rule passes at every larger budget (None if never)."""
+    ks = sorted(decision_node["frozen_rules_by_budget"], key=int)
+    for i, k in enumerate(ks):
+        if all(decision_node["frozen_rules_by_budget"][x][rule] for x in ks[i:]):
+            return int(k)
+    return None
+
+
+def _loco_wording(lo: dict) -> str:
+    scored = {c: v for c, v in sorted(lo["cohorts"].items()) if v.get("status") == "scored"}
+    both = [c for c, v in scored.items() if v["calibration_within_5pp"] and v["personalization_transfers"]]
+    unresolved = [c for c, v in scored.items() if v["calibration_within_5pp"] and not v["personalization_transfers"]]
+    failed = [c for c, v in scored.items() if not v["calibration_within_5pp"]]
+    parts = [f"Held out entirely on Day 1, cohort(s) {', '.join(both) or 'none'} transfer"]
+    if unresolved:
+        parts.append(f"cohort(s) {', '.join(unresolved)}: calibrated, personal gain not resolved")
+    for c in failed:
+        v = scored[c]
+        parts.append(f"cohort {c}: one-size intervals under-cover (cold start "
+                     f"{v['cold_start_global_coverage']['80']:.3f} at 80%, budget 5 {v['budget5_coverage']['90/global']:.3f} at 90%)")
+    agg = "both frozen aggregates are false" if not (lo["calibration_transfers"] or lo["personalization_transfers"]) else \
+        f"calibration aggregate {lo['calibration_transfers']}, personalization aggregate {lo['personalization_transfers']}"
+    return "; ".join(parts) + f". So {agg}."
+
+
+def _mechanism_wording(e7: dict) -> str:
+    out = []
+    for day in ("day1", "day2"):
+        b5 = e7[day]["budgets"]["5"]
+        out.append(f"{day.replace('day', 'Day ')}, five slots: interval gain confirmed for "
+                   f"{', '.join(b5['confirmed_interval_modalities']) or 'none'}; ranking confirmed for "
+                   f"{', '.join(b5['confirmed_ranking_modalities']) or 'none'}")
+    return "; ".join(out) + ". At one slot fewer modalities are confirmed (see days)."
+
+
+def _crossday_wording(t2: dict, r2: dict) -> str:
+    h1, h2, r5 = t2["H1_rest0_minus_comb0"], t2["H2_rest5_minus_comb5"], r2["H3_survival"]["r5"]["estimate"]
+    return (f"Day 1 to Day 2: adding an earlier visit to today's rest prior is {t2['H1_label'].replace('_', ' ')} at zero "
+            f"support ({h1['mean']:+.4f}, 95% {h1['id_ci95'][0]:+.4f} to {h1['id_ci95'][1]:+.4f}); with five clips "
+            f"from today it is {'worse' if h2['id_ci95'][1] < 0 else 'not resolved'} ({h2['mean']:+.4f}). A shrunk "
+            f"earlier visit alone recovers {r5:.0%} of the five-clip gain. Recalibrate each session.")
+
+
+def _campaigns(r67: dict, d67: dict, r8: dict, d8: dict, s67: dict, sd67: dict, s8: dict, sd8: dict) -> list:
+    """E6-E7 (run 45882971119, commit 6d3db43) and E8 (run 46179945928, commit e9d6239), each scored by its frozen
+    scorer at the dispatched commit. Numbers and labels are copied from the receipt or the decision; every claim cites
+    both files (`sources`). The wording is generated from those values. Rescoring works only at the dispatched commit."""
+    both67, both8 = [s67, sd67], [s8, sd8]
+    run67 = {"workflow_run": 45882971119, "job": "20261126T192220-9a9e41",
+             "revision": "6d3db433698c318e6199dc1a8edd7c62f38fa2e8", "device": r67["device"]}
+    run8 = {"workflow_run": 46179945928, "job": "20261128T191320-c0b17c",
+            "revision": "e9d62392cea82a25b2113ea218916edabb88f183", "device": r8["device"]}
+    a, da = r67["E6"]["E6a_day1_held_id"], d67["E6"]["day1_held_id"]
+    rows = {}
+    for k, v in a["budgets"].items():
+        n, iv = v["node"], v["node"]["intervals"]
+        rows[k] = {"mae": _r(n["mae_no_eye_by_budget"]["5"]),
+                   "coverage90": {x: _r(iv["90"][x]["coverage"], 4) for x in ("personal", "global")},
+                   "interval_gain90_percent": _r(iv["90"]["global-personal"]["percent"], 3),
+                   "interval_gain90_ci95": [_r(z) for z in iv["90"]["global-personal"]["id_ci95"]],
+                   "aurc": {x: _r(n["selective"]["aurc"][x]) for x in ("random", "personal", "raw")},
+                   "flagged_minus_unflagged": _r(v["flag"]["flagged-unflagged"]),
+                   "rules": v["rules"], "usable_support_mean": _r(a["usable_support"][k]["mean"], 3),
+                   "sessions_with_zero_usable": a["usable_support"][k]["sessions_with_zero"]}
+    one = a["one_slot_contrast"]
+    e6a = {"id": "HABS-E6A-DAY1", "category": "pre-registered (Day-1 held ID)",
+           "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+           "wording": (f"Frozen label: {da['label']}, read as: the one-slot interval gain is not resolved. On Day 1 one "
+                       f"slot {'reduced point error beyond' if one['accuracy']['id_ci90'][1] < -one['margin'] else 'did not reduce point error beyond'} "
+                       f"the {one['margin']} margin (descriptive; no superiority test was frozen). Intervals are "
+                       f"{'calibrated at every budget' if all(r['C_calibrated'] for r in da['frozen_rules_by_budget'].values()) else 'not calibrated at every budget'}; "
+                       f"personal intervals pass from budget {_first(da, 'P_personal')} and the caution flag from budget "
+                       f"{_first(da, 'F_flag')}."),
+           "label": da["label"], "ids": da["ids"], "queries": a["budgets"]["5"]["node"]["queries"],
+           "query_key_sha256": a["budgets"]["5"]["node"]["query_key_sha256"],
+           "accuracy": {"mae_0": _r(one["accuracy"]["mae_0"]), "mae_1": _r(one["accuracy"]["mae_1"]),
+                        "difference_1_minus_0": _r(one["accuracy"]["difference_1_minus_0"]),
+                        "id_ci90": [_r(z) for z in one["accuracy"]["id_ci90"]]},
+           "reliability": {"global_minus_personal_isc90": _r(one["reliability"]["global_minus_personal_isc90"]),
+                           "id_ci95": [_r(z) for z in one["reliability"]["id_ci95"]]},
+           "budgets": rows,
+           "limitations": ["Ninth exposed look at the non-C1 cohorts; not independent confirmation.",
+                           "Day-1 and Day-2 populations differ; do not compare their MAE.",
+                           "At budget 5 the plain support residual ranks errors about as well as the personal scale "
+                           "(no superiority test; the S2 negative result stands)."],
+           **run67, "source": s67, "sources": both67}
+    lo = d67["E6"]["day1_loco"]
+    cohorts = {}
+    for c, v in lo["cohorts"].items():
+        node = r67["E6"]["E6b_day1_loco"].get(c, {})
+        cohorts[c] = {k2: (_r(x, 4) if isinstance(x, float) else x) for k2, x in v.items()
+                      if k2 in ("status", "held_ids", "calibration_within_5pp", "personalization_transfers")}
+        if v.get("status") == "scored":
+            cohorts[c] |= {"cold_start_global_coverage": {lv: _r(z, 4) for lv, z in v["cold_start_global_coverage"].items()},
+                           "budget5_coverage": {k2: _r(z, 4) for k2, z in v["budget5_coverage"].items()},
+                           "personal_gain_isc90": _r(v["personal_gain_isc90"]),
+                           "personal_gain_ci95": [_r(z) for z in v["personal_gain_ci95"]]}
+        cohorts[c] |= {"training_ids": node.get("training_ids"),
+                       "query_video_seen_in_training_share": _r(node.get("query_video_seen_in_training_share"), 4)}
+    shares = [v["query_video_seen_in_training_share"] for v in cohorts.values()
+              if v.get("query_video_seen_in_training_share") is not None]
+    e6b = {"id": "HABS-E6B-DAY1-LOCO", "category": "pre-registered generalization (Day-1 leave-one-cohort-out)",
+           "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+           "wording": _loco_wording(lo),
+           "scored_cohorts": lo["scored_cohorts"], "calibration_transfers": lo["calibration_transfers"],
+           "personalization_transfers": lo["personalization_transfers"], "cohorts": cohorts,
+           "limitations": [f"Query videos were seen in training (share {min(shares):.3f} to {max(shares):.3f}): cohort "
+                           "shift, not stimulus novelty.",
+                           "Small held-out cohorts give fragile estimates: " + ", ".join(
+                               f"cohort {c2} has {v['held_ids']} IDs" for c2, v in sorted(lo["cohorts"].items())
+                               if v.get("status") == "scored" and v["held_ids"] < 30) + ".",
+                           "Observed coverage; no exact guarantee under shift. Uncertainty is by recorded ID only, not "
+                           "by video."],
+           **run67, "source": sd67, "sources": both67}
+    c = r67["E6"]["E6c_day1_held_theme"]
+    n, iv = c["node"], c["node"]["intervals"]
+    e6c = {"id": "HABS-E6C-DAY1-HELD-THEME", "category": "descriptive (reported, not gated)",
+           "status": "HABS eye-free raw pipeline (exposed population)",
+           "wording": "For a new person watching a theme never seen in training, Day-1 personal intervals stay "
+                      "calibrated and score better than one-size intervals at budget 5.",
+           "ids": n["ids"], "queries": n["queries"],
+           "mae_by_budget": {k: _r(v) for k, v in n["mae_no_eye_by_budget"].items()},
+           "coverage90": {x: _r(iv["90"][x]["coverage"], 4) for x in ("personal", "global")},
+           "interval_gain90": _cmp(iv["90"]["global-personal"]), "rules": c["rules"],
+           "flagged_minus_unflagged": _r(c["flag"]["flagged-unflagged"]),
+           "limitations": ["Descriptive check at budget 5; not a gated hypothesis."], **run67, "source": s67,
+           "sources": both67}
+    mech = {}
+    for day in ("day1", "day2"):
+        mech[day] = {}
+        for k, b in d67["E7"][day]["budgets"].items():
+            mech[day][k] = {"interval_gain_confirmed": b["confirmed_interval_modalities"],
+                            "ranking_confirmed": b["confirmed_ranking_modalities"],
+                            "modalities": {mm: {"sessions": v["sessions"],
+                                                "usable_support_rate": _r(v["usable_support_rate"], 3),
+                                                "interval_gain_reading": v["interval_gain_reading"],
+                                                "interval_gain_mean": _r(v["interval_gain_mean"], 4),
+                                                "interval_gain_p_holm": _r(v["interval_gain_p_holm"], 4),
+                                                "ranking_reading": v["ranking_reading"],
+                                                "ranking_spearman": _r(v["ranking_spearman"], 3),
+                                                "ranking_p_holm": _r(v["ranking_p_holm"], 4)}
+                                           for mm, v in b["modalities"].items()}}
+    e7 = {"id": "HABS-E7-MODALITY", "category": "pre-registered mechanism check (Holm-adjusted)",
+          "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+          "wording": _mechanism_wording(d67["E7"]),
+          "days": mech,
+          "limitations": ["Holm is applied within one day and budget, separately for interval gain and ranking (four "
+                          "modalities each); nothing is corrected across days, budgets or the two families.",
+                          "Ranking is a Spearman correlation pooled across cross-fitting folds and includes a between-fold "
+                          "component.",
+                          "EDA at one slot has no usable support: its readings come from a fold-constant prior and are not "
+                          "interpretable (including the Day-2 'worse' ranking reading).",
+                          "The Day-2 model was trained on all days of the training IDs.",
+                          "Uncertainty is by recorded ID only, not by video."],
+          **run67, "source": sd67, "sources": both67}
+    t2, t3 = d8["transitions"]["T2"], d8["transitions"]["T3"]
+    r2, r3 = r8["E8"]["T2"], r8["E8"]["T3"]
+
+    def tr(d, r):
+        return {"ids": d["ids"], "queries": d["queries"], "source_days": d["source_days"],
+                "query_key_sha256": r["query_key_sha256"],
+                "mae": {k: _r(v) for k, v in r["mae"].items() if k in ("POP", "PREV_RAW", "PREV", "REST_0", "REST_5",
+                                                                       "COMB_0", "COMB_5", "DONOR_0", "DONOR_5")},
+                "H1": {"label": d["H1_label"], "rest0_minus_comb0": _r(d["H1_rest0_minus_comb0"]["mean"]),
+                       "id_ci95": [_r(z) for z in d["H1_rest0_minus_comb0"]["id_ci95"]],
+                       "donor0_minus_comb0": _r(d["H1_donor_control"]["mean"]),
+                       "donor_ci95": [_r(z) for z in d["H1_donor_control"]["id_ci95"]]},
+                "H2": {"label": d["H2_label"], "label_meaning": "the H1 label vocabulary applied to the five-clip contrast",
+                       "rest5_minus_comb5": _r(d["H2_rest5_minus_comb5"]["mean"]),
+                       "id_ci95": [_r(z) for z in d["H2_rest5_minus_comb5"]["id_ci95"]]},
+                "H3": {key: {"estimate": _r(v["estimate"], 3), "id_ci95": None if v["id_ci95"] is None else
+                             [_r(z, 3) for z in v["id_ci95"]]} for key, v in r["H3_survival"].items()},
+                "H4": {"label": d["H4_label"], "isc90_gain": _r(d["H4_isc90_gain"]["mean"]),
+                       "id_ci95": [_r(z) for z in d["H4_isc90_gain"]["id_ci95"]]}}
+
+    e8 = {"id": "HABS-E8-CROSSDAY", "category": "pre-registered (cross-day calibration)",
+          "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+          "wording": _crossday_wording(t2, r2),
+          "primary": d8["primary"], "day2": tr(t2, r2), "day3": tr(t3, r3),
+          "limitations": ["Tenth exposed look; Day 3 has 25 IDs from one cohort.",
+                          "The wrong-person control shows target-specific (person or cohort) information, not stable "
+                          "individuality; sensor re-application and belt gain are confounded.",
+                          "Part of the negative result comes from EDA, which has no rest model (there the combined arm "
+                          "equals the earlier-visit arm).",
+                          f"The secondary five-clip result is an unadjusted test (upper bound "
+                          f"{t2['H2_rest5_minus_comb5']['id_ci95'][1]:.4f}).",
+                          "'No practically relevant gain' is a post hoc reading: the H1 upper bound is below the 1% "
+                          "practical bar, but no equivalence rule was frozen.",
+                          f"{d8['conformal_cap_hits']} conformal cap hits (location not recorded); they affect only the "
+                          "interval test (H4), which is not resolved.",
+                          "Uncertainty is by recorded ID only, not by video."],
+          **run8, "source": sd8, "sources": both8}
+    return [e6a, e6b, e6c, e7, e8]
 
 
 def build(root: Path) -> dict:
@@ -336,6 +536,10 @@ def build(root: Path) -> dict:
     if EYEFREE in ws.map and (ws / EYEFREE).exists():
         claims += _eyefree(json.loads((ws / EYEFREE).read_text(encoding="utf-8")),
                            json.loads((ws / EYEFREE_DECISION).read_text(encoding="utf-8")), src(EYEFREE), src(EYEFREE_DECISION))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E67, E67_DECISION, E8_RECEIPT, E8_DECISION)):
+        load = lambda alias: json.loads((ws / alias).read_text(encoding="utf-8"))  # noqa: E731
+        claims += _campaigns(load(E67), load(E67_DECISION), load(E8_RECEIPT), load(E8_DECISION),
+                             src(E67), src(E67_DECISION), src(E8_RECEIPT), src(E8_DECISION))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

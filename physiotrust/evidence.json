@@ -1525,6 +1525,786 @@
    }
   },
   {
+   "id": "HABS-E6A-DAY1",
+   "category": "pre-registered (Day-1 held ID)",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Frozen label: no_reliability_gain, read as: the one-slot interval gain is not resolved. On Day 1 one slot reduced point error beyond the 0.01 margin (descriptive; no superiority test was frozen). Intervals are calibrated at every budget; personal intervals pass from budget 3 and the caution flag from budget 1.",
+   "label": "no_reliability_gain",
+   "ids": 188,
+   "queries": 6709,
+   "query_key_sha256": "18635e62ba8241cd9d24e9ea5def14ca22c5bf94f19305fd880e79249c7ea387",
+   "accuracy": {
+    "mae_0": 1.127222,
+    "mae_1": 1.112171,
+    "difference_1_minus_0": -0.015052,
+    "id_ci90": [
+     -0.019061,
+     -0.011082
+    ]
+   },
+   "reliability": {
+    "global_minus_personal_isc90": 0.045479,
+    "id_ci95": [
+     -0.016062,
+     0.126039
+    ]
+   },
+   "budgets": {
+    "0": {
+     "mae": 1.127222,
+     "coverage90": {
+      "personal": 0.9073,
+      "global": 0.9073
+     },
+     "interval_gain90_percent": 0.0,
+     "interval_gain90_ci95": [
+      -0.0,
+      0.0
+     ],
+     "aurc": {
+      "random": 1.127222,
+      "personal": 1.072488,
+      "raw": 1.072488
+     },
+     "flagged_minus_unflagged": null,
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": false,
+      "F_flag": false
+     },
+     "usable_support_mean": 0.0,
+     "sessions_with_zero_usable": 188
+    },
+    "1": {
+     "mae": 1.112171,
+     "coverage90": {
+      "personal": 0.9074,
+      "global": 0.9076
+     },
+     "interval_gain90_percent": 0.466,
+     "interval_gain90_ci95": [
+      -0.016062,
+      0.126039
+     ],
+     "aurc": {
+      "random": 1.112171,
+      "personal": 1.002822,
+      "raw": 1.005018
+     },
+     "flagged_minus_unflagged": 0.227735,
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": false,
+      "F_flag": true
+     },
+     "usable_support_mean": 0.92,
+     "sessions_with_zero_usable": 15
+    },
+    "3": {
+     "mae": 1.094746,
+     "coverage90": {
+      "personal": 0.9069,
+      "global": 0.9068
+     },
+     "interval_gain90_percent": 4.419,
+     "interval_gain90_ci95": [
+      0.265994,
+      0.596305
+     ],
+     "aurc": {
+      "random": 1.094746,
+      "personal": 0.879999,
+      "raw": 0.884319
+     },
+     "flagged_minus_unflagged": 0.528829,
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "usable_support_mean": 2.819,
+     "sessions_with_zero_usable": 0
+    },
+    "5": {
+     "mae": 1.085917,
+     "coverage90": {
+      "personal": 0.9086,
+      "global": 0.9069
+     },
+     "interval_gain90_percent": 6.485,
+     "interval_gain90_ci95": [
+      0.448964,
+      0.813962
+     ],
+     "aurc": {
+      "random": 1.085917,
+      "personal": 0.841727,
+      "raw": 0.85001
+     },
+     "flagged_minus_unflagged": 0.593523,
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "usable_support_mean": 4.729,
+     "sessions_with_zero_usable": 0
+    },
+    "10": {
+     "mae": 1.071699,
+     "coverage90": {
+      "personal": 0.9084,
+      "global": 0.9063
+     },
+     "interval_gain90_percent": 9.509,
+     "interval_gain90_ci95": [
+      0.696955,
+      1.137433
+     ],
+     "aurc": {
+      "random": 1.071699,
+      "personal": 0.809083,
+      "raw": 0.81364
+     },
+     "flagged_minus_unflagged": 0.695498,
+     "rules": {
+      "C_calibrated": true,
+      "P_personal": true,
+      "F_flag": true
+     },
+     "usable_support_mean": 9.468,
+     "sessions_with_zero_usable": 0
+    }
+   },
+   "limitations": [
+    "Ninth exposed look at the non-C1 cohorts; not independent confirmation.",
+    "Day-1 and Day-2 populations differ; do not compare their MAE.",
+    "At budget 5 the plain support residual ranks errors about as well as the personal scale (no superiority test; the S2 negative result stands)."
+   ],
+   "workflow_run": 45882971119,
+   "job": "20261126T192220-9a9e41",
+   "revision": "6d3db433698c318e6199dc1a8edd7c62f38fa2e8",
+   "device": "cpu",
+   "source": {
+    "file": "habs-6d3db43/physiotrust_e6_e7_study.json",
+    "sha256": "90f84270f220649fcc6fcc9f3a0c89208ba547a58bdfcc1e61a303a2ca7bee02"
+   },
+   "sources": [
+    {
+     "file": "habs-6d3db43/physiotrust_e6_e7_study.json",
+     "sha256": "90f84270f220649fcc6fcc9f3a0c89208ba547a58bdfcc1e61a303a2ca7bee02"
+    },
+    {
+     "file": "habs-6d3db43/DECISION_E6_E7.json",
+     "sha256": "3abefc0d833c17c856e1d1ceb09bd02b6b71c5688c0b8323acb63254c5b5bcff"
+    }
+   ]
+  },
+  {
+   "id": "HABS-E6B-DAY1-LOCO",
+   "category": "pre-registered generalization (Day-1 leave-one-cohort-out)",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Held out entirely on Day 1, cohort(s) 2, 4 transfer; cohort(s) 3: calibrated, personal gain not resolved; cohort 5: one-size intervals under-cover (cold start 0.706 at 80%, budget 5 0.844 at 90%). So both frozen aggregates are false.",
+   "scored_cohorts": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "calibration_transfers": false,
+   "personalization_transfers": false,
+   "cohorts": {
+    "2": {
+     "status": "scored",
+     "held_ids": 100,
+     "calibration_within_5pp": true,
+     "personalization_transfers": true,
+     "cold_start_global_coverage": {
+      "80": 0.8269,
+      "90": 0.9201
+     },
+     "budget5_coverage": {
+      "80/personal": 0.8098,
+      "80/global": 0.8254,
+      "90/personal": 0.9147,
+      "90/global": 0.922
+     },
+     "personal_gain_isc90": 0.659314,
+     "personal_gain_ci95": [
+      0.508003,
+      0.823491
+     ],
+     "training_ids": 88,
+     "query_video_seen_in_training_share": 0.999
+    },
+    "3": {
+     "status": "scored",
+     "held_ids": 27,
+     "calibration_within_5pp": true,
+     "personalization_transfers": false,
+     "cold_start_global_coverage": {
+      "80": 0.8034,
+      "90": 0.8991
+     },
+     "budget5_coverage": {
+      "80/personal": 0.8043,
+      "80/global": 0.8031,
+      "90/personal": 0.8958,
+      "90/global": 0.899
+     },
+     "personal_gain_isc90": 0.301093,
+     "personal_gain_ci95": [
+      -0.225082,
+      0.975879
+     ],
+     "training_ids": 161,
+     "query_video_seen_in_training_share": 1.0
+    },
+    "4": {
+     "status": "scored",
+     "held_ids": 47,
+     "calibration_within_5pp": true,
+     "personalization_transfers": true,
+     "cold_start_global_coverage": {
+      "80": 0.8237,
+      "90": 0.9177
+     },
+     "budget5_coverage": {
+      "80/personal": 0.8295,
+      "80/global": 0.8293,
+      "90/personal": 0.9201,
+      "90/global": 0.9206
+     },
+     "personal_gain_isc90": 0.751964,
+     "personal_gain_ci95": [
+      0.380817,
+      1.142229
+     ],
+     "training_ids": 141,
+     "query_video_seen_in_training_share": 1.0
+    },
+    "5": {
+     "status": "scored",
+     "held_ids": 14,
+     "calibration_within_5pp": false,
+     "personalization_transfers": true,
+     "cold_start_global_coverage": {
+      "80": 0.7064,
+      "90": 0.8471
+     },
+     "budget5_coverage": {
+      "80/personal": 0.7719,
+      "80/global": 0.711,
+      "90/personal": 0.8829,
+      "90/global": 0.8444
+     },
+     "personal_gain_isc90": 1.302809,
+     "personal_gain_ci95": [
+      0.152891,
+      2.615894
+     ],
+     "training_ids": 174,
+     "query_video_seen_in_training_share": 1.0
+    }
+   },
+   "limitations": [
+    "Query videos were seen in training (share 0.999 to 1.000): cohort shift, not stimulus novelty.",
+    "Small held-out cohorts give fragile estimates: cohort 3 has 27 IDs, cohort 5 has 14 IDs.",
+    "Observed coverage; no exact guarantee under shift. Uncertainty is by recorded ID only, not by video."
+   ],
+   "workflow_run": 45882971119,
+   "job": "20261126T192220-9a9e41",
+   "revision": "6d3db433698c318e6199dc1a8edd7c62f38fa2e8",
+   "device": "cpu",
+   "source": {
+    "file": "habs-6d3db43/DECISION_E6_E7.json",
+    "sha256": "3abefc0d833c17c856e1d1ceb09bd02b6b71c5688c0b8323acb63254c5b5bcff"
+   },
+   "sources": [
+    {
+     "file": "habs-6d3db43/physiotrust_e6_e7_study.json",
+     "sha256": "90f84270f220649fcc6fcc9f3a0c89208ba547a58bdfcc1e61a303a2ca7bee02"
+    },
+    {
+     "file": "habs-6d3db43/DECISION_E6_E7.json",
+     "sha256": "3abefc0d833c17c856e1d1ceb09bd02b6b71c5688c0b8323acb63254c5b5bcff"
+    }
+   ]
+  },
+  {
+   "id": "HABS-E6C-DAY1-HELD-THEME",
+   "category": "descriptive (reported, not gated)",
+   "status": "HABS eye-free raw pipeline (exposed population)",
+   "wording": "For a new person watching a theme never seen in training, Day-1 personal intervals stay calibrated and score better than one-size intervals at budget 5.",
+   "ids": 188,
+   "queries": 2125,
+   "mae_by_budget": {
+    "0": 1.092529,
+    "3": 1.062469,
+    "5": 1.055119,
+    "10": 1.043298
+   },
+   "coverage90": {
+    "personal": 0.9082,
+    "global": 0.9061
+   },
+   "interval_gain90": {
+    "gain": 0.591265,
+    "percent": 6.394,
+    "id_ci95": [
+     0.402544,
+     0.820128
+    ],
+    "ids_improved": 133,
+    "ids_worsened": 55
+   },
+   "rules": {
+    "C_calibrated": true,
+    "P_personal": true,
+    "F_flag": true
+   },
+   "flagged_minus_unflagged": 0.543016,
+   "limitations": [
+    "Descriptive check at budget 5; not a gated hypothesis."
+   ],
+   "workflow_run": 45882971119,
+   "job": "20261126T192220-9a9e41",
+   "revision": "6d3db433698c318e6199dc1a8edd7c62f38fa2e8",
+   "device": "cpu",
+   "source": {
+    "file": "habs-6d3db43/physiotrust_e6_e7_study.json",
+    "sha256": "90f84270f220649fcc6fcc9f3a0c89208ba547a58bdfcc1e61a303a2ca7bee02"
+   },
+   "sources": [
+    {
+     "file": "habs-6d3db43/physiotrust_e6_e7_study.json",
+     "sha256": "90f84270f220649fcc6fcc9f3a0c89208ba547a58bdfcc1e61a303a2ca7bee02"
+    },
+    {
+     "file": "habs-6d3db43/DECISION_E6_E7.json",
+     "sha256": "3abefc0d833c17c856e1d1ceb09bd02b6b71c5688c0b8323acb63254c5b5bcff"
+    }
+   ]
+  },
+  {
+   "id": "HABS-E7-MODALITY",
+   "category": "pre-registered mechanism check (Holm-adjusted)",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Day 1, five slots: interval gain confirmed for ECG, EDA, Respiration; ranking confirmed for EEG, ECG, EDA, Respiration; Day 2, five slots: interval gain confirmed for ECG, Respiration; ranking confirmed for EEG, ECG, EDA, Respiration. At one slot fewer modalities are confirmed (see days).",
+   "days": {
+    "day1": {
+     "1": {
+      "interval_gain_confirmed": [],
+      "ranking_confirmed": [
+       "EEG",
+       "ECG",
+       "Respiration"
+      ],
+      "modalities": {
+       "EEG": {
+        "sessions": 188,
+        "usable_support_rate": 0.915,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.0304,
+        "interval_gain_p_holm": 0.7633,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.288,
+        "ranking_p_holm": 0.002
+       },
+       "ECG": {
+        "sessions": 186,
+        "usable_support_rate": 0.909,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.2214,
+        "interval_gain_p_holm": 0.3519,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.309,
+        "ranking_p_holm": 0.002
+       },
+       "EDA": {
+        "sessions": 171,
+        "usable_support_rate": 0.0,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.0,
+        "interval_gain_p_holm": 1.0,
+        "ranking_reading": "not_resolved",
+        "ranking_spearman": 0.135,
+        "ranking_p_holm": 0.0725
+       },
+       "Respiration": {
+        "sessions": 188,
+        "usable_support_rate": 0.92,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": -0.043,
+        "interval_gain_p_holm": 0.7633,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.227,
+        "ranking_p_holm": 0.004
+       }
+      }
+     },
+     "5": {
+      "interval_gain_confirmed": [
+       "ECG",
+       "EDA",
+       "Respiration"
+      ],
+      "ranking_confirmed": [
+       "EEG",
+       "ECG",
+       "EDA",
+       "Respiration"
+      ],
+      "modalities": {
+       "EEG": {
+        "sessions": 188,
+        "usable_support_rate": 1.0,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": -0.0211,
+        "interval_gain_p_holm": 0.3824,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.38,
+        "ranking_p_holm": 0.002
+       },
+       "ECG": {
+        "sessions": 186,
+        "usable_support_rate": 1.0,
+        "interval_gain_reading": "confirmed_exposed",
+        "interval_gain_mean": 0.647,
+        "interval_gain_p_holm": 0.002,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.662,
+        "ranking_p_holm": 0.002
+       },
+       "EDA": {
+        "sessions": 171,
+        "usable_support_rate": 0.947,
+        "interval_gain_reading": "confirmed_exposed",
+        "interval_gain_mean": 1.853,
+        "interval_gain_p_holm": 0.002,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.751,
+        "ranking_p_holm": 0.002
+       },
+       "Respiration": {
+        "sessions": 188,
+        "usable_support_rate": 1.0,
+        "interval_gain_reading": "confirmed_exposed",
+        "interval_gain_mean": 0.2471,
+        "interval_gain_p_holm": 0.002,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.508,
+        "ranking_p_holm": 0.002
+       }
+      }
+     }
+    },
+    "day2": {
+     "1": {
+      "interval_gain_confirmed": [
+       "ECG"
+      ],
+      "ranking_confirmed": [
+       "EEG",
+       "ECG",
+       "Respiration"
+      ],
+      "modalities": {
+       "EEG": {
+        "sessions": 109,
+        "usable_support_rate": 0.936,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.0334,
+        "interval_gain_p_holm": 0.4964,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.342,
+        "ranking_p_holm": 0.002
+       },
+       "ECG": {
+        "sessions": 108,
+        "usable_support_rate": 0.917,
+        "interval_gain_reading": "confirmed_exposed",
+        "interval_gain_mean": 0.7089,
+        "interval_gain_p_holm": 0.002,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.525,
+        "ranking_p_holm": 0.002
+       },
+       "EDA": {
+        "sessions": 81,
+        "usable_support_rate": 0.0,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.0,
+        "interval_gain_p_holm": 1.0,
+        "ranking_reading": "worse_exposed",
+        "ranking_spearman": -0.24,
+        "ranking_p_holm": 0.032
+       },
+       "Respiration": {
+        "sessions": 109,
+        "usable_support_rate": 0.936,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.043,
+        "interval_gain_p_holm": 0.4964,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.252,
+        "ranking_p_holm": 0.013
+       }
+      }
+     },
+     "5": {
+      "interval_gain_confirmed": [
+       "ECG",
+       "Respiration"
+      ],
+      "ranking_confirmed": [
+       "EEG",
+       "ECG",
+       "EDA",
+       "Respiration"
+      ],
+      "modalities": {
+       "EEG": {
+        "sessions": 109,
+        "usable_support_rate": 1.0,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.0031,
+        "interval_gain_p_holm": 0.9483,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.319,
+        "ranking_p_holm": 0.0025
+       },
+       "ECG": {
+        "sessions": 108,
+        "usable_support_rate": 1.0,
+        "interval_gain_reading": "confirmed_exposed",
+        "interval_gain_mean": 1.2261,
+        "interval_gain_p_holm": 0.002,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.714,
+        "ranking_p_holm": 0.002
+       },
+       "EDA": {
+        "sessions": 81,
+        "usable_support_rate": 0.889,
+        "interval_gain_reading": "not_resolved",
+        "interval_gain_mean": 0.5276,
+        "interval_gain_p_holm": 0.7668,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.448,
+        "ranking_p_holm": 0.002
+       },
+       "Respiration": {
+        "sessions": 109,
+        "usable_support_rate": 1.0,
+        "interval_gain_reading": "confirmed_exposed",
+        "interval_gain_mean": 0.211,
+        "interval_gain_p_holm": 0.0075,
+        "ranking_reading": "confirmed_exposed",
+        "ranking_spearman": 0.538,
+        "ranking_p_holm": 0.002
+       }
+      }
+     }
+    }
+   },
+   "limitations": [
+    "Holm is applied within one day and budget, separately for interval gain and ranking (four modalities each); nothing is corrected across days, budgets or the two families.",
+    "Ranking is a Spearman correlation pooled across cross-fitting folds and includes a between-fold component.",
+    "EDA at one slot has no usable support: its readings come from a fold-constant prior and are not interpretable (including the Day-2 'worse' ranking reading).",
+    "The Day-2 model was trained on all days of the training IDs.",
+    "Uncertainty is by recorded ID only, not by video."
+   ],
+   "workflow_run": 45882971119,
+   "job": "20261126T192220-9a9e41",
+   "revision": "6d3db433698c318e6199dc1a8edd7c62f38fa2e8",
+   "device": "cpu",
+   "source": {
+    "file": "habs-6d3db43/DECISION_E6_E7.json",
+    "sha256": "3abefc0d833c17c856e1d1ceb09bd02b6b71c5688c0b8323acb63254c5b5bcff"
+   },
+   "sources": [
+    {
+     "file": "habs-6d3db43/physiotrust_e6_e7_study.json",
+     "sha256": "90f84270f220649fcc6fcc9f3a0c89208ba547a58bdfcc1e61a303a2ca7bee02"
+    },
+    {
+     "file": "habs-6d3db43/DECISION_E6_E7.json",
+     "sha256": "3abefc0d833c17c856e1d1ceb09bd02b6b71c5688c0b8323acb63254c5b5bcff"
+    }
+   ]
+  },
+  {
+   "id": "HABS-E8-CROSSDAY",
+   "category": "pre-registered (cross-day calibration)",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Day 1 to Day 2: adding an earlier visit to today's rest prior is not resolved at zero support (-0.0113, 95% -0.0265 to +0.0019); with five clips from today it is worse (-0.0091). A shrunk earlier visit alone recovers 32% of the five-clip gain. Recalibrate each session.",
+   "primary": {
+    "transition": "T2",
+    "hypothesis": "H1",
+    "label": "not_resolved"
+   },
+   "day2": {
+    "ids": 94,
+    "queries": 3630,
+    "source_days": {
+     "1": 94,
+     "2": 0
+    },
+    "query_key_sha256": "0275d767bb87bf61ecb88218a16a2e4fdeb21d51c550a9ebdf02a60ab22ebccd",
+    "mae": {
+     "POP": 1.099765,
+     "PREV_RAW": 1.099331,
+     "PREV": 1.053745,
+     "REST_0": 0.99442,
+     "REST_5": 0.957987,
+     "COMB_0": 1.00569,
+     "COMB_5": 0.967121,
+     "DONOR_0": 1.05668,
+     "DONOR_5": 0.982266
+    },
+    "H1": {
+     "label": "not_resolved",
+     "rest0_minus_comb0": -0.01127,
+     "id_ci95": [
+      -0.02652,
+      0.001893
+     ],
+     "donor0_minus_comb0": 0.050991,
+     "donor_ci95": [
+      0.028526,
+      0.07379
+     ]
+    },
+    "H2": {
+     "label": "earlier_visit_worsens_cold_start",
+     "label_meaning": "the H1 label vocabulary applied to the five-clip contrast",
+     "rest5_minus_comb5": -0.009134,
+     "id_ci95": [
+      -0.01779,
+      -0.000532
+     ]
+    },
+    "H3": {
+     "r5": {
+      "estimate": 0.325,
+      "id_ci95": [
+       0.131,
+       0.487
+      ]
+     },
+     "r0": {
+      "estimate": 0.437,
+      "id_ci95": [
+       0.175,
+       0.651
+      ]
+     }
+    },
+    "H4": {
+     "label": "not_resolved",
+     "isc90_gain": 0.019683,
+     "id_ci95": [
+      -0.306607,
+      0.413701
+     ]
+    }
+   },
+   "day3": {
+    "ids": 25,
+    "queries": 628,
+    "source_days": {
+     "1": 5,
+     "2": 20
+    },
+    "query_key_sha256": "f452b4e9897bf6b5ea79d4f43f7359521449867d3f8ad062d5fa99ab95b728e1",
+    "mae": {
+     "POP": 0.965609,
+     "PREV_RAW": 0.987656,
+     "PREV": 0.945403,
+     "REST_0": 0.861566,
+     "REST_5": 0.822603,
+     "COMB_0": 0.878873,
+     "COMB_5": 0.831396,
+     "DONOR_0": 0.927253,
+     "DONOR_5": 0.84273
+    },
+    "H1": {
+     "label": "not_resolved",
+     "rest0_minus_comb0": -0.017307,
+     "id_ci95": [
+      -0.044723,
+      0.007314
+     ],
+     "donor0_minus_comb0": 0.04838,
+     "donor_ci95": [
+      0.012559,
+      0.086885
+     ]
+    },
+    "H2": {
+     "label": "not_resolved",
+     "label_meaning": "the H1 label vocabulary applied to the five-clip contrast",
+     "rest5_minus_comb5": -0.008793,
+     "id_ci95": [
+      -0.024707,
+      0.00421
+     ]
+    },
+    "H3": {
+     "r5": {
+      "estimate": 0.141,
+      "id_ci95": [
+       -0.278,
+       0.43
+      ]
+     },
+     "r0": {
+      "estimate": 0.194,
+      "id_ci95": [
+       -0.423,
+       0.622
+      ]
+     }
+    },
+    "H4": {
+     "label": "not_resolved",
+     "isc90_gain": -0.542605,
+     "id_ci95": [
+      -1.597149,
+      0.36415
+     ]
+    }
+   },
+   "limitations": [
+    "Tenth exposed look; Day 3 has 25 IDs from one cohort.",
+    "The wrong-person control shows target-specific (person or cohort) information, not stable individuality; sensor re-application and belt gain are confounded.",
+    "Part of the negative result comes from EDA, which has no rest model (there the combined arm equals the earlier-visit arm).",
+    "The secondary five-clip result is an unadjusted test (upper bound -0.0005).",
+    "'No practically relevant gain' is a post hoc reading: the H1 upper bound is below the 1% practical bar, but no equivalence rule was frozen.",
+    "8 conformal cap hits (location not recorded); they affect only the interval test (H4), which is not resolved.",
+    "Uncertainty is by recorded ID only, not by video."
+   ],
+   "workflow_run": 46179945928,
+   "job": "20261128T191320-c0b17c",
+   "revision": "e9d62392cea82a25b2113ea218916edabb88f183",
+   "device": "cpu",
+   "source": {
+    "file": "habs-e9d6239/DECISION_E8.json",
+    "sha256": "4e28ef3b666560fd09b9ab249c94b49292707da272d2d72b8398c197acd4ee06"
+   },
+   "sources": [
+    {
+     "file": "habs-e9d6239/physiotrust_e8_study.json",
+     "sha256": "61ed9ae09dfdd0e8332de391dc10588643d37acc5ff266c16e9bd8d24b8b9abf"
+    },
+    {
+     "file": "habs-e9d6239/DECISION_E8.json",
+     "sha256": "4e28ef3b666560fd09b9ab249c94b49292707da272d2d72b8398c197acd4ee06"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

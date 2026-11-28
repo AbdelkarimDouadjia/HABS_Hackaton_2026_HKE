@@ -167,6 +167,17 @@ class Behaviour(EngineFixture):
                 self.assertTrue(any("not under cohort shift" in w for w in p["unvalidated_conditions"]))
             self.assertEqual(st["additional_calibration_targeting"], "unsupported")
             self.assertEqual(st["eye_free_raw_extraction"], "measured_eyefree_h100")
+            # Day-1 statuses come from E6a's own frozen rules at this budget; E8 marks earlier-visit calibration
+            d1 = cap["day1_eyefree"]
+            habs = {"measured": "measured_eyefree_habs", "not_resolved": "not_resolved_eyefree_habs"}
+            self.assertEqual(st["day1_intervals"], habs[d1["intervals"]], b)
+            self.assertEqual(st.get("day1_session_ranking"),
+                             None if d1["ranking_and_flag"] is None else habs[d1["ranking_and_flag"]], b)
+            # pinned from the scored E6a decision: P failed at budgets 0 and 1 on Day 1
+            self.assertEqual(st["day1_intervals"] == "not_resolved_eyefree_habs", b == 1, b)
+            self.assertEqual(st["earlier_visit_calibration"], "not_supported_eyefree_habs")
+            warned = any("cohort(s) 5" in w for w in p["unvalidated_conditions"])
+            self.assertEqual(warned, b in (0, 5), b)
             self.assertTrue({"H100-EYEFREE-E3", "H100-EYEFREE-E4"} <= set(p["evidence_ids"]))
             self.assertEqual(p["inputs"]["usable_support_clips"], out["budget"]["usable_support_clips"])
             self.assertEqual(p["inputs"]["eye_data"], "rejected")
