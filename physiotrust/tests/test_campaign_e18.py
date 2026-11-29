@@ -173,5 +173,59 @@ class EndToEnd(unittest.TestCase):
         self.assertIn("H2:stored_label_mismatch", S18.score(bad, allow_fixture=True)["problems"])
 
 
+class E18RecordTests(unittest.TestCase):
+    """The registry claim and capability entry are derived from the decision, and refuse an unexpected one."""
+
+    @staticmethod
+    def _synthetic(passing=("clean_2_2_relative", "rr_mad")):
+        P = {}
+        for i, t in enumerate(C18.TARGETS):
+            ok = t in passing
+            P[t] = {"rho_react_ci95": [0.1, 0.5] if ok else [-0.2, 0.3 if i % 2 else 0.5], "h1_pass": ok,
+                    "population_reactivity_ci95": [0.001, 0.01] if i < 3 else [-0.01, 0.01],
+                    "rho_react": 0.3 if ok else 0.0}
+        r = {"E18": {"analysis": {"P": P, "H2_delta": {"delta": 0.39, "delta_ci95": [0.30, 0.51]},
+                                  "cross_pathway": {t: {"r_slope_P_vs_C": 0.99} for t in C18.TARGETS},
+                                  "trials": 100, "recorded_ids": 10},
+                     "decisions": {"h1_passing": list(passing)}}, "device": "cpu"}
+        d = {"primary": {"label": "slope_reproducible:" + ",".join(passing)},  # real DECISION_E18 schema
+             "H2": "levels_more_persistent", "H3": {}, "H4": "conclusion_pathway_robust",
+             "status": "scored", "eye_free_gate": "pass"}
+        return r, d
+
+    def test_claim_wording_is_derived_from_the_decision(self):
+        from physiotrust.tools import build_evidence as BE
+        r, d = self._synthetic()
+        c = BE._reactivity(r, d, {"file": "s"}, {"file": "d"})
+        n = len(C18.TARGETS)
+        self.assertEqual(c["id"], "HABS-E18-INDIVIDUAL-REACTIVITY")
+        self.assertIn(f"population level for 3 targets", c["wording"])
+        self.assertIn(f"{n - 2} of {n} targets fail", c["wording"])
+        excl = sum(1 for t in C18.TARGETS if r["E18"]["analysis"]["P"][t]["rho_react_ci95"][1] < 0.35)
+        self.assertIn(f"0.35 or more is excluded for {excl}", c["wording"])
+        self.assertTrue(c["reading"].startswith("author's post hoc reading"))
+        self.assertNotIn("not a reproducible response", c["wording"])
+
+    def test_claim_refuses_a_different_set_of_passes(self):
+        from physiotrust.tools import build_evidence as BE
+        r, d = self._synthetic(passing=("rr_mad",))
+        with self.assertRaises(SystemExit):
+            BE._reactivity(r, d, {"file": "s"}, {"file": "d"})
+        r, d = self._synthetic()
+        r["E18"]["analysis"]["P"]["rr_mad"]["h1_pass"] = False  # stored decision disagrees with the flags
+        with self.assertRaises(SystemExit):
+            BE._reactivity(r, d, {"file": "s"}, {"file": "d"})
+
+    def test_capability_entry_requires_a_scored_eye_free_decision(self):
+        from physiotrust.tools import capability_matrix as CM
+        _, d = self._synthetic()
+        cap = CM.reactivity({"rule": "base"}, d)["individual_reactivity"]
+        self.assertEqual(cap["slope_test"], d["primary"]["label"])
+        self.assertEqual(cap["evidence"], ["HABS-E18-INDIVIDUAL-REACTIVITY"])
+        for bad in ({"status": "fixture"}, {"eye_free_gate": "fail"}):
+            with self.assertRaises(SystemExit):
+                CM.reactivity({"rule": "base"}, d | bad)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -42,6 +42,8 @@ E16_RECEIPT = "habs-a285275/physiotrust_e16_study.json"
 E16_DECISION = "habs-a285275/DECISION_E16.json"
 E17_RECEIPT = "habs-7ec0fd9/physiotrust_e17_study.json"
 E17_DECISION = "habs-7ec0fd9/DECISION_E17.json"
+E18_RECEIPT = "habs-e7ffb22/physiotrust_e18_study.json"
+E18_DECISION = "habs-e7ffb22/DECISION_E18.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -727,6 +729,68 @@ def _information_time(r: dict, d: dict, s17: dict, sd17: dict) -> dict:
             "source": sd17, "sources": [s17, sd17]}
 
 
+def _reactivity(r: dict, d: dict, s18: dict, sd18: dict) -> dict:
+    """E18 (run 46312191656, commit e7ffb22), scored by its frozen scorer at code identical to the dispatched commit.
+    Numbers come from the receipt or the decision; wording is generated from them."""
+    a = r["E18"]["analysis"]
+    P = a["P"]
+    keep = ("people_both_days", "rho_react", "rho_react_ci95", "rho_react_perm_p", "rho_react_standardized",
+            "rho_react_standardized_ci95", "rho_level", "rho_react_given_level", "rho_react_without_shared_themes",
+            "rho_react_without_shared_themes_ci95", "within_session_half_r_matched", "cross_day_half_r",
+            "population_reactivity_units_per_sd", "population_reactivity_ci95", "h1_pass")
+    rd = lambda v: (_r(v, 4) if isinstance(v, float) else [(_r(x, 4) if isinstance(x, float) else x) for x in v]
+                    if isinstance(v, list) else v)
+    per = {t: {k: rd(n.get(k)) for k in keep} | {"shuffle_null_95": rd((n.get("shuffle_null_rho_react_quantiles") or {}).get("0.95"))}
+           for t, n in P.items()}
+    passing = r["E18"]["decisions"]["h1_passing"]
+    if sorted(passing) != ["clean_2_2_relative", "rr_mad"] or sorted(passing) != sorted(t for t in P if P[t]["h1_pass"]):
+        raise SystemExit("E18 reading below was written for the H1 passes clean_2_2_relative and rr_mad")
+    nonzero = [t for t, n in P.items() if n["rho_react_ci95"][0] is not None and n["rho_react_ci95"][0] > 0]
+    robust_pop = [t for t, n in P.items() if n["population_reactivity_ci95"] and n["population_reactivity_ci95"][0] is not None
+                  and (n["population_reactivity_ci95"][0] > 0 or n["population_reactivity_ci95"][1] < 0)]
+    dl = a["H2_delta"]
+    excl35 = [t for t, n in P.items() if n["rho_react_ci95"][1] is not None and n["rho_react_ci95"][1] < 0.35]
+    wording = (f"Within-session slopes of {len(P)} physiological targets on an external stimulus property (a video's "
+               f"arousal rated by other participants) are non-zero at population level for {len(robust_pop)} targets "
+               f"(conditional on this video set). Single-session slope estimates are too unreliable to serve as "
+               f"individual trait measures: {len(P) - len(passing)} of {len(P)} targets fail the frozen cross-day test, "
+               f"and a cross-day correlation of 0.35 or more is excluded for {len(excl35)}. Of the "
+               f"{len(passing)} formal passes ({', '.join(sorted(passing))}), the reading (post hoc) is: rr_mad is not "
+               f"separable from heavy-tailed slope noise, and clean_2_2_relative is a reproducible within-session EEG "
+               f"slope whose source (arousal reactivity, theme affinity or gain) is not identified. Observed level "
+               f"estimates are more reproducible than slope estimates ({dl['delta']:+.2f} "
+               f"[{dl['delta_ci95'][0]:+.2f}, {dl['delta_ci95'][1]:+.2f}]), as expected.")
+    return {"id": "HABS-E18-INDIVIDUAL-REACTIVITY", "category": "pre-registered explanatory reliability analysis",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "H1": d["primary"]["label"], "H2": d["H2"], "H3": d["H3"], "H4": d["H4"],
+            "H2_delta": {"delta": _r(dl["delta"], 4), "delta_ci95": [_r(x, 4) for x in dl["delta_ci95"]]},
+            "targets": per, "robust_population_reactivity": robust_pop, "rho_react_ci_above_zero": nonzero,
+            "cross_pathway_slope_r": {t: _r(v["r_slope_P_vs_C"], 4) for t, v in (a.get("cross_pathway") or {}).items()},
+            "trials": a["trials"], "recorded_ids": a["recorded_ids"],
+            "reading": ("author's post hoc reading, not extracted: rr_mad lies inside its stimulus-shuffle null range and "
+                        "its H4 flag is a p-threshold artefact; clean_2_2_relative is a reproducible slope of unidentified "
+                        "source (the A3 shared-theme check is inconclusive); H2 compares the reliability of estimates and is "
+                        "expected; the stability of latent reactivity is not determined"),
+            "limitations": ["Seventeenth look at an exposed population; explanatory, not confirmatory.",
+                            "Reactivity is linear in one external property (arousal from other participants' ratings).",
+                            "Participant bootstrap conditional on the video sample; OLS standard errors ignore trial "
+                            "autocorrelation (descriptive corrected rho only).",
+                            "Minimum detectable cross-day correlation is about 0.35 at n ~ 92 and above 0.43 for EDA "
+                            "(n = 55); smaller reproducible differences are not excluded.",
+                            "Population reactivity averages all eligible sessions, not only paired people; no multiplicity "
+                            "control across descriptive intervals.",
+                            "Shuffle null: 200 draws, descriptive; permutation p has Monte Carlo error near 0.005; Pearson "
+                            "rho is fragile to heavy-tailed slopes.",
+                            "71.5% of trials share a theme with the person's other day; the reduced variant keeps at most "
+                            "about 28.5% of trials.",
+                            "Day 1 vs Day 2, cohorts 2-3 only; 55 people for EDA.",
+                            "Prior art: Hedge et al. 2018, Chen et al. 2021, Judd et al. 2012, Lykken and Venables 1971; "
+                            "the contribution is the physiological evidence and its acquisition-aware reading."],
+            "workflow_run": 46312191656, "job": "20261129T212720-360859",
+            "revision": "e7ffb224795b1884c10c7185a479c8d1a92cfabb", "device": r["device"],
+            "source": sd18, "sources": [s18, sd18]}
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -925,6 +989,10 @@ def build(root: Path) -> dict:
         claims.append(_information_time(json.loads((ws / E17_RECEIPT).read_text(encoding="utf-8")),
                                         json.loads((ws / E17_DECISION).read_text(encoding="utf-8")),
                                         src(E17_RECEIPT), src(E17_DECISION)))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E18_RECEIPT, E18_DECISION)):
+        claims.append(_reactivity(json.loads((ws / E18_RECEIPT).read_text(encoding="utf-8")),
+                                  json.loads((ws / E18_DECISION).read_text(encoding="utf-8")),
+                                  src(E18_RECEIPT), src(E18_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

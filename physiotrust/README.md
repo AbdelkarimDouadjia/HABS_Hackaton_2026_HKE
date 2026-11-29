@@ -422,6 +422,28 @@ data. The registry ID is `HABS-E17-INFORMATION-TIME`.
 - **Limits:** the E3–E5 hand-in headline was not re-tested; upstream steps are not shown to be causal; leaks shared
   by both tiers are not excluded; containment is at trial-window level. Passports cite E17 at budget 5 only.
 
+## Campaign E18 on HABS (2026-11-29, APEX): is individual reactivity reproducible beyond stable levels?
+
+**Run:** `46312191656`, job `20261129T212720-360859`, commit `e7ffb22`, on CPU. This was the seventeenth look at the
+data; it is explanatory. The registry ID is `HABS-E18-INDIVIDUAL-REACTIVITY`.
+
+**Why this estimand:** in this design no person sees the same video on two days, and every playlist is unique, so
+person × video effects are not identifiable. E18 instead measures a person's reactivity: the within-session slope of
+a target on a video's arousal, as rated by other participants. Day 1 and Day 2 use different videos.
+
+- **Population reactivity is non-zero, conditional on this video set,** for 5 targets: EDA rise +0.010 per SD of
+  arousal, respiration log-amplitude −0.028, EEG `clean_2_2_relative` −0.008, EDA late change +0.008 and respiration late/early ratio +0.012.
+- **Single-session slope estimates are too unreliable to serve as trait measures.**
+  - **The frozen test:** 8 of 10 targets fail it, and ρ ≥ 0.35 is excluded for 5; whether latent reactivity is
+    stable is not determined.
+  - **The two formal passes (post hoc reading):** `rr_mad` is not separable from heavy-tailed slope noise, and its
+    pathway flag is a p-threshold artefact. `clean_2_2_relative` is a reproducible within-session EEG slope whose
+    source (arousal reactivity, theme affinity or gain) is not identified.
+- **Observed level estimates are more reproducible than slope estimates** (+0.39 [+0.30, +0.51]), as expected.
+- **Measurement vs response:** a synthetic counterexample shows that a person-persistent gain alone yields
+  reproducible slopes. Only gain-invariant targets, or standardized slopes under a noise-variance assumption, are
+  free of it.
+
 ## Assurance contract (`physiotrust.assurance/1`)
 
 Every prediction now carries an `assurance` block, and the gateway gives a verdict per target. A request may add:
@@ -478,9 +500,9 @@ behind the headline claims. Score its output with `python -m physiotrust.score_c
   relying on it.
 
 The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`), E10
-(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`), E15 (`campaign_e15.py`), E16 (`campaign_e16.py`) and E17 (`campaign_e17.py`). Their receipts
+(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`), E15 (`campaign_e15.py`), E16 (`campaign_e16.py`), E17 (`campaign_e17.py`) and E18 (`campaign_e18.py`). Their receipts
 can be rescored only from
-a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`) `a285275` (E16, code-identical to `88b8123`) and `7ec0fd9` (E17, code-identical to `4b51953`).
+a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`) `a285275` (E16, code-identical to `88b8123`) `7ec0fd9` (E17, code-identical to `4b51953`) and `e7ffb22` (E18, code-identical to `16b213c`).
 
 ## Cloud packages
 

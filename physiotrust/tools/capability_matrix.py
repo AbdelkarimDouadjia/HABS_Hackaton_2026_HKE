@@ -4,7 +4,7 @@
         [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>]
         [--identifiability <DECISION_E13.json>] [--eeg-mechanism <DECISION_E14.json>]
         [--individuality <DECISION_E15.json>] [--split-conformal <DECISION_E16.json>]
-        [--information-time <DECISION_E17.json>] [--check]
+        [--information-time <DECISION_E17.json>] [--reactivity <DECISION_E18.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -208,6 +208,21 @@ def information_time(cap: dict, d17: dict) -> dict:
     return cap
 
 
+def reactivity(cap: dict, d18: dict) -> dict:
+    """E18: whether individual reactivity reproduces across days; documentation and passport only."""
+    if d18.get("status") != "scored" or d18.get("eye_free_gate") != "pass":
+        raise SystemExit("E18 decision is not a scored, eye-free receipt")
+    cap["individual_reactivity"] = {
+        "slope_test": d18["primary"]["label"], "levels_vs_reactivity": d18["H2"], "identifiability": d18["H3"],
+        "pathway": d18["H4"],
+        "reading": ("single-session reactivity estimates are too unreliable to serve as individual trait measures; the "
+                    "stability of latent reactivity is not determined; population reactivity is non-zero for several "
+                    "targets, conditional on the video set"),
+        "evidence": ["HABS-E18-INDIVIDUAL-REACTIVITY"]}
+    cap["rule"] += "; individual_reactivity from the scored E18 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
@@ -219,6 +234,7 @@ def main() -> int:
     parser.add_argument("--individuality", type=Path, metavar="DECISION_E15")
     parser.add_argument("--split-conformal", type=Path, metavar="DECISION_E16")
     parser.add_argument("--information-time", type=Path, metavar="DECISION_E17")
+    parser.add_argument("--reactivity", type=Path, metavar="DECISION_E18")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -240,6 +256,8 @@ def main() -> int:
         cap = split_conformal(cap, json.loads(args.split_conformal.read_text(encoding="utf-8")))
     if args.information_time:
         cap = information_time(cap, json.loads(args.information_time.read_text(encoding="utf-8")))
+    if args.reactivity:
+        cap = reactivity(cap, json.loads(args.reactivity.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text

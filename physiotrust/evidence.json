@@ -3379,6 +3379,383 @@
    ]
   },
   {
+   "id": "HABS-E18-INDIVIDUAL-REACTIVITY",
+   "category": "pre-registered explanatory reliability analysis",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "Within-session slopes of 10 physiological targets on an external stimulus property (a video's arousal rated by other participants) are non-zero at population level for 5 targets (conditional on this video set). Single-session slope estimates are too unreliable to serve as individual trait measures: 8 of 10 targets fail the frozen cross-day test, and a cross-day correlation of 0.35 or more is excluded for 5. Of the 2 formal passes (clean_2_2_relative, rr_mad), the reading (post hoc) is: rr_mad is not separable from heavy-tailed slope noise, and clean_2_2_relative is a reproducible within-session EEG slope whose source (arousal reactivity, theme affinity or gain) is not identified. Observed level estimates are more reproducible than slope estimates (+0.39 [+0.30, +0.51]), as expected.",
+   "H1": "slope_reproducible:clean_2_2_relative,rr_mad",
+   "H2": "levels_more_persistent",
+   "H3": {
+    "clean_2_2_relative": "reactivity_or_gain_not_separable",
+    "rr_mad": "reactivity_not_explained_by_channel_gain"
+   },
+   "H4": "conclusion_pathway_dependent:rr_mad",
+   "H2_delta": {
+    "delta": 0.3946,
+    "delta_ci95": [
+     0.2978,
+     0.5106
+    ]
+   },
+   "targets": {
+    "clean_0_1_relative": {
+     "people_both_days": 94,
+     "rho_react": 0.1607,
+     "rho_react_ci95": [
+      -0.0055,
+      0.3381
+     ],
+     "rho_react_perm_p": 0.0645,
+     "rho_react_standardized": 0.2025,
+     "rho_react_standardized_ci95": [
+      0.0253,
+      0.3754
+     ],
+     "rho_level": 0.5018,
+     "rho_react_given_level": 0.1702,
+     "rho_react_without_shared_themes": -0.3482,
+     "rho_react_without_shared_themes_ci95": [
+      -0.5453,
+      -0.0828
+     ],
+     "within_session_half_r_matched": 0.1502,
+     "cross_day_half_r": 0.0996,
+     "population_reactivity_units_per_sd": -0.0016,
+     "population_reactivity_ci95": [
+      -0.0036,
+      0.0004
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.2011
+    },
+    "clean_2_2_relative": {
+     "people_both_days": 94,
+     "rho_react": 0.2895,
+     "rho_react_ci95": [
+      0.0859,
+      0.4721
+     ],
+     "rho_react_perm_p": 0.0015,
+     "rho_react_standardized": 0.2213,
+     "rho_react_standardized_ci95": [
+      0.0489,
+      0.3905
+     ],
+     "rho_level": 0.7605,
+     "rho_react_given_level": 0.2383,
+     "rho_react_without_shared_themes": 0.0614,
+     "rho_react_without_shared_themes_ci95": [
+      -0.1509,
+      0.2412
+     ],
+     "within_session_half_r_matched": 0.3452,
+     "cross_day_half_r": 0.2777,
+     "population_reactivity_units_per_sd": -0.0076,
+     "population_reactivity_ci95": [
+      -0.0099,
+      -0.0054
+     ],
+     "h1_pass": true,
+     "shuffle_null_95": 0.1804
+    },
+    "clean_1_3_relative": {
+     "people_both_days": 94,
+     "rho_react": 0.0865,
+     "rho_react_ci95": [
+      -0.1759,
+      0.2956
+     ],
+     "rho_react_perm_p": 0.1909,
+     "rho_react_standardized": 0.0784,
+     "rho_react_standardized_ci95": [
+      -0.1146,
+      0.2559
+     ],
+     "rho_level": 0.6586,
+     "rho_react_given_level": 0.0895,
+     "rho_react_without_shared_themes": 0.1571,
+     "rho_react_without_shared_themes_ci95": [
+      -0.1858,
+      0.4609
+     ],
+     "within_session_half_r_matched": 0.2318,
+     "cross_day_half_r": -0.0079,
+     "population_reactivity_units_per_sd": 0.0017,
+     "population_reactivity_ci95": [
+      -0.0005,
+      0.004
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.2056
+    },
+    "clean_2_2_change": {
+     "people_both_days": 94,
+     "rho_react": -0.1514,
+     "rho_react_ci95": [
+      -0.3513,
+      0.048
+     ],
+     "rho_react_perm_p": 0.93,
+     "rho_react_standardized": -0.0902,
+     "rho_react_standardized_ci95": [
+      -0.3003,
+      0.1103
+     ],
+     "rho_level": 0.2703,
+     "rho_react_given_level": -0.1545,
+     "rho_react_without_shared_themes": -0.0278,
+     "rho_react_without_shared_themes_ci95": [
+      -0.2589,
+      0.1882
+     ],
+     "within_session_half_r_matched": 0.0806,
+     "cross_day_half_r": -0.1026,
+     "population_reactivity_units_per_sd": 0.0034,
+     "population_reactivity_ci95": [
+      -0.0005,
+      0.0071
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.1586
+    },
+    "heart_rate_change": {
+     "people_both_days": 92,
+     "rho_react": 0.2612,
+     "rho_react_ci95": [
+      -0.2226,
+      0.5985
+     ],
+     "rho_react_perm_p": 0.011,
+     "rho_react_standardized": 0.1448,
+     "rho_react_standardized_ci95": [
+      -0.0806,
+      0.3642
+     ],
+     "rho_level": 0.5216,
+     "rho_react_given_level": 0.1974,
+     "rho_react_without_shared_themes": 0.0709,
+     "rho_react_without_shared_themes_ci95": [
+      -0.1828,
+      0.2613
+     ],
+     "within_session_half_r_matched": -0.0151,
+     "cross_day_half_r": 0.151,
+     "population_reactivity_units_per_sd": -0.0542,
+     "population_reactivity_ci95": [
+      -0.1898,
+      0.0787
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.2277
+    },
+    "rr_mad": {
+     "people_both_days": 92,
+     "rho_react": 0.2641,
+     "rho_react_ci95": [
+      0.0124,
+      0.4888
+     ],
+     "rho_react_perm_p": 0.004,
+     "rho_react_standardized": 0.1203,
+     "rho_react_standardized_ci95": [
+      -0.0969,
+      0.3233
+     ],
+     "rho_level": 0.5912,
+     "rho_react_given_level": 0.186,
+     "rho_react_without_shared_themes": 0.19,
+     "rho_react_without_shared_themes_ci95": [
+      -0.0989,
+      0.434
+     ],
+     "within_session_half_r_matched": -0.0453,
+     "cross_day_half_r": 0.1177,
+     "population_reactivity_units_per_sd": -0.0004,
+     "population_reactivity_ci95": [
+      -0.0009,
+      0.0001
+     ],
+     "h1_pass": true,
+     "shuffle_null_95": 0.3433
+    },
+    "eda_rise": {
+     "people_both_days": 55,
+     "rho_react": 0.1056,
+     "rho_react_ci95": [
+      -0.354,
+      0.5567
+     ],
+     "rho_react_perm_p": 0.2229,
+     "rho_react_standardized": 0.1013,
+     "rho_react_standardized_ci95": [
+      -0.2212,
+      0.4307
+     ],
+     "rho_level": 0.5739,
+     "rho_react_given_level": -0.0173,
+     "rho_react_without_shared_themes": -0.4838,
+     "rho_react_without_shared_themes_ci95": [
+      -0.8201,
+      0.2008
+     ],
+     "within_session_half_r_matched": 0.1379,
+     "cross_day_half_r": 0.0993,
+     "population_reactivity_units_per_sd": 0.0096,
+     "population_reactivity_ci95": [
+      0.0074,
+      0.0119
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.2519
+    },
+    "eda_late_change": {
+     "people_both_days": 55,
+     "rho_react": 0.2163,
+     "rho_react_ci95": [
+      -0.142,
+      0.5426
+     ],
+     "rho_react_perm_p": 0.074,
+     "rho_react_standardized": 0.1375,
+     "rho_react_standardized_ci95": [
+      -0.1417,
+      0.3863
+     ],
+     "rho_level": 0.43,
+     "rho_react_given_level": 0.1419,
+     "rho_react_without_shared_themes": 0.1548,
+     "rho_react_without_shared_themes_ci95": [
+      -0.2526,
+      0.5706
+     ],
+     "within_session_half_r_matched": 0.1775,
+     "cross_day_half_r": 0.1311,
+     "population_reactivity_units_per_sd": 0.0078,
+     "population_reactivity_ci95": [
+      0.0058,
+      0.0098
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.2512
+    },
+    "resp_log_amplitude": {
+     "people_both_days": 94,
+     "rho_react": 0.0267,
+     "rho_react_ci95": [
+      -0.2064,
+      0.2805
+     ],
+     "rho_react_perm_p": 0.4148,
+     "rho_react_standardized": -0.045,
+     "rho_react_standardized_ci95": [
+      -0.2552,
+      0.2043
+     ],
+     "rho_level": 0.6558,
+     "rho_react_given_level": 0.0269,
+     "rho_react_without_shared_themes": -0.066,
+     "rho_react_without_shared_themes_ci95": [
+      -0.2649,
+      0.0898
+     ],
+     "within_session_half_r_matched": 0.1335,
+     "cross_day_half_r": 0.0729,
+     "population_reactivity_units_per_sd": -0.0281,
+     "population_reactivity_ci95": [
+      -0.0368,
+      -0.0202
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.2316
+    },
+    "resp_late_amp_ratio": {
+     "people_both_days": 94,
+     "rho_react": -0.0336,
+     "rho_react_ci95": [
+      -0.2464,
+      0.1869
+     ],
+     "rho_react_perm_p": 0.6342,
+     "rho_react_standardized": 0.0554,
+     "rho_react_standardized_ci95": [
+      -0.125,
+      0.2419
+     ],
+     "rho_level": 0.2077,
+     "rho_react_given_level": -0.0163,
+     "rho_react_without_shared_themes": 0.1218,
+     "rho_react_without_shared_themes_ci95": [
+      -0.0928,
+      0.3712
+     ],
+     "within_session_half_r_matched": -0.1686,
+     "cross_day_half_r": -0.0945,
+     "population_reactivity_units_per_sd": 0.0121,
+     "population_reactivity_ci95": [
+      0.0005,
+      0.0244
+     ],
+     "h1_pass": false,
+     "shuffle_null_95": 0.1777
+    }
+   },
+   "robust_population_reactivity": [
+    "clean_2_2_relative",
+    "eda_rise",
+    "eda_late_change",
+    "resp_log_amplitude",
+    "resp_late_amp_ratio"
+   ],
+   "rho_react_ci_above_zero": [
+    "clean_2_2_relative",
+    "rr_mad"
+   ],
+   "cross_pathway_slope_r": {
+    "clean_0_1_relative": 0.489,
+    "clean_2_2_relative": 0.7708,
+    "clean_1_3_relative": 0.7419,
+    "clean_2_2_change": 0.8347,
+    "heart_rate_change": 0.9921,
+    "rr_mad": 0.9938,
+    "eda_rise": 0.9849,
+    "eda_late_change": 0.9823,
+    "resp_log_amplitude": 0.9999,
+    "resp_late_amp_ratio": 0.992
+   },
+   "trials": 14590,
+   "recorded_ids": 203,
+   "reading": "author's post hoc reading, not extracted: rr_mad lies inside its stimulus-shuffle null range and its H4 flag is a p-threshold artefact; clean_2_2_relative is a reproducible slope of unidentified source (the A3 shared-theme check is inconclusive); H2 compares the reliability of estimates and is expected; the stability of latent reactivity is not determined",
+   "limitations": [
+    "Seventeenth look at an exposed population; explanatory, not confirmatory.",
+    "Reactivity is linear in one external property (arousal from other participants' ratings).",
+    "Participant bootstrap conditional on the video sample; OLS standard errors ignore trial autocorrelation (descriptive corrected rho only).",
+    "Minimum detectable cross-day correlation is about 0.35 at n ~ 92 and above 0.43 for EDA (n = 55); smaller reproducible differences are not excluded.",
+    "Population reactivity averages all eligible sessions, not only paired people; no multiplicity control across descriptive intervals.",
+    "Shuffle null: 200 draws, descriptive; permutation p has Monte Carlo error near 0.005; Pearson rho is fragile to heavy-tailed slopes.",
+    "71.5% of trials share a theme with the person's other day; the reduced variant keeps at most about 28.5% of trials.",
+    "Day 1 vs Day 2, cohorts 2-3 only; 55 people for EDA.",
+    "Prior art: Hedge et al. 2018, Chen et al. 2021, Judd et al. 2012, Lykken and Venables 1971; the contribution is the physiological evidence and its acquisition-aware reading."
+   ],
+   "workflow_run": 46312191656,
+   "job": "20261129T212720-360859",
+   "revision": "e7ffb224795b1884c10c7185a479c8d1a92cfabb",
+   "device": "cpu",
+   "source": {
+    "file": "habs-e7ffb22/DECISION_E18.json",
+    "sha256": "d91018867e90f5154ceaa576a278bfc29a3d12fb0286d965cb448022acd3be10"
+   },
+   "sources": [
+    {
+     "file": "habs-e7ffb22/physiotrust_e18_study.json",
+     "sha256": "1ae829b427e8d539b500e19edfd65b581e563d781b62208edf6f609736e60da5"
+    },
+    {
+     "file": "habs-e7ffb22/DECISION_E18.json",
+     "sha256": "d91018867e90f5154ceaa576a278bfc29a3d12fb0286d965cb448022acd3be10"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

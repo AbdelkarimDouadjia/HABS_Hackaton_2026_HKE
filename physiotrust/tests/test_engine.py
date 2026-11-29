@@ -195,6 +195,7 @@ class Assurance(EngineFixture):
         self.assertIn("HABS-E15-INDIVIDUAL-PERSISTENCE", env["passport"]["evidence_ids"])
         self.assertIn("HABS-E16-SPLIT-CONFORMAL", env["passport"]["evidence_ids"])
         self.assertIn("HABS-E17-INFORMATION-TIME", env["passport"]["evidence_ids"])  # budget 5
+        self.assertIn("HABS-E18-INDIVIDUAL-REACTIVITY", env["passport"]["evidence_ids"])
         with threadpool_limits(limits=1):
             b3 = self.eng.predict(self._req(budget=3))
         self.assertNotIn("HABS-E17-INFORMATION-TIME", b3["passport"]["evidence_ids"])
