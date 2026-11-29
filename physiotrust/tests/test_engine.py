@@ -188,6 +188,10 @@ class Assurance(EngineFixture):
         app = env["assurance"]["target_applicability"]
         self.assertEqual(app["eda_rise"]["status"], "unsupported_no_known_gain_law")
         self.assertEqual(app["rr_mad"]["status"], "supported")
+        # E14: EEG targets name the measured cause; non-EEG targets do not
+        self.assertIn("quality gates", app["clean_0_1_relative"]["gain_mechanism"])
+        self.assertNotIn("gain_mechanism", app["eda_rise"])
+        self.assertIn("HABS-E14-EEG-GAIN-MECHANISM", env["passport"]["evidence_ids"])
 
     def test_budget_zero_applicability_is_target_specific(self):
         with threadpool_limits(limits=1):

@@ -341,6 +341,28 @@ tail occurs is unknown. Part B covers Day-2 cohorts 2 and 3 only. The full list 
 
 **In the passport:** at every positive budget, a gain-change condition names the gain-exposed targets.
 
+## Campaign E14 on HABS (2026-11-29): why the EEG targets change under sensor gain
+
+**Run:** `46258451066`, job `20261129T114223-7fadbc`, commit `ce9c285`, on CPU. This was the thirteenth look at the
+data, and it is a measurement study, not a model comparison. The registry ID is `HABS-E14-EEG-GAIN-MECHANISM`.
+
+**Sample:** 4,959 trial windows in all 322 recordings, synthetic gains and corruptions on real EEG.
+
+- **Mechanism:** in the trial-window EEG feature function, with the original quality mask held fixed, the four EEG
+  targets do not move under gain (≤ 5e-15), and every trial that changed had a changed mask. The cause is the
+  absolute gates, mostly the 150 µV peak-to-peak gate. This verifies a derivation on the real pipeline; the rest
+  function was not instrumented.
+- **Prevalence:** a gain change by a factor of √2 either way alters at least one EEG target beyond 0.05 in 20–30% of
+  trials and in 77–92% of recordings (about 15 sampled trials per recording); at a gain of 2, in 48% of trials. The
+  near-gate dose-response is expected by construction.
+- **Scale-free gate:** it is exactly gain-invariant and catches a 4× noisy channel far better (net detection 0.82
+  vs 0.135). But it changes features at natural gain in 62.5% of trials (cause not attributed), and it passed the
+  offset rule by only 0.0002. Some whole-block extreme epochs pass it. It is not applied.
+- **Downstream:** with about one early clip in three gained (a diluted scenario), EEG interval coverage moved by
+  ≤ 0.0008. Dilution and robustness cannot be separated.
+
+**In the passport:** EEG targets name the measured cause in `target_applicability`.
+
 ## Assurance contract (`physiotrust.assurance/1`)
 
 Every prediction now carries an `assurance` block, and the gateway gives a verdict per target. A request may add:
@@ -397,8 +419,8 @@ behind the headline claims. Score its output with `python -m physiotrust.score_c
   relying on it.
 
 The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`), E10
-(`campaign_e10.py`) and E13 (`campaign_e13.py`). Their receipts can be rescored only from a worktree at their
-dispatched commits: `6d3db43`, `e9d6239`, `b670df3` and `d74a5aa`.
+(`campaign_e10.py`), E13 (`campaign_e13.py`) and E14 (`campaign_e14.py`). Their receipts can be rescored only from
+a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa` and `ce9c285`.
 
 ## Cloud packages
 

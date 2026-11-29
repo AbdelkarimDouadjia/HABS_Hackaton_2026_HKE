@@ -2,7 +2,7 @@
 
     python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
         [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>]
-        [--identifiability <DECISION_E13.json>] [--check]
+        [--identifiability <DECISION_E13.json>] [--eeg-mechanism <DECISION_E14.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -142,6 +142,23 @@ def identifiability(cap: dict, d13: dict) -> dict:
     return cap
 
 
+def eeg_mechanism(cap: dict, d14: dict) -> dict:
+    """E14: the measured cause of EEG gain sensitivity; informs passport wording only (no new rule is applied)."""
+    if d14.get("status") != "scored" or d14.get("eye_free_gate") != "pass":
+        raise SystemExit("E14 decision is not a scored, eye-free receipt")
+    cap["eeg_gain_mechanism"] = {
+        "mechanism": d14["primary"]["label"],
+        "cause": "absolute quality gates (mostly the 150 uV peak-to-peak gate) change which cells enter the features",
+        "scale_free_gate_check": d14["Q"]["label"], "scale_free_gate_applied": False,
+        "scale_free_gate_validated_as_replacement": False,
+        "scale_free_gate_scope": ("single-channel corruption probes only; changes features at natural gain in most "
+                                  "trials; offset rule passed by 0.0002"),
+        "perturbations": "synthetic gains and single-channel corruptions on real EEG windows",
+        "evidence": ["HABS-E14-EEG-GAIN-MECHANISM"]}
+    cap["rule"] += "; eeg_gain_mechanism from the scored E14 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
@@ -149,6 +166,7 @@ def main() -> int:
     parser.add_argument("--campaigns", type=Path, nargs=2, metavar=("DECISION_E6_E7", "DECISION_E8"))
     parser.add_argument("--degradation", type=Path, metavar="DECISION_E10")
     parser.add_argument("--identifiability", type=Path, metavar="DECISION_E13")
+    parser.add_argument("--eeg-mechanism", type=Path, metavar="DECISION_E14")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -162,6 +180,8 @@ def main() -> int:
         cap = degradation(cap, json.loads(args.degradation.read_text(encoding="utf-8")))
     if args.identifiability:
         cap = identifiability(cap, json.loads(args.identifiability.read_text(encoding="utf-8")))
+    if args.eeg_mechanism:
+        cap = eeg_mechanism(cap, json.loads(args.eeg_mechanism.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text

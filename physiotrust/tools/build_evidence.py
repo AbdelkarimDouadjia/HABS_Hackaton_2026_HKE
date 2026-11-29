@@ -34,6 +34,8 @@ E10_RECEIPT = "habs-b670df3/physiotrust_e10_study.json"
 E10_DECISION = "habs-b670df3/DECISION_E10.json"
 E13_RECEIPT = "habs-d74a5aa/physiotrust_e13_study.json"
 E13_DECISION = "habs-d74a5aa/DECISION_E13.json"
+E14_RECEIPT = "habs-ce9c285/physiotrust_e14_study.json"
+E14_DECISION = "habs-ce9c285/DECISION_E14.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -481,6 +483,69 @@ def _identifiability(r: dict, d: dict, s13: dict, sd13: dict) -> dict:
             "source": sd13, "sources": [s13, sd13]}
 
 
+def _eeg_mechanism(r: dict, d: dict, s14: dict, sd14: dict) -> dict:
+    """E14 (run 46258451066, commit ce9c285), scored by its frozen scorer at code identical to the dispatched commit.
+    Numbers come from the receipt or the decision; wording is generated from them. Gains and corruptions are synthetic."""
+    mech, down = r["E14"]["mechanism"], r["E14"]["downstream"]
+    g = mech["gains"]
+    prev = {k: {"trials_any_target_unstable": _r(v["B"]["any_target_unstable_share"], 4),
+                "recordings_with_any_unstable": _r(v["recordings_with_any_unstable_share"], 4),
+                "fixed_mask_max_abs": float(f"{v['C']['max_abs_normalized']:.3g}"),
+                "unstable_with_mask_change": _r(v["attribution"]["unstable_with_mask_change_share"], 4),
+                "ptp_gate_share_of_mask_changes": _r(v["attribution"]["with_ptp_flip_share"], 4),
+                "near_gate_tertiles": {t: _r(x, 4) for t, x in v["near_gate_tertile"].items()}} for k, v in g.items()}
+    q = mech["quality"]
+    net = {kind: {gate: _r(q[kind][gate]["net_detection"], 4) for gate in ("A", "E", "F")} for kind in ("spike", "noise4", "nearflat")}
+    lo = min(prev["0.71"]["trials_any_target_unstable"], prev["1.41"]["trials_any_target_unstable"])
+    hi = max(prev["0.71"]["trials_any_target_unstable"], prev["1.41"]["trials_any_target_unstable"])
+    wording = (f"On {mech['recordings']} recordings ({mech['instrumented_trials']} trial windows, synthetic gains), the four "
+               f"EEG targets of the trial-window feature function lose gain invariance only through the absolute quality "
+               f"mask: with the mask fixed they move "
+               f"by at most {max(v['fixed_mask_max_abs'] for v in prev.values()):.1e}, and every changed trial had a "
+               f"changed mask, mostly through the 150 uV peak-to-peak gate. A gain change by a factor of sqrt(2) alters at "
+               f"least one EEG target beyond 0.05 in {lo:.0%}-{hi:.0%} of trials ({prev['2.0']['trials_any_target_unstable']:.0%} "
+               f"at 2). A scale-free gate is exactly invariant and detects a 4x noisy channel better "
+               f"({net['noise4']['E']:.3f} vs {net['noise4']['A']:.3f} net), but changes the features at natural gain "
+               f"in {mech['natural_cost']['E']['any_target_differs_share']:.0%} of trials.")
+    nat = down["scenarios"]
+    return {"id": "HABS-E14-EEG-GAIN-MECHANISM", "category": "pre-registered measurement mechanism study",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "M": {"label": d["primary"]["label"],
+                  "reading": "verifies a derivation on the real pipeline (a fixed mask is scale-invariant by algebra)"},
+            "prevalence_by_gain": prev,
+            "Q": {"label": d["Q"]["label"], "passing_gates": d["Q"]["passing_gates"], "failures": d["Q"]["failures"],
+                  "net_detection": net,
+                  "offset_rejected_share_gated": {gate: _r(q["offset"][gate]["rejected_share"], 4) for gate in ("A", "E", "F")},
+                  "natural_gain_cost_E_trials_differ": _r(mech["natural_cost"]["E"]["any_target_differs_share"], 4),
+                  "reading": "the scale-free gate is not validated as a replacement (natural-gain cost of unattributed "
+                             "cause; offset rule passed by 0.0002; single-channel probes only; some whole-block extreme "
+                             "epochs pass it, deduced from gate F)"},
+            "D": {"reading": "diluted calibration-only EEG gain (about one early clip in three; about 16% of early "
+                             "clips changed at gain 2); dilution and calibration robustness cannot be separated; no "
+                             "uncertainty computed",
+                  "early_clips_gained_share": _r(down["early_clips_gained_share"], 4),
+                  "cov90_EEG": {s: _r(v["cov90_EEG"], 4) for s, v in nat.items()}},
+            "instrumented_trials": mech["instrumented_trials"], "recordings": mech["recordings"],
+            "anchor_trials": mech["anchor"]["trials"],
+            "limitations": ["Gains and corruptions are synthetic; real equipment changes may not be pure scalings.",
+                            "Scope: the trial-window EEG feature function through a reimplementation with exact parity; "
+                            "the rest EEG function was not instrumented.",
+                            "One trial window in three per recording (deterministic index order); recording-level "
+                            "shares rest on about 15 trials per recording.",
+                            "Cohort and day are confounded (Day 3 = cohort 3 only); the quality comparison collapsed to "
+                            "the lowest quartile vs the rest.",
+                            "Single-channel corruption probes only; whole-block artifacts were not probed.",
+                            "D is diluted and leaves EEG rest priors natural.",
+                            "Thirteenth look at an exposed population; a measurement study, not a model comparison.",
+                            "Intervals by recording and participant bootstrap for prevalence only; cohort, day and "
+                            "dose-response are point estimates.",
+                            "Prior art: relative or data-driven gating (PREP, Bigdely-Shamlo et al. 2015; Autoreject, "
+                            "Jas et al. 2017); the contribution is the measured mechanism and prevalence on HABS."],
+            "workflow_run": 46258451066, "job": "20261129T114223-7fadbc",
+            "revision": "ce9c2850fe12b5d3aca91673ffbf953c7a536d66", "device": r["device"],
+            "source": sd14, "sources": [s14, sd14]}
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -663,6 +728,10 @@ def build(root: Path) -> dict:
         claims.append(_identifiability(json.loads((ws / E13_RECEIPT).read_text(encoding="utf-8")),
                                        json.loads((ws / E13_DECISION).read_text(encoding="utf-8")),
                                        src(E13_RECEIPT), src(E13_DECISION)))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E14_RECEIPT, E14_DECISION)):
+        claims.append(_eeg_mechanism(json.loads((ws / E14_RECEIPT).read_text(encoding="utf-8")),
+                                     json.loads((ws / E14_DECISION).read_text(encoding="utf-8")),
+                                     src(E14_RECEIPT), src(E14_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

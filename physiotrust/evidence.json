@@ -2715,6 +2715,146 @@
    ]
   },
   {
+   "id": "HABS-E14-EEG-GAIN-MECHANISM",
+   "category": "pre-registered measurement mechanism study",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "On 322 recordings (4959 trial windows, synthetic gains), the four EEG targets of the trial-window feature function lose gain invariance only through the absolute quality mask: with the mask fixed they move by at most 5.0e-15, and every changed trial had a changed mask, mostly through the 150 uV peak-to-peak gate. A gain change by a factor of sqrt(2) alters at least one EEG target beyond 0.05 in 20%-30% of trials (48% at 2). A scale-free gate is exactly invariant and detects a 4x noisy channel better (0.820 vs 0.135 net), but changes the features at natural gain in 63% of trials.",
+   "M": {
+    "label": "mask_explains_change",
+    "reading": "verifies a derivation on the real pipeline (a fixed mask is scale-invariant by algebra)"
+   },
+   "prevalence_by_gain": {
+    "0.5": {
+     "trials_any_target_unstable": 0.2565,
+     "recordings_with_any_unstable": 0.8478,
+     "fixed_mask_max_abs": 1.62e-15,
+     "unstable_with_mask_change": 1.0,
+     "ptp_gate_share_of_mask_changes": 0.8314,
+     "near_gate_tertiles": {
+      "0": 0.0076,
+      "1": 0.1464,
+      "2": 0.6331
+     }
+    },
+    "0.71": {
+     "trials_any_target_unstable": 0.198,
+     "recordings_with_any_unstable": 0.7702,
+     "fixed_mask_max_abs": 5.01e-15,
+     "unstable_with_mask_change": 1.0,
+     "ptp_gate_share_of_mask_changes": 0.968,
+     "near_gate_tertiles": {
+      "0": 0.0006,
+      "1": 0.0674,
+      "2": 0.5407
+     }
+    },
+    "1.41": {
+     "trials_any_target_unstable": 0.2982,
+     "recordings_with_any_unstable": 0.9193,
+     "fixed_mask_max_abs": 5.01e-15,
+     "unstable_with_mask_change": 1.0,
+     "ptp_gate_share_of_mask_changes": 0.9958,
+     "near_gate_tertiles": {
+      "0": 0.0105,
+      "1": 0.1917,
+      "2": 0.7126
+     }
+    },
+    "2.0": {
+     "trials_any_target_unstable": 0.4811,
+     "recordings_with_any_unstable": 0.9814,
+     "fixed_mask_max_abs": 2.16e-15,
+     "unstable_with_mask_change": 1.0,
+     "ptp_gate_share_of_mask_changes": 0.9973,
+     "near_gate_tertiles": {
+      "0": 0.0507,
+      "1": 0.5358,
+      "2": 0.8839
+     }
+    }
+   },
+   "Q": {
+    "label": "scale_free_gate_preserves_quality",
+    "passing_gates": [
+     "E"
+    ],
+    "failures": {
+     "E": [],
+     "F": [
+      "not_gain_invariant_or_no_evidence",
+      "offset_false_rejection"
+     ]
+    },
+    "net_detection": {
+     "spike": {
+      "A": 0.9839,
+      "E": 0.9696,
+      "F": 0.9696
+     },
+     "noise4": {
+      "A": 0.1346,
+      "E": 0.8202,
+      "F": 0.8197
+     },
+     "nearflat": {
+      "A": 0.9796,
+      "E": 0.9708,
+      "F": 0.9701
+     }
+    },
+    "offset_rejected_share_gated": {
+     "A": 0.0161,
+     "E": 0.0259,
+     "F": 0.0266
+    },
+    "natural_gain_cost_E_trials_differ": 0.6253,
+    "reading": "the scale-free gate is not validated as a replacement (natural-gain cost of unattributed cause; offset rule passed by 0.0002; single-channel probes only; some whole-block extreme epochs pass it, deduced from gate F)"
+   },
+   "D": {
+    "reading": "diluted calibration-only EEG gain (about one early clip in three; about 16% of early clips changed at gain 2); dilution and calibration robustness cannot be separated; no uncertainty computed",
+    "early_clips_gained_share": 0.3282,
+    "cov90_EEG": {
+     "NATURAL": 0.9095,
+     "EEG_CAL_GAIN_0.5": 0.9098,
+     "EEG_CAL_GAIN_0.71": 0.9095,
+     "EEG_CAL_GAIN_1.41": 0.9098,
+     "EEG_CAL_GAIN_2.0": 0.9103
+    }
+   },
+   "instrumented_trials": 4959,
+   "recordings": 322,
+   "anchor_trials": 627,
+   "limitations": [
+    "Gains and corruptions are synthetic; real equipment changes may not be pure scalings.",
+    "Scope: the trial-window EEG feature function through a reimplementation with exact parity; the rest EEG function was not instrumented.",
+    "One trial window in three per recording (deterministic index order); recording-level shares rest on about 15 trials per recording.",
+    "Cohort and day are confounded (Day 3 = cohort 3 only); the quality comparison collapsed to the lowest quartile vs the rest.",
+    "Single-channel corruption probes only; whole-block artifacts were not probed.",
+    "D is diluted and leaves EEG rest priors natural.",
+    "Thirteenth look at an exposed population; a measurement study, not a model comparison.",
+    "Intervals by recording and participant bootstrap for prevalence only; cohort, day and dose-response are point estimates.",
+    "Prior art: relative or data-driven gating (PREP, Bigdely-Shamlo et al. 2015; Autoreject, Jas et al. 2017); the contribution is the measured mechanism and prevalence on HABS."
+   ],
+   "workflow_run": 46258451066,
+   "job": "20261129T114223-7fadbc",
+   "revision": "ce9c2850fe12b5d3aca91673ffbf953c7a536d66",
+   "device": "cpu",
+   "source": {
+    "file": "habs-ce9c285/DECISION_E14.json",
+    "sha256": "1abca810b4e5329ed776fe2f5b38ab8e6b07528d33a11e9754bcd0f867edb9f7"
+   },
+   "sources": [
+    {
+     "file": "habs-ce9c285/physiotrust_e14_study.json",
+     "sha256": "4a02cfcb854614aab9c9132da84827b6ed07fdc3fa645d17f97e1fc6221e1d01"
+    },
+    {
+     "file": "habs-ce9c285/DECISION_E14.json",
+     "sha256": "1abca810b4e5329ed776fe2f5b38ab8e6b07528d33a11e9754bcd0f867edb9f7"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

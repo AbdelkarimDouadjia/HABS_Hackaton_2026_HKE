@@ -178,6 +178,7 @@ def target_applicability(k: int, by_modality: dict, rest_used, rest_m: dict, ass
     gi = capabilities().get("gain_identifiability") or {}
     classes = gi.get("classes", {})
     acq, gr = assurance["acquisition"], assurance["gain_range"]
+    eeg_mech = capabilities().get("eeg_gain_mechanism")
     used = set(rest_used)
     out = {}
     for j, t in enumerate(TARGETS):
@@ -210,6 +211,8 @@ def target_applicability(k: int, by_modality: dict, rest_used, rest_m: dict, ass
             else:
                 status = "assumes_stable_acquisition"
         item = {"information": info, "gain_class": cls, "gain_route": route, "status": status}
+        if MODALITY[t] == "EEG" and eeg_mech and cls != "invariant":
+            item["gain_mechanism"] = eeg_mech["cause"] + " (E14, synthetic gains on real windows)"
         if rest:
             item["rest_feature"] = feat
             item["rest_feature_gain_class"] = ("measured_log_additive" if feat in REST_CLASS_MEASURED
@@ -867,7 +870,7 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "additional_calibration_targeting": "unsupported",
     }
     evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
-    for block in ("degradation", "gain_identifiability"):
+    for block in ("degradation", "gain_identifiability", "eeg_gain_mechanism"):
         if capabilities().get(block):
             evidence_ids += list(capabilities()[block]["evidence"])
     # decided before any configuration override rewrites new_cohort, so the warning survives it
