@@ -32,7 +32,7 @@ MODALITY = {c: m for m, cols in cal.TARGETS.items() for c in cols}
 REST = list(rr.REST_FEATURE_COLS)
 CLIP_FIELDS = ("order", "video", "theme", "category", "start_s", "end_s", "duration", "exposure")
 ALLOWED_CLIP_KEYS = frozenset((*CLIP_FIELDS, "observed"))
-REQUEST_FIELDS = frozenset(("budget", "day", "cohort", "rest", "support", "queries"))
+REQUEST_FIELDS = frozenset(("budget", "day", "cohort", "rest", "support", "queries", "assurance"))
 INSTANCE_KINDS = frozenset(("caller_supplied", "synthetic_demonstration"))
 REQUIRED_TRAINING = ("participant_id", "day", "cohort", *CLIP_FIELDS)
 ROW_COLUMNS = [*REQUIRED_TRAINING, *TARGETS, *REST]
@@ -46,6 +46,9 @@ CAUTION_QUANTILE = 0.75
 SOURCE_REVISION = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
 # Fixed vocabulary of evidence statuses carried by every Reliability Passport (see passport()).
 EVIDENCE_STATUS = {
+    "construction_checked_e13": ("the served interval rule differs from the H100-evaluated one (E13 fallback or "
+                                 "declared gain envelope): checked by construction on synthetic perturbations at "
+                                 "budget 5, exposed population; not an H100 evaluation of this rule"),
     "historical_pipeline_h100": ("measured on H100 under a pre-registered protocol with the historical extraction, which "
                                  "also read eye streams (exposed population); used only where no eye-free H100 evidence "
                                  "exists"),
@@ -98,30 +101,153 @@ def capabilities() -> dict:
     return json.loads((HERE / "capabilities.json").read_text(encoding="utf-8"))
 
 
-def _degradation_warnings(by_modality: dict, k: int) -> list:
-    """Unvalidated conditions at a positive budget, from E10 (synthetic perturbations) and E13 (synthetic gains on real
-    recordings): a modality with no usable support, and a sensor gain change between calibration and use."""
+def _degradation_warnings(by_modality: dict, k: int, applicability: dict | None = None,
+                          fallback_applied: bool = False) -> list:
+    """Unvalidated conditions from E10 (synthetic perturbations, positive budgets) and E13 (synthetic gains on real
+    recordings, every budget: without support the prediction is anchored on the training population's acquisition)."""
     deg = capabilities().get("degradation") or {}
     gi = capabilities().get("gain_identifiability")
+    out = []
+    if gi and applicability:
+        open_ = sorted(t for t, a in applicability.items()
+                       if a["status"] in ("assumes_stable_acquisition", "absolute_level_not_identifiable",
+                                          "unsupported_no_known_gain_law"))
+        if open_:
+            invariant = ", ".join(sorted(t for t, c in gi["classes"].items() if c == "invariant"))
+            out.append(f"a sensor gain change can alter these targets, and in the worst case the supplied data cannot "
+                       f"tell it from a genuine individual difference (E13 measured the changes on 20 real recordings at "
+                       f"synthetic gains 0.5-2): {', '.join(open_)}; gain-invariant on these recordings: {invariant}; "
+                       f"see target_applicability for the route at this budget")
     if k <= 0 or not (deg or gi):
-        return []
-    out = [] if not deg else [f"no usable support for {m} at this budget: its intervals may under-cover (in E10, removing a modality's "
+        return out
+    out += [] if not deg else [f"no usable support for {m} at this budget: its intervals may under-cover (in E10, removing a modality's "
            f"calibration clips made its own intervals under-cover for EEG and respiration; not observed for ECG or EDA)"
            for m, n in sorted(by_modality.items()) if n == 0]
     if deg.get("H3_resp_gain") == "under_covers":
         out.append("a respiration-belt gain change (synthetic x2) between calibration and use was not detected by the "
                    "personal reliability score and broke respiration intervals (E10); other sensors untested")
     if gi:
-        exposed = ", ".join(gi["gain_exposed_targets"])
-        invariant = ", ".join(sorted(t for t, c in gi["classes"].items() if c == "invariant"))
-        out.append(f"a sensor gain change between calibration and use can alter these targets, and in the worst case "
-                   f"calibration data cannot tell it from a genuine individual difference (E13 measured the changes on 20 "
-                   f"real recordings at synthetic gains 0.5-2): {exposed}; gain-invariant on these recordings: {invariant}")
-        if any(n == 0 for n in by_modality.values()) and not gi.get("engine_applies_fallback"):
+        if any(n == 0 for n in by_modality.values()) and not fallback_applied:
             out.append("in an E13 construction check on synthetic drops, intervals calibrated for the information actually "
-                       "supplied restored coverage for a modality without support; this engine does not yet apply that "
-                       "fallback")
+                       "supplied restored coverage for a modality without support; it is not applied to this request "
+                       "(request assurance mode 'e13_maf' to apply it)")
     return out
+
+
+# ---------------------------------------------------------------- assurance contract (SINGULARITY S1)
+ASSURANCE_MODES = ("frozen", "e13_maf")
+ACQUISITION_DECLARATIONS = ("unspecified", "stable", "unknown", "declared_gain_range")
+ASSURANCE_KEYS = frozenset(("mode", "acquisition", "gain_range"))
+RESP_AMP = "resp_log_amplitude"  # the one exposed target with a measured exact gain law (E13: log1p(g*expm1(v)))
+# the rest feature feeding each rest prior was measured directly in E13 only for respiration amplitude
+REST_CLASS_MEASURED = frozenset(("rest_resp_log_amplitude",))
+
+
+def parse_assurance(request: dict) -> dict:
+    """Optional `assurance` block: interval mode and the caller's acquisition declaration. Default = frozen behaviour."""
+    raw = request.get("assurance")
+    if raw is None:
+        return {"mode": "frozen", "acquisition": "unspecified", "gain_range": None}
+    if not isinstance(raw, dict) or set(raw) - ASSURANCE_KEYS:
+        raise EngineError("INVALID_ASSURANCE", f"assurance must be an object with keys among {sorted(ASSURANCE_KEYS)}")
+    mode, acq = raw.get("mode", "frozen"), raw.get("acquisition", "unspecified")
+    if mode not in ASSURANCE_MODES:
+        raise EngineError("INVALID_ASSURANCE", f"assurance.mode must be one of {list(ASSURANCE_MODES)}")
+    if acq not in ACQUISITION_DECLARATIONS:
+        raise EngineError("INVALID_ASSURANCE", f"assurance.acquisition must be one of {list(ACQUISITION_DECLARATIONS)}")
+    gr = raw.get("gain_range")
+    if acq == "declared_gain_range":
+        ok = (isinstance(gr, list) and len(gr) == 2 and all(_is_finite_number(v) for v in gr)
+              and 0 < float(gr[0]) < 1 < float(gr[1]))
+        if not ok:
+            raise EngineError("INVALID_ASSURANCE", "declared_gain_range needs gain_range [low, high] with 0 < low < 1 < high")
+        gr = (float(gr[0]), float(gr[1]))
+    elif gr is not None:
+        raise EngineError("INVALID_ASSURANCE", "gain_range is only allowed with acquisition 'declared_gain_range'")
+    return {"mode": mode, "acquisition": acq, "gain_range": gr}
+
+
+def target_applicability(k: int, by_modality: dict, rest_used, rest_m: dict, assurance: dict) -> dict:
+    """Per target: which information the prediction rests on, how acquisition gain can enter it, and what follows.
+
+    For a log-additive target (respiration amplitude) a session gain that stays constant from calibration to query is
+    an offset, which the robust EB step partly absorbs. For gain-sensitive targets the effect is not a constant offset
+    (EEG: a tail of trials through the quality mask; EDA: nonlinear), so calibration does not remove it. Without
+    support the prediction is anchored on the training population, so budget 0 is not acquisition-invariant. Classes
+    come from E13 (20 real recordings, synthetic gains 0.5-2)."""
+    gi = capabilities().get("gain_identifiability") or {}
+    classes = gi.get("classes", {})
+    acq, gr = assurance["acquisition"], assurance["gain_range"]
+    used = set(rest_used)
+    out = {}
+    for j, t in enumerate(TARGETS):
+        cls = classes.get(t, "not_measured")
+        support = k > 0 and by_modality.get(MODALITY[t], 0) > 0
+        feat = rest_m[j][4] if j in rest_m else None
+        rest = feat is not None and feat in used
+        info = "calibration_support" if support else ("rest_prior" if rest else "population_only")
+        if cls == "invariant":
+            route, status = "none on the tested gain range [0.5, 2]", "supported"
+        else:
+            if support and cls == "log_additive":
+                route = ("a gain change between the calibration clips and the query; a constant session gain is an "
+                         "offset that calibration partly absorbs")
+            elif support:
+                route = ("a gain change between the calibration clips and the query, and this session's acquisition "
+                         "scale relative to the training population (the effect is not a constant offset, so "
+                         "calibration does not remove it)")
+            elif rest:
+                route = ("this session's acquisition scale relative to the training population, partly absorbed by a "
+                         "rest prior that is itself gain-exposed, and any change between rest and query")
+            else:
+                route = "this session's acquisition scale relative to the training population"
+            if acq == "stable":
+                status = "supported_under_declared_stability"
+            elif acq == "unknown":
+                status = "absolute_level_not_identifiable"
+            elif acq == "declared_gain_range":
+                status = "envelope_applied" if t == RESP_AMP else "unsupported_no_known_gain_law"
+            else:
+                status = "assumes_stable_acquisition"
+        item = {"information": info, "gain_class": cls, "gain_route": route, "status": status}
+        if rest:
+            item["rest_feature"] = feat
+            item["rest_feature_gain_class"] = ("measured_log_additive" if feat in REST_CLASS_MEASURED
+                                               else f"inferred_from_target:{cls}")
+        if status == "envelope_applied":
+            item["envelope_gain_ratio"] = max(gr[1], 1.0 / gr[0])
+        out[t] = item
+    return out
+
+
+def maf_halfwidths(c_k: dict, c_0: dict, mult_pop: dict, sig_k: dict, sig_0: dict, modality_support: dict,
+                   rest_ok: list, level: float):
+    """E13 modality-aware fallback (campaign_e13.halves, FREEZE_E13 A1): per coordinate, the budget-k personal
+    half-width if its modality has support; else the budget-0 personal half-width if it has no rest prior spec or its
+    rest feature is present; else the population |residual| quantile. Returns (half-widths, level used: 0/1/2)."""
+    h = c_k["mult"][("personal", level)] * sig_k["personal"]
+    used = np.zeros(len(TARGETS), dtype=int)
+    for j, t in enumerate(TARGETS):
+        if modality_support[MODALITY[t]] > 0:
+            continue
+        if rest_ok[j]:
+            h[j], used[j] = c_0["mult"][("personal", level)][j] * sig_0["personal"][j], 1
+        else:
+            h[j], used[j] = mult_pop[level][j], 2
+    return h, used
+
+
+def population_multipliers(cal_recs: list) -> tuple[dict, np.ndarray]:
+    """Population-interval quantiles of |population residual| (participant-cluster), as E13 fit_fold; cap hits are
+    kept per target so that only coordinates actually served by the population route can be degraded."""
+    out, caps = {}, np.zeros(len(TARGETS), dtype=int)
+    for level in rel.LEVELS:
+        m = np.full(len(TARGETS), np.nan)
+        for j in range(len(TARGETS)):
+            m[j], cap = rel.ri.cluster_quantile([r["err_pop"][:, j] for r in cal_recs], level)
+            caps[j] += int(cap)
+        out[level] = m
+    return out, caps
 
 
 def _day1_failed() -> list:
@@ -421,7 +547,8 @@ def evaluation_records(pop: Population, test: pd.DataFrame, budgets=rel.BUDGETS)
         out.append({"pid": str(q.participant_id.iloc[0]), "index": q.index.to_numpy(),
                     "err": {k: np.abs(base - shift[k]) for k in budgets},
                     "loo": {k: diag[k][0] for k in budgets}, "raw": {k: diag[k][1] for k in budgets},
-                    "usable_support": {k: int(len(diag[k][0])) for k in budgets}})
+                    "usable_support": {k: int(len(diag[k][0])) for k in budgets},
+                    "err_pop": np.abs(base)})
     return out
 
 
@@ -464,6 +591,7 @@ class Engine:
         if len({r["pid"] for r in cal_recs}) < 5:
             raise EngineError("INSUFFICIENT_CALIBRATION", "fewer than 5 calibration participants have usable sessions")
         calibration = {k: rel.calibrate(cal_recs, k) for k in rel.BUDGETS}
+        population_mult, population_caps = population_multipliers(cal_recs)
         fit_report = {
             "training_rows": int(len(validated)),
             "training_participants": int(validated.participant_id.nunique()),
@@ -480,6 +608,7 @@ class Engine:
         }
         self.population = pop
         self.calibration = calibration
+        self.population_mult, self.population_caps = population_mult, population_caps
         self.fit_report = fit_report
         self._instance_origin = instance_kind
         self._fit_cfg_overrides = dict(overrides)
@@ -494,6 +623,7 @@ class Engine:
     def predict(self, request: dict) -> dict:
         self._require_fit()
         support, queries, k = parse_request(request)
+        assurance = parse_assurance(request)
         cohorts = sorted(self.population.pool.cohort.astype(str).unique())
         if str(request.get("cohort", "")) not in cohorts:
             raise EngineError("UNKNOWN_COHORT", "cohort must be one present in the training data (validated setting)",
@@ -555,6 +685,48 @@ class Engine:
                             "H100 (double-unseen), other budgets are untested for unseen stimuli")
         if new_t := sorted(set(queries.theme) - seen_t):
             warnings.append(f"{len(new_t)} query theme(s) never seen in training")
+        by_modality = {m: int(sum(n_obs[t] for t in TARGETS if MODALITY[t] == m)) for m in sorted(set(MODALITY.values()))}
+        applicability = target_applicability(k, by_modality, rest_used, self.population.rest_m, assurance)
+        half = {}
+        rule = {t: (f"{arm}_budget_{k}" if arm in ("personal", "global") else "none") for t in TARGETS}
+        if arm in ("personal", "global"):
+            for lv in rel.LEVELS:
+                half[lv] = c["mult"][(arm, lv)] * sigma[arm]
+        maf_applied = assurance["mode"] == "e13_maf" and arm == "personal" and k > 0
+        if assurance["mode"] == "e13_maf" and not maf_applied:
+            warnings.append(f"assurance mode e13_maf needs personal intervals at a positive budget; budget {k} serves "
+                            f"the frozen {arm} rule")
+        if maf_applied:
+            c0 = self.calibration[0]
+            loo0, raw0 = rel.diagnostics(support, residual, prior, self.population.rules, 0)
+            sig0 = rel.scales(loo0, raw0, c0["tau"], c0["tau_raw"])
+            rest_ok = [(t not in rr.FULL_REST_SPECS) or bool(np.isfinite(rr.rest_value_from(queries, rr.FULL_REST_SPECS[t])))
+                       for t in TARGETS]
+            for lv in rel.LEVELS:
+                half[lv], used = maf_halfwidths(c, c0, self.population_mult, sigma, sig0, by_modality, rest_ok, lv)
+            rule = {t: ("personal_budget_%d" % k, "personal_budget_0", "population")[int(u)] for t, u in zip(TARGETS, used)}
+            fallback_changed = bool((used > 0).any())
+            if (used == 1).any() and not bool((self.calibration[0].get("health") or {}).get("intervals_healthy", True)):
+                intervals_degraded = True
+                warnings.append("budget-0 calibration is degraded and serves fallback coordinate(s)")
+            pop_caps = int(np.asarray(self.population_caps)[used == 2].sum())
+            if pop_caps:
+                intervals_degraded = True
+                warnings.append(f"population fallback intervals hit {pop_caps} conformal cap(s)")
+        else:
+            fallback_changed = False
+        envelope = bool(half) and assurance["acquisition"] == "declared_gain_range"
+        if envelope:
+            j = TARGETS.index(RESP_AMP)
+            r = applicability[RESP_AMP]["envelope_gain_ratio"]
+            for lv in half:
+                half[lv] = half[lv].copy()
+                half[lv][j] += np.log(r) / self.population.scale[j]
+            if not (maf_applied and k == 5):  # E13 H2 tested the envelope on the budget-5 fallback only
+                applicability[RESP_AMP]["status"] = "envelope_untested_route"
+        elif assurance["acquisition"] == "declared_gain_range":
+            applicability[RESP_AMP]["status"] = "envelope_untested_route"
+        rule_changed = fallback_changed or envelope
         out_q = []
         bq = base[len(support):]
         nonfinite_interval_served = False
@@ -565,9 +737,9 @@ class Engine:
                 pred = float(bq[i, j] + self.population.scale[j] * center_z)
                 item = {"modality": MODALITY[t], "prediction": _num(pred), "normalized_residual": _num(center_z),
                         "support_observations": n_obs[t]}
-                if arm in ("personal", "global"):
+                if half:
                     for lv in rel.LEVELS:
-                        w = float(c["mult"][(arm, lv)][j] * sigma[arm][j])
+                        w = float(half[lv][j])
                         lo, hi = _num(pred - self.population.scale[j] * w), _num(pred + self.population.scale[j] * w)
                         if lo is None or hi is None:
                             nonfinite_interval_served = True
@@ -609,6 +781,14 @@ class Engine:
             "budget": {"nominal_slots": k, "usable_support_clips": usable_clips, "observations_by_target": n_obs},
             "rest": {"features_given": rest_used, "rest_calibrated_targets": rest_coords},
             "interval_type": arm, "levels": [int(lv * 100) for lv in rel.LEVELS], "queries": out_q,
+            "assurance": {"contract": "physiotrust.assurance/1", "mode": assurance["mode"],
+                          "fallback_applied": bool(maf_applied),
+                          "acquisition": assurance["acquisition"],
+                          "gain_range": list(assurance["gain_range"]) if assurance["gain_range"] else None,
+                          "interval_rule_by_target": rule, "target_applicability": applicability,
+                          "validation": ("E13 construction checks (Day 2, budget 5, synthetic drops and gains, "
+                                         "exposed population); other budgets and routes untested" if rule_changed else
+                                         "frozen intervals (E3-E5)")},
             "reliability": reliability, "warnings": warnings, "capability": cap,
             "provenance": {"point_predictor": "M18 (eye-free fork of research/h100 at 56bb131)",
                            "engine_code_sha256": code_fingerprint(), "fit": self.fit_report,
@@ -617,7 +797,9 @@ class Engine:
             "passport": passport(k, cap, n_obs, usable_clips, rest_used, bool(new_v or new_t), warnings,
                                  self.reference, self.fit_report, config_matches_frozen=cfg_frozen,
                                  config_overrides_list=live_overrides, instance_origin=self._instance_origin,
-                                 intervals_degraded=intervals_degraded, ranking_degraded=ranking_degraded),
+                                 intervals_degraded=intervals_degraded, ranking_degraded=ranking_degraded,
+                                 applicability=applicability, fallback_applied=maf_applied,
+                                 rule_changed=rule_changed),
             "units": "prediction and intervals are in each target's feature units; normalized_residual is the "
                      "personal offset in population-scale units. Research coordinates, not clinical measurements."}
 
@@ -631,7 +813,8 @@ def _status(evidence_ids) -> str:
 def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, reference, fit_report, *,
              config_matches_frozen: bool = True, config_overrides_list: list[str] | None = None,
              instance_origin: str | None = None, intervals_degraded: bool = False,
-             ranking_degraded: bool = False) -> dict:
+             ranking_degraded: bool = False, applicability: dict | None = None,
+             fallback_applied: bool = False, rule_changed: bool = False) -> dict:
     """Reliability Passport: what this prediction is, what it rests on, and what it is not. Machine-readable.
 
     Evidence statuses describe the *method* as measured on HABS data (aggregate receipts, evidence.json) ONLY when the
@@ -698,6 +881,10 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
                 status[key] = "unverified_configuration"
         evidence_ids = []
     else:
+        if rule_changed:  # served widths differ from the H100-evaluated rule
+            for key in ("intervals", "day1_intervals"):
+                if status.get(key) not in (None, "unsupported"):
+                    status[key] = "construction_checked_e13"
         if intervals_degraded and status.get("intervals") not in (None, "unsupported"):
             status["intervals"] = "degraded_calibration"
         if (ranking_degraded or intervals_degraded):
@@ -748,7 +935,8 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
             if status.get("caution_threshold_75th_percentile") == "measured_eyefree_h100" else []) + (
             [f"under cohort shift on Day 1, one-size intervals were not calibrated within 5 points (at cold start and "
              f"at budget 5) in cohort(s) {', '.join(_day1_failed())} (E6b); intervals for a new cohort may under-cover"]
-            if cohort_warning else []) + _degradation_warnings(by_modality, k),
+            if cohort_warning else []) + _degradation_warnings(by_modality, k, applicability, fallback_applied),
+        "target_applicability": {t: a["status"] for t, a in (applicability or {}).items()},
     }
 
 

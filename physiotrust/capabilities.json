@@ -228,7 +228,8 @@
     "modality_aware_fallback_check": "modality_aware_intervals_restore_coverage",
     "declared_gain_range_check": "envelope_holds_within_declared_range",
     "reading": "the two checks are construction checks on synthetic perturbations, not a method gain",
-    "engine_applies_fallback": false,
+    "engine_applies_fallback": "opt_in",
+    "engine_fallback_mode": "e13_maf (request assurance.mode; half-widths tested bit-identical to campaign_e13.halves)",
     "perturbations": "synthetic gains on 20 real recordings; synthetic drops",
     "evidence": [
       "HABS-E13-IDENTIFIABILITY"

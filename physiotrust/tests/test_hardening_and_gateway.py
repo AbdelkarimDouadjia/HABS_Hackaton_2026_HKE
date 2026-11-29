@@ -394,3 +394,43 @@ class EvidenceGatewayContract(HardeningFixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TargetLevelDecisions(HardeningFixture):
+    """SINGULARITY S1: a session verdict cannot hide a target whose level the declared acquisition cannot identify."""
+
+    def test_target_verdicts_follow_the_acquisition_contract(self):
+        gw = G.EvidenceGateway(self.eng)
+        relaxed = {"max_calibration_percentile": 100.0}
+        base = gw.decide(self.req, relaxed)
+        self.assertEqual(base["verdict"], "RETAIN")
+        self.assertEqual(set(base["target_decisions"]), set(E.TARGETS))
+        self.assertEqual({d["verdict"] for d in base["target_decisions"].values()}, {"RETAIN"})
+        self.assertEqual(base["target_decisions"]["eda_rise"]["acquisition_status"], "assumes_stable_acquisition")
+        unknown = gw.decide(dict(self.req, assurance={"acquisition": "unknown"}), relaxed)
+        td = unknown["target_decisions"]
+        self.assertEqual(unknown["verdict"], "RETAIN")  # the session verdict itself is unchanged
+        self.assertEqual(td["rr_mad"]["verdict"], "RETAIN")
+        self.assertEqual(td["heart_rate_change"]["verdict"], "RETAIN")
+        self.assertEqual(td["eda_rise"]["verdict"], "EXPLORATORY")
+        self.assertEqual(td["clean_0_1_relative"]["verdict"], "EXPLORATORY")
+        self.assertIn("some_target_levels_not_identifiable_under_declared_acquisition", unknown["reasons"])
+        strict = gw.decide(dict(self.req, assurance={"acquisition": "unknown"}),
+                           relaxed | {"refuse_unidentifiable_targets": True})
+        self.assertEqual(strict["target_decisions"]["eda_rise"]["verdict"], "REFUSE")
+        self.assertEqual(strict["target_decisions"]["rr_mad"]["verdict"], "RETAIN")
+        for q in strict["prediction"]["queries"]:  # refused coordinates are withheld, the others are served
+            self.assertEqual(q["coordinates"]["eda_rise"], {"modality": "EDA", "withheld": "REFUSE"})
+            self.assertIn("prediction", q["coordinates"]["rr_mad"])
+        self.assertIn("acquisition_stability_assumed_not_declared", base["reasons"])
+        # a changed interval rule is a construction check, not the H100-evaluated rule: session EXPLORATORY
+        env = gw.decide(dict(self.req, assurance={"mode": "e13_maf", "acquisition": "declared_gain_range",
+                                                  "gain_range": [0.5, 2]}), relaxed)
+        self.assertEqual(env["verdict"], "EXPLORATORY")
+        self.assertEqual(env["target_decisions"]["resp_log_amplitude"]["acquisition_status"], "envelope_applied")
+        self.assertEqual(env["target_decisions"]["eda_rise"]["verdict"], "EXPLORATORY")
+        # a stricter session verdict always dominates
+        b3 = gw.decide(dict(self.req, budget=3))
+        self.assertEqual({d["verdict"] for d in b3["target_decisions"].values()}, {"EXPLORATORY"})
+        refused = gw.decide(self.req, {"max_calibration_percentile": 0.1, "reject_caution": True})
+        self.assertEqual({d["verdict"] for d in refused["target_decisions"].values()}, {"REFUSE"})

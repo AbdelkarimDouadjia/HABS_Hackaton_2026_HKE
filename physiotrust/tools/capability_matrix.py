@@ -135,7 +135,8 @@ def identifiability(cap: dict, d13: dict) -> dict:
         "modality_aware_fallback_check": d13["primary"]["label"],
         "declared_gain_range_check": d13["H2"]["label"],
         "reading": "the two checks are construction checks on synthetic perturbations, not a method gain",
-        "engine_applies_fallback": False,
+        "engine_applies_fallback": "opt_in",
+        "engine_fallback_mode": "e13_maf (request assurance.mode; half-widths tested bit-identical to campaign_e13.halves)",
         "perturbations": "synthetic gains on 20 real recordings; synthetic drops", "evidence": ["HABS-E13-IDENTIFIABILITY"]}
     cap["rule"] += "; gain_identifiability from the scored E13 decision"
     return cap

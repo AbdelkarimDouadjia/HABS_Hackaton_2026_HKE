@@ -1,0 +1,5 @@
+2026-11-29T10:05:48Z  pre-code  FREEZE_E14.md  LF-sha256 6ecef04d887339bbeccf28994e94dc59dc14cfbc2d5571427c10d3e785451a77
+2026-11-29T10:07:50Z  amendment-A1 (before any execution)  FREEZE_E14.md  LF-sha256 cdfdcb2114899f96cec7c3b927ad530ba6ba45af4d844a2cdcb714f41411a37a
+2026-11-29T10:27:23Z  amendment-A2 (before any real-data execution)  FREEZE_E14.md  LF-sha256 751bc4ee3569194b07516a42037b6cc65605f5a2e856c688888869d99beb8ebb
+2026-11-29T10:43:12Z  amendment-A3 (before any real-data execution; review-driven)  FREEZE_E14.md  LF-sha256 41909b5e1c6e2c6694c60cee67fe84e40cf16ef9fb60db7b91d44180047e4810
+2026-11-29T11:18:51Z  amendment-A4 (before any real-data execution; review pass 2)  FREEZE_E14.md  LF-sha256 595b6897eb20568c3caed0928aafe86990ae13b36da682f48146f3693583d816

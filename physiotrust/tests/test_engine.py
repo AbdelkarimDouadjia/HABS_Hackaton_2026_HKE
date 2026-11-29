@@ -66,6 +66,156 @@ class EngineFixture(unittest.TestCase):
             cls.req = S.request_from(cls.new, "new000", 5)
 
 
+class Assurance(EngineFixture):
+    """SINGULARITY S1: versioned assurance contract; the E13 fallback is opt-in and matches the frozen campaign."""
+
+    def _req(self, budget=5, drop=None, rest=True, **assurance):
+        r = copy.deepcopy(self.req)
+        r["budget"] = budget
+        if drop:
+            for clip in r["support"]:
+                for t in drop:
+                    clip["observed"][t] = None
+        if not rest:
+            r["rest"] = {}
+        if assurance:
+            r["assurance"] = assurance
+        return r
+
+    @staticmethod
+    def _widths(out):
+        return {t: [q["coordinates"][t]["interval90"][1] - q["coordinates"][t]["interval90"][0] for q in out["queries"]]
+                for t in E.TARGETS}
+
+    # predictions, intervals and ranking of the default path, computed at db83850 (before the assurance contract)
+    GOLDEN_DB83850 = {"0": "70e7f7e280943120b2a806ee4618b0d54dc31b748f061178dea66a6654dce17f",
+                      "1": "bc5fbb67d1afb5daf62c025cb68599984283133e3362b49aef52669db9e615b8",
+                      "3": "7314d7ab2970df14909b746417f816ed1078978c2ff871d8d0dc4d4d6b59cb17",
+                      "5": "7fa3dc07a1a9ef2643466666186d0bc4ae4141d3e5e26daabcf15b3d9c16e2ad",
+                      "10": "1335ace9ba12af77d5f24c1df2edf067ebbbe1b4717053be7a24e29c01b0c115"}
+
+    def test_default_numbers_equal_db83850(self):
+        import hashlib
+        with threadpool_limits(limits=1):
+            for b, want in self.GOLDEN_DB83850.items():
+                p = self.eng.predict(S.request_from(self.new, "new000", int(b)))
+                got = hashlib.sha256(json.dumps([p["queries"], p["reliability"], p["interval_type"]],
+                                                sort_keys=True).encode()).hexdigest()
+                self.assertEqual(got, want, b)
+
+    def test_default_is_the_frozen_rule(self):
+        with threadpool_limits(limits=1):
+            a = self.eng.predict(self._req())
+            b = self.eng.predict(self._req(mode="frozen"))
+        self.assertEqual(json.dumps(a["queries"]), json.dumps(b["queries"]))
+        self.assertEqual(a["assurance"]["mode"], "frozen")
+        self.assertFalse(a["assurance"]["fallback_applied"])
+        self.assertEqual(set(a["assurance"]["interval_rule_by_target"].values()), {"personal_budget_5"})
+
+    def test_halfwidths_match_campaign_e13(self):
+        from physiotrust import campaign_e13 as C13
+        rng = np.random.default_rng(3)
+        cal5, cal0 = self.eng.calibration[5], self.eng.calibration[0]
+        J = len(E.TARGETS)
+        for trial in range(20):
+            sup = {m: int(rng.integers(0, 2)) * int(rng.integers(1, 4)) for m in C13.MODALITIES}
+            rest_spec = [t in E.rr.FULL_REST_SPECS for t in E.TARGETS]
+            rest_ok = [bool(rng.integers(0, 2)) for _ in E.TARGETS]
+            n5 = int(rng.integers(0, 6))
+            rec = {"loo": {5: np.abs(rng.normal(size=(n5, J))), 0: np.zeros((0, J))},
+                   "raw": {5: np.abs(rng.normal(size=(n5, J))), 0: np.zeros((0, J))},
+                   "sup_obs": sup, "rest_spec": rest_spec, "rest_ok": rest_ok}
+            for lv in E.rel.LEVELS:
+                h, used = C13.halves(rec, {5: cal5, 0: cal0}, self.eng.population_mult, lv, self.eng.population.scale)
+                s5 = E.rel.scales(rec["loo"][5], rec["raw"][5], cal5["tau"], cal5["tau_raw"])
+                s0 = E.rel.scales(rec["loo"][0], rec["raw"][0], cal0["tau"], cal0["tau_raw"])
+                ok = [(not sp) or ro for sp, ro in zip(rest_spec, rest_ok)]
+                mine, mine_used = E.maf_halfwidths(cal5, cal0, self.eng.population_mult, s5, s0, sup, ok, lv)
+                np.testing.assert_array_equal(mine, h["MAF"])
+                np.testing.assert_array_equal(mine_used, used)
+
+    def test_fallback_changes_only_unsupported_modalities(self):
+        eda = [t for t in E.TARGETS if E.MODALITY[t] == "EDA"]
+        with threadpool_limits(limits=1):
+            frozen = self.eng.predict(self._req(drop=eda))
+            maf = self.eng.predict(self._req(drop=eda, mode="e13_maf"))
+        self.assertTrue(maf["assurance"]["fallback_applied"])
+        for qf, qm in zip(frozen["queries"], maf["queries"]):
+            for t in E.TARGETS:
+                self.assertEqual(qf["coordinates"][t]["prediction"], qm["coordinates"][t]["prediction"])
+        wf, wm = self._widths(frozen), self._widths(maf)
+        rule = maf["assurance"]["interval_rule_by_target"]
+        for t in E.TARGETS:
+            if t in eda:
+                self.assertIn(rule[t], ("personal_budget_0", "population"))
+            else:
+                self.assertEqual(rule[t], "personal_budget_5")
+                np.testing.assert_allclose(wf[t], wm[t], rtol=0, atol=0)
+        self.assertFalse(any("e13_maf" in w for w in maf["passport"]["unvalidated_conditions"]))
+        self.assertEqual(maf["passport"]["evidence_status"]["intervals"], "construction_checked_e13")
+        self.assertEqual(maf["passport"]["evidence_status"]["day1_intervals"], "construction_checked_e13")
+        vocab = maf["passport"]["status_vocabulary"]
+        self.assertTrue(all(v in vocab for v in maf["passport"]["evidence_status"].values() if isinstance(v, str)))
+        self.assertEqual(frozen["passport"]["evidence_status"]["intervals"], "measured_eyefree_h100")
+        self.assertTrue(any("e13_maf" in w for w in frozen["passport"]["unvalidated_conditions"]))
+        # without rest, EDA falls back to population intervals (no rest feature for its prior)
+        with threadpool_limits(limits=1):
+            norest = self.eng.predict(self._req(drop=eda, rest=False, mode="e13_maf"))
+        self.assertEqual({norest["assurance"]["interval_rule_by_target"][t] for t in eda}, {"population"})
+
+    def test_mode_is_inert_at_budget_zero(self):
+        with threadpool_limits(limits=1):
+            a = self.eng.predict(self._req(budget=0))
+            b = self.eng.predict(self._req(budget=0, mode="e13_maf"))
+        self.assertEqual(json.dumps(a["queries"]), json.dumps(b["queries"]))
+        self.assertFalse(b["assurance"]["fallback_applied"])
+        self.assertTrue(any("needs personal intervals" in w for w in b["warnings"]))
+
+    def test_declared_gain_range_widens_only_respiration_amplitude(self):
+        with threadpool_limits(limits=1):
+            base = self.eng.predict(self._req())
+            env = self.eng.predict(self._req(acquisition="declared_gain_range", gain_range=[0.5, 2.0]))
+            tested = self.eng.predict(self._req(mode="e13_maf", acquisition="declared_gain_range", gain_range=[0.5, 2.0]))
+        self.assertEqual(env["assurance"]["target_applicability"][E.RESP_AMP]["status"], "envelope_untested_route")
+        self.assertEqual(tested["assurance"]["target_applicability"][E.RESP_AMP]["status"], "envelope_applied")
+        self.assertEqual(env["passport"]["evidence_status"]["intervals"], "construction_checked_e13")
+        wb, we = self._widths(base), self._widths(env)
+        for t in E.TARGETS:
+            if t == E.RESP_AMP:
+                np.testing.assert_allclose(np.subtract(we[t], wb[t]), 2 * np.log(2.0), rtol=0, atol=1e-9)
+            else:
+                np.testing.assert_allclose(we[t], wb[t], rtol=0, atol=0)
+        app = env["assurance"]["target_applicability"]
+        self.assertEqual(app["eda_rise"]["status"], "unsupported_no_known_gain_law")
+        self.assertEqual(app["rr_mad"]["status"], "supported")
+
+    def test_budget_zero_applicability_is_target_specific(self):
+        with threadpool_limits(limits=1):
+            out = self.eng.predict(self._req(budget=0, acquisition="unknown"))
+            norest = self.eng.predict(self._req(budget=0, rest=False))
+        app = out["assurance"]["target_applicability"]
+        rest_targets = {E.TARGETS[j] for j in self.eng.population.rest_m}
+        for t, a in app.items():
+            self.assertNotEqual(a["information"], "calibration_support")
+            self.assertEqual(a["information"] == "rest_prior", t in rest_targets and "rest_feature" in a)
+            if a["gain_class"] == "invariant":
+                self.assertEqual(a["status"], "supported")
+            else:
+                self.assertEqual(a["status"], "absolute_level_not_identifiable")
+                self.assertIn("training population", a["gain_route"])
+        self.assertEqual({a["information"] for a in norest["assurance"]["target_applicability"].values()},
+                         {"population_only"})
+        self.assertTrue(any("E13 measured" in w for w in norest["passport"]["unvalidated_conditions"]))
+
+    def test_invalid_assurance_is_rejected(self):
+        for bad in ({"mode": "magic"}, {"acquisition": "maybe"}, {"acquisition": "declared_gain_range"},
+                    {"acquisition": "declared_gain_range", "gain_range": [1.2, 2]}, {"gain_range": [0.5, 2]},
+                    {"extra": 1}, "frozen"):
+            with self.assertRaises(E.EngineError) as ctx:
+                self.eng.predict(dict(self.req, assurance=bad))
+            self.assertEqual(ctx.exception.code, "INVALID_ASSURANCE", bad)
+
+
 class Parity(EngineFixture):
     def test_population_and_records_equal_published_fit_m18(self):
         frame = pd.concat([self.train, S.cohort(n_people=3, seed=13, id_prefix="held")], ignore_index=True)
@@ -179,11 +329,12 @@ class Behaviour(EngineFixture):
             self.assertEqual(st["earlier_visit_calibration"], "not_supported_eyefree_habs")
             warned = any("cohort(s) 5" in w for w in p["unvalidated_conditions"])
             self.assertEqual(warned, b in (0, 5), b)
-            # E10/E13: the sensor-gain blind spot is stated at every positive budget; evidence cites both campaigns
-            self.assertEqual(any("gain change" in w for w in p["unvalidated_conditions"]), b > 0, b)
+            # E10: the respiration-belt blind spot at positive budgets; E13: acquisition exposure at every budget
+            self.assertEqual(any("respiration-belt" in w for w in p["unvalidated_conditions"]), b > 0, b)
             self.assertIn("HABS-E10-DEGRADATION", p["evidence_ids"])
             self.assertIn("HABS-E13-IDENTIFIABILITY", p["evidence_ids"])
-            self.assertEqual(any("E13 measured" in w for w in p["unvalidated_conditions"]), b > 0, b)
+            self.assertTrue(any("E13 measured" in w for w in p["unvalidated_conditions"]), b)
+            self.assertEqual(set(p["target_applicability"]), set(E.TARGETS))
             self.assertTrue({"H100-EYEFREE-E3", "H100-EYEFREE-E4"} <= set(p["evidence_ids"]))
             self.assertEqual(p["inputs"]["usable_support_clips"], out["budget"]["usable_support_clips"])
             self.assertEqual(p["inputs"]["eye_data"], "rejected")
@@ -195,27 +346,36 @@ class Behaviour(EngineFixture):
                 self.assertNotIn(word, text)
 
     def test_missing_modality_support_is_flagged_from_e10(self):
-        w = E._degradation_warnings({"ECG": 3, "EDA": 0, "EEG": 5, "Respiration": 5}, 5)
+        frozen = E.parse_assurance({})
+        app = lambda bm, k, a=frozen: E.target_applicability(k, bm, [], self.eng.population.rest_m, a)
+        bm = {"ECG": 3, "EDA": 0, "EEG": 5, "Respiration": 5}
+        w = E._degradation_warnings(bm, 5, app(bm, 5))
         self.assertTrue(any("no usable support for EDA" in x for x in w))
         self.assertFalse(any("no usable support for ECG" in x for x in w))
-        zero = E._degradation_warnings({"EDA": 0}, 0)
-        self.assertFalse(any("no usable support" in x or "gain change" in x or "does not yet apply" in x for x in zero))
-        # E13: the measured gain-exposed targets are named; the unapplied fallback is stated when a modality is empty
-        self.assertTrue(any("E13" in x and "eda_rise" in x and "clean_0_1_relative" in x for x in w))
+        # budget 0: no E10 lines, but the E13 acquisition line stays (prediction anchored on the population's scale)
+        zero = E._degradation_warnings({"EDA": 0}, 0, app({"EDA": 0}, 0))
+        self.assertFalse(any("no usable support" in x or "respiration-belt" in x or "e13_maf" in x for x in zero))
+        self.assertTrue(any("E13 measured" in x for x in zero))
+        # E13: the gain-exposed targets are named, invariant ones are not; the opt-in fallback is offered
         gain = next(x for x in w if "E13 measured" in x)
         named, invariant = gain.split("): ", 1)[1].split("; gain-invariant on these recordings: ")
-        self.assertNotIn("rr_mad", named)
+        self.assertIn("eda_rise", named)
         self.assertIn("resp_log_amplitude", named)
-        self.assertIn("rr_mad", invariant)
+        self.assertNotIn("rr_mad", named)
+        self.assertIn("rr_mad", invariant.split(";")[0])
+        self.assertTrue(any("e13_maf" in x for x in w))
+        self.assertFalse(any("e13_maf" in x for x in E._degradation_warnings(bm, 5, app(bm, 5), fallback_applied=True)))
+        # a declared stable acquisition closes the E13 line
+        stable = E.parse_assurance({"assurance": {"acquisition": "stable"}})
+        self.assertFalse(any("E13 measured" in x for x in E._degradation_warnings(bm, 5, app(bm, 5, stable))))
         # the E13 block stands on its own when a matrix carries no E10 degradation block
         only_e13 = {k: v for k, v in E.capabilities().items() if k != "degradation"}
         with unittest.mock.patch.object(E, "capabilities", return_value=only_e13):
-            alone = E._degradation_warnings({"ECG": 3, "EDA": 0, "EEG": 5, "Respiration": 5}, 5)
+            alone = E._degradation_warnings(bm, 5, app(bm, 5))
         self.assertTrue(any("E13 measured" in x for x in alone))
         self.assertFalse(any("no usable support" in x or "E10" in x for x in alone))
-        self.assertTrue(any("does not yet apply that fallback" in x for x in w))
-        full = E._degradation_warnings({"ECG": 3, "EDA": 2, "EEG": 5, "Respiration": 5}, 5)
-        self.assertFalse(any("does not yet apply" in x for x in full))
+        full = {"ECG": 3, "EDA": 2, "EEG": 5, "Respiration": 5}
+        self.assertFalse(any("e13_maf" in x for x in E._degradation_warnings(full, 5, app(full, 5))))
 
     def test_missing_rest_and_missing_slots_are_warnings(self):
         self.assertTrue(any("resting" in w for w in self.eng.predict(dict(self.req, rest={}))["warnings"]))

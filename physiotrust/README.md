@@ -309,8 +309,8 @@ were never changed.
   score does not react (the raw score does).
 
 **In the passport:** both blind spots are unvalidated conditions. One appears when a modality has no usable support
-in the request. The other, the sensor gain change, is stated at every positive budget (not at budget 0, although rest
-priors also shift with calibration gain).
+in the request. The other, the sensor gain change, is stated at every budget unless the caller declares stable acquisition (see the
+assurance contract).
 
 ## Campaign E13 on HABS (2026-11-29): gain identifiability and assurance for the information supplied
 
@@ -330,7 +330,8 @@ was the twelfth look at the data. The registry ID is `HABS-E13-IDENTIFIABILITY`.
 - **Modality-aware fallback:** intervals calibrated for the information actually supplied restore a dropped
   modality's own coverage (EEG 0.837 → 0.911, ECG 0.891 → 0.912, respiration 0.805 → 0.915; EDA was not
   under-covered), with no natural
-  cost (non-inferior, not a gain). The engine does not apply this yet, and the passport says so.
+  cost (non-inferior, not a gain). The engine applies it only on request (`assurance.mode: "e13_maf"`, see
+  the assurance contract below); the default stays the frozen rule.
 - **Declared gain range [0.5, 2]:** it keeps respiration-amplitude coverage ≥ 0.938 at every tested gain. Without it,
   coverage is 0.40–0.45 at gains 0.5 and 2 and 0.78–0.82 at 0.71 and 1.41. The cost applies in every session: that
   target's interval width grows about 2.1× (fixed by construction), and the pooled interval score rises 2.3%.
@@ -339,6 +340,50 @@ was the twelfth look at the data. The registry ID is `HABS-E13-IDENTIFIABILITY`.
 tail occurs is unknown. Part B covers Day-2 cohorts 2 and 3 only. The full list of caveats is in the registry claim.
 
 **In the passport:** at every positive budget, a gain-change condition names the gain-exposed targets.
+
+## Assurance contract (`physiotrust.assurance/1`)
+
+Every prediction now carries an `assurance` block, and the gateway gives a verdict per target. A request may add:
+
+```json
+"assurance": {"mode": "e13_maf", "acquisition": "declared_gain_range", "gain_range": [0.5, 2.0]}
+```
+
+`mode` is `frozen` (default) or `e13_maf`. `acquisition` is `unspecified` (default), `stable`, `unknown` or
+`declared_gain_range`.
+
+- **Default:** omitting the block gives predictions, intervals and ranking numerically identical to `db83850`. This
+  is pinned by a golden test. The response only gains the additive `assurance` and `target_applicability` blocks,
+  and the E13 condition now also appears at budget 0.
+- **`e13_maf`:** applies the E13 modality-aware fallback at positive budgets.
+  - A coordinate whose modality has no support gets the budget-0 personal interval if its rest input is usable, and
+    the population interval otherwise.
+  - Its half-widths are tested bit-identical to the frozen `campaign_e13.halves`, and point predictions never change.
+  - Validation is an E13 construction check at budget 5 on synthetic drops; the other budgets are untested.
+- **Target applicability:** for each target, the information the prediction rests on (`calibration_support`,
+  `rest_prior` or `population_only`), its E13 gain class, how a gain change can enter, and a status.
+- **Budget 0 is not acquisition-invariant:**
+  - Personal calibration absorbs a session gain that stays constant from calibration to query.
+  - Without support, the prediction is anchored on the training population. This session's own acquisition scale
+    then enters every gain-exposed target, partly through rest priors that are themselves exposed.
+  - So the E13 condition is stated at every budget, unless the caller declares stable acquisition.
+- **`declared_gain_range`:** the range is the query's gain relative to the calibration clips at positive budgets,
+  and relative to the training population at budget 0.
+  - **What it widens:** only respiration amplitude, by log(r) with r = max(high, 1/low). This is the bound of its
+    measured exact law, |log1p(g·x) − log1p(x)| ≤ |log g|.
+  - **Limits of the bound:** it assumes the rest-prior slope is ≤ 1 per unit of gain shift (E13 measured 0.90–0.93).
+    It is `envelope_applied` only on the route E13 H2 tested (fallback mode, budget 5); elsewhere it is
+    `envelope_untested_route` (EXPLORATORY).
+  - **Other exposed targets:** they have no measured law and are marked `unsupported_no_known_gain_law`.
+- **Interval status:** whenever the fallback or the envelope changes a served width, the passport's interval status
+  becomes `construction_checked_e13`. It is no longer the H100-evaluated rule, so the gateway gives EXPLORATORY.
+- **Gateway:** `target_decisions` gives each target the session verdict, made stricter by its acquisition status.
+  - Unidentifiable levels become EXPLORATORY, or REFUSE with `refuse_unidentifiable_targets`. REFUSE withholds that
+    coordinate from the returned prediction. The top-level `verdict` is the session verdict; target decisions are
+    binding per coordinate.
+  - Every default decision now carries the reason `acquisition_stability_assumed_not_declared`; declare
+    `acquisition: "stable"` when that is known.
+  - Gain-invariant targets keep the session verdict.
 
 ## Hand-in route
 

@@ -13,6 +13,8 @@ refused with stable machine-readable codes and evidence citations.
 """
 from __future__ import annotations
 
+import copy
+
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -24,6 +26,33 @@ from . import engine as E
 HERE = Path(__file__).resolve().parent
 DECISION_SCHEMA = "physiotrust.decision/1"
 VERDICTS = ("RETAIN", "FLAG_CAUTION", "EXPLORATORY", "REFUSE")
+# Target-level acquisition statuses (engine assurance contract) -> the least severe verdict they allow.
+TARGET_STATUS_VERDICT = {
+    "supported": "RETAIN",                              # gain-invariant on the tested range
+    "supported_under_declared_stability": "RETAIN",     # caller declared stable acquisition
+    "assumes_stable_acquisition": "RETAIN",             # ordinary operating assumption, stated in the passport
+    "envelope_applied": "RETAIN",                       # declared gain range, E13 H2 route (budget-5 fallback)
+    "envelope_untested_route": "EXPLORATORY",           # envelope outside the route E13 H2 tested
+    "absolute_level_not_identifiable": "EXPLORATORY",   # acquisition declared unknown: level not identifiable
+    "unsupported_no_known_gain_law": "EXPLORATORY",     # declared range, but no measured law for this target
+}
+NOT_IDENTIFIABLE = frozenset(("absolute_level_not_identifiable", "unsupported_no_known_gain_law"))
+
+
+def _worse(a: str, b: str) -> str:
+    return a if VERDICTS.index(a) >= VERDICTS.index(b) else b
+
+
+def target_decisions(session_verdict: str, applicability: dict, refuse_unidentifiable: bool) -> dict:
+    """Per target: the session verdict, made stricter by what the acquisition contract allows for that target."""
+    out = {}
+    for t, a in sorted(applicability.items()):
+        floor = TARGET_STATUS_VERDICT.get(a["status"], "EXPLORATORY")
+        if refuse_unidentifiable and a["status"] in NOT_IDENTIFIABLE:
+            floor = "REFUSE"
+        out[t] = {"verdict": _worse(session_verdict, floor), "acquisition_status": a["status"],
+                  "information": a["information"]}
+    return out
 SUPPORTED_ACTIONS = frozenset(("predict_and_decide", "selective_retention"))
 UNSUPPORTED_ACTIONS = {
     "guided_acquisition": (
@@ -75,6 +104,7 @@ class Policy:
     reject_missing_rest: bool = False
     reject_missing_support: bool = False
     reject_caution: bool = False
+    refuse_unidentifiable_targets: bool = False
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -109,7 +139,7 @@ def parse_policy(policy: dict | Policy | None) -> Policy:
         raise E.EngineError("INVALID_POLICY", "max_calibration_percentile must be a finite number in (0, 100]")
     for key in ("require_frozen_config", "require_healthy_calibration", "require_resolved_intervals",
                 "require_flag_support", "allow_synthetic", "reject_unseen_stimulus", "reject_missing_rest",
-                "reject_missing_support", "reject_caution"):
+                "reject_missing_support", "reject_caution", "refuse_unidentifiable_targets"):
         if type(raw[key]) is not bool:
             raise E.EngineError("INVALID_POLICY", f"policy.{key} must be a boolean")
     return Policy(**{**raw, "max_calibration_percentile": float(pct)})
@@ -259,6 +289,7 @@ class EvidenceGateway:
             return {
                 "schema": DECISION_SCHEMA,
                 "verdict": "REFUSE",
+                "target_decisions": target_decisions("REFUSE", pred["assurance"]["target_applicability"], False),
                 "reasons": [c for c, _ in refusals],
                 "refusal": {"error": code, "message": msg, "all_policy_violations": [c for c, _ in refusals]},
                 "policy": pol.as_dict(),
@@ -309,9 +340,21 @@ class EvidenceGateway:
             verdict = "RETAIN"
             reasons = ["all_applicability_and_reliability_checks_passed"]
 
+        targets = target_decisions(verdict, pred["assurance"]["target_applicability"], pol.refuse_unidentifiable_targets)
+        if any(d["acquisition_status"] in NOT_IDENTIFIABLE for d in targets.values()):
+            reasons = reasons + ["some_target_levels_not_identifiable_under_declared_acquisition"]
+        if any(d["acquisition_status"] == "assumes_stable_acquisition" for d in targets.values()):
+            reasons = reasons + ["acquisition_stability_assumed_not_declared"]
+        refused = sorted(t for t, d in targets.items() if d["verdict"] == "REFUSE")
+        if refused:  # target decisions are binding: refused coordinates are withheld from the returned prediction
+            pred = copy.deepcopy(pred)
+            for q in pred["queries"]:
+                for t in refused:
+                    q["coordinates"][t] = {"modality": q["coordinates"][t]["modality"], "withheld": "REFUSE"}
         return {
             "schema": DECISION_SCHEMA,
             "verdict": verdict,
+            "target_decisions": targets,
             "reasons": reasons,
             "refusal": None,
             "policy": pol.as_dict(),
