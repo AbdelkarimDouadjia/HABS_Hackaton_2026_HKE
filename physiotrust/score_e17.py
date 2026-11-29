@@ -17,8 +17,8 @@ from pathlib import Path
 from . import score_cloud as SC
 
 HERE = Path(__file__).resolve().parent
-# FREEZE_E17.md with amendment A1 (pre-code hash a4344e73...)
-PINNED_PROTOCOL_SHA256 = "a0a0299c662e9938c36422d2f8425a000b35c322d14daa54a118019d89ac5e22"
+# FREEZE_E17.md with amendments A1-A2 (pre-code hash a4344e73...)
+PINNED_PROTOCOL_SHA256 = "0fe3061b491b0ba136c4e64c111712653db2573012746b30d2418ce95d40ee21"
 STAGES = ("E17_prefix", "E17_replication")
 
 
@@ -49,7 +49,8 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("E17:not_computed")
         return {"status": "refused", "problems": sorted(set(ck.problems))}
     rep = e17.get("replication") or {}
-    if rep.get("evaluation") is not None:  # A1: a CURATED pathway without rows is scored as insufficient
+    ev0 = rep.get("evaluation")
+    if ev0 is not None and ev0.get("C") is not None and "curated_pathway_error" not in ev0:  # A1-A2: insufficient paths
         for side in ("P", "C"):
             ck.number(rep, "evaluation", side, "cov90", lo=0, hi=1)
             ck.number(rep, "evaluation", side, "gain")

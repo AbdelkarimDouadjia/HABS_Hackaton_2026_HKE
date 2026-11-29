@@ -81,16 +81,43 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(S17.score(self.receipt)["status"], "refused")
 
 
+class PartlyReadableCurated(unittest.TestCase):
+    """A2: only 3 people have CURATED files, so the CURATED pathway cannot calibrate; the job must still complete."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        root = Path(cls.tmp.name)
+        write_release(root / "release", n_people=40)
+        pre = root / "release" / "PREPROCESSED"
+        for d in sorted(p for p in pre.iterdir() if p.is_dir())[:3]:
+            shutil.copytree(d, root / "release" / "CURATED" / d.name)
+        cls.receipt = C17.run(root / "release", root / "out", mounted=False, workers=2)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_job_completes_and_scores_as_insufficient(self):
+        r = self.receipt
+        self.assertEqual(r["job_status"], "completed", (r.get("stages"), r.get("job_status")))
+        self.assertEqual(r["E17"]["decisions"]["H2"], "insufficient_curated_pathway")
+        self.assertEqual(S17.score(r, allow_fixture=True)["status"], "scored")
+
+
 class Units(unittest.TestCase):
     def test_decide_rules(self):
         def rep(cov, gc, d):
-            return {"evaluation": {"C": {"cov90": cov, "gain_ci95": gc}, "gain_delta_ci95": d}}
+            return {"evaluation": {"C": {"cov90": cov, "gain_ci95": gc}, "gain_delta_ci95": d, "matched_ids": 60}}
         self.assertEqual(C17.decide(None, rep(0.91, [0.02, 0.05], [-0.01, 0.02])),
                          {"H1": "raw_intervals_calibrated", "H2": "gain_reproduced_on_raw",
                           "prefix": {"CURATED": "insufficient", "PREPROCESSED": "insufficient"}})
         self.assertEqual(C17.decide(None, rep(0.85, [0.0, 0.01], [-0.06, -0.01]))["H2"], "raw_gain_smaller")
         self.assertEqual(C17.decide(None, rep(0.85, [0.0, 0.01], [-0.06, -0.01]))["H1"], "raw_intervals_miscalibrated")
         self.assertEqual(C17.decide(None, rep(0.9, [0.02, 0.05], [-0.05, 0.02]))["H2"], "inconclusive")
+        few = rep(0.91, [0.02, 0.05], [-0.01, 0.02])
+        few["evaluation"]["matched_ids"] = 5  # A2: too few matched participants
+        self.assertEqual(C17.decide(None, few)["H2"], "insufficient_curated_pathway")
         none = C17.decide(None, {"evaluation": None})  # A1: no CURATED rows is scored, not crashed
         self.assertEqual((none["H1"], none["H2"]), ("insufficient_no_curated_rows",) * 2)
 

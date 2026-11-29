@@ -110,3 +110,17 @@ and `PREPROCESSED` rest and artefact BDFs were compared.
    - "organizer-labelled CURATED" (its processing is not verified by us);
    - "trial-window-local" (our in-window filtering is zero-phase, so containment is at trial level);
    - "Part B: extraction only" (not the engine, not upstream).
+
+## Amendment A2 (2026-11-29, before any E17 execution; second review pass)
+
+1. **Fail-soft for a partly readable CURATED pathway:** a calibration failure in the CURATED pathway, fewer than 10
+   matched participants, or any missing statistic gives H1 and H2 = `insufficient_curated_pathway`. The job still
+   completes.
+2. **Per-target matched cells:** reported with the matched-cell total.
+3. **Part A:** skips any folder or file whose name contains a participant-like token (`P<digits>` or `sub-`), and
+   reads at most 200 files and 50 MB in total.
+4. **Part B:** extracts the reference once per recording and reuses it for both boundaries.
+5. **Scope of the A1 format check:** it covered rest and artefact files only. The µS GSR unit seen there does not
+   describe the emotion-video files, whose GSR passed the µV check on the mount in E13. Emotion-video CURATED
+   compatibility is untested before dispatch, and item 1 is what protects the run. The "±55 mV" figure is a header
+   physical range, not a measured amplitude, so the inference about upstream high-pass filtering is weak.

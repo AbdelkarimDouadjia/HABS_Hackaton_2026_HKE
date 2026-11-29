@@ -1,2 +1,3 @@
 2026-11-29T16:41:28Z  pre-code  FREEZE_E17.md  LF-sha256 a4344e733709f37b53b708ec63c16eb4772f7c3586e6ed5896dc88374c99e55a
 2026-11-29T17:02:11Z  amendment-A1 (before any execution; review and header-only format check)  FREEZE_E17.md  LF-sha256 a0a0299c662e9938c36422d2f8425a000b35c322d14daa54a118019d89ac5e22
+2026-11-29T17:15:32Z  amendment-A2 (before any execution; review pass 2)  FREEZE_E17.md  LF-sha256 0fe3061b491b0ba136c4e64c111712653db2573012746b30d2418ce95d40ee21

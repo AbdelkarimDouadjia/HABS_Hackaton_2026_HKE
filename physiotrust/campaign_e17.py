@@ -68,6 +68,9 @@ def curated(rec: X.Recording, root: Path) -> X.Recording | None:
 
 
 DOC_CAP = 5_000_000
+DOC_MAX_FILES, DOC_MAX_TOTAL = 200, 50_000_000  # A2
+MIN_MATCHED_IDS = 10  # A2
+PARTICIPANT_LIKE = re.compile(r"(?i)\bP[0-9]+|sub-")  # A2: never scan participant-like folders or files
 
 
 def documentation(root: Path) -> list:
@@ -78,13 +81,17 @@ def documentation(root: Path) -> list:
         return out
     candidates = [p for p in tree.iterdir() if p.is_file()]
     for d in tree.iterdir():
-        if d.is_dir() and not re.match(r"P\d+", d.name):
+        if d.is_dir() and not PARTICIPANT_LIKE.search(d.name):
             candidates += [p for p in d.iterdir() if p.is_file()]
+    total = 0
     for p in sorted(candidates):
-        if p.suffix.lower() in {".bdf", ".record_map"} or re.match(r"P\d+", p.name):
+        if p.suffix.lower() in {".bdf", ".record_map"} or PARTICIPANT_LIKE.search(p.name):
             continue
+        if len(out) >= DOC_MAX_FILES or total >= DOC_MAX_TOTAL:
+            break
         with open(p, "rb") as fh:
             text = fh.read(DOC_CAP)
+        total += len(text)
         low = text.decode("utf-8", "ignore").lower()
         name = p.relative_to(tree).as_posix()
         if re.search(r"\bP[0-9]+\b", name):
@@ -146,12 +153,12 @@ def _prefix_one(ref, pert, boundary: int, cols):
 
 def prefix_test(tasks: list, cfg: dict) -> dict:
     cols = X.FEATURES + X.QUALITY
-    out = {}
-    for boundary in (FIRST_QUERY_ORDER, SUPPORT_BOUNDARY):
-        compared = violated = query = changed = recs = failed = viol = 0
-        for rec in tasks:
-            ref, c1 = _measure(rec, cfg)
-            viol += int(c1.get("eye_access_violations", 0))
+    acc = {b: dict(compared=0, violated=0, query=0, changed=0, recs=0, failed=0) for b in (FIRST_QUERY_ORDER, SUPPORT_BOUNDARY)}
+    viol = 0
+    for rec in tasks:
+        ref, c1 = _measure(rec, cfg)  # A2: one reference pass per recording
+        viol += int(c1.get("eye_access_violations", 0))
+        for boundary, a in acc.items():
             starts = [float(r["start_s"]) for r in ref if int(r["order"]) >= boundary]
             if not ref or not starts:
                 continue
@@ -159,23 +166,26 @@ def prefix_test(tasks: list, cfg: dict) -> dict:
             pert, c2 = _measure(rec, cfg, lambda path, streams, **kw: ZeroAfterReader(path, streams, cutoff_s=cutoff, **kw))
             viol += int(c2.get("eye_access_violations", 0))
             if not pert or c2.get("failed_recordings"):
-                failed += 1  # A1: a failed perturbed pass is excluded, never counted as a violation
+                a["failed"] += 1  # A1: a failed perturbed pass is excluded, never counted as a violation
                 continue
-            recs += 1
-            a, b, c, d = _prefix_one(ref, pert, boundary, cols)
-            compared, violated, query, changed = compared + a, violated + b, query + c, changed + d
-        share = changed / query if query else None
-        if recs < 10 or compared < 100 or share is None or share < 0.99:
+            a["recs"] += 1
+            x = _prefix_one(ref, pert, boundary, cols)
+            a["compared"] += x[0]
+            a["violated"] += x[1]
+            a["query"] += x[2]
+            a["changed"] += x[3]
+    out = {}
+    for boundary, a in acc.items():
+        share = a["changed"] / a["query"] if a["query"] else None
+        if a["recs"] < 10 or a["compared"] < 100 or share is None or share < 0.99:
             label = "insufficient"
         else:
-            label = "prefix_contained" if violated == 0 else f"prefix_violated:{violated}"
-        out[f"boundary_order_{boundary}"] = {"recordings": recs, "perturbed_failed": failed,
-                                             "calibration_rows_compared": compared,
-                                             "calibration_rows_differing": violated, "query_rows_with_finite_reference": query,
-                                             "query_rows_changed_share": share, "eye_access_violations": viol, "label": label}
-    primary = out[f"boundary_order_{FIRST_QUERY_ORDER}"]
-    return {**primary, "support_boundary": out[f"boundary_order_{SUPPORT_BOUNDARY}"],
-            "eye_access_violations": sum(v["eye_access_violations"] for v in out.values())}
+            label = "prefix_contained" if a["violated"] == 0 else f"prefix_violated:{a['violated']}"
+        out[boundary] = {"recordings": a["recs"], "perturbed_failed": a["failed"],
+                         "calibration_rows_compared": a["compared"], "calibration_rows_differing": a["violated"],
+                         "query_rows_with_finite_reference": a["query"], "query_rows_changed_share": share,
+                         "label": label}
+    return {**out[FIRST_QUERY_ORDER], "support_boundary": out[SUPPORT_BOUNDARY], "eye_access_violations": viol}
 
 
 def stage_prefix(payload, path: str) -> None:
@@ -236,6 +246,7 @@ def compare(PP: dict, CC: dict) -> dict:
     keys = sorted(set(PP) & set(CC))
     per = {"P": {}, "C": {}}
     cells = {"P": 0}
+    per_target = np.zeros(len(E.TARGETS), dtype=int)
     for k in keys:
         p_, c_ = PP[k], CC[k]
         mask = (np.isfinite(p_[1]) & np.isfinite(p_[2]) & np.isfinite(p_[3])
@@ -244,6 +255,7 @@ def compare(PP: dict, CC: dict) -> dict:
         if qs["P"] is None:
             continue
         cells["P"] += int(mask.sum())
+        per_target += mask.astype(int)
         for name in ("P", "C"):
             per[name].setdefault(p_[0], []).append(qs[name])
     pids = sorted(per["P"])
@@ -269,7 +281,10 @@ def compare(PP: dict, CC: dict) -> dict:
         bs["covP"].append(np.nanmean(arr["P"]["cov"][i]))
     q = lambda v: [float(np.nanquantile(v, .025)), float(np.nanquantile(v, .975))]
     cohorts = sorted({PP[k][4] for k in keys})
+    if len(pids) < 2:
+        return {"matched_queries": len(keys), "matched_ids": len(pids), "matched_cells": cells["P"], "P": None, "C": None}
     return {"matched_queries": len(keys), "matched_ids": len(pids), "matched_cells": cells["P"],
+            "matched_cells_by_target": dict(zip(E.TARGETS, per_target.tolist())),
             "aggregation": "jointly finite cells; per-query mean, then per-participant mean, then mean over participants",
             "query_key_sha256": hashlib.sha256("\n".join(hashlib.sha256(k.encode()).hexdigest()[:16] for k in keys).encode()).hexdigest(),
             "P": {"cov90": float(np.nanmean(arr["P"]["cov"])), "cov90_ci95": q(bs["covP"]), "isc90": float(np.nanmean(arr["P"]["isc"])),
@@ -293,8 +308,11 @@ def stage_replication(payload, path: str) -> None:
             else:
                 agree, common = agreement(P, Cf)
                 keep = set(common)
-                out = {"status": "computed", "agreement": agree,
-                       "evaluation": compare(pathway(P, keep, cfg), pathway(Cf, keep, cfg))}
+                try:  # A2: a partly readable CURATED pathway is scored as insufficient, never crashes the job
+                    ev = compare(pathway(P, keep, cfg), pathway(Cf, keep, cfg))
+                except E.EngineError as err:
+                    ev = {"curated_pathway_error": err.code}
+                out = {"status": "computed", "agreement": agree, "evaluation": ev}
         except Exception as err:  # noqa: BLE001 - recorded so a failure is diagnosable
             out = {"status": "failed", "error": type(err).__name__}
     Path(path).write_text(json.dumps(ri._finite(out), allow_nan=False), encoding="utf-8")
@@ -305,6 +323,10 @@ def decide(prefix: dict | None, rep: dict) -> dict:
     pb = {t: (prefix or {}).get(t, {}).get("label", "insufficient") for t in TIERS}
     if ev is None:
         return {"H1": "insufficient_no_curated_rows", "H2": "insufficient_no_curated_rows", "prefix": pb}
+    if ("curated_pathway_error" in ev or (ev.get("matched_ids") or 0) < MIN_MATCHED_IDS or ev.get("C") is None
+            or ev["C"].get("cov90") is None or ev["C"].get("gain_ci95", [None])[0] is None
+            or None in (ev.get("gain_delta_ci95") or [None])):
+        return {"H1": "insufficient_curated_pathway", "H2": "insufficient_curated_pathway", "prefix": pb}
     h1 = "raw_intervals_calibrated" if abs(ev["C"]["cov90"] - 0.90) <= 0.02 else "raw_intervals_miscalibrated"
     lo, hi = ev["gain_delta_ci95"]
     if ev["C"]["gain_ci95"][0] > 0 and lo >= -0.03 and hi <= 0.03:
