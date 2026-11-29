@@ -1,0 +1,2 @@
+2026-11-29T14:24:09Z  pre-code  FREEZE_E16.md  LF-sha256 bd69a4f973661222d1a24f074d338ab2d88ffcb3df8ba8ac4d7727a019826c58
+2026-11-29T14:32:51Z  amendment-A1 (before any execution; review-driven)  FREEZE_E16.md  LF-sha256 fb4ae698bccdb87d0ecadf82dbb4d4caa2be994059081dfca23fe8d320835352
