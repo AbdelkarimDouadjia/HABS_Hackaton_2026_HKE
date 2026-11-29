@@ -1,0 +1,3 @@
+2026-11-29T12:14:19Z  pre-code  FREEZE_E15.md  LF-sha256 544385c4f87392bc36b8a14e06114db04f79b27ea325cf715372f76dafba5c96
+2026-11-29T12:26:01Z  amendment-A1 (before any execution; review-driven)  FREEZE_E15.md  LF-sha256 d6569e256ce0979f72cb468eab620c4fdc194db9df2c2936521f182edccdacc8
+2026-11-29T12:36:49Z  amendment-A2 (before any execution; review pass 2)  FREEZE_E15.md  LF-sha256 60da536ee7a20c15cf52480e764da7bf0b9358eb8b605ee1edeb878ab004a91a
