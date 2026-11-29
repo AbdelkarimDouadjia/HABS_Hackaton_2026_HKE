@@ -38,6 +38,8 @@ E14_RECEIPT = "habs-ce9c285/physiotrust_e14_study.json"
 E14_DECISION = "habs-ce9c285/DECISION_E14.json"
 E15_RECEIPT = "habs-d2104e3/physiotrust_e15_study.json"
 E15_DECISION = "habs-d2104e3/DECISION_E15.json"
+E16_RECEIPT = "habs-a285275/physiotrust_e16_study.json"
+E16_DECISION = "habs-a285275/DECISION_E16.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -608,6 +610,63 @@ TARGET_ORDER_E15 = ("clean_0_1_relative", "clean_2_2_relative", "clean_1_3_relat
                     "resp_late_amp_ratio")
 
 
+def _split_conformal(r: dict, d: dict, s16: dict, sd16: dict) -> dict:
+    """E16 (run 46278657569, commit a285275), scored by its frozen scorer at code identical to the dispatched commit.
+    Numbers come from the receipt or the decision; wording is generated from them."""
+    a = r["E16"]["analysis"]
+    lv = {k: a["levels"][k] for k in ("90", "80")}
+    arms = ("CF", "SPLIT_SUB", "SPLIT_POOLED", "MAX_SCORE")
+    tab = {k: {arm: {"cov": _r(n[arm]["cov"], 4), "cov_ci95": [_r(x, 4) for x in n[arm]["cov_ci95"]],
+                     "joint": _r(n[arm]["joint"], 4), "joint_ci95": [_r(x, 4) for x in n[arm]["joint_ci95"]],
+                     "isc": _r(n[arm]["isc"], 4), "wid": _r(n[arm]["wid"], 4),
+                     "min_coordinate_cov": _r(n[arm]["min_coordinate_cov"], 4)} for arm in arms}
+           for k, n in lv.items()}
+    rel_pt, rel_ci = lv["90"]["isc_rel_change_sub_vs_cf"]
+    mae_pt, mae_ci = lv["90"]["mae_rel_change_split_vs_cf"]
+    n90 = tab["90"]
+    wording = (f"On {a['sessions']} Day-2 sessions ({a['queries']} queries), a proper participant split with one "
+               f"query per calibration ID (finite-sample guarantee under ID exchangeability; about 27 Day-2 "
+               f"calibration IDs per fold) covers {n90['SPLIT_SUB']['cov']:.3f} at 90% but costs {rel_pt:+.1%} "
+               f"interval score over the incumbent cross-fitted intervals [{rel_ci[0]:+.1%}, {rel_ci[1]:+.1%}], which "
+               f"cover {n90['CF']['cov']:.3f}; the same split with a pooled quantile costs "
+               f"{n90['SPLIT_POOLED']['isc'] / n90['CF']['isc'] - 1:+.1%}, and most of the extra width is in EDA rise. "
+               f"Incumbent 90% intervals cover all evaluated coordinates of a query together only "
+               f"{n90['CF']['joint']:.0%} of the time; a max-standardized joint interval reaches "
+               f"{n90['MAX_SCORE']['joint']:.3f} (target not met under the frozen rule) at "
+               f"{n90['MAX_SCORE']['wid'] / n90['SPLIT_SUB']['wid']:.2f}x the width of the guaranteed per-coordinate "
+               f"intervals. "
+               f"Bonferroni is infeasible at this calibration size (calibration folds of "
+               f"{a['split']['cal_ids_by_fold'][0]} IDs, of whom only those with a Day-2 session calibrate; that count "
+               f"was not recorded).")
+    return {"id": "HABS-E16-SPLIT-CONFORMAL", "category": "pre-registered uncertainty validity study",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "H1": d["primary"]["label"], "H2a": d["H2a"], "H2b": d["H2b"], "H2c": d["H2c"],
+            "isc_rel_change_split_vs_cf_90": [_r(rel_pt, 4), [_r(x, 4) for x in rel_ci]],
+            "mae_rel_change_split_vs_cf": [_r(mae_pt, 4), [_r(x, 4) for x in mae_ci]],
+            "levels": tab, "sessions": a["sessions"], "queries": a["queries"],
+            "query_key_sha256": a["query_key_sha256"], "calibration_ids_by_fold": a["split"]["cal_ids_by_fold"],
+            "reading": ("the incumbent intervals stay empirically calibrated, conformal-style (cross-fitted), never "
+                        "'guaranteed'; near-nominal and slightly conservative on the exposed population (repeats E13); "
+                        "the H1 cost is of this construction at about 27 calibration IDs, not an intrinsic price of "
+                        "validity; H2a is gated on SPLIT_SUB joint coverage; MAX_SCORE joint coverage is below "
+                        "nominal at 80%"),
+            "limitations": ["Fifteenth look at an exposed population; no hand-in or engine default changes.",
+                            "Guarantee assumes exchangeable participant IDs; cohorts 2 and 3 pooled, stimuli shared.",
+                            "ID bootstrap is conditional on the realized FIT/CAL split and ignores video crossing.",
+                            "Realized per-coordinate coverage of the guaranteed construction varies (lowest 0.862; "
+                            "seed range 0.885-0.922 pooled).",
+                            "CF here uses E16's metric code; it is not a replication of E13 BASE.",
+                            "SPLIT_POOLED over-covers and carries no exact guarantee.",
+                            "Seed sensitivity varies only the draw seed, not the split.",
+                            "At 80% SPLIT_SUB covers 0.789 with lowest coordinate 0.698 and 13.8% of IDs more than 10 "
+                            "points under; MAX_SCORE joint coverage is 0.748.",
+                            "The effective calibration size (CAL IDs with a Day-2 session) was not recorded; expected "
+                            "about 27 per fold; all-infinite Bonferroni thresholds at 80% imply fewer than 49."],
+            "workflow_run": 46278657569, "job": "20261129T153030-317d33",
+            "revision": "a285275ba6b3d4f018c1d6fccb90290da7f05ded", "device": r["device"],
+            "source": sd16, "sources": [s16, sd16]}
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -798,6 +857,10 @@ def build(root: Path) -> dict:
         claims.append(_individuality(json.loads((ws / E15_RECEIPT).read_text(encoding="utf-8")),
                                      json.loads((ws / E15_DECISION).read_text(encoding="utf-8")),
                                      src(E15_RECEIPT), src(E15_DECISION)))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E16_RECEIPT, E16_DECISION)):
+        claims.append(_split_conformal(json.loads((ws / E16_RECEIPT).read_text(encoding="utf-8")),
+                                       json.loads((ws / E16_DECISION).read_text(encoding="utf-8")),
+                                       src(E16_RECEIPT), src(E16_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

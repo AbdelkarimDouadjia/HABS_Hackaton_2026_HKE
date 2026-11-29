@@ -870,7 +870,8 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "additional_calibration_targeting": "unsupported",
     }
     evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
-    for block in ("degradation", "gain_identifiability", "eeg_gain_mechanism", "individual_persistence"):
+    for block in ("degradation", "gain_identifiability", "eeg_gain_mechanism", "individual_persistence",
+                  "interval_validity"):
         if capabilities().get(block):
             evidence_ids += list(capabilities()[block]["evidence"])
     # decided before any configuration override rewrites new_cohort, so the warning survives it
@@ -930,7 +931,12 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
                      "training_participants": (fit_report or {}).get("training_participants"),
                      "training_summary_sha256": (fit_report or {}).get("training_summary_sha256")},
         "limitations": ["exposed development populations only; no independent holdout",
-                        "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session",
+                        "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session"
+                        + (f"; on HABS Day 2 (cohorts 2-3, budget 5, frozen configuration) all coordinates of one "
+                           f"query were covered together only "
+                           f"{capabilities()['interval_validity']['joint_all_coordinates_90']:.0%} of the time at 90% "
+                           f"(E16); not measured for this instance"
+                           if capabilities().get("interval_validity") and config_matches_frozen else ""),
                         "nominal calibration slots are not acquisition time",
                         "research coordinates, not clinical measurements; no emotion, attention or memory output"],
         "unvalidated_conditions": list(warnings) + (

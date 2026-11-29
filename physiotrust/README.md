@@ -383,6 +383,30 @@ data; it is explanatory, not prospective prediction. The registry ID is `HABS-E1
 - **Not resolved:** whether gain-exposed targets are more session-specific (H2, unstable under the frozen rule), and
   discrete versus continuous structure (H4 not run; a code-level sample-size gate not stated in the protocol).
 
+## Campaign E16 on HABS (2026-11-29): what a finite-sample guarantee costs, and joint coverage
+
+**Run:** `46278657569`, job `20261129T153030-317d33`, commit `a285275`, on CPU. This was the fifteenth look at the
+data. The registry ID is `HABS-E16-SPLIT-CONFORMAL`.
+
+**Sample:** Day 2, 109 sessions, 4,195 matched queries. The calibration split holds 51 IDs per fold, of whom
+about 27 are expected to have a Day-2 session (not recorded).
+
+- **Guarantee (H1):** a proper participant split with one query per calibration ID carries the split-conformal
+  finite-sample guarantee under ID exchangeability. At about 27 Day-2 calibration IDs per fold, it covers 0.908 at 90%,
+  and its interval score is +22.8% [+13.1, +36.3] over the incumbent cross-fitted intervals (0.912).
+  - **Where the cost comes from:** the same split with a pooled quantile costs +4.4%, and most of the extra width is
+    in EDA rise. So the cost belongs to this construction at this size, not to validity itself.
+  - **The incumbent:** it stays the operating choice. Its coverage is near-nominal and slightly conservative on this
+    exposed population, and its wording stays "empirically calibrated, conformal-style (cross-fitted)".
+- **Joint coverage (H2):** marginal 90% intervals cover all evaluated coordinates of a query together only about half
+  the time (guaranteed construction 0.503; incumbent 0.523).
+  - **Max-score joint interval:** 0.887 [0.867, 0.905] at 1.6× the width of the guaranteed per-coordinate intervals.
+    The frozen target is not met, and at 80% it falls to 0.748.
+  - **Bonferroni:** infeasible at this calibration size.
+
+**In the passport:** for frozen-configuration instances, the limitations state the joint coverage measured on HABS
+(not measured for the instance). The engine applies neither construction.
+
 ## Assurance contract (`physiotrust.assurance/1`)
 
 Every prediction now carries an `assurance` block, and the gateway gives a verdict per target. A request may add:
@@ -439,9 +463,9 @@ behind the headline claims. Score its output with `python -m physiotrust.score_c
   relying on it.
 
 The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`), E10
-(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`) and E15 (`campaign_e15.py`). Their receipts
+(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`), E15 (`campaign_e15.py`) and E16 (`campaign_e16.py`). Their receipts
 can be rescored only from
-a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`).
+a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`) and `a285275` (E16, code-identical to `88b8123`).
 
 ## Cloud packages
 

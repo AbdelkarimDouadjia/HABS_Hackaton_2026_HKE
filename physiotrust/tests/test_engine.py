@@ -193,6 +193,16 @@ class Assurance(EngineFixture):
         self.assertNotIn("gain_mechanism", app["eda_rise"])
         self.assertIn("HABS-E14-EEG-GAIN-MECHANISM", env["passport"]["evidence_ids"])
         self.assertIn("HABS-E15-INDIVIDUAL-PERSISTENCE", env["passport"]["evidence_ids"])
+        self.assertIn("HABS-E16-SPLIT-CONFORMAL", env["passport"]["evidence_ids"])
+        self.assertTrue(any("covered together only" in x and "not measured for this instance" in x
+                            for x in env["passport"]["limitations"]))
+        tweaked = E.Engine(dict(self.eng.cfg))
+        tweaked.population, tweaked.calibration, tweaked.fit_report = self.eng.population, self.eng.calibration, self.eng.fit_report
+        tweaked.population_mult, tweaked.population_caps = self.eng.population_mult, self.eng.population_caps
+        tweaked._fit_cfg_overrides = {"seed": 1}  # a non-frozen configuration must not carry the HABS figure
+        with threadpool_limits(limits=1):
+            other = tweaked.predict(self._req())
+        self.assertFalse(any("covered together only" in x for x in other["passport"]["limitations"]))
 
     def test_budget_zero_applicability_is_target_specific(self):
         with threadpool_limits(limits=1):

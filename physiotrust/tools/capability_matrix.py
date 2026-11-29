@@ -3,7 +3,7 @@
     python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
         [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>]
         [--identifiability <DECISION_E13.json>] [--eeg-mechanism <DECISION_E14.json>]
-        [--individuality <DECISION_E15.json>] [--check]
+        [--individuality <DECISION_E15.json>] [--split-conformal <DECISION_E16.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -175,6 +175,23 @@ def individuality(cap: dict, d15: dict) -> dict:
     return cap
 
 
+def split_conformal(cap: dict, d16: dict) -> dict:
+    """E16: what a finite-sample guarantee costs and how far marginal intervals are from joint coverage."""
+    if d16.get("status") != "scored" or d16.get("eye_free_gate") != "pass":
+        raise SystemExit("E16 decision is not a scored, eye-free receipt")
+    cap["interval_validity"] = {
+        "incumbent_wording": "empirically calibrated, participant-cluster conformal-style intervals (cross-fitted)",
+        "finite_sample_split_cost": d16["primary"]["label"],
+        "split_cost_scope": "one query per calibration ID at about 27 Day-2 calibration IDs; mostly EDA rise",
+        "joint_all_coordinates_90": d16["joint90"]["CF"], "marginal_joint_split_sub_90": d16["joint90"]["SPLIT_SUB"],
+        "measured_on": "HABS Day 2, cohorts 2-3, budget 5, frozen configuration",
+        "joint_max_score_90": d16["joint90"]["MAX_SCORE"], "marginal_joint_check": d16["H2a"],
+        "joint_target": d16["H2b"], "bonferroni": d16["H2c"], "engine_applies_split_or_joint": False,
+        "evidence": ["HABS-E16-SPLIT-CONFORMAL"]}
+    cap["rule"] += "; interval_validity from the scored E16 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
@@ -184,6 +201,7 @@ def main() -> int:
     parser.add_argument("--identifiability", type=Path, metavar="DECISION_E13")
     parser.add_argument("--eeg-mechanism", type=Path, metavar="DECISION_E14")
     parser.add_argument("--individuality", type=Path, metavar="DECISION_E15")
+    parser.add_argument("--split-conformal", type=Path, metavar="DECISION_E16")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -201,6 +219,8 @@ def main() -> int:
         cap = eeg_mechanism(cap, json.loads(args.eeg_mechanism.read_text(encoding="utf-8")))
     if args.individuality:
         cap = individuality(cap, json.loads(args.individuality.read_text(encoding="utf-8")))
+    if args.split_conformal:
+        cap = split_conformal(cap, json.loads(args.split_conformal.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text
