@@ -254,6 +254,7 @@ def analyse(frame: pd.DataFrame) -> dict:
             n["worst_modality_cov"] = min(mods) if mods else None
             n["cov_by_coordinate"] = dict(zip(E.TARGETS, _vec(rr, "cov_j")))
             n["width_by_coordinate"] = dict(zip(E.TARGETS, _vec(rr, "wid_j")))
+            n["isc_by_coordinate"] = dict(zip(E.TARGETS, _vec(rr, "isc_j")))
             cj = [v for v in n["cov_by_coordinate"].values() if v is not None]
             n["min_coordinate_cov"] = min(cj) if cj else None
             n["cov_by_cohort"] = {str(k): _mean([r for r, cc in zip(rr, coh) if cc == k], "cov") for k in sorted(set(coh))}
@@ -284,7 +285,9 @@ def analyse(frame: pd.DataFrame) -> dict:
 def decide(a: dict) -> dict:
     n = a["levels"]["90"]
     _, (lo, hi) = n["isc_rel_change_sub_vs_cf"]
-    if lo is None or hi is None:
+    if a["split"]["split_sub_infinite_coordinates"]["90"] > 0:
+        h1 = "split_sub_infinite"  # A2: an infinite coordinate would drop out of SPLIT_SUB's interval score only
+    elif lo is None or hi is None:
         h1 = "insufficient"
     else:
         h1 = "validity_is_cheap" if hi < 0.05 else ("validity_is_costly" if lo > 0.05 else "inconclusive")

@@ -114,3 +114,10 @@ E16 builds the construction the theorem covers and measures what validity costs.
    models. It never uses CAL.
 6. **Reading:** coverage is conditional on the realized FIT/CAL split. Per-fold realized coverage varies (SD about
    0.06), so a single shortfall would not refute the theorem.
+
+## Amendment A2 (2026-11-29, before any E16 execution; second review pass)
+
+1. **H1 guard:** H1 is `split_sub_infinite` if any 90% `SPLIT_SUB` coordinate has an infinite threshold. Such a
+   coordinate would drop out of SPLIT_SUB's interval score but not CF's.
+2. **Per-coordinate interval score:** it is output, as pre-registered.
+3. **Reading:** coverage is always read together with `inf_share`, because an infinite interval covers trivially.

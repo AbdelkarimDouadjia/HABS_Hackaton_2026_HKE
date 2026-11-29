@@ -71,7 +71,7 @@ class Units(unittest.TestCase):
             n["SPLIT_SUB"]["joint_ci95"] = joint_sub
             n["MAX_SCORE"]["joint_ci95"] = joint_max
             return {"levels": {"90": n | {"isc_rel_change_sub_vs_cf": rel, "width_ratio_max_vs_bonferroni": ratio}},
-                    "split": {"bonferroni_infinite_coordinates": {"90": 0}}}
+                    "split": {"bonferroni_infinite_coordinates": {"90": 0}, "split_sub_infinite_coordinates": {"90": 0}}}
         d = C16.decide(node((0.01, [0.0, 0.03]), [0.4, 0.5], [0.88, 0.92], (-0.1, [-0.2, -0.05])))
         self.assertEqual(d, {"H1": "validity_is_cheap", "H2a": "marginal_intervals_not_jointly_valid",
                              "H2b": "joint_target_met", "H2c": "max_score_narrower"})
@@ -82,6 +82,8 @@ class Units(unittest.TestCase):
         x = node((0.01, [0.0, 0.03]), [0.4, 0.5], [0.88, 0.92], (None, [None, None]))
         x["split"]["bonferroni_infinite_coordinates"]["90"] = 10
         self.assertEqual(C16.decide(x)["H2c"], "bonferroni_infeasible")
+        x["split"]["split_sub_infinite_coordinates"]["90"] = 1
+        self.assertEqual(C16.decide(x)["H1"], "split_sub_infinite")
 
 
 class EndToEnd(unittest.TestCase):

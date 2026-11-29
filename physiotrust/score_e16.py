@@ -17,8 +17,8 @@ from pathlib import Path
 from . import score_cloud as SC
 
 HERE = Path(__file__).resolve().parent
-# FREEZE_E16.md with amendment A1 (pre-code hash bd69a4f9...)
-PINNED_PROTOCOL_SHA256 = "fb4ae698bccdb87d0ecadf82dbb4d4caa2be994059081dfca23fe8d320835352"
+# FREEZE_E16.md with amendments A1-A2 (pre-code hash bd69a4f9...)
+PINNED_PROTOCOL_SHA256 = "7e108198cfd768e0750029e79d97c0633a3e40fa17ffbdf7e8153a83f2fc242f"
 STAGES = ("E16_split",)
 
 
