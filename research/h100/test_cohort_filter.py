@@ -92,7 +92,7 @@ class CohortExclusionTests(unittest.TestCase):
         def substitute(value):
             return self.data if str(value)=="/data" else Path(value)
         # Hand-in route: the organizer mount runs the frozen E3-E5 study (physiotrust/FREEZE_E3_E5.md).
-        with patch.object(official,"Path",side_effect=substitute), patch("physiotrust.cloud.process") as route:
+        with patch.object(official,"Path",side_effect=substitute), patch("physiotrust.campaign_e13.process") as route:
             official.process(self.data,self.out)
             route.assert_called_once_with(self.data,self.out)
 
