@@ -36,6 +36,8 @@ E13_RECEIPT = "habs-d74a5aa/physiotrust_e13_study.json"
 E13_DECISION = "habs-d74a5aa/DECISION_E13.json"
 E14_RECEIPT = "habs-ce9c285/physiotrust_e14_study.json"
 E14_DECISION = "habs-ce9c285/DECISION_E14.json"
+E15_RECEIPT = "habs-d2104e3/physiotrust_e15_study.json"
+E15_DECISION = "habs-d2104e3/DECISION_E15.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -546,6 +548,66 @@ def _eeg_mechanism(r: dict, d: dict, s14: dict, sd14: dict) -> dict:
             "source": sd14, "sources": [s14, sd14]}
 
 
+def _individuality(r: dict, d: dict, s15: dict, sd15: dict) -> dict:
+    """E15 (run 46267914835, commit d2104e3), scored by its frozen scorer at code identical to the dispatched commit.
+    Numbers come from the receipt or the decision; wording is generated from them. Explanatory, exposed population."""
+    a = r["E15"]["analysis"]
+    tg = a["targets"]
+    passing = r["E15"]["decisions"]["h1_passing_targets"]
+    per = {t: {"gain_class": n["gain_class"], "rho_ws": _r(n["R"]["rho_ws"], 4), "rho_cd": _r(n["R"]["rho_cd"], 4),
+               "rho_cd_ci95": [_r(x, 4) for x in n["R"]["rho_cd_ci95"]], "rho_cd_perm_p": _r(n["R"]["rho_cd_perm_p"], 4),
+               "session_specific_share": _r(n["R"]["session_specific_share"], 4),
+               "rho_cd_R_plus": _r(n["R_plus"]["rho_cd"], 4), "retained_fraction": _r(n["H3_retained_fraction"], 4),
+               "people_both_days": n["R"]["people_both_days"]} for t, n in tg.items()}
+    cds = [per[t]["rho_cd"] for t in passing]
+    wss = [per[t]["rho_ws"] for t in passing]
+    ret = [per[t]["retained_fraction"] for t in passing]
+    people = sorted({per[t]["people_both_days"] for t in TARGET_ORDER_E15})
+    wording = (f"After removing the video effect, {len(passing)} of {len(tg)} targets carry a person-stable signal from "
+               f"Day 1 to Day 2 (rho {min(cds):.2f}-{max(cds):.2f}, beyond a within-cohort wrong-donor null; "
+               f"{people[0]}-{people[-1]} people). Within-session reliability exceeds the cross-day value for "
+               f"{sum(w > c for w, c in zip(wss, cds))} of these {len(passing)} targets (up to {max(wss):.2f}), so part "
+               f"of single-session individuality appears session-specific. "
+               f"Removing a linear, pooled effect of each trial's own arousal and valence keeps "
+               f"{min(ret):.1%}-{max(ret):.1%} of the cross-day correlation (people were not matched on reported "
+               f"experience). Whether gain-exposed targets are more session-specific was not resolved.")
+    return {"id": "HABS-E15-INDIVIDUAL-PERSISTENCE", "category": "pre-registered explanatory repeated-measures analysis",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "H1": d["primary"]["label"], "H2": d["H2"], "H3": d["H3"], "H4": d["H4"],
+            "H2_delta": {k: (_r(v, 4) if isinstance(v, float) else v) for k, v in (d.get("H2_delta") or {}).items()
+                         if k in ("status", "delta", "finite_resample_share", "unstable_targets")},
+            "h1_passing_by_class": d["h1_passing_by_class"], "targets": per,
+            "trials": a["trials"], "recorded_ids": a["recorded_ids"],
+            "reading": ("person-stable signal = response and stable measurement properties of the person (anatomy, "
+                        "skin, setup); within-cohort; R+ is a linear, pooled, retrospective adjustment"),
+            "limitations": ["Fourteenth look at an exposed population; within-cohort individuality, not independent "
+                            "confirmation.",
+                            "Every Day-1 video also appears on Day 2 (set level); shared playlist or batch offsets within "
+                            "cohort were not removed.",
+                            "Persistence includes stable measurement properties; it is not proof of a psychological or "
+                            "neural trait.",
+                            "R+ removes only a linear pooled effect of own ratings.",
+                            "92-94 paired people (59 for EDA); Day 2 vs Day 3 rests on 20 people and is descriptive.",
+                            "H2 unstable under the pre-registered rule; H4 not run (57 people; a sample-size gate of "
+                            "3 x K x d = 96 in the pinned code, not stated in FREEZE_E15.md).",
+                            "Only cohorts 2 and 3 contribute paired people.",
+                            "The playlist group may be a person-level factor; centering and the permutation null do not "
+                            "condition on it.",
+                            "Session means may reflect person-stable trial count, session length, missingness and data "
+                            "quality; no covariate control.",
+                            "Session-specific shares compare all sessions (within) with paired sessions (cross-day); "
+                            "matched values differ.",
+                            "clean_2_2_change passes H1 marginally (p = 0.0045 vs 0.005)."],
+            "workflow_run": 46267914835, "job": "20261129T133221-c8d523",
+            "revision": "d2104e3085332b1c2d9b0492909d0ff7b3851d80", "device": r["device"],
+            "source": sd15, "sources": [s15, sd15]}
+
+
+TARGET_ORDER_E15 = ("clean_0_1_relative", "clean_2_2_relative", "clean_1_3_relative", "clean_2_2_change",
+                    "heart_rate_change", "rr_mad", "eda_rise", "eda_late_change", "resp_log_amplitude",
+                    "resp_late_amp_ratio")
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -732,6 +794,10 @@ def build(root: Path) -> dict:
         claims.append(_eeg_mechanism(json.loads((ws / E14_RECEIPT).read_text(encoding="utf-8")),
                                      json.loads((ws / E14_DECISION).read_text(encoding="utf-8")),
                                      src(E14_RECEIPT), src(E14_DECISION)))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E15_RECEIPT, E15_DECISION)):
+        claims.append(_individuality(json.loads((ws / E15_RECEIPT).read_text(encoding="utf-8")),
+                                     json.loads((ws / E15_DECISION).read_text(encoding="utf-8")),
+                                     src(E15_RECEIPT), src(E15_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

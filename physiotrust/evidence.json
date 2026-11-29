@@ -2855,6 +2855,214 @@
    ]
   },
   {
+   "id": "HABS-E15-INDIVIDUAL-PERSISTENCE",
+   "category": "pre-registered explanatory repeated-measures analysis",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "After removing the video effect, 8 of 10 targets carry a person-stable signal from Day 1 to Day 2 (rho 0.27-0.76, beyond a within-cohort wrong-donor null; 59-94 people). Within-session reliability exceeds the cross-day value for 7 of these 8 targets (up to 0.97), so part of single-session individuality appears session-specific. Removing a linear, pooled effect of each trial's own arousal and valence keeps 99.3%-100.1% of the cross-day correlation (people were not matched on reported experience). Whether gain-exposed targets are more session-specific was not resolved.",
+   "H1": "person_stable_signal:clean_0_1_relative,clean_2_2_relative,clean_1_3_relative,clean_2_2_change,heart_rate_change,rr_mad,eda_rise,resp_log_amplitude",
+   "H2": "unstable",
+   "H3": "persists_beyond_reported_experience:clean_0_1_relative,clean_2_2_relative,clean_1_3_relative,clean_2_2_change,heart_rate_change,rr_mad,eda_rise,resp_log_amplitude",
+   "H4": "not_evaluated",
+   "H2_delta": {
+    "status": "unstable",
+    "unstable_targets": [
+     "clean_2_2_change"
+    ],
+    "delta": -0.1041,
+    "finite_resample_share": 0.9245
+   },
+   "h1_passing_by_class": {
+    "invariant": [
+     "heart_rate_change",
+     "rr_mad"
+    ],
+    "exposed": [
+     "clean_0_1_relative",
+     "clean_2_2_relative",
+     "clean_1_3_relative",
+     "clean_2_2_change",
+     "eda_rise",
+     "resp_log_amplitude"
+    ]
+   },
+   "targets": {
+    "clean_0_1_relative": {
+     "gain_class": "exposed",
+     "rho_ws": 0.9493,
+     "rho_cd": 0.5088,
+     "rho_cd_ci95": [
+      0.3346,
+      0.6734
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.464,
+     "rho_cd_R_plus": 0.5072,
+     "retained_fraction": 0.9968,
+     "people_both_days": 94
+    },
+    "clean_2_2_relative": {
+     "gain_class": "exposed",
+     "rho_ws": 0.9697,
+     "rho_cd": 0.7608,
+     "rho_cd_ci95": [
+      0.6473,
+      0.8446
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.2154,
+     "rho_cd_R_plus": 0.7618,
+     "retained_fraction": 1.0013,
+     "people_both_days": 94
+    },
+    "clean_1_3_relative": {
+     "gain_class": "exposed",
+     "rho_ws": 0.969,
+     "rho_cd": 0.6569,
+     "rho_cd_ci95": [
+      0.5261,
+      0.7782
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.322,
+     "rho_cd_R_plus": 0.6564,
+     "retained_fraction": 0.9992,
+     "people_both_days": 94
+    },
+    "clean_2_2_change": {
+     "gain_class": "exposed",
+     "rho_ws": 0.2506,
+     "rho_cd": 0.2738,
+     "rho_cd_ci95": [
+      0.0747,
+      0.4484
+     ],
+     "rho_cd_perm_p": 0.0045,
+     "session_specific_share": -0.0925,
+     "rho_cd_R_plus": 0.2733,
+     "retained_fraction": 0.9981,
+     "people_both_days": 94
+    },
+    "heart_rate_change": {
+     "gain_class": "invariant",
+     "rho_ws": 0.6589,
+     "rho_cd": 0.5155,
+     "rho_cd_ci95": [
+      0.2988,
+      0.6918
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.2175,
+     "rho_cd_R_plus": 0.512,
+     "retained_fraction": 0.9932,
+     "people_both_days": 92
+    },
+    "rr_mad": {
+     "gain_class": "invariant",
+     "rho_ws": 0.944,
+     "rho_cd": 0.5855,
+     "rho_cd_ci95": [
+      0.2583,
+      0.8282
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.3798,
+     "rho_cd_R_plus": 0.586,
+     "retained_fraction": 1.0009,
+     "people_both_days": 92
+    },
+    "eda_rise": {
+     "gain_class": "exposed",
+     "rho_ws": 0.765,
+     "rho_cd": 0.6168,
+     "rho_cd_ci95": [
+      0.4334,
+      0.7495
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.1937,
+     "rho_cd_R_plus": 0.6165,
+     "retained_fraction": 0.9995,
+     "people_both_days": 59
+    },
+    "eda_late_change": {
+     "gain_class": "exposed",
+     "rho_ws": 0.6135,
+     "rho_cd": 0.3018,
+     "rho_cd_ci95": [
+      0.0931,
+      0.585
+     ],
+     "rho_cd_perm_p": 0.0245,
+     "session_specific_share": 0.508,
+     "rho_cd_R_plus": 0.2977,
+     "retained_fraction": 0.9863,
+     "people_both_days": 59
+    },
+    "resp_log_amplitude": {
+     "gain_class": "exposed",
+     "rho_ws": 0.9748,
+     "rho_cd": 0.6601,
+     "rho_cd_ci95": [
+      0.4814,
+      0.8089
+     ],
+     "rho_cd_perm_p": 0.0005,
+     "session_specific_share": 0.3228,
+     "rho_cd_R_plus": 0.6603,
+     "retained_fraction": 1.0003,
+     "people_both_days": 94
+    },
+    "resp_late_amp_ratio": {
+     "gain_class": "invariant",
+     "rho_ws": 0.5172,
+     "rho_cd": 0.2361,
+     "rho_cd_ci95": [
+      -0.1097,
+      0.5855
+     ],
+     "rho_cd_perm_p": 0.01,
+     "session_specific_share": 0.5435,
+     "rho_cd_R_plus": 0.2354,
+     "retained_fraction": 0.9972,
+     "people_both_days": 94
+    }
+   },
+   "trials": 14590,
+   "recorded_ids": 203,
+   "reading": "person-stable signal = response and stable measurement properties of the person (anatomy, skin, setup); within-cohort; R+ is a linear, pooled, retrospective adjustment",
+   "limitations": [
+    "Fourteenth look at an exposed population; within-cohort individuality, not independent confirmation.",
+    "Every Day-1 video also appears on Day 2 (set level); shared playlist or batch offsets within cohort were not removed.",
+    "Persistence includes stable measurement properties; it is not proof of a psychological or neural trait.",
+    "R+ removes only a linear pooled effect of own ratings.",
+    "92-94 paired people (59 for EDA); Day 2 vs Day 3 rests on 20 people and is descriptive.",
+    "H2 unstable under the pre-registered rule; H4 not run (57 people; a sample-size gate of 3 x K x d = 96 in the pinned code, not stated in FREEZE_E15.md).",
+    "Only cohorts 2 and 3 contribute paired people.",
+    "The playlist group may be a person-level factor; centering and the permutation null do not condition on it.",
+    "Session means may reflect person-stable trial count, session length, missingness and data quality; no covariate control.",
+    "Session-specific shares compare all sessions (within) with paired sessions (cross-day); matched values differ.",
+    "clean_2_2_change passes H1 marginally (p = 0.0045 vs 0.005)."
+   ],
+   "workflow_run": 46267914835,
+   "job": "20261129T133221-c8d523",
+   "revision": "d2104e3085332b1c2d9b0492909d0ff7b3851d80",
+   "device": "cpu",
+   "source": {
+    "file": "habs-d2104e3/DECISION_E15.json",
+    "sha256": "dc480a6e245d07f2e0a638d735def29a4e1da0246096c1a2cb4cc648275d9e97"
+   },
+   "sources": [
+    {
+     "file": "habs-d2104e3/physiotrust_e15_study.json",
+     "sha256": "012e2a2bd00bd0e9d151a8ef4b05d6787ccb89638c1fb8b2882d02d1c9153c7f"
+    },
+    {
+     "file": "habs-d2104e3/DECISION_E15.json",
+     "sha256": "dc480a6e245d07f2e0a638d735def29a4e1da0246096c1a2cb4cc648275d9e97"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

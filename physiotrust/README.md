@@ -363,6 +363,26 @@ data, and it is a measurement study, not a model comparison. The registry ID is 
 
 **In the passport:** EEG targets name the measured cause in `target_applicability`.
 
+## Campaign E15 on HABS (2026-11-29): what remains of individual response
+
+**Run:** `46267914835`, job `20261129T133221-c8d523`, commit `d2104e3`, on CPU. This was the fourteenth look at the
+data; it is explanatory, not prospective prediction. The registry ID is `HABS-E15-INDIVIDUAL-PERSISTENCE`.
+
+**Sample:** 14,590 first-exposure trials, 203 recorded IDs, 92–94 people with Day 1 and Day 2.
+
+- **Person-stable signal (H1):** after removing the video effect and centering within cohort × day, 8 of 10 targets
+  correlate from Day 1 to Day 2 (ρ 0.27–0.76) beyond a within-cohort wrong-donor null. The two exceptions are EDA
+  late change and the respiration ratio. The signal includes stable measurement properties of the person.
+- **Session-specific part:** within-session reliability is higher for 7 of the 8 targets (up to 0.98), so part of
+  single-session individuality does not carry to another day. The matched shares differ from the unmatched ones; see
+  the registry claim.
+- **Reported experience (H3, retrospective):** removing a linear, pooled effect of each trial's own arousal and
+  valence keeps about 99–100% of the cross-day correlation. People were not matched on experience.
+- **Limits:** only cohorts 2 and 3 contribute. A crossover playlist and person-stable data quality were not
+  controlled.
+- **Not resolved:** whether gain-exposed targets are more session-specific (H2, unstable under the frozen rule), and
+  discrete versus continuous structure (H4 not run; a code-level sample-size gate not stated in the protocol).
+
 ## Assurance contract (`physiotrust.assurance/1`)
 
 Every prediction now carries an `assurance` block, and the gateway gives a verdict per target. A request may add:
@@ -419,8 +439,9 @@ behind the headline claims. Score its output with `python -m physiotrust.score_c
   relying on it.
 
 The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`), E10
-(`campaign_e10.py`), E13 (`campaign_e13.py`) and E14 (`campaign_e14.py`). Their receipts can be rescored only from
-a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa` and `ce9c285`.
+(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`) and E15 (`campaign_e15.py`). Their receipts
+can be rescored only from
+a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`).
 
 ## Cloud packages
 

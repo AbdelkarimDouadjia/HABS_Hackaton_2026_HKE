@@ -2,7 +2,8 @@
 
     python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
         [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>]
-        [--identifiability <DECISION_E13.json>] [--eeg-mechanism <DECISION_E14.json>] [--check]
+        [--identifiability <DECISION_E13.json>] [--eeg-mechanism <DECISION_E14.json>]
+        [--individuality <DECISION_E15.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -159,6 +160,21 @@ def eeg_mechanism(cap: dict, d14: dict) -> dict:
     return cap
 
 
+def individuality(cap: dict, d15: dict) -> dict:
+    """E15: cross-day person-stable signal by target; informs the passport and documentation only (no rule applied)."""
+    if d15.get("status") != "scored" or d15.get("eye_free_gate") != "pass":
+        raise SystemExit("E15 decision is not a scored, eye-free receipt")
+    passing = d15["h1_passing_by_class"]["invariant"] + d15["h1_passing_by_class"]["exposed"]
+    cap["individual_persistence"] = {
+        "person_stable_targets": sorted(passing), "acquisition_dependence": d15["H2"],
+        "beyond_reported_experience": d15["H3"], "structure": d15["H4"],
+        "reading": ("within-cohort person-stable signal (response and measurement), exposed population; "
+                    "beyond_reported_experience is a retrospective, linear, pooled adjustment, not matching"),
+        "evidence": ["HABS-E15-INDIVIDUAL-PERSISTENCE"]}
+    cap["rule"] += "; individual_persistence from the scored E15 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
@@ -167,6 +183,7 @@ def main() -> int:
     parser.add_argument("--degradation", type=Path, metavar="DECISION_E10")
     parser.add_argument("--identifiability", type=Path, metavar="DECISION_E13")
     parser.add_argument("--eeg-mechanism", type=Path, metavar="DECISION_E14")
+    parser.add_argument("--individuality", type=Path, metavar="DECISION_E15")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -182,6 +199,8 @@ def main() -> int:
         cap = identifiability(cap, json.loads(args.identifiability.read_text(encoding="utf-8")))
     if args.eeg_mechanism:
         cap = eeg_mechanism(cap, json.loads(args.eeg_mechanism.read_text(encoding="utf-8")))
+    if args.individuality:
+        cap = individuality(cap, json.loads(args.individuality.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text
