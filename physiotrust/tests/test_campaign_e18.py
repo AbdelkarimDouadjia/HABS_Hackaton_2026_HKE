@@ -102,6 +102,27 @@ class Units(unittest.TestCase):
             a["P"][t_]["people_both_days"] = 10
         self.assertEqual(C18.decide(a)["H1"], "insufficient")
 
+    def test_shared_theme_sensitivity_drops_only_shared_themes(self):
+        f = world(n=40, seed=8)
+        f["theme"] = np.where(f.video.str[1:].astype(int) % 2 == 0, "even", "odd")
+        f.loc[(f.day == 2) & (f.theme == "odd"), "theme"] = "odd2"  # 'odd' appears on Day 1 only
+        A = C18.stimulus_property(f, "rating_arousal", 7)
+        arrays = C18.session_arrays(f, A, "rr_mad", 1.0)
+        kept = C18.without_shared_themes(arrays, C18.theme_sets(f))
+        for (_, day, _, _, _, th), (_, _, _, _, _, th2) in zip(arrays, kept):
+            self.assertTrue(set(th2) <= ({"odd"} if day == 1 else {"odd2"}))  # 'even' is on both days
+            self.assertLess(len(th2), len(th))
+
+    def test_h4_ignores_targets_not_evaluable_in_curated(self):
+        def node(pass_, people=60):
+            return {"people_both_days": people, "rho_react_perm_p": 0.001 if pass_ else 0.5,
+                    "rho_react_ci95": [0.2, 0.6] if pass_ else [-0.1, 0.3]}
+        a = {"P": {t: node(t == "rr_mad") for t in C18.TARGETS}, "H2_delta": {"delta_ci95": [None, None]},
+             "C": {t: node(False, people=10 if t == "rr_mad" else 60) for t in C18.TARGETS}}
+        self.assertEqual(C18.decide(a)["H4"], "conclusion_pathway_robust")
+        a["C"] = None
+        self.assertEqual(C18.decide(a)["H4"], "insufficient_no_curated")
+
     def test_standardized_slope_is_gain_free(self):
         # A2: the gain-only world reproduces raw slopes, but not standardized slopes
         f = world(react_sd=0.0, gain_sd=0.5, seed=6)

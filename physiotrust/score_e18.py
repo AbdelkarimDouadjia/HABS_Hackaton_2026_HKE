@@ -17,8 +17,8 @@ from pathlib import Path
 from . import score_cloud as SC
 
 HERE = Path(__file__).resolve().parent
-# FREEZE_E18.md with amendments A1-A2 (pre-code hash 5668c9c7...)
-PINNED_PROTOCOL_SHA256 = "2a71e6a48ad8222cb254c650aedcdc37b6a1922149370580b4d3c12cff6b7c7a"
+# FREEZE_E18.md with amendments A1-A3 (pre-code hash 5668c9c7...)
+PINNED_PROTOCOL_SHA256 = "23f6cbe1af455e392c0625c387764173f687ff61b65171ef1662f1eae0125882"
 STAGES = ("E18_reactivity",)
 
 
@@ -68,9 +68,12 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         return {"status": "refused", "problems": sorted(set(ck.problems))}
     return {"status": "scored", "mode": mode, "eye_free_gate": "pass", "primary": {"hypothesis": "H1", "label": derived["H1"]},
             "H2": derived["H2"], "H3": derived["H3"], "H4": derived["H4"], "H2_delta": a.get("H2_delta"),
+            "h1_not_evaluable": derived["h1_not_evaluable"],
+            "incomplete_recordings": (receipt.get("extraction") or {}).get("incomplete_recordings"),
             "interpretation": "explanatory analysis on exposed data (seventeenth look); reactivity is a within-session "
                               "slope on an external stimulus property; for gain-sensitive targets a person-persistent "
-                              "gain can produce reproducible apparent reactivity (synthetic counterexample)"}
+                              "gain can produce reproducible apparent reactivity (synthetic counterexample); 71.5% of trials share a theme "
+                              "with the person's other day, so read the shared-theme sensitivity with H1"}
 
 
 def main(argv=None) -> int:

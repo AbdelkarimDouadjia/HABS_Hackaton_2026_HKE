@@ -102,14 +102,21 @@ def session_arrays(f: pd.DataFrame, A: pd.Series, t: str, scale: float) -> list:
     return out
 
 
-def without_shared_themes(arrays: list) -> list:
+def theme_sets(f: pd.DataFrame) -> dict:
+    """A3: per person and day (Days 1-2), the themes of all eligible trials, independent of target validity."""
+    g = f[f.day.isin([1, 2])]
+    out = {}
+    for (pid, day), th in g.groupby([g.participant_id.astype(str), g.day.astype(int)]).theme:
+        out.setdefault(pid, {})[int(day)] = set(th.astype(str))
+    return out
+
+
+def without_shared_themes(arrays: list, themes: dict) -> list:
     """A2 sensitivity: drop trials whose theme also appears on the same person's other day (different videos)."""
-    themes = {}
-    for pid, day, _, _, _, th in arrays:
-        themes.setdefault(pid, {})[day] = set(th)
     out = []
     for pid, day, coh, r, a, th in arrays:
-        other = set().union(*[v for d, v in themes[pid].items() if d != day]) if len(themes[pid]) > 1 else set()
+        days = themes.get(pid, {})
+        other = set().union(*[v for d, v in days.items() if d != day]) if day in (1, 2) else set()
         keep = np.array([x not in other for x in th])
         out.append((pid, day, coh, r[keep], a[keep], th[keep]))
     return out
@@ -168,8 +175,9 @@ class Paired:
 
     def _c(self, x, idx):
         y, g = x[idx], self.g[idx]
-        m = np.bincount(g, weights=y, minlength=g.max() + 1 if len(g) else 1) / \
-            np.maximum(np.bincount(g, minlength=g.max() + 1 if len(g) else 1), 1)
+        ok = np.isfinite(y)  # A3: NaN-aware cohort x day means
+        k = g.max() + 1 if len(g) else 1
+        m = np.bincount(g[ok], weights=y[ok], minlength=k) / np.maximum(np.bincount(g[ok], minlength=k), 1)
         return y - m[g]
 
     def stats(self, idx=None) -> dict:
@@ -210,20 +218,22 @@ def _q(v):
 
 def analyse_pathway(f: pd.DataFrame, A: pd.Series, picks, people, rng, shuffle: bool) -> dict:
     scale = dict(zip(TARGETS, sm.scale_for(f)))
+    themes = theme_sets(f)
     out, boots = {}, {}
     for t in TARGETS:
         arrays = session_arrays(f, A, t, scale[t])
         T = table_from(arrays)
         P = Paired(T)
         pt = P.stats()
-        Tn = table_from(without_shared_themes(arrays), min_trials=MIN_TRIALS_THEME)
+        Tn = table_from(without_shared_themes(arrays, themes), min_trials=MIN_TRIALS_THEME)
+        Pn = Paired(Tn)
         node = {"sessions": int(len(T)), "people_both_days": int(len(P.people)),
                 "rho_react": pt["react"], "rho_level": pt["level"], "rho_react_true": pt["react_true"],
                 "rho_react_standardized": pt["react_std"], "rho_react_given_level": pt["react_given_level"],
                 "corr_slope_level": [pt["corr_b_m_day1"], pt["corr_b_m_day2"]],
                 "within_session_half_r_matched": pt["within_half_r"], "cross_day_half_r": pt["cross_half_r"],
-                "rho_react_without_shared_themes": Paired(Tn).stats()["react"],
-                "people_without_shared_themes": int(len(Paired(Tn).people)),
+                "rho_react_without_shared_themes": Pn.stats()["react"],
+                "people_without_shared_themes": int(len(Pn.people)),
                 "median_corr_A_order": float(T.a_order_r.median()) if len(T) else None,
                 "median_lag1_autocorr_A": float(T.a_lag1_r.median()) if len(T) else None,
                 "population_reactivity_units_per_sd": (float(T.groupby("pid").b.mean().mean() * scale[t])
@@ -237,6 +247,13 @@ def analyse_pathway(f: pd.DataFrame, A: pd.Series, picks, people, rng, shuffle: 
             br, bl = np.array([b["react"] for b in bs]), np.array([b["level"] for b in bs])
             node["rho_react_ci95"], node["rho_level_ci95"] = _q(br), _q(bl)
             node["rho_react_standardized_ci95"] = _q([b["react_std"] for b in bs])
+            node["half_gap_within_minus_cross_ci95"] = _q([b["within_half_r"] - b["cross_half_r"] for b in bs])
+            if len(Pn.people) >= 3:  # A3: same picks, so the reduced estimate and the difference are paired
+                locn = {q: i for i, q in enumerate(Pn.people)}
+                mpn = np.array([locn.get(q, -1) for q in people])
+                bn = np.array([Pn.stats(mpn[row][mpn[row] >= 0])["react"] for row in picks])
+                node["rho_react_without_shared_themes_ci95"] = _q(bn)
+                node["delta_full_minus_without_shared_themes_ci95"] = _q(br - bn)
             node["rho_react_given_level_ci95"] = _q([b["react_given_level"] for b in bs])
             boots[t] = (br, bl)
             a = P._c(P.v["b"][0], np.arange(len(P.people)))
@@ -333,7 +350,8 @@ def decide(a: dict) -> dict:
     if a.get("C") is None:
         h4 = "insufficient_no_curated"
     else:
-        diff = [t for t in evaluable if _h1(a["C"][t]) != _h1(P[t])]
+        both = [t for t in evaluable if a["C"][t]["people_both_days"] >= MIN_PEOPLE]  # A3
+        diff = [t for t in both if _h1(a["C"][t]) != _h1(P[t])]
         h4 = "conclusion_pathway_robust" if not diff else f"conclusion_pathway_dependent:{','.join(diff)}"
     return {"H1": h1, "H2": h2, "H3": h3, "H4": h4, "h1_passing": passing,
             "h1_not_evaluable": [t for t in TARGETS if t not in evaluable]}

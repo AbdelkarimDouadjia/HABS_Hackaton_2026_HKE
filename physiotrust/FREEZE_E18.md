@@ -176,3 +176,14 @@ measurement-error-corrected ρ_react,true unstable when true slope variance is n
   ρ ≳ 0.43. "Not detected" is weak evidence.
 - **Timing of the "pre-code" hash:** it was logged minutes before A1. The code manifest SHA is logged before
   dispatch.
+
+## Amendment A3 (2026-11-29, before any E18 execution; second review pass)
+
+1. **Shared-theme sensitivity, with intervals:** the version without shared themes is reported with a paired
+   bootstrap interval (same picks), together with the interval of Δ = full − reduced.
+   - **Theme sets:** they come from all eligible trials on Days 1 and 2, independent of target validity.
+   - **Reading rule:** a slope conclusion is "not explained by shared themes" if the reduced interval excludes 0 and
+     the Δ interval includes 0.
+2. **H4 scope:** H4 compares only targets evaluable (≥ 40 paired people) in **both** pathways.
+3. **Descriptive half gap:** an interval for the within-session vs cross-day half-slope gap.
+4. **Scorer output:** the scorer reports the targets that were not evaluable and the incomplete recordings.
