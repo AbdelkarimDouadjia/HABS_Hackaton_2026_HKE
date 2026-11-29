@@ -32,6 +32,8 @@ E8_RECEIPT = "habs-e9d6239/physiotrust_e8_study.json"
 E8_DECISION = "habs-e9d6239/DECISION_E8.json"
 E10_RECEIPT = "habs-b670df3/physiotrust_e10_study.json"
 E10_DECISION = "habs-b670df3/DECISION_E10.json"
+E13_RECEIPT = "habs-d74a5aa/physiotrust_e13_study.json"
+E13_DECISION = "habs-d74a5aa/DECISION_E13.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -419,6 +421,66 @@ def _degradation(r: dict, d: dict, s10: dict, sd10: dict) -> dict:
             "source": sd10, "sources": [s10, sd10]}
 
 
+def _identifiability(r: dict, d: dict, s13: dict, sd13: dict) -> dict:
+    """E13 (run 46208198025, commit d74a5aa), scored by its frozen scorer at code identical to the dispatched commit.
+    Numbers come from the receipt or the decision; wording is generated from them. Gains and drops are synthetic."""
+    e, b = r["E13"], r["E13"]["part_b"]
+    classes = d["H3"]["classes"]
+    groups = {c: [t for t, v in classes.items() if v["class"] == c] for c in ("invariant", "log_additive", "gain_sensitive")}
+    drops = {"DROP_EEG": "EEG", "DROP_ECG": "ECG", "DROP_EDA": "EDA", "DROP_RESP": "Respiration"}
+    own = {m: {arm: _r(b[s]["90"][arm][f"cov_{m}"], 4) for arm in ("BASE", "MAF")} for s, m in drops.items()}
+    gains = {g: {arm: _r(b[f"GAIN_{g}"]["90"][arm]["resp_amp_cov"], 4) for arm in ("BASE", "RAW", "MAF_ENV")}
+             for g in ("0.5", "0.71", "1.41", "2.0")}
+    nat = b["NATURAL"]["90"]
+    paired = b["natural_paired"]
+    refuted = [t for t, v in classes.items() if v["class"] != v["derived"]]
+    # descriptive reading, not a frozen rule: below the nominal 90% level before the fallback
+    restored = [m for m, v in own.items() if v["BASE"] < 0.90]
+    kept = [m for m in own if m not in restored]
+    worst_base = min(v["BASE"] for v in gains.values())
+    wording = (f"On {e['gain_sample_recordings']} real recordings re-extracted at gains 0.5-2, {len(groups['invariant'])} of "
+               f"{len(classes)} targets are gain-invariant ({', '.join(groups['invariant'])}), "
+               f"{len(groups['log_additive'])} follows an exact log law ({', '.join(groups['log_additive'])}) and "
+               f"{len(groups['gain_sensitive'])} are gain-sensitive; the derivation was refuted for "
+               f"{', '.join(refuted) or 'none'}. Construction checks: a modality-aware fallback restores the own 90% "
+               f"coverage of the dropped {', '.join(restored)} (lowest {min(v['MAF'] for v in own.values()):.3f}; nominal 0.90 used as a reading; "
+               f"not under-covered without it: {', '.join(kept) or 'none'}) with no natural cost, and "
+               f"a declared gain range [0.5, 2] keeps respiration-amplitude coverage at or above "
+               f"{min(v['MAF_ENV'] for v in gains.values()):.3f}, against {worst_base:.3f} without it.")
+    return {"id": "HABS-E13-IDENTIFIABILITY", "category": "pre-registered measurement audit and construction checks",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "H3": {"label": d["H3"]["label"], "groups": groups,
+                   "classes": {t: {k: (float(f"{v[k]:.3g}") if isinstance(v.get(k), float) else v.get(k))
+                                   for k in ("class", "derived", "max_p95_abs", "max_availability_change")}
+                               for t, v in classes.items()}},
+            "H1": {"label": d["primary"]["label"], "reading": "construction check, not a new method gain",
+                   "dropped_modality_cov90": own,
+                   "natural_maf_minus_base_isc90": _r(paired["MAF_minus_BASE_isc90"]["mean"]),
+                   "natural_maf_minus_base_ci95": [_r(z) for z in paired["MAF_minus_BASE_isc90"]["id_ci95"]]},
+            "H2": {"label": d["H2"]["label"], "reading": "construction check; the widening is fixed by construction",
+                   "resp_amp_cov90_by_gain": gains,
+                   "natural_cost": {"pooled_isc90_maf_env_minus_base": _r(paired["MAF_ENV_minus_BASE_isc90"]["mean"]),
+                                    "pooled_ci95": [_r(z) for z in paired["MAF_ENV_minus_BASE_isc90"]["id_ci95"]],
+                                    "resp_amp_width90_increase": _r(b["H2_natural_cost_resp_amp"]["width90_MAF_ENV_minus_MAF"]),
+                                    "resp_amp_natural_cov90": _r(nat["MAF_ENV"]["resp_amp_cov"], 4)}},
+            "ids": b["sessions"], "queries": b["queries"], "query_key_sha256": b["query_key_sha256"],
+            "limitations": ["Part A is an existence finding on 20 recordings (870 trial rows); how common the EEG tail is "
+                            "is not established.",
+                            "EEG: changes were stored as magnitudes; the quality-gate mechanism is inferred by elimination, "
+                            "not causally isolated.",
+                            "H1 and H2 are construction checks on a population examined twelve times; prior art: "
+                            "missingness-aware conformal (Zaffran et al. 2023), robust conformal, partial identification.",
+                            "The natural MAF difference is reported as non-inferiority (driven by 9 IDs), not as a gain.",
+                            "Gains and drops are synthetic (drops missing at random); uncertainty by recorded ID only; "
+                            "drop and gain coverages are point estimates without bootstrap intervals; Part B covers Day-2 "
+                            "cohorts 2 and 3.",
+                            "MAF was designed after E10 on the same data; the scorer re-derives labels with the campaign's "
+                            "own frozen rules (self-consistent, not independent); no independent confirmation."],
+            "workflow_run": 46208198025, "job": "20261129T005023-865aa8",
+            "revision": "d74a5aa964953905b74da8adef32f4bdb085fe1e", "device": r["device"],
+            "source": sd13, "sources": [s13, sd13]}
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -597,6 +659,10 @@ def build(root: Path) -> dict:
         claims.append(_degradation(json.loads((ws / E10_RECEIPT).read_text(encoding="utf-8")),
                                    json.loads((ws / E10_DECISION).read_text(encoding="utf-8")),
                                    src(E10_RECEIPT), src(E10_DECISION)))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E13_RECEIPT, E13_DECISION)):
+        claims.append(_identifiability(json.loads((ws / E13_RECEIPT).read_text(encoding="utf-8")),
+                                       json.loads((ws / E13_DECISION).read_text(encoding="utf-8")),
+                                       src(E13_RECEIPT), src(E13_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

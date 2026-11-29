@@ -1,7 +1,8 @@
 """Regenerate physiotrust/capabilities.json from measured results by the rule frozen in RESEARCH_EVIDENCE/physiotrust/FREEZE.md.
 
     python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
-        [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>] [--check]
+        [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>]
+        [--identifiability <DECISION_E13.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -123,12 +124,30 @@ def degradation(cap: dict, d10: dict) -> dict:
     return cap
 
 
+def identifiability(cap: dict, d13: dict) -> dict:
+    """E13: measured gain classes per target and the two construction checks; passport warnings only."""
+    if d13.get("status") != "scored" or d13.get("eye_free_gate") != "pass":
+        raise SystemExit("E13 decision is not a scored, eye-free receipt")
+    classes = d13["H3"]["classes"]
+    cap["gain_identifiability"] = {
+        "classes": {t: v["class"] for t, v in classes.items()},
+        "gain_exposed_targets": sorted(t for t, v in classes.items() if v["class"] != "invariant"),
+        "modality_aware_fallback_check": d13["primary"]["label"],
+        "declared_gain_range_check": d13["H2"]["label"],
+        "reading": "the two checks are construction checks on synthetic perturbations, not a method gain",
+        "engine_applies_fallback": False,
+        "perturbations": "synthetic gains on 20 real recordings; synthetic drops", "evidence": ["HABS-E13-IDENTIFIABILITY"]}
+    cap["rule"] += "; gain_identifiability from the scored E13 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
     parser.add_argument("--eyefree", type=Path)
     parser.add_argument("--campaigns", type=Path, nargs=2, metavar=("DECISION_E6_E7", "DECISION_E8"))
     parser.add_argument("--degradation", type=Path, metavar="DECISION_E10")
+    parser.add_argument("--identifiability", type=Path, metavar="DECISION_E13")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -140,6 +159,8 @@ def main() -> int:
         cap = campaigns(cap, *(json.loads(p.read_text(encoding="utf-8")) for p in args.campaigns))
     if args.degradation:
         cap = degradation(cap, json.loads(args.degradation.read_text(encoding="utf-8")))
+    if args.identifiability:
+        cap = identifiability(cap, json.loads(args.identifiability.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text

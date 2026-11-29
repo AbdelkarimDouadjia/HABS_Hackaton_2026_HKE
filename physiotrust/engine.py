@@ -99,19 +99,28 @@ def capabilities() -> dict:
 
 
 def _degradation_warnings(by_modality: dict, k: int) -> list:
-    """Unvalidated conditions measured by E10 (synthetic perturbations): a modality with no usable support at a positive
-    budget, and a sensor gain change between calibration and use."""
-    deg = capabilities().get("degradation")
-    if not deg:
+    """Unvalidated conditions at a positive budget, from E10 (synthetic perturbations) and E13 (synthetic gains on real
+    recordings): a modality with no usable support, and a sensor gain change between calibration and use."""
+    deg = capabilities().get("degradation") or {}
+    gi = capabilities().get("gain_identifiability")
+    if k <= 0 or not (deg or gi):
         return []
-    if k <= 0:
-        return []
-    out = [f"no usable support for {m} at this budget: its intervals may under-cover (in E10, removing a modality's "
+    out = [] if not deg else [f"no usable support for {m} at this budget: its intervals may under-cover (in E10, removing a modality's "
            f"calibration clips made its own intervals under-cover for EEG and respiration; not observed for ECG or EDA)"
            for m, n in sorted(by_modality.items()) if n == 0]
     if deg.get("H3_resp_gain") == "under_covers":
         out.append("a respiration-belt gain change (synthetic x2) between calibration and use was not detected by the "
                    "personal reliability score and broke respiration intervals (E10); other sensors untested")
+    if gi:
+        exposed = ", ".join(gi["gain_exposed_targets"])
+        invariant = ", ".join(sorted(t for t, c in gi["classes"].items() if c == "invariant"))
+        out.append(f"a sensor gain change between calibration and use can alter these targets, and in the worst case "
+                   f"calibration data cannot tell it from a genuine individual difference (E13 measured the changes on 20 "
+                   f"real recordings at synthetic gains 0.5-2): {exposed}; gain-invariant on these recordings: {invariant}")
+        if any(n == 0 for n in by_modality.values()) and not gi.get("engine_applies_fallback"):
+            out.append("in an E13 construction check on synthetic drops, intervals calibrated for the information actually "
+                       "supplied restored coverage for a modality without support; this engine does not yet apply that "
+                       "fallback")
     return out
 
 
@@ -675,8 +684,9 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
         "additional_calibration_targeting": "unsupported",
     }
     evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
-    if capabilities().get("degradation"):
-        evidence_ids += list(capabilities()["degradation"]["evidence"])
+    for block in ("degradation", "gain_identifiability"):
+        if capabilities().get(block):
+            evidence_ids += list(capabilities()[block]["evidence"])
     # decided before any configuration override rewrites new_cohort, so the warning survives it
     cohort_warning = bool(status.get("new_cohort") == "evaluated_limited_eyefree_h100" and _day1_failed())
     overrides_out = list(config_overrides_list or [])

@@ -2535,6 +2535,186 @@
    ]
   },
   {
+   "id": "HABS-E13-IDENTIFIABILITY",
+   "category": "pre-registered measurement audit and construction checks",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "On 20 real recordings re-extracted at gains 0.5-2, 3 of 10 targets are gain-invariant (heart_rate_change, rr_mad, resp_late_amp_ratio), 1 follows an exact log law (resp_log_amplitude) and 6 are gain-sensitive; the derivation was refuted for clean_0_1_relative, clean_2_2_relative, clean_1_3_relative, clean_2_2_change. Construction checks: a modality-aware fallback restores the own 90% coverage of the dropped EEG, ECG, Respiration (lowest 0.911; nominal 0.90 used as a reading; not under-covered without it: EDA) with no natural cost, and a declared gain range [0.5, 2] keeps respiration-amplitude coverage at or above 0.938, against 0.397 without it.",
+   "H3": {
+    "label": "derivation_refuted:clean_0_1_relative,clean_2_2_relative,clean_1_3_relative,clean_2_2_change",
+    "groups": {
+     "invariant": [
+      "heart_rate_change",
+      "rr_mad",
+      "resp_late_amp_ratio"
+     ],
+     "log_additive": [
+      "resp_log_amplitude"
+     ],
+     "gain_sensitive": [
+      "clean_0_1_relative",
+      "clean_2_2_relative",
+      "clean_1_3_relative",
+      "clean_2_2_change",
+      "eda_rise",
+      "eda_late_change"
+     ]
+    },
+    "classes": {
+     "clean_0_1_relative": {
+      "class": "gain_sensitive",
+      "derived": "invariant",
+      "max_p95_abs": 0.303,
+      "max_availability_change": 0.0149
+     },
+     "clean_2_2_relative": {
+      "class": "gain_sensitive",
+      "derived": "invariant",
+      "max_p95_abs": 0.28,
+      "max_availability_change": 0.0149
+     },
+     "clean_1_3_relative": {
+      "class": "gain_sensitive",
+      "derived": "invariant",
+      "max_p95_abs": 0.245,
+      "max_availability_change": 0.0149
+     },
+     "clean_2_2_change": {
+      "class": "gain_sensitive",
+      "derived": "invariant",
+      "max_p95_abs": 0.455,
+      "max_availability_change": 0.0184
+     },
+     "heart_rate_change": {
+      "class": "invariant",
+      "derived": "invariant",
+      "max_p95_abs": 0.0,
+      "max_availability_change": 0.0
+     },
+     "rr_mad": {
+      "class": "invariant",
+      "derived": "invariant",
+      "max_p95_abs": 0.0,
+      "max_availability_change": 0.0
+     },
+     "eda_rise": {
+      "class": "gain_sensitive",
+      "derived": "gain_sensitive",
+      "max_p95_abs": 6.62,
+      "max_availability_change": 0.429
+     },
+     "eda_late_change": {
+      "class": "gain_sensitive",
+      "derived": "gain_sensitive",
+      "max_p95_abs": 10.4,
+      "max_availability_change": 0.429
+     },
+     "resp_log_amplitude": {
+      "class": "log_additive",
+      "derived": "log_additive",
+      "max_p95_abs": 1.03,
+      "max_availability_change": 0.0
+     },
+     "resp_late_amp_ratio": {
+      "class": "invariant",
+      "derived": "invariant",
+      "max_p95_abs": 1.28e-10,
+      "max_availability_change": 0.0
+     }
+    }
+   },
+   "H1": {
+    "label": "modality_aware_intervals_restore_coverage",
+    "reading": "construction check, not a new method gain",
+    "dropped_modality_cov90": {
+     "EEG": {
+      "BASE": 0.8366,
+      "MAF": 0.9113
+     },
+     "ECG": {
+      "BASE": 0.8906,
+      "MAF": 0.9118
+     },
+     "EDA": {
+      "BASE": 0.9153,
+      "MAF": 0.9123
+     },
+     "Respiration": {
+      "BASE": 0.8049,
+      "MAF": 0.9146
+     }
+    },
+    "natural_maf_minus_base_isc90": -0.002505,
+    "natural_maf_minus_base_ci95": [
+     -0.00533,
+     -0.000332
+    ]
+   },
+   "H2": {
+    "label": "envelope_holds_within_declared_range",
+    "reading": "construction check; the widening is fixed by construction",
+    "resp_amp_cov90_by_gain": {
+     "0.5": {
+      "BASE": 0.4446,
+      "RAW": 0.6269,
+      "MAF_ENV": 0.938
+     },
+     "0.71": {
+      "BASE": 0.822,
+      "RAW": 0.856,
+      "MAF_ENV": 0.9702
+     },
+     "1.41": {
+      "BASE": 0.7846,
+      "RAW": 0.827,
+      "MAF_ENV": 0.9914
+     },
+     "2.0": {
+      "BASE": 0.3966,
+      "RAW": 0.6524,
+      "MAF_ENV": 0.9757
+     }
+    },
+    "natural_cost": {
+     "pooled_isc90_maf_env_minus_base": 0.171258,
+     "pooled_ci95": [
+      0.145638,
+      0.195617
+     ],
+     "resp_amp_width90_increase": 2.060048,
+     "resp_amp_natural_cov90": 0.9851
+    }
+   },
+   "ids": 109,
+   "queries": 4195,
+   "query_key_sha256": "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c",
+   "limitations": [
+    "Part A is an existence finding on 20 recordings (870 trial rows); how common the EEG tail is is not established.",
+    "EEG: changes were stored as magnitudes; the quality-gate mechanism is inferred by elimination, not causally isolated.",
+    "H1 and H2 are construction checks on a population examined twelve times; prior art: missingness-aware conformal (Zaffran et al. 2023), robust conformal, partial identification.",
+    "The natural MAF difference is reported as non-inferiority (driven by 9 IDs), not as a gain.",
+    "Gains and drops are synthetic (drops missing at random); uncertainty by recorded ID only; drop and gain coverages are point estimates without bootstrap intervals; Part B covers Day-2 cohorts 2 and 3.",
+    "MAF was designed after E10 on the same data; the scorer re-derives labels with the campaign's own frozen rules (self-consistent, not independent); no independent confirmation."
+   ],
+   "workflow_run": 46208198025,
+   "job": "20261129T005023-865aa8",
+   "revision": "d74a5aa964953905b74da8adef32f4bdb085fe1e",
+   "device": "cpu",
+   "source": {
+    "file": "habs-d74a5aa/DECISION_E13.json",
+    "sha256": "b2d1d1951560885de1d64d7b2ac41d1211ff7b8846594c57691b7315eb0593ee"
+   },
+   "sources": [
+    {
+     "file": "habs-d74a5aa/physiotrust_e13_study.json",
+     "sha256": "b04dd667b9cdbdb0850795bb7ad43e0dd4bdbc465188d1e6dd299d19001514ce"
+    },
+    {
+     "file": "habs-d74a5aa/DECISION_E13.json",
+     "sha256": "b2d1d1951560885de1d64d7b2ac41d1211ff7b8846594c57691b7315eb0593ee"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

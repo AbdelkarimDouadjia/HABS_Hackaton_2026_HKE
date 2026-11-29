@@ -309,7 +309,36 @@ were never changed.
   score does not react (the raw score does).
 
 **In the passport:** both blind spots are unvalidated conditions. One appears when a modality has no usable support
-in the request. The other, the sensor gain change, is always stated.
+in the request. The other, the sensor gain change, is stated at every positive budget (not at budget 0, although rest
+priors also shift with calibration gain).
+
+## Campaign E13 on HABS (2026-11-29): gain identifiability and assurance for the information supplied
+
+**Run:** `46208198025`, job `20261129T005023-865aa8`, commit `d74a5aa`. It ran on CPU on the HABS runner, and this
+was the twelfth look at the data. The registry ID is `HABS-E13-IDENTIFIABILITY`.
+
+**Gain identifiability, measured on 20 real recordings re-extracted at gains 0.5–2:**
+
+- **Invariant:** only the two ECG timing targets and the respiration late/early amplitude ratio.
+- **Exact law:** respiration amplitude follows log1p(g·expm1(v)) exactly.
+- **EDA:** grossly gain-sensitive.
+- **EEG:** the relative band powers and power change are gain-dependent in a tail of trials, through the absolute
+  artifact gates (mechanism inferred by elimination).
+
+**Construction checks (prior art: missingness-aware conformal):**
+
+- **Modality-aware fallback:** intervals calibrated for the information actually supplied restore a dropped
+  modality's own coverage (EEG 0.837 → 0.911, ECG 0.891 → 0.912, respiration 0.805 → 0.915; EDA was not
+  under-covered), with no natural
+  cost (non-inferior, not a gain). The engine does not apply this yet, and the passport says so.
+- **Declared gain range [0.5, 2]:** it keeps respiration-amplitude coverage ≥ 0.938 at every tested gain. Without it,
+  coverage is 0.40–0.45 at gains 0.5 and 2 and 0.78–0.82 at 0.71 and 1.41. The cost applies in every session: that
+  target's interval width grows about 2.1× (fixed by construction), and the pooled interval score rises 2.3%.
+
+**Limits:** gains and drops are synthetic. Part A is an existence finding on 20 recordings, and how often the EEG
+tail occurs is unknown. Part B covers Day-2 cohorts 2 and 3 only. The full list of caveats is in the registry claim.
+
+**In the passport:** at every positive budget, a gain-change condition names the gain-exposed targets.
 
 ## Hand-in route
 
@@ -322,9 +351,9 @@ behind the headline claims. Score its output with `python -m physiotrust.score_c
 - **Output:** the route writes study JSON, not `predictions.csv`. Check the organizer's hand-in instructions before
   relying on it.
 
-The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`) and E10
-(`campaign_e10.py`). Their receipts can be rescored only from a worktree at their dispatched commits: `6d3db43`,
-`e9d6239` and `b670df3`.
+The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`), E10
+(`campaign_e10.py`) and E13 (`campaign_e13.py`). Their receipts can be rescored only from a worktree at their
+dispatched commits: `6d3db43`, `e9d6239`, `b670df3` and `d74a5aa`.
 
 ## Cloud packages
 

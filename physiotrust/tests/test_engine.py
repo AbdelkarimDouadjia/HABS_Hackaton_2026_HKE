@@ -8,6 +8,7 @@ import os
 import threading
 import tokenize
 import unittest
+import unittest.mock
 import urllib.error
 import urllib.request
 import warnings
@@ -178,9 +179,11 @@ class Behaviour(EngineFixture):
             self.assertEqual(st["earlier_visit_calibration"], "not_supported_eyefree_habs")
             warned = any("cohort(s) 5" in w for w in p["unvalidated_conditions"])
             self.assertEqual(warned, b in (0, 5), b)
-            # E10: the sensor-gain blind spot is always stated; evidence cites E10
+            # E10/E13: the sensor-gain blind spot is stated at every positive budget; evidence cites both campaigns
             self.assertEqual(any("gain change" in w for w in p["unvalidated_conditions"]), b > 0, b)
             self.assertIn("HABS-E10-DEGRADATION", p["evidence_ids"])
+            self.assertIn("HABS-E13-IDENTIFIABILITY", p["evidence_ids"])
+            self.assertEqual(any("E13 measured" in w for w in p["unvalidated_conditions"]), b > 0, b)
             self.assertTrue({"H100-EYEFREE-E3", "H100-EYEFREE-E4"} <= set(p["evidence_ids"]))
             self.assertEqual(p["inputs"]["usable_support_clips"], out["budget"]["usable_support_clips"])
             self.assertEqual(p["inputs"]["eye_data"], "rejected")
@@ -196,7 +199,23 @@ class Behaviour(EngineFixture):
         self.assertTrue(any("no usable support for EDA" in x for x in w))
         self.assertFalse(any("no usable support for ECG" in x for x in w))
         zero = E._degradation_warnings({"EDA": 0}, 0)
-        self.assertFalse(any("no usable support" in x or "gain change" in x for x in zero))
+        self.assertFalse(any("no usable support" in x or "gain change" in x or "does not yet apply" in x for x in zero))
+        # E13: the measured gain-exposed targets are named; the unapplied fallback is stated when a modality is empty
+        self.assertTrue(any("E13" in x and "eda_rise" in x and "clean_0_1_relative" in x for x in w))
+        gain = next(x for x in w if "E13 measured" in x)
+        named, invariant = gain.split("): ", 1)[1].split("; gain-invariant on these recordings: ")
+        self.assertNotIn("rr_mad", named)
+        self.assertIn("resp_log_amplitude", named)
+        self.assertIn("rr_mad", invariant)
+        # the E13 block stands on its own when a matrix carries no E10 degradation block
+        only_e13 = {k: v for k, v in E.capabilities().items() if k != "degradation"}
+        with unittest.mock.patch.object(E, "capabilities", return_value=only_e13):
+            alone = E._degradation_warnings({"ECG": 3, "EDA": 0, "EEG": 5, "Respiration": 5}, 5)
+        self.assertTrue(any("E13 measured" in x for x in alone))
+        self.assertFalse(any("no usable support" in x or "E10" in x for x in alone))
+        self.assertTrue(any("does not yet apply that fallback" in x for x in w))
+        full = E._degradation_warnings({"ECG": 3, "EDA": 2, "EEG": 5, "Respiration": 5}, 5)
+        self.assertFalse(any("does not yet apply" in x for x in full))
 
     def test_missing_rest_and_missing_slots_are_warnings(self):
         self.assertTrue(any("resting" in w for w in self.eng.predict(dict(self.req, rest={}))["warnings"]))
