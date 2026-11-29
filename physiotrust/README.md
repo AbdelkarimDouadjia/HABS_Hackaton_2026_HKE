@@ -407,6 +407,21 @@ about 27 are expected to have a Day-2 session (not recorded).
 **In the passport:** for frozen-configuration instances, the limitations state the joint coverage measured on HABS
 (not measured for the instance). The engine applies neither construction.
 
+## Campaign E17 on HABS (2026-11-29): does the result depend on the organizer's preprocessing?
+
+**Run:** `46295256806`, job `20261129T182720-ca623d`, commit `7ec0fd9`, on CPU. This was the sixteenth look at the
+data. The registry ID is `HABS-E17-INFORMATION-TIME`.
+
+- **Our extraction is trial-window-local:** in 20 sampled recordings per tier, zeroing every emotion-video sample
+  from the first query onward left all 190 calibration rows bit-identical, while 100% of query rows changed.
+- **PREPROCESSED-specific processing is not needed for the E13 Day-2 budget-5 endpoint (cohorts 2–3):**
+  - **From the organizer-labelled `CURATED` files:** 323 of 324 recordings; their processing changes our EEG
+    features (r 0.66–0.86, against r ≥ 0.986 for the other targets).
+  - **Same result:** 90% coverage of 0.912 vs 0.913, and a five-clip personalization gain of 4.8% vs 4.6%
+    (difference +0.2 points [−0.8, +1.2]; at most about 17% smaller) on 109 IDs.
+- **Limits:** the E3–E5 hand-in headline was not re-tested; upstream steps are not shown to be causal; leaks shared
+  by both tiers are not excluded; containment is at trial-window level. Passports cite E17 at budget 5 only.
+
 ## Assurance contract (`physiotrust.assurance/1`)
 
 Every prediction now carries an `assurance` block, and the gateway gives a verdict per target. A request may add:
@@ -463,9 +478,9 @@ behind the headline claims. Score its output with `python -m physiotrust.score_c
   relying on it.
 
 The other campaigns stay in their own modules: E6–E7 (`campaign_e6_e7.py`), E8 (`campaign_e8.py`), E10
-(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`), E15 (`campaign_e15.py`) and E16 (`campaign_e16.py`). Their receipts
+(`campaign_e10.py`), E13 (`campaign_e13.py`), E14 (`campaign_e14.py`), E15 (`campaign_e15.py`), E16 (`campaign_e16.py`) and E17 (`campaign_e17.py`). Their receipts
 can be rescored only from
-a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`) and `a285275` (E16, code-identical to `88b8123`).
+a worktree at their dispatched commits: `6d3db43`, `e9d6239`, `b670df3`, `d74a5aa`, `ce9c285` and `d2104e3` (E15, code-identical to `953b56d`) `a285275` (E16, code-identical to `88b8123`) and `7ec0fd9` (E17, code-identical to `4b51953`).
 
 ## Cloud packages
 

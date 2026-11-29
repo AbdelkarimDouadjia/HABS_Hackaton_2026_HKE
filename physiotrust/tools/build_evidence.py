@@ -40,6 +40,8 @@ E15_RECEIPT = "habs-d2104e3/physiotrust_e15_study.json"
 E15_DECISION = "habs-d2104e3/DECISION_E15.json"
 E16_RECEIPT = "habs-a285275/physiotrust_e16_study.json"
 E16_DECISION = "habs-a285275/DECISION_E16.json"
+E17_RECEIPT = "habs-7ec0fd9/physiotrust_e17_study.json"
+E17_DECISION = "habs-7ec0fd9/DECISION_E17.json"
 SOURCES = "RESEARCH_EVIDENCE/physiotrust/SOURCES_LOCAL.json"
 JOB = "20261125T065018-a0c31f"
 REV = "56bb131de33c37333dcd06d8b7e744f26ee4aa65"
@@ -667,6 +669,64 @@ def _split_conformal(r: dict, d: dict, s16: dict, sd16: dict) -> dict:
             "source": sd16, "sources": [s16, sd16]}
 
 
+def _information_time(r: dict, d: dict, s17: dict, sd17: dict) -> dict:
+    """E17 (run 46295256806, commit 7ec0fd9), scored by its frozen scorer at code identical to the dispatched commit.
+    Numbers come from the receipt or the decision; wording is generated from them."""
+    e = r["E17"]
+    ev, agree = e["replication"]["evaluation"], e["replication"]["agreement"]
+    pre = {t: {k: e["prefix"][t][k] for k in ("recordings", "calibration_rows_compared", "calibration_rows_differing",
+                                              "query_rows_with_finite_reference", "query_rows_changed_share", "label")}
+           for t in ("CURATED", "PREPROCESSED")}
+    eeg = [agree["targets"][t]["pearson_r"] for t in agree["targets"] if t.startswith("clean_")]
+    body = [agree["targets"][t]["pearson_r"] for t in agree["targets"] if not t.startswith("clean_")]
+    pa = r["part_a"]
+    wording = (f"In {pre['CURATED']['recordings']} sampled recordings per tier, zeroing every emotion-video sample from "
+               f"the first query onward left all {pre['CURATED']['calibration_rows_compared']} calibration rows "
+               f"bit-identical (our extraction is trial-window-local). For the Day-2 budget-5 endpoint (cohorts 2-3), "
+               f"recomputing from the organizer-labelled CURATED files ({pa['curated_complete_recordings']} of "
+               f"{pa['eligible_recordings']} recordings), whose processing changes our EEG features relative to "
+               f"PREPROCESSED (r {min(eeg):.3f}-{max(eeg):.3f}; other targets r >= {min(body):.3f}), reproduces 90% "
+               f"coverage ({ev['C']['cov90']:.3f} vs {ev['P']['cov90']:.3f}) and the five-clip personalization gain "
+               f"({ev['C']['gain']:.1%} vs {ev['P']['gain']:.1%}; difference {100 * ev['gain_delta_C_minus_P']:+.1f} "
+               f"points [{100 * ev['gain_delta_ci95'][0]:+.1f}, {100 * ev['gain_delta_ci95'][1]:+.1f}]) on "
+               f"{ev['matched_ids']} IDs. The E3-E5 hand-in headline was not re-tested.")
+    return {"id": "HABS-E17-INFORMATION-TIME", "category": "pre-registered information-time and dependence study",
+            "status": "HABS eye-free raw pipeline, frozen rule (exposed population)", "wording": wording,
+            "H1": d["H1"], "H2": d["primary"]["label"], "prefix": pre,
+            "part_a": {k: r["part_a"][k] for k in ("eligible_recordings", "curated_complete_recordings")}
+                      | {"preprocessed_documentation_files": len(r["part_a"]["preprocessed_documentation"])},
+            "agreement_pearson_r": {t: _r(v["pearson_r"], 4) for t, v in agree["targets"].items()},
+            "evaluation": {side: {k: (_r(v, 4) if isinstance(v, float) else [_r(x, 4) for x in v])
+                                  for k, v in ev[side].items()} for side in ("P", "C")}
+                          | {"gain_delta_C_minus_P": _r(ev["gain_delta_C_minus_P"], 4),
+                             "gain_delta_ci95": [_r(x, 4) for x in ev["gain_delta_ci95"]],
+                             "matched_ids": ev["matched_ids"], "matched_queries": ev["matched_queries"],
+                             "matched_cells": ev["matched_cells"], "matched_cells_by_target": ev["matched_cells_by_target"],
+                             "query_key_sha256": ev["query_key_sha256"]},
+            "reading": ("for the E13 BASE Day-2 budget-5 endpoint (cohorts 2-3, coverage and the MAE gain), "
+                        "PREPROCESSED-specific processing is not needed; the E3-E5 hand-in headline was not re-tested; "
+                        "upstream steps are not shown causal; leaks shared by both tiers are not excluded"),
+            "limitations": ["CURATED is organizer-labelled; its export, segmentation, timing and record maps are not "
+                            "verified by us.",
+                            "Containment is trial-window-level: in-window filtering is zero-phase.",
+                            "Part B covers extraction only, not the engine.",
+                            "No PREPROCESSED documentation was found in the scanned locations; upstream steps remain "
+                            "undocumented.",
+                            "A PREPROCESSED-specific inflation offset by extra CURATED noise is not excluded; the CURATED "
+                            "gain is at most about 17% smaller than the PREPROCESSED gain.",
+                            "Participant bootstrap only (no by-video uncertainty); outer folds are assumed identical "
+                            "across pathways (participant-hashed, not recorded).",
+                            "EDA availability is about 2.5 points lower in CURATED; the cause is not recorded.",
+                            "Sixteenth look at an exposed population (Day 2, cohorts 2-3); a dependence check, not "
+                            "independent confirmation.",
+                            "Gain is compared within each pathway; CURATED targets are a different definition.",
+                            "The support-boundary prefix check (order >= 6) found 0 differing rows but is 'insufficient' "
+                            "by its 100-row minimum (96 rows)."],
+            "workflow_run": 46295256806, "job": "20261129T182720-ca623d",
+            "revision": "7ec0fd9f9fa2e0bd478f223e4db8742a54fa7fe3", "device": r["device"],
+            "source": sd17, "sources": [s17, sd17]}
+
+
 def build(root: Path) -> dict:
     ws = _Workspace(root)
     src = lambda alias: {"file": alias, "sha256": _sha(ws / alias)}
@@ -861,6 +921,10 @@ def build(root: Path) -> dict:
         claims.append(_split_conformal(json.loads((ws / E16_RECEIPT).read_text(encoding="utf-8")),
                                        json.loads((ws / E16_DECISION).read_text(encoding="utf-8")),
                                        src(E16_RECEIPT), src(E16_DECISION)))
+    if all(alias in ws.map and (ws / alias).exists() for alias in (E17_RECEIPT, E17_DECISION)):
+        claims.append(_information_time(json.loads((ws / E17_RECEIPT).read_text(encoding="utf-8")),
+                                        json.loads((ws / E17_DECISION).read_text(encoding="utf-8")),
+                                        src(E17_RECEIPT), src(E17_DECISION)))
     negatives = [
         ("NEG-GUIDED-ACQUISITION", "Uncertainty does not identify who gains from more calibration clips (A1 failed on C2 and H100)."),
         ("NEG-LOO-SUPERIORITY", "The leave-one-out scale does not rank sessions better than the plain support magnitude (S2 failed)."),

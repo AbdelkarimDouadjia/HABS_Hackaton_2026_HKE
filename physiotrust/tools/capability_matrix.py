@@ -3,7 +3,8 @@
     python -m physiotrust.tools.capability_matrix --results <RESULTS_E1_E2.json> [--eyefree <DECISION_E3_E5.json>]
         [--campaigns <DECISION_E6_E7.json> <DECISION_E8.json>] [--degradation <DECISION_E10.json>]
         [--identifiability <DECISION_E13.json>] [--eeg-mechanism <DECISION_E14.json>]
-        [--individuality <DECISION_E15.json>] [--split-conformal <DECISION_E16.json>] [--check]
+        [--individuality <DECISION_E15.json>] [--split-conformal <DECISION_E16.json>]
+        [--information-time <DECISION_E17.json>] [--check]
 
 Rule: intervals = "personal" if P_k, else "global" if C_k, else "none"; flag = F_k. Budget 5 is governed by the larger
 pre-registered H100 replication (R1-R3 and S1 passed): personal intervals and flag. Nothing here reads raw data.
@@ -192,6 +193,21 @@ def split_conformal(cap: dict, d16: dict) -> dict:
     return cap
 
 
+def information_time(cap: dict, d17: dict) -> dict:
+    """E17: extraction prefix containment and dependence of the result on the organizer's preprocessing."""
+    if d17.get("status") != "scored" or d17.get("eye_free_gate") != "pass":
+        raise SystemExit("E17 decision is not a scored, eye-free receipt")
+    cap["information_time"] = {
+        "extraction_prefix": d17["prefix"], "raw_pathway_calibration": d17["H1"],
+        "raw_pathway_gain": d17["primary"]["label"],
+        "reading": ("extraction is trial-window-local in the sampled recordings; for the E13 BASE Day-2 budget-5 "
+                    "endpoint, PREPROCESSED-specific processing is not needed; the E3-E5 headline was not re-tested; "
+                    "upstream causality itself is not established"),
+        "evidence": ["HABS-E17-INFORMATION-TIME"]}
+    cap["rule"] += "; information_time from the scored E17 decision"
+    return cap
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, required=True)
@@ -202,6 +218,7 @@ def main() -> int:
     parser.add_argument("--eeg-mechanism", type=Path, metavar="DECISION_E14")
     parser.add_argument("--individuality", type=Path, metavar="DECISION_E15")
     parser.add_argument("--split-conformal", type=Path, metavar="DECISION_E16")
+    parser.add_argument("--information-time", type=Path, metavar="DECISION_E17")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     cap = matrix(json.loads(args.results.read_text(encoding="utf-8")))
@@ -221,6 +238,8 @@ def main() -> int:
         cap = individuality(cap, json.loads(args.individuality.read_text(encoding="utf-8")))
     if args.split_conformal:
         cap = split_conformal(cap, json.loads(args.split_conformal.read_text(encoding="utf-8")))
+    if args.information_time:
+        cap = information_time(cap, json.loads(args.information_time.read_text(encoding="utf-8")))
     text = json.dumps(cap, indent=2) + "\n"
     if args.check:
         same = OUT.read_text(encoding="utf-8") == text

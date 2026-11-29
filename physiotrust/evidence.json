@@ -3252,6 +3252,133 @@
    ]
   },
   {
+   "id": "HABS-E17-INFORMATION-TIME",
+   "category": "pre-registered information-time and dependence study",
+   "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+   "wording": "In 20 sampled recordings per tier, zeroing every emotion-video sample from the first query onward left all 190 calibration rows bit-identical (our extraction is trial-window-local). For the Day-2 budget-5 endpoint (cohorts 2-3), recomputing from the organizer-labelled CURATED files (323 of 324 recordings), whose processing changes our EEG features relative to PREPROCESSED (r 0.662-0.865; other targets r >= 0.986), reproduces 90% coverage (0.912 vs 0.913) and the five-clip personalization gain (4.8% vs 4.6%; difference +0.2 points [-0.8, +1.2]) on 109 IDs. The E3-E5 hand-in headline was not re-tested.",
+   "H1": "raw_intervals_calibrated",
+   "H2": "gain_reproduced_on_raw",
+   "prefix": {
+    "CURATED": {
+     "recordings": 20,
+     "calibration_rows_compared": 190,
+     "calibration_rows_differing": 0,
+     "query_rows_with_finite_reference": 680,
+     "query_rows_changed_share": 1.0,
+     "label": "prefix_contained"
+    },
+    "PREPROCESSED": {
+     "recordings": 20,
+     "calibration_rows_compared": 190,
+     "calibration_rows_differing": 0,
+     "query_rows_with_finite_reference": 680,
+     "query_rows_changed_share": 1.0,
+     "label": "prefix_contained"
+    }
+   },
+   "part_a": {
+    "eligible_recordings": 324,
+    "curated_complete_recordings": 323,
+    "preprocessed_documentation_files": 0
+   },
+   "agreement_pearson_r": {
+    "clean_0_1_relative": 0.6623,
+    "clean_2_2_relative": 0.8645,
+    "clean_1_3_relative": 0.8348,
+    "clean_2_2_change": 0.7956,
+    "heart_rate_change": 0.9862,
+    "rr_mad": 0.9947,
+    "eda_rise": 0.9997,
+    "eda_late_change": 0.9997,
+    "resp_log_amplitude": 1.0,
+    "resp_late_amp_ratio": 0.9923
+   },
+   "evaluation": {
+    "P": {
+     "cov90": 0.9127,
+     "cov90_ci95": [
+      0.9042,
+      0.9212
+     ],
+     "isc90": 6.5968,
+     "mae0": 0.9135,
+     "mae5": 0.8715,
+     "gain": 0.046,
+     "gain_ci95": [
+      0.0344,
+      0.0584
+     ]
+    },
+    "C": {
+     "cov90": 0.9122,
+     "cov90_ci95": [
+      0.9048,
+      0.9196
+     ],
+     "isc90": 6.6108,
+     "mae0": 0.9151,
+     "mae5": 0.8712,
+     "gain": 0.0479,
+     "gain_ci95": [
+      0.0368,
+      0.0605
+     ]
+    },
+    "gain_delta_C_minus_P": 0.002,
+    "gain_delta_ci95": [
+     -0.0077,
+     0.0121
+    ],
+    "matched_ids": 109,
+    "matched_queries": 4195,
+    "matched_cells": 38466,
+    "matched_cells_by_target": {
+     "clean_0_1_relative": 4162,
+     "clean_2_2_relative": 4162,
+     "clean_1_3_relative": 4162,
+     "clean_2_2_change": 4160,
+     "heart_rate_change": 4116,
+     "rr_mad": 4116,
+     "eda_rise": 2599,
+     "eda_late_change": 2599,
+     "resp_log_amplitude": 4195,
+     "resp_late_amp_ratio": 4195
+    },
+    "query_key_sha256": "f11e7a79b63bee48e2d25c1648b84fbf2d7ec9fb2afc539508b3630a63fc8db6"
+   },
+   "reading": "for the E13 BASE Day-2 budget-5 endpoint (cohorts 2-3, coverage and the MAE gain), PREPROCESSED-specific processing is not needed; the E3-E5 hand-in headline was not re-tested; upstream steps are not shown causal; leaks shared by both tiers are not excluded",
+   "limitations": [
+    "CURATED is organizer-labelled; its export, segmentation, timing and record maps are not verified by us.",
+    "Containment is trial-window-level: in-window filtering is zero-phase.",
+    "Part B covers extraction only, not the engine.",
+    "No PREPROCESSED documentation was found in the scanned locations; upstream steps remain undocumented.",
+    "A PREPROCESSED-specific inflation offset by extra CURATED noise is not excluded; the CURATED gain is at most about 17% smaller than the PREPROCESSED gain.",
+    "Participant bootstrap only (no by-video uncertainty); outer folds are assumed identical across pathways (participant-hashed, not recorded).",
+    "EDA availability is about 2.5 points lower in CURATED; the cause is not recorded.",
+    "Sixteenth look at an exposed population (Day 2, cohorts 2-3); a dependence check, not independent confirmation.",
+    "Gain is compared within each pathway; CURATED targets are a different definition.",
+    "The support-boundary prefix check (order >= 6) found 0 differing rows but is 'insufficient' by its 100-row minimum (96 rows)."
+   ],
+   "workflow_run": 46295256806,
+   "job": "20261129T182720-ca623d",
+   "revision": "7ec0fd9f9fa2e0bd478f223e4db8742a54fa7fe3",
+   "device": "cpu",
+   "source": {
+    "file": "habs-7ec0fd9/DECISION_E17.json",
+    "sha256": "6240e95e26c23d3dcd8c64c8e50937e7f689a536f11b491d585f50fd7f08c357"
+   },
+   "sources": [
+    {
+     "file": "habs-7ec0fd9/physiotrust_e17_study.json",
+     "sha256": "243874552e66b890981f4eff74565cd7a05a68fc04f2a1d2b453a7d03b920216"
+    },
+    {
+     "file": "habs-7ec0fd9/DECISION_E17.json",
+     "sha256": "6240e95e26c23d3dcd8c64c8e50937e7f689a536f11b491d585f50fd7f08c357"
+    }
+   ]
+  },
+  {
    "id": "NEG-GUIDED-ACQUISITION",
    "category": "negative result",
    "status": "recorded in the research index",

@@ -871,7 +871,9 @@ def passport(k, cap, n_obs, usable, rest_used, unseen_stimulus, warnings, refere
     }
     evidence_ids = list(cap["evidence"]) + list((h or {}).get("evidence", []))
     for block in ("degradation", "gain_identifiability", "eeg_gain_mechanism", "individual_persistence",
-                  "interval_validity"):
+                  "interval_validity", "information_time"):
+        if block == "information_time" and k != 5:
+            continue  # E17 tested the Day-2 budget-5 endpoint only
         if capabilities().get(block):
             evidence_ids += list(capabilities()[block]["evidence"])
     # decided before any configuration override rewrites new_cohort, so the warning survives it
