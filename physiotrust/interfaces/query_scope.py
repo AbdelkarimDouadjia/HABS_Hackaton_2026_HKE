@@ -17,20 +17,80 @@ Contract (`physiotrust.decision.query_scoped/1`):
 """
 from __future__ import annotations
 
+import math
+import numbers
+
+import numpy as np
+
 from ..gateway import EvidenceGateway, Policy, _worse
 
-QUERY_SCOPED_SCHEMA = "physiotrust.decision.query_scoped/1"
+QUERY_SCOPED_SCHEMA = "physiotrust.decision.query_scoped/2"  # /2 adds explicit coordinate states (ATLAS)
 STIMULUS_ONLY = frozenset(("UNSEEN_STIMULUS_DISALLOWED",))
 
 
-def _nonfinite_targets(pq: dict) -> list[str]:
-    bad = []
-    for t, c in pq["coordinates"].items():
-        if "withheld" in c:
+COORDINATE_STATES = ("finite_prediction", "unbounded_interval", "interval_withheld_by_engine", "missing_coordinate",
+                     "invalid_numeric", "withheld_refused")
+
+
+def _real(x) -> bool:
+    return isinstance(x, numbers.Real) and not isinstance(x, (bool, np.bool_))
+
+
+def _finite(x) -> bool:
+    return _real(x) and math.isfinite(float(x))
+
+
+def coordinate_state(c) -> str:
+    """Explicit state of one served coordinate (ATLAS).
+
+    - `withheld_refused`: a scientific refusal withheld the target.
+    - `missing_coordinate`: the coordinate is absent.
+    - `invalid_numeric`: the prediction is None, NaN or ±inf, or an interval bound is NaN, or lower > upper.
+    - `unbounded_interval`: a finite prediction with an infinite interval bound (a valid conformal statement that
+      is not a usable finite interval).
+    - `interval_withheld_by_engine`: the engine nulled an interval. It does not distinguish unbounded from invalid,
+      so this state says exactly that.
+    - `finite_prediction`: everything is finite."""
+    if c is None:
+        return "missing_coordinate"
+    if c.get("withheld"):
+        return "withheld_refused"
+    if not _finite(c.get("prediction")):
+        return "invalid_numeric"
+    withheld = unbounded = False
+    for k, v in c.items():
+        if not k.startswith("interval"):
             continue
-        if c.get("prediction") is None or any(k.startswith("interval") and c[k] is None for k in c):
-            bad.append(t)
-    return bad
+        if v is None:
+            withheld = True
+            continue
+        if not isinstance(v, (list, tuple)) or len(v) != 2 or not all(_real(b) for b in v):
+            return "invalid_numeric"
+        lo, hi = float(v[0]), float(v[1])
+        if math.isnan(lo) or math.isnan(hi) or lo > hi or lo == math.inf or hi == -math.inf:
+            return "invalid_numeric"  # includes [inf, inf] and [-inf, -inf]
+        if not (math.isfinite(lo) and math.isfinite(hi)):
+            unbounded = True
+    if unbounded:
+        return "unbounded_interval"  # takes precedence over an engine-withheld sibling interval
+    return "interval_withheld_by_engine" if withheld else "finite_prediction"
+
+
+def _json_safe(c: dict) -> dict:
+    """Strict-JSON copy: infinite interval bounds become null; the state field carries the meaning."""
+    out = {}
+    for k, v in c.items():
+        if k.startswith("interval") and isinstance(v, (list, tuple)):
+            out[k] = [float(b) if _finite(b) else None for b in v]
+        elif k == "prediction":
+            out[k] = float(v) if _finite(v) else None
+        else:
+            out[k] = v
+    return out
+
+
+def _nonfinite_targets(pq: dict) -> list[str]:
+    return [t for t, c in pq["coordinates"].items() if coordinate_state(c) == "invalid_numeric"]
 
 
 def decide_queries(gw: EvidenceGateway, request: dict, policy: dict | Policy | None = None) -> dict:
@@ -52,11 +112,17 @@ def decide_queries(gw: EvidenceGateway, request: dict, policy: dict | Policy | N
         d = gw.decide(dict(request, queries=[q]), policy)
         pq = ((d["prediction"] or {}).get("queries") or [None])[0]
         verdict, reasons = d["verdict"], list(d["reasons"])
+        states = {t: coordinate_state(c) for t, c in pq["coordinates"].items()} if pq is not None else {}
         if pq is not None and _nonfinite_targets(pq):
             verdict, reasons = "REFUSE", ["NONFINITE_OUTPUT", *reasons]
+        elif any(v == "unbounded_interval" for v in states.values()):
+            reasons = [*reasons, "unbounded_interval_coordinates"]
+        served = None
+        if verdict != "REFUSE" and pq is not None:
+            served = dict(pq, coordinates={t: _json_safe(c) for t, c in pq["coordinates"].items()})
         out["queries"].append({"order": q.get("order"), "video": q.get("video"), "verdict": verdict,
-                               "reasons": reasons, "target_decisions": d["target_decisions"],
-                               "prediction": None if verdict == "REFUSE" else pq})
+                               "reasons": reasons, "coordinate_states": states,
+                               "target_decisions": d["target_decisions"], "prediction": served})
     worst = "RETAIN"
     for q in out["queries"]:
         worst = _worse(worst, q["verdict"])

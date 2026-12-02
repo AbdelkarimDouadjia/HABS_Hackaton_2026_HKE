@@ -121,6 +121,67 @@ class QueryScope(unittest.TestCase):
         self.assertIsNone(out["queries"][2]["prediction"])
         self.assertTrue(all(q["verdict"] != "REFUSE" for i, q in enumerate(out["queries"]) if i != 2))
 
+    def _poison(self, value, field="prediction"):
+        real = self.eng.predict
+        target = self.req["queries"][2]["order"]
+
+        def poisoned(request):
+            r = real(request)
+            for q in r["queries"]:
+                if q["order"] == target:
+                    c = q["coordinates"]["heart_rate_change"]
+                    if field == "prediction":
+                        c["prediction"] = value
+                    else:
+                        c["interval90"] = value
+            return r
+        return unittest.mock.patch.object(self.eng, "predict", side_effect=poisoned)
+
+    def test_in_memory_inf_and_nan_are_invalid_not_missed(self):
+        for bad in (float("inf"), float("-inf"), float("nan")):
+            with self._poison(bad):
+                out = QS.decide_queries(self.gw, self.req)
+            q = out["queries"][2]
+            self.assertEqual(q["verdict"], "REFUSE", bad)
+            self.assertEqual(q["coordinate_states"]["heart_rate_change"], "invalid_numeric")
+            self.assertIn("NONFINITE_OUTPUT", q["reasons"])
+            json.dumps(out, allow_nan=False)  # strict JSON survives
+
+    def test_unbounded_interval_is_a_distinct_valid_state(self):
+        with self._poison([float("-inf"), float("inf")], field="interval"):
+            out = QS.decide_queries(self.gw, self.req)
+        q = out["queries"][2]
+        self.assertNotEqual(q["verdict"], "REFUSE")
+        self.assertEqual(q["coordinate_states"]["heart_rate_change"], "unbounded_interval")
+        self.assertIn("unbounded_interval_coordinates", q["reasons"])
+        self.assertEqual(q["prediction"]["coordinates"]["heart_rate_change"]["interval90"], [None, None])
+        text = json.dumps(out, allow_nan=False)
+        self.assertEqual(json.loads(text)["queries"][2]["coordinate_states"]["heart_rate_change"], "unbounded_interval")
+        with self._poison([5.0, 1.0], field="interval"):  # lower > upper is invalid
+            self.assertEqual(QS.decide_queries(self.gw, self.req)["queries"][2]["verdict"], "REFUSE")
+
+    def test_state_classifier_covers_every_declared_state(self):
+        st = QS.coordinate_state
+        self.assertEqual(st(None), "missing_coordinate")
+        self.assertEqual(st({"withheld": "REFUSE"}), "withheld_refused")
+        self.assertEqual(st({"prediction": 1.0, "interval90": [0.0, 2.0]}), "finite_prediction")
+        self.assertEqual(st({"prediction": 1.0, "interval90": None}), "interval_withheld_by_engine")
+        self.assertEqual(st({"prediction": 1.0, "interval90": [float("-inf"), 2.0]}), "unbounded_interval")
+        self.assertEqual(st({"prediction": float("nan")}), "invalid_numeric")
+        self.assertEqual(st({"prediction": True}), "invalid_numeric")
+        import numpy as np
+        self.assertEqual(st({"prediction": np.float32(1.0), "interval90": [np.float32(0.0), np.int64(2)]}),
+                         "finite_prediction")  # numpy scalars are valid numbers
+        self.assertEqual(st({"prediction": 1.0, "interval90": [float("inf"), float("inf")]}), "invalid_numeric")
+        self.assertEqual(st({"prediction": 1.0, "interval90": [0.0]}), "invalid_numeric")
+        self.assertEqual(st({"prediction": 1.0, "interval90": "0..2"}), "invalid_numeric")
+        self.assertEqual(st({"prediction": 1.0, "interval80": None, "interval90": [0.0, float("inf")]}),
+                         "unbounded_interval")
+        self.assertEqual(QS._json_safe({"prediction": np.float32(1.5), "interval90": [np.float64(0.0), float("inf")]}),
+                         {"prediction": 1.5, "interval90": [0.0, None]})
+        self.assertEqual(set(QS.COORDINATE_STATES), {"finite_prediction", "unbounded_interval",
+                         "interval_withheld_by_engine", "missing_coordinate", "invalid_numeric", "withheld_refused"})
+
     def test_mixed_validity_modalities_keep_per_target_decisions(self):
         out = QS.decide_queries(self.gw, self.req, {"refuse_unidentifiable_targets": True})
         for q in out["queries"]:
