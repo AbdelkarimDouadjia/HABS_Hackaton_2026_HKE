@@ -53,6 +53,10 @@ def coordinate_state(c) -> str:
     - `finite_prediction`: everything is finite."""
     if c is None:
         return "missing_coordinate"
+    if not isinstance(c, dict):
+        return "invalid_numeric"
+    if "prediction" not in c and not c.get("withheld"):
+        return "missing_coordinate"
     if c.get("withheld"):
         return "withheld_refused"
     if not _finite(c.get("prediction")):
@@ -74,6 +78,25 @@ def coordinate_state(c) -> str:
     if unbounded:
         return "unbounded_interval"  # takes precedence over an engine-withheld sibling interval
     return "interval_withheld_by_engine" if withheld else "finite_prediction"
+
+
+def interval_fields_present(c) -> bool:
+    return isinstance(c, dict) and any(k.startswith("interval") for k in c)
+
+
+def strict(obj):
+    """Recursively replace non-finite floats (and numpy scalars) by JSON-safe values; non-finite becomes None."""
+    if isinstance(obj, dict):
+        return {str(k): strict(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [strict(v) for v in obj]
+    if isinstance(obj, (bool, np.bool_)):
+        return bool(obj)
+    if isinstance(obj, numbers.Integral):
+        return int(obj)
+    if isinstance(obj, numbers.Real):
+        return float(obj) if math.isfinite(float(obj)) else None
+    return obj
 
 
 def _json_safe(c: dict) -> dict:
@@ -112,17 +135,24 @@ def decide_queries(gw: EvidenceGateway, request: dict, policy: dict | Policy | N
         d = gw.decide(dict(request, queries=[q]), policy)
         pq = ((d["prediction"] or {}).get("queries") or [None])[0]
         verdict, reasons = d["verdict"], list(d["reasons"])
-        states = {t: coordinate_state(c) for t, c in pq["coordinates"].items()} if pq is not None else {}
-        if pq is not None and _nonfinite_targets(pq):
+        coords = pq.get("coordinates") if isinstance(pq, dict) and isinstance(pq.get("coordinates"), dict) else ({} if pq is None else None)
+        if coords is None:  # malformed prediction object: numerical failure, not a scientific refusal
+            verdict, reasons, pq, coords = "REFUSE", ["MALFORMED_OUTPUT", *reasons], None, {}
+        states = {t: coordinate_state(c) for t, c in coords.items()}
+        if pq is not None and any(v == "invalid_numeric" for v in states.values()):
             verdict, reasons = "REFUSE", ["NONFINITE_OUTPUT", *reasons]
         elif any(v == "unbounded_interval" for v in states.values()):
             reasons = [*reasons, "unbounded_interval_coordinates"]
         served = None
         if verdict != "REFUSE" and pq is not None:
-            served = dict(pq, coordinates={t: _json_safe(c) for t, c in pq["coordinates"].items()})
-        out["queries"].append({"order": q.get("order"), "video": q.get("video"), "verdict": verdict,
-                               "reasons": reasons, "coordinate_states": states,
-                               "target_decisions": d["target_decisions"], "prediction": served})
+            served = dict(pq, coordinates={t: (_json_safe(c) if isinstance(c, dict) else None) for t, c in coords.items()})
+        td = d["target_decisions"]
+        if verdict == "REFUSE" and isinstance(td, dict):  # a refused query cannot carry non-refused target decisions
+            td = {t: dict(v, verdict="REFUSE") for t, v in td.items()}
+        out["queries"].append(strict({"order": q.get("order"), "video": q.get("video"), "verdict": verdict,
+                                      "reasons": reasons, "coordinate_states": states,
+                                      "interval_fields_present": {t: interval_fields_present(c) for t, c in coords.items()},
+                                      "target_decisions": td, "prediction": served}))
     worst = "RETAIN"
     for q in out["queries"]:
         worst = _worse(worst, q["verdict"])

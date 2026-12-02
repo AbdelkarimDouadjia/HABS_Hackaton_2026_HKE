@@ -182,6 +182,40 @@ class QueryScope(unittest.TestCase):
         self.assertEqual(set(QS.COORDINATE_STATES), {"finite_prediction", "unbounded_interval",
                          "interval_withheld_by_engine", "missing_coordinate", "invalid_numeric", "withheld_refused"})
 
+    def test_malformed_and_missing_coordinates_and_recursive_strict_json(self):
+        st = QS.coordinate_state
+        self.assertEqual(st("not-a-dict"), "invalid_numeric")
+        self.assertEqual(st({"modality": "ECG"}), "missing_coordinate")  # no prediction key, not withheld
+        self.assertTrue(QS.interval_fields_present({"prediction": 1.0, "interval90": [0, 1]}))
+        self.assertFalse(QS.interval_fields_present({"prediction": 1.0}))
+        import numpy as np
+        s = QS.strict({"a": [np.float32(1.5), float("inf")], "b": {"c": float("nan"), "d": np.int64(3)}, "e": True})
+        self.assertEqual(s, {"a": [1.5, None], "b": {"c": None, "d": 3}, "e": True})
+        json.dumps(s, allow_nan=False)
+
+    def test_refused_query_cannot_carry_non_refused_target_decisions(self):
+        with self._poison(float("nan")):
+            out = QS.decide_queries(self.gw, self.req)
+        q = out["queries"][2]
+        self.assertEqual(q["verdict"], "REFUSE")
+        self.assertTrue(all(v["verdict"] == "REFUSE" for v in q["target_decisions"].values()))
+        json.dumps(out, allow_nan=False)
+
+    def test_malformed_prediction_object_is_refused_not_crashing(self):
+        real = self.eng.predict
+
+        def broken(request):
+            r = real(request)
+            for qq in r["queries"]:
+                if qq["order"] == self.req["queries"][1]["order"]:
+                    qq["coordinates"] = "garbage"
+            return r
+        with unittest.mock.patch.object(self.eng, "predict", side_effect=broken):
+            out = QS.decide_queries(self.gw, self.req)
+        self.assertEqual(out["queries"][1]["verdict"], "REFUSE")
+        self.assertIn("MALFORMED_OUTPUT", out["queries"][1]["reasons"])
+        self.assertTrue(all(qq["verdict"] != "REFUSE" for i, qq in enumerate(out["queries"]) if i != 1))
+
     def test_mixed_validity_modalities_keep_per_target_decisions(self):
         out = QS.decide_queries(self.gw, self.req, {"refuse_unidentifiable_targets": True})
         for q in out["queries"]:

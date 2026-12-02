@@ -30,6 +30,39 @@ class CrossPanel(unittest.TestCase):
         self.assertLess(P.i_cross(np.array([0.0, 1.0]), np.array([1.0, 0.0]), themes, [0, 1]), 0)
 
 
+class FinitePopulation(unittest.TestCase):
+    def test_complementary_panels_bias_matches_exact_enumeration(self):
+        rng = np.random.default_rng(1)
+        X = rng.normal(size=(6, 3)) + rng.normal(size=(1, 3)) * 2
+        Pm = np.eye(3) - 1 / 3
+        mu, S = X.mean(0), np.cov(X, rowvar=False, ddof=1)
+        vals = [X[list(B)].mean(0) @ Pm @ X[[i for i in range(6) if i not in B]].mean(0)
+                for k in (1, 2, 3, 4, 5) for B in itertools.combinations(range(6), k)]
+        by_k = {}
+        for k in (1, 2, 3, 4, 5):
+            by_k[k] = np.mean([X[list(B)].mean(0) @ Pm @ X[[i for i in range(6) if i not in B]].mean(0)
+                               for B in itertools.combinations(range(6), k)])
+            self.assertAlmostEqual(by_k[k], mu @ Pm @ mu - np.trace(Pm @ S) / 6, places=12)
+        self.assertLess(by_k[3], mu @ Pm @ mu)  # complementary panels under-estimate
+
+    def test_bias_bound_is_diagonal_term(self):
+        s2, n, th = np.array([4.0, 4.0, 1.0]), np.array([40, 40, 10]), np.array([0, 0, 1])
+        self.assertAlmostEqual(P.bias_bound(s2, n, th, [0, 1, 2]), 0.5 * 0.1 + 0.5 * 0.1)  # singleton theme adds 0
+
+    def test_invalid_inputs_fail_explicitly(self):
+        th = np.array([0, 0, 0, 1, 1, 1, 2])
+        v = np.arange(7.0)
+        with self.assertRaises(ValueError):
+            P.validate_inputs(v, th, list("abcdefg"), 3)        # odd budget
+        with self.assertRaises(ValueError):
+            P.validate_inputs(v, th, list("abcdefg"), 8)        # exceeds eligible clips
+        with self.assertRaises(ValueError):
+            P.validate_inputs(v, th, list("abcdefa"), 4)        # duplicate keys
+        with self.assertRaises(ValueError):
+            P.validate_inputs(np.r_[v[:6], np.nan], th, list("abcdefg"), 4)
+        self.assertEqual(P.top_pairs(lambda pr: 1.0, th, 4).__len__(), 4)  # singleton theme skipped
+
+
 class Robust(unittest.TestCase):
     def test_robust_value_matches_min_centered_ss_over_boxes(self):
         mean, se = np.array([0.0, 1.0, 3.0]), np.array([0.2, 0.6, 0.5])
