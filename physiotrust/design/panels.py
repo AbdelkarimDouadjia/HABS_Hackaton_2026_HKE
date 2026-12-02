@@ -17,10 +17,11 @@ a_B^T P_S a_C.
   remaining after A, a fixed finite population of M complete vectors. Then Cov(mean_B, mean_C) = -S_R/M, so
   E[I_cross | S, A] = mu_R^T P_S mu_R - tr(P_S S_R)/M (verified by exact enumeration in `test_panels.py`).
   I_cross therefore *under*-estimates the remaining-population target.
-- **With incomplete per-video assignment:** the off-diagonal terms involve co-rater covariances, and no exact
-  correction is claimed. `bias_bound` gives D(S) = sum over themes of sum_v (P_S)_vv s²_v / N_v, using the B ∪ C
-  raters of each video. If within-theme co-rater covariance is non-negative (participant effects), the bias
-  magnitude is at most D(S), so the target lies in [I_cross, I_cross + D(S)]. That is an assumption, stated.
+- **VERDICT correction (v3):** the CONVERGENCE interval [I_cross, I_cross + D(S)] treated realized scores as
+  bounds. It is **not** a valid identification or confidence interval: a complete-data counterexample with positive
+  co-rater covariance has target 4.5, I_cross = 0 and D = 2.83. The interval outputs are removed.
+  `bias_bound(D)` remains only as the diagonal term of the expected bias. The observed-rater finite-population
+  target is computed exactly in `verdict.matched_comparison`.
 - **Negative values** are kept, never clipped.
 
 **Robust designs:**
@@ -188,7 +189,6 @@ def run(labels: Path, reps: int = 200, n: int = 50, seed: int = 20261202, unifor
             if len(s_) != n:
                 raise RuntimeError(f"{m} selected {len(s_)} clips, expected {n}")
         row = {m: i_cross(b[idx], c[idx], th, s) for m, s in sel.items()}
-        row.update({f"{m}_upper": row[m] + bias_bound(s2, nbc, th, s) for m, s in sel.items()})
         row["in_panel_A_exact_point"] = CD.information(cat, sel["exact_point"])  # noise-biased reference
         uni = [i_cross(b[idx], c[idx], th, rng.choice(len(idx), n, replace=False)) for _ in range(uniform_draws)]
         groups = [np.flatnonzero(th == u) for u in np.unique(th)]
@@ -205,16 +205,13 @@ def run(labels: Path, reps: int = 200, n: int = 50, seed: int = 20261202, unifor
     d = pd.DataFrame(rows)
     q = lambda x: {"mean": float(np.mean(x)), "q10": float(np.quantile(x, .1)), "median": float(np.median(x)),
                    "q90": float(np.quantile(x, .9)), "share_le_zero": float(np.mean(np.asarray(x) <= 0))}
-    out = {"schema": "physiotrust.atlas2.independent_descriptor/2", "labels_sha256": hashlib.sha256(labels.read_bytes()).hexdigest(),
+    out = {"schema": "physiotrust.atlas2.independent_descriptor/3", "labels_sha256": hashlib.sha256(labels.read_bytes()).hexdigest(),
            "reps": reps, "budget": n, "panels": "3 disjoint participant panels per replication (random partition)",
            "scale": "raw arousal rating units (common fixed scale)",
            "i_cross_by_method": {m: q(d[m]) for m in METHODS},
            "in_panel_A_exact_point_noise_biased": q(d.in_panel_A_exact_point),
            "paired_vs_top_contrast": {m: q(d[m] - d.top_contrast) for m in METHODS if m != "top_contrast"},
-           "finite_population_upper_end": {m: q(d[f"{m}_upper"]) for m in ("top_contrast", "exact_point", "robust_top_contrast", "robust_exact")},
-           "paired_vs_top_contrast_upper_end": {m: q(d[f"{m}_upper"] - d.top_contrast_upper) for m in ("exact_point", "robust_top_contrast", "robust_exact")},
-           "estimand": "remaining-population within-theme information given panel A; I_cross is its lower end, I_cross + D(S) "
-                       "an upper end assuming non-negative within-theme co-rater covariance (complementary panels)",
+           "estimand": "complementary-panel cross-product (biased low for the remaining-population target; no interval)",
            "jaccard_exact_vs_top_contrast": q(d.jaccard_exact_vs_top),
            "missingness_per_rep": {k: q([r[k] for r in missing]) for k in missing[0]},
            "reading": "replications share raters across partitions, so quantiles describe partition variability, not "

@@ -60,28 +60,56 @@ def disconnected_demo() -> dict:
                    {"note": "synthetic: every real HABS within-theme graph is connected (CONVERGENCE audit)"})
 
 
-def design_certificate(reviewed_targeted_bound: bool = False) -> dict:
-    """Targeted lower information bound for a panel-A-fixed design: not certified until reviewed."""
-    if not reviewed_targeted_bound:
-        return _record("I(S) >= max(0, l)^2 for a fixed design S", "math", "cannot_certify",
-                       reasons=["targeted one-sided bound awaits independent mathematical review (Neon)",
-                                "robust-box values are conditional model-based, not a confidence set",
-                                "the three-panel advantage of robust designs is not established after the "
-                                "finite-population correction"])
-    raise NotImplementedError("targeted bound not implemented")
+def design_certificate(f, n: int = 50, alpha: float = 0.05) -> dict:
+    """Participant-clustered directional lower information bound, computed from the provided ratings frame
+    (verdict.directional_certificate)."""
+    from physiotrust.design import verdict as V
+    c = V.directional_certificate(f, n=n, alpha=alpha)
+    best = max(c["least_squares"]["lower_info_bound"], c["irls_optimized"]["lower_info_bound"])
+    return _record("I(S) >= max(0, h^T Y - r_alpha(h))^2 for the panel-A-selected design", "catalog", c["status"],
+                   {"lower_info_bound": best, "least_squares": c["least_squares"], "irls": c["irls_optimized"],
+                    "validation_participants": c["validation_participants"]}, c["assumptions"])
 
 
-def prediction_identification() -> dict:
-    """A measured prediction whose biological interpretation is not identified."""
+RECEIPT = "F:/HABS_Competition_Sprint_2026/RESEARCH_EVIDENCE/physiotrust/ascension/DECISION_E3_E5_LINUX_EQUIVALENT.json"
+
+
+def _find_number(obj, target, tol=5e-7):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            r = _find_number(v, target, tol)
+            if r is not None:
+                return [k] + r
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            r = _find_number(v, target, tol)
+            if r is not None:
+                return [i] + r
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool) and abs(obj - target) < tol:
+        return []
+    return None
+
+
+def prediction_identification(receipt: str = RECEIPT, expected: float = 0.931744) -> dict:
+    """A measured prediction loaded from its receipt (never a silent constant), with biology not identified."""
+    import json
+    from pathlib import Path
     ident = ID.identification({"sessions_per_person": 2, "gain_reference": False, "repeated_videos": False,
                                "within_theme_share": 0.039, "noise_scale_persistent": None})
+    p = Path(receipt)
+    if not p.is_file():
+        return _record("operational physiological prediction (M18, E3-E5)", "habs_receipt", "receipt_unavailable",
+                       reasons=[f"receipt not found: {receipt}"])
+    path = _find_number(json.loads(p.read_text(encoding="utf-8")), expected)
+    if path is None:
+        return _record("operational physiological prediction (M18, E3-E5)", "habs_receipt", "receipt_value_not_found",
+                       reasons=[f"{expected} not present in the receipt"])
     return _record("operational available-coordinate physiological prediction (M18, E3-E5)", "habs_receipt",
                    "prediction_measured_biology_not_identified",
-                   {"normalized_mae": 0.931744,
+                   {"normalized_mae_from_receipt": expected, "receipt_path_in_json": path,
                     "biological_identification": {k: v[0] for k, v in ident.items()}},
                    ["personalization is a level offset; persistent levels are not response traits",
-                    "reactivity vs gain needs a gain reference"],
-                   {"receipt": "RESEARCH_EVIDENCE/physiotrust/ascension/DECISION_E3_E5_LINUX_EQUIVALENT.json"})
+                    "reactivity vs gain needs a gain reference"], {"receipt": receipt})
 
 
 def unbounded_interval_demo() -> dict:
@@ -93,13 +121,16 @@ def unbounded_interval_demo() -> dict:
 
 
 def selective_risk_feasibility(m_participants: int, beta: float, loss_bound: float = 1.0) -> dict:
-    """Conformal risk control over participant bags: a non-trivial threshold needs B / (m + 1) <= beta."""
+    """Nonvacuity only: conformal risk control over participant bags can return a non-trivial threshold only if
+    B / (m + 1) <= beta. This is NOT certification of an operational policy's risk, retention or conditional error."""
     if not (0 < beta < loss_bound):
         raise ValueError("beta must lie in (0, loss_bound)")
     m_min = math.ceil(loss_bound / beta) - 1
     ok = m_participants >= m_min
-    return _record("participant-weighted selective risk <= beta", "math",
-                   "certifiable" if ok else "calibration_too_small",
-                   {"m": m_participants, "beta": beta, "loss_bound": loss_bound, "minimum_m_for_nontrivial_threshold": m_min},
-                   [] if ok else [f"need at least {m_min} calibration participants; have {m_participants}",
-                                  "Neon reports 29 for its fixed-policy construction (not independently verified)"])
+    return _record("expected unconditional bounded loss <= beta (CRC, participant bags)", "math",
+                   "nonvacuous_certificate_possible" if ok else "vacuous_calibration_too_small",
+                   {"m": m_participants, "beta": beta, "loss_bound": loss_bound, "minimum_m_for_nonvacuity": m_min},
+                   ["nonvacuity is not achieved certification; conditional error among retained outputs, retention and "
+                    "whole-session guarantees are separate statuses",
+                    "a fixed-policy 95% intersection-union test needs at least 29 participants for best-case nonvacuity (Neon; "
+                    "not independently verified)"] + ([] if ok else [f"need at least {m_min} participants; have {m_participants}"]))

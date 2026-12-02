@@ -40,18 +40,23 @@ class Graph(unittest.TestCase):
 class Planner(unittest.TestCase):
     def test_six_demonstrations_return_explicit_statuses_and_strict_json(self):
         model = AG.fit(_ratings())
-        recs = [EP.contrast(model, 0.25, "t", 0, 1, target_se=0.5), EP.disconnected_demo(), EP.design_certificate(),
+        recs = [EP.contrast(model, 0.25, "t", 0, 1, target_se=0.5), EP.disconnected_demo(),
                 EP.prediction_identification(), EP.unbounded_interval_demo(), EP.selective_risk_feasibility(5, 0.10)]
+        recs.insert(2, {"status": "skipped", "evidence_class": "n/a"})  # design certificate: covered by test_verdict
         st = [r["status"] for r in recs]
-        self.assertEqual(st, ["identified_finite_precision", "not_identified", "cannot_certify",
-                              "prediction_measured_biology_not_identified", "unbounded_interval", "calibration_too_small"])
+        self.assertEqual(st[:2], ["identified_finite_precision", "not_identified"])
+        self.assertIn(st[3], ("prediction_measured_biology_not_identified", "receipt_unavailable"))
+        self.assertEqual(st[4:], ["unbounded_interval", "vacuous_calibration_too_small"])
         self.assertTrue(recs[0]["quantities"]["se"] > 0)
         self.assertEqual(recs[1]["evidence_class"], "synthetic")
-        self.assertEqual(recs[5]["quantities"]["minimum_m_for_nontrivial_threshold"], 9)
-        self.assertEqual(EP.selective_risk_feasibility(9, 0.10)["status"], "certifiable")
+        self.assertEqual(recs[5]["quantities"]["minimum_m_for_nonvacuity"], 9)
+        self.assertEqual(EP.selective_risk_feasibility(9, 0.10)["status"], "nonvacuous_certificate_possible")
+        self.assertNotIn("certifiable", EP.selective_risk_feasibility(9, 0.10)["status"])
         self.assertFalse(recs[4]["quantities"]["numerical_error"])
-        self.assertEqual(recs[3]["quantities"]["biological_identification"]["reactivity_vs_gain"], "not_identified")
-        for r in recs:
+        if recs[3]["status"].startswith("prediction"):
+            self.assertEqual(recs[3]["quantities"]["biological_identification"]["reactivity_vs_gain"], "not_identified")
+            self.assertTrue(recs[3]["quantities"]["receipt_path_in_json"])
+        for r in recs[:2] + recs[3:]:
             json.dumps(r, allow_nan=False)
             self.assertNotIn("score", r)  # no aggregate trust score
 

@@ -52,7 +52,11 @@ def load_allowlisted(labels: Path, proof: Path = PROOF) -> tuple[pd.DataFrame, d
             "proof_labels_sha256_matches": pr["source_metadata_sha256"]["labels_train.csv"] == sha,
             "allowlist_count": int(f.pid.nunique()), "proof_non_c1_count": pr["non_c1_codes_passing_table_checks"],
             "protected_codes_covered": pr["protected_codes_covered_by_c1_exclusion"], "masked_excluded": pr["masked_recorded_codes_excluded"]}
-    if not (auth["proof_passed"] and auth["proof_labels_sha256_matches"] and auth["allowlist_count"] == auth["proof_non_c1_count"]):
+    from physiotrust.design import verdict as V
+    part = Path("F:/HABS_Competition_Sprint_2026/H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv")
+    eligible, ev = V.authoritative_allowlist(labels, part)
+    auth |= {"set_check": V.verify_selection(set(f.pid.str.strip()), eligible), "eligible_set_sha256": ev["eligible_set_sha256"]}
+    if not (auth["proof_passed"] and auth["proof_labels_sha256_matches"] and auth["set_check"]["sets_equal"]):
         raise RuntimeError(f"allowlist does not match the pinned exclusion proof: {auth}")
     rep = f.groupby(["pid", "video"]).size()
     auth["repeated_ratings_participant_video_pairs"] = int((rep > 1).sum())
@@ -135,7 +139,6 @@ def audit(g: pd.DataFrame, model: dict) -> dict:
         L = m["L"]
         for i in range(k):
             for j in range(i + 1, k):
-                pair_corater.append(-L[i, j] * 2)  # each 2-clip block adds 1/2 to -L_ij; 3-clip blocks add 1/3
                 e = np.zeros(k); e[i], e[j] = 1, -1
                 weak.append(float(e @ m["Lp"] @ e) if len(m["components"]) == 1 else np.inf)
     blocks_cd = g.groupby(["pid", "theme"]).agg(n=("video", "nunique"), cohort=("cohort", "first"))
@@ -149,8 +152,9 @@ def audit(g: pd.DataFrame, model: dict) -> dict:
             "participant_theme_blocks_by_distinct_clips": {str(k): int(v) for k, v in sizes.items()},
             "blocks_by_cohort_and_size": by_cohort,
             "themes_by_component_count": {str(k): int(v) for k, v in pd.Series(comp_counts).value_counts().sort_index().items()},
-            "estimable_within_theme_contrasts": int(est_contrasts),
-            "possible_within_theme_contrasts": int(sum(len(m["videos"]) - 1 for m in model.values())),
+            "independent_contrast_dimensions": int(est_contrasts),
+            "possible_contrast_dimensions": int(sum(len(m["videos"]) - 1 for m in model.values())),
+            "pairwise_comparisons": int(sum(len(m["videos"]) * (len(m["videos"]) - 1) // 2 for m in model.values())),
             "pair_effective_resistance_min_median_max": [float(w.min()), float(np.median(w)), float(w.max())],
             "residual_sigma2_block_model": float(sigma2), "residual_df": int(total_df),
             "assignment": "observed, partly questionnaire-informed (not randomized): connectivity is not causal identification"}
@@ -237,7 +241,7 @@ def run(labels: Path, outdir: Path) -> None:
                       ("CONVERGENCE_EVIDENCE_ACQUISITION.json", acq)):
         (outdir / name).write_text(json.dumps(obj, indent=1, default=float) + "\n", encoding="utf-8")
     print(json.dumps({"audit": {k: au[k] for k in ("participant_theme_blocks_by_distinct_clips", "themes_by_component_count",
-                      "estimable_within_theme_contrasts", "possible_within_theme_contrasts", "pair_effective_resistance_min_median_max",
+                      "independent_contrast_dimensions", "pairwise_comparisons", "pair_effective_resistance_min_median_max",
                       "residual_sigma2_block_model")}, "split_half": {k: rel[k] for k in ("split_half_r_marginal_A", "split_half_r_block_adjusted_B",
                       "B_minus_A_split_half_r", "share_B_better", "within_half_corr_A_vs_B")}, "ss": [info_a, info_b],
                       "acq": {k: acq[k] for k in ("target_contrast", "best_single_block", "added_blocks_needed_for_target_se")}}, default=float))

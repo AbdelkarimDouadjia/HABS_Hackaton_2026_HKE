@@ -66,38 +66,49 @@ def audit(labels: Path, archives: list[Path]) -> dict:
        is kept when an exposure column exists.
 
     The pre-declared go rule is unchanged."""
-    from physiotrust.design.assignment_graph import load_allowlisted
-    g, auth = load_allowlisted(labels)
-    allow = set(g.pid)
-    frames, missing_cols = [], {}
+    from physiotrust.design import verdict as V
+    part = Path("F:/HABS_Competition_Sprint_2026/H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv")
+    allow, auth = V.authoritative_allowlist(labels, part)
+    import csv
+    frames, missing_cols, exposure_unknown = [], {}, 0
     for a in archives:
-        cols = set(pd.read_csv(a, nrows=0).columns)
-        meta = [c for c in META + ("start_marker", "observed_exposure") if c in cols]
-        x = pd.read_csv(a, usecols=meta)
-        x["pid"] = x.participant_id.astype(str)
-        keep = x.pid.isin(allow) & x.cohort.ne(1)
-        tq = [c for c in TARGETS if c in cols] + sorted({QUALITY[t] for t in TARGETS if t in cols and QUALITY[t] in cols})
-        missing_cols[a.name] = sorted(set(TARGETS) - cols)
-        y = pd.read_csv(a, usecols=tq).loc[keep.to_numpy()]  # targets read for allowlisted rows only
-        x = x.loc[keep].reset_index(drop=True)
-        y = y.reset_index(drop=True)
-        for t in TARGETS:
-            v = pd.to_numeric(y[t], errors="coerce") if t in y else pd.Series(np.nan, index=y.index)
-            fin = np.isfinite(v.to_numpy(dtype=float))
-            qc = QUALITY[t]
-            qv = pd.to_numeric(y[qc], errors="coerce").to_numpy(dtype=float) if qc in y else np.full(len(y), np.nan)
-            x[t] = fin
-            x[f"{t}_qok"] = fin & np.isfinite(qv) & (qv > 0)
+        rows = []
+        with open(a, newline="", encoding="utf-8-sig") as fh:
+            rd = csv.DictReader(fh)
+            cols = set(rd.fieldnames or [])
+            missing_cols[a.name] = sorted(set(TARGETS) - cols)
+            for raw in rd:  # eligibility is checked BEFORE any target value is parsed
+                pid = (raw.get("participant_id") or "").strip()
+                if pid not in allow or str(raw.get("cohort", "")).strip() == "1":
+                    continue
+                row = {k: raw.get(k) for k in META + ("start_marker", "observed_exposure") if k in cols}
+                row["pid"] = pid
+                if "observed_exposure" in cols:
+                    ex = (raw.get("observed_exposure") or "").strip()
+                    if ex == "":
+                        exposure_unknown += 1
+                        continue  # unknown exposure is not assumed to be first exposure
+                    if ex not in ("1", "1.0"):
+                        continue
+                for t in TARGETS:
+                    v = pd.to_numeric(raw.get(t), errors="coerce") if t in cols else np.nan
+                    qv = pd.to_numeric(raw.get(QUALITY[t]), errors="coerce") if QUALITY[t] in cols else np.nan
+                    fin = bool(np.isfinite(v)) if v is not None else False
+                    row[t] = fin
+                    row[f"{t}_qok"] = fin and bool(np.isfinite(qv)) and float(qv) > 0
+                rows.append(row)
+        x = pd.DataFrame(rows)
+        x["cohort"] = pd.to_numeric(x.cohort, errors="coerce")
+        x["day"] = pd.to_numeric(x.day, errors="coerce")
+        x["exposure_column_present"] = "observed_exposure" in cols
         x["source"] = a.name
         frames.append(x)
-        del y
     d = pd.concat(frames, ignore_index=True)
     n0 = len(d)
     if "start_marker" in d:
         d = d.drop_duplicates(["pid", "day", "start_marker"])
     dup = n0 - len(d)
-    if "observed_exposure" in d:
-        d = d[pd.to_numeric(d.observed_exposure, errors="coerce").fillna(1).eq(1)]
+    exposure_column_missing_sources = sorted(set(d.loc[~d.exposure_column_present, "source"]))
     A = disjoint_descriptor(labels, set(d.pid))
     d["key"] = d.canonical_video.astype(str).where(d.canonical_video.astype(str).isin(A.index), d.video.astype(str))
     d["A"] = d.key.map(A)
@@ -119,9 +130,11 @@ def audit(labels: Path, archives: list[Path]) -> dict:
     S = pd.DataFrame(sessions)
     q = lambda x: [float(np.quantile(x, .1)), float(np.median(x)), float(np.quantile(x, .9))]
     return {
-        "schema": "physiotrust.atlas2.availability_audit/2",
+        "schema": "physiotrust.atlas2.availability_audit/3",
         "archives": [{"file": a.name, "sha256": _sha(a)} for a in archives], "labels_sha256": _sha(labels),
         "authorization": auth, "missing_target_columns": missing_cols, "duplicate_canonical_trials_dropped": int(dup),
+        "rows_with_unknown_exposure_excluded": int(exposure_unknown),
+        "sources_without_exposure_column": exposure_column_missing_sources,
         "people": int(d.pid.nunique()), "sessions": int(len(S)),
         "per_session_q10_median_q90": {k: q(S[k]) for k in ("valid_distinct_clips", "themes_with_2plus", "within_theme_information")},
         "per_target_information_median": {t: {"finite": float(S[f"info_{t}"].median()), "finite_and_quality": float(S[f"info_q_{t}"].median())} for t in TARGETS},
