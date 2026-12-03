@@ -249,6 +249,7 @@ def directional_certificate(f: pd.DataFrame, n: int = 50, alpha: float = 0.05, s
         m = sth == t
         u[m] = a[np.array(sel)[m]] - a[np.array(sel)[m]].mean()
     u = u / np.linalg.norm(u)
+    assert abs(np.linalg.norm(u) - 1) < 1e-12  # the quadratic information bound needs a unit direction
     pos = {v: i for i, v in enumerate(sv)}
     V = pm[~pm.pid.isin(A_ids) & pm.video.isin(sv)]
     blocks, ys = [], []
@@ -271,11 +272,14 @@ def directional_certificate(f: pd.DataFrame, n: int = 50, alpha: float = 0.05, s
             "irls_optimized": {"estimate": est_opt, "radius": r_opt, "lower_info_bound": lb(est_opt, r_opt),
                                "constraint_residual": resid},
             "radius_reduction": 1 - r_opt / r_ls,
+            "precommitted_weight_rule": "irls (design-only, fixed before outcomes); least squares is a diagnostic, "
+                                        "never selected after seeing outcomes",
+            "certified_lower_info_bound": lb(est_opt, r_opt),
             "assumptions": ["validation participants independent", "conditional mean Y = X mu + Z alpha (no "
                             "preference x stimulus interaction; informative assignment would violate it)",
                             "weights depend on the validation design (who rated what), not on outcomes",
                             "ratings bounded in [1, 9]; arbitrary dependence within a participant"],
-            "status": ("certified_positive" if max(lb(est_ls, r_ls), lb(est_opt, r_opt)) > 0 else "zero_certificate")
+            "status": ("certified_positive" if lb(est_opt, r_opt) > 0 else "zero_certificate")
                       if in_range else "not_identified"}
 
 
@@ -287,3 +291,28 @@ def pair_blocks_needed(r0: float, sigma2: float, target_se: float) -> dict:
         return {"n": 0, "r_star": r_star}
     n = math.ceil(2 * (r0 - r_star) / (r0 * r_star) - 1e-12)
     return {"n": n, "r_star": r_star, "formula": "n = ceil(2 (R0 - R*) / (R0 R*))"}
+
+
+# ---------------------------------------------------------------- 6. exact discrete acquisition and fixed-policy checks
+def min_cost_completion(items: list[tuple[float, int, int]], need: float) -> dict:
+    """Exact minimum total cost of integer counts x_i <= max_i with sum x_i gain_i >= need.
+    items = (gain_per_unit, cost_per_unit, max_units). Exhaustive over counts (small inventories only)."""
+    best = None
+    for xs in itertools.product(*[range(m + 1) for _, _, m in items]):
+        g = sum(x * gi for x, (gi, _, _) in zip(xs, items))
+        if g + 1e-12 >= need:
+            c = sum(x * ci for x, (_, ci, _) in zip(xs, items))
+            if best is None or c < best[0]:
+                best = (c, xs)
+    return {"status": "feasible", "cost": best[0], "counts": list(best[1])} if best else {"status": "infeasible"}
+
+
+def fixed_policy_pass_probability(m: int, true_risk: float) -> float:
+    """P(zero observed errors in m independent participants) when the fixed policy's true error rate is true_risk."""
+    return (1 - true_risk) ** m
+
+
+def binomial_upper_bound(k: int, m: int, alpha: float = 0.05) -> float:
+    """Exact one-sided (Clopper-Pearson) upper confidence bound for a fixed policy's error rate."""
+    from scipy.stats import beta
+    return 1.0 if k >= m else float(beta.ppf(1 - alpha, k + 1, m - k))

@@ -126,6 +126,7 @@ def audit(labels: Path, archives: list[Path]) -> dict:
         for t in TARGETS:
             row[f"info_{t}"] = info(ok[t].to_numpy(bool))
             row[f"info_q_{t}"] = info(ok[f"{t}_qok"].to_numpy(bool))
+        row["exposure_unverified"] = not bool(s_.exposure_column_present.iloc[0])
         sessions.append(row)
     S = pd.DataFrame(sessions)
     q = lambda x: [float(np.quantile(x, .1)), float(np.median(x)), float(np.quantile(x, .9))]
@@ -141,6 +142,8 @@ def audit(labels: Path, archives: list[Path]) -> dict:
         "sessions_meeting_go_information": int((S.within_theme_information >= GO_INFORMATION).sum()),
         "go_rule": f"median full-session within-theme information >= {GO_INFORMATION} (SE/sigma <= 0.5); unchanged from ATLAS II",
         "go": bool(float(S.within_theme_information.median()) >= GO_INFORMATION),
+        "sessions_exposure_unverified": int(S.exposure_unverified.sum()),
+        "go_excluding_exposure_unverified": bool(float(S.loc[~S.exposure_unverified, "within_theme_information"].median()) >= GO_INFORMATION),
         "scope": "one proposed individual within-theme design comparison; not a theorem about every physiological analysis",
         "exposure": "cohorts 2-3 were evaluated in E-series campaigns: any outcome analysis is retrospective development",
     }

@@ -77,6 +77,24 @@ class Acquisition(unittest.TestCase):
         self.assertEqual(n, 56)
 
 
+class Checkpoint(unittest.TestCase):
+    def test_exact_completion_beats_greedy_counterexample(self):
+        # owner: A gain 0.6/rating at cost 2 (up to 2), B gain 0.8 at cost 3 (up to 1); need 0.7
+        r = V.min_cost_completion([(0.6, 2, 2), (0.8, 3, 1)], 0.7)
+        self.assertEqual(r["cost"], 3)  # greedy by gain-per-cost buys two A ratings (cost 4)
+
+    def test_fixed_policy_scalar_pass_is_not_confidence(self):
+        self.assertAlmostEqual(V.fixed_policy_pass_probability(9, 0.2), 0.8 ** 9)
+        self.assertGreater(V.fixed_policy_pass_probability(9, 0.2), 0.13)
+        self.assertGreater(V.binomial_upper_bound(0, 9), 0.1)   # zero errors in 9 does not certify risk < 0.1
+        self.assertLess(V.binomial_upper_bound(0, 29), 0.1)    # 29 is the best-case nonvacuity size at 95%
+
+    def test_unnormalized_direction_rescaling(self):
+        u = np.array([0.25, -0.25] * 4)
+        self.assertAlmostEqual(np.linalg.norm(u), 1 / math.sqrt(2))
+        self.assertAlmostEqual(np.linalg.norm(u / np.linalg.norm(u)), 1.0)
+
+
 @unittest.skipUnless(LABELS.is_file() and PARTS.is_file(), "pinned tables not available")
 class Eligibility(unittest.TestCase):
     def test_set_equality_not_count(self):
