@@ -1,12 +1,42 @@
 {
   "campaign": "E19",
+  "candidate_branch": "research/final-ascent-neon-20261204",
+  "candidate_base_commit": "1f8c62d44f84a3e2ea972c8b8919321d62f0df19",
+  "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d E3-E5 hand-in fallback intact)",
+  "route_patch_file": "dispatch/route_e19.patch",
+  "route_patch_lf_sha256": "3cf37b828dbecb2da53b13c0554f9c301c98bd71d3c34a7daddc7b2838084095",
   "entrypoint": "physiotrust.campaign_e19:process",
   "scorer": "physiotrust.score_e19:score",
   "protocol_file": "physiotrust/FREEZE_E19.md",
   "protocol_lf_sha256": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
-  "code_manifest_sha256": "568bab65b7c33500060316cda2fc9e5e1eb14c22735d84bf62c4081a0b8b182c",
+  "code_manifest_sha256": "600725b7971cace458a4ef18378be3d5bc40fc9c5f3a5283fc32b43668922511",
   "device": "cpu",
+  "requirements_file": "requirements.txt",
+  "requirements_summary": [
+    "numpy==2.4.6",
+    "pandas==3.0.1",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "threadpoolctl==3.8.0",
+    "joblib==1.6.0",
+    "cloudpickle==3.1.2",
+    "narwhals==2.28.0",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6",
+    "pyedflib==0.1.42",
+    "mne==1.13.2"
+  ],
+  "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Cohort 1 (113 recorded / 36 audited Day-2 codes) excluded before outcome access; eye channels blocked by raw/guard.py",
+  "acceptance_rule": "Stage A exact query-key parity with E16 + Stage B min_m_eff >= 9 + Stage D session-fraction 80%-at-90% CI lower bound >= 0.85 + finite interval availability >= 0.70",
   "wall_budget_seconds": 3300,
+  "expected_artifacts": [
+    "physiotrust_e19_study.json",
+    "PHYSIOTRUST_E19_COVERAGE.json",
+    "SHA256SUMS.txt"
+  ],
+  "rollback_plan": "git apply -R dispatch/route_e19.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py",
+  "independent_review_status": "Adversarial acceptance suite (Tests A-L + witnesses) and test_campaign_e19 executed cleanly on synthetic/isolated fixtures; zero empirical HABS physiology run yet",
+  "organizer_authorization_status": "Blocked: requires organizer HABS_KEY team-transfer resolution (AGENTS.md) and explicit owner approval",
   "dispatch_authorized": false,
   "blockers": [
     "Requires organizer team key resolution & explicit owner approval"

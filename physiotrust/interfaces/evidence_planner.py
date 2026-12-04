@@ -171,14 +171,25 @@ def campaign_status_ledger(
                     "reason": reason_missing, "measured": None}
         payload = json.loads(Path(rpath).read_text(encoding="utf-8"))
         mode = payload.get("mode")
-        if mode == "organizer_mount" and payload.get("job_status") == "completed":
-            cls = "Empirically validated"
+        problems: list[str] = []
+        if mode == "organizer_mount":
+            from physiotrust import score_e19 as S19, score_e20 as S20
+            scorer = S19 if name == "E19" else S20
+            scored = scorer.score(payload, allow_fixture=False)
+            if scored.get("status") == "scored":
+                cls = "Empirically validated"
+            else:
+                cls = "Blocked"
+                problems = list(scored.get("problems") or ["scorer_refused"])
         elif mode == "synthetic_fixture":
             cls = "Synthetic"
         else:
             cls = "Blocked"
-        return {"campaign": name, "evidence_class": cls, "status": payload.get("job_status"),
-                "mode": mode, "decisions": (payload.get(name) or {}).get("decisions")}
+        out = {"campaign": name, "evidence_class": cls, "status": payload.get("job_status"),
+               "mode": mode, "decisions": (payload.get(name) or {}).get("decisions")}
+        if problems:
+            out["scorer_problems"] = problems
+        return out
 
     return QS.strict({
         "evidence_classes_vocabulary": list(EVIDENCE_CLASSES),

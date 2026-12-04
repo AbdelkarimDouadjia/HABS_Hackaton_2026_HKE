@@ -89,9 +89,12 @@ def decide(a: dict[str, Any]) -> dict[str, Any]:
     else:
         practical_met = mean_dc >= PRACTICAL_MARGIN
         stat_pos = ci[0] > 0.0
+        surr_positive_fail = (surr_ci[0] is not None) and (surr_ci[0] > 0.0)
         surr_null = (surr_ci[0] is not None) and (surr_ci[0] <= 0.0)
         beats_surr = (diff_ci[0] is not None) and (diff_ci[0] > 0.0)
-        if practical_met and stat_pos and beats_surr:
+        if surr_positive_fail:
+            label = "surrogate_control_failed_positive"
+        elif practical_met and stat_pos and surr_null and beats_surr:
             label = "t3_higher_order_supported"
         elif stat_pos and not beats_surr:
             label = "t3_not_above_markov1_surrogate"
@@ -101,6 +104,7 @@ def decide(a: dict[str, Any]) -> dict[str, Any]:
     return {
         "primary_e20_status": label,
         "stage0_passed": stage0_ok,
+        "surr_null_passed": bool(stage0_ok and mean_dc is not None and ci[0] is not None and surr_ci[0] is not None and surr_ci[0] <= 0.0),
         "practical_margin": PRACTICAL_MARGIN,
         "t3_minus_t2_mean": mean_dc,
         "t3_minus_t2_ci95_lo": ci[0],
@@ -133,7 +137,13 @@ def run(
 
     min_p = MIN_PARTICIPANTS_MOUNTED if min_participants is None else int(min_participants)
     min_v = MIN_VIDEOS_MOUNTED if min_videos is None else int(min_videos)
-    if not mounted and min_participants is None:
+    if mounted:
+        if min_p < MIN_PARTICIPANTS_MOUNTED or min_v < MIN_VIDEOS_MOUNTED:
+            raise ValueError(
+                f"Mounted E20 forbids lowering Stage-0 thresholds below "
+                f"min_participants={MIN_PARTICIPANTS_MOUNTED}, min_videos={MIN_VIDEOS_MOUNTED}"
+            )
+    elif min_participants is None:
         min_p, min_v = 8, 8
 
     cfg = cloud.config()

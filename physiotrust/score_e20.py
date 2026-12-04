@@ -19,6 +19,25 @@ from . import score_cloud as SC
 HERE = Path(__file__).resolve().parent
 PINNED_PROTOCOL_LF_SHA256 = "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689"
 PINNED_PROTOCOL_CRLF_SHA256 = "2e221168f6fc5632f864c3340f2cb52bfa17ff6511dc478069cf53a634bc5512"
+EXPECTED_ARMS = {"T0", "T1", "T2", "T3", "T3_SURR"}
+
+
+def _valid_mounted_exclusion(ce: object) -> bool:
+    from .raw import cohort_filter as C
+
+    if not isinstance(ce, dict) or ce.get("fixture"):
+        return False
+    elig = ce.get("eligible_cohorts_after_metadata_filter")
+    return (
+        ce.get("policy") == C.POLICY_ID
+        and ce.get("source_metadata_sha256") == C.PINNED_TABLES
+        and ce.get("frozen_protection_proof_passed") is True
+        and ce.get("c1_recorded_codes_excluded") == 113
+        and ce.get("protected_codes_proved_excluded_in_local_audit") == 36
+        and isinstance(elig, list)
+        and len(elig) > 0
+        and "1" not in [str(c) for c in elig]
+    )
 
 
 def score(receipt: dict, allow_fixture: bool = False) -> dict:
@@ -42,6 +61,8 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("provenance_mismatch:code_sha256")
     if not SC._zero(ck.get(receipt, "extraction", "eye_access_violations")):
         ck.problems.append("eye_access_violations_not_zero")
+    if mode == "organizer_mount" and not _valid_mounted_exclusion(receipt.get("cohort_exclusion")):
+        ck.problems.append("unauthorized_population_or_missing_cohort_exclusion_proof")
 
     e20 = ck.get(receipt, "E20")
     if not isinstance(e20, dict) or e20.get("status") != "computed":
@@ -52,16 +73,45 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     st0 = ck.find(a, "stage0")
     if not isinstance(st0, dict) or st0.get("stage0_passed") is not True:
         ck.problems.append("stage0_not_passed")
+    elif st0.get("eye_access_violations") != 0:
+        ck.problems.append("stage0_eye_access_violations_nonzero")
 
     prim = ck.find(a, "primary_person_disjoint_5fold")
     n_p = ck.count(a, "primary_person_disjoint_5fold", "n_participants")
     n_v = ck.count(a, "primary_person_disjoint_5fold", "n_videos")
-    ck.count(a, "primary_person_disjoint_5fold", "untied_fold_matched_pairs")
+    n_pairs = ck.count(a, "primary_person_disjoint_5fold", "untied_fold_matched_pairs")
+    if n_p is not None and n_p < 1:
+        ck.problems.append("n_participants_must_be_positive")
+    if n_v is not None and n_v < 1:
+        ck.problems.append("n_videos_must_be_positive")
+    if n_pairs is not None and n_pairs < 1:
+        ck.problems.append("untied_fold_matched_pairs_must_be_positive")
     if mode == "organizer_mount":
         if n_p is not None and n_p < C20.MIN_PARTICIPANTS_MOUNTED:
             ck.problems.append("mounted_participants_below_150")
         if n_v is not None and n_v < C20.MIN_VIDEOS_MOUNTED:
             ck.problems.append("mounted_videos_below_200")
+        if isinstance(st0, dict):
+            if int(st0.get("eligible_participants", 0)) < C20.MIN_PARTICIPANTS_MOUNTED:
+                ck.problems.append("stage0_participants_below_150")
+            if int(st0.get("eligible_videos", 0)) < C20.MIN_VIDEOS_MOUNTED:
+                ck.problems.append("stage0_videos_below_200")
+
+    arms = (prim or {}).get("arm_mean_concordance") if isinstance(prim, dict) else None
+    if not isinstance(arms, dict) or set(arms.keys()) != EXPECTED_ARMS:
+        ck.problems.append("altered_target_or_arm_mask")
+    else:
+        for arm_name in sorted(EXPECTED_ARMS):
+            ck.number(a, "primary_person_disjoint_5fold", "arm_mean_concordance", arm_name, lo=0, hi=1)
+
+    rep_policy = a.get("repeated_exposure_policy")
+    rep_audit = a.get("repeated_exposure_audit")
+    if (
+        rep_policy not in {"first_exposure_only", "all_valid_exposures_unmerged"}
+        or not isinstance(rep_audit, dict)
+        or rep_audit.get("silent_averaging_performed") is not False
+    ):
+        ck.problems.append("altered_target_or_arm_mask")
 
     ck.number(a, "primary_person_disjoint_5fold", "contrasts", "T3_minus_T2", "mean", lo=-1, hi=1)
     ck.interval(a, "primary_person_disjoint_5fold", "contrasts", "T3_minus_T2", "ci95")

@@ -26,6 +26,7 @@ from . import campaign_e16 as C16
 from . import campaign_e6_e7 as C67
 from . import cloud
 from . import engine as E
+from . import reliability as rel
 from . import study
 from .method import reliability_intervals as ri
 from .method import session_models as sm
@@ -327,6 +328,15 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                 b_legacy_vs_exact_diffs.append(abs(float(hres["q"]) - lp_val))
         b_m_eff_by_fold.append({"fold": int(f), "m_eff_by_coordinate": fold_m_eff})
 
+        # Stage C causal residualization on held partition (same held_sessions logic as C13.records)
+        residual_s, _ = pop_s.residualize(held)
+        stim_h = pd.Series(True, index=held.index)
+        held_sessions_by_pid: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
+        for sup_h, q_h in C67.day_sessions(held, stim_h, stim_h, True, target_day=DAY):
+            q_h = q_h[residual_s.loc[q_h.index].notna().any(axis=1)]
+            if not q_h.empty:
+                held_sessions_by_pid[str(q_h.participant_id.iloc[0])] = (sup_h, q_h)
+
         # ---- Stage D: Deduplicated 80%-at-90% calibration threshold on joint max-score
         cal_max_by_pid_any: dict[str, list[float]] = {}
         cal_max_by_pid_comp: dict[str, list[float]] = {}
@@ -401,20 +411,31 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                 frac_cov_comp = float(np.mean(joint_hits[comp_mask]))
                 d_complete_req_pass.append(1.0 if frac_cov_comp + 1e-12 >= 0.80 else 0.0)
 
-            # ---- Stage C: Causal prefix budget comparison on common late-query horizon (t > 10)
-            n_q = e_mat.shape[0]
-            if n_q > LATE_HORIZON_START:
-                late_idx = slice(LATE_HORIZON_START, n_q)
-                c_late_queries_total += (n_q - LATE_HORIZON_START)
-                pre_n = LATE_HORIZON_START
-                sg_prefix = rs["err"][K][:pre_n]  # placeholder shape check; use sigma slice:
-                # Reconstruct prefix sigmas via repeated sg clipped up to prefix length:
-                sg_mat = np.broadcast_to(sg * units, e_mat.shape)
-                k_adap = decide_stop_prefix(e_mat[:pre_n], sg_mat[:pre_n], tau_stop, min_k=3)
-                for pname, k_nom in (("FIXED_K5", min(5, pre_n)), ("FIXED_K10", min(10, pre_n)), ("ADAPTIVE_CAUSAL", k_adap)):
-                    usable = int(np.isfinite(e_mat[:k_nom]).any(axis=1).sum())
-                    late_rec = {"err": {K: e_mat[late_idx]}}
-                    late_row = C16.session_row(late_rec, q_sub90 * sg, 0.90, units)
+            # ---- Stage C: Causal prefix budget comparison on exact Stage A late-query horizon (order > 10)
+            if rc["pid"] in held_sessions_by_pid:
+                sup_df, q_df = held_sessions_by_pid[rc["pid"]]
+                c_late_queries_total += int(len(q_df))
+                budgets = tuple(range(1, LATE_HORIZON_START + 1))
+                _, shift_map, diag_map = E._session_core(pop_s, sup_df, q_df, residual_s, budgets)
+                base_q = residual_s.loc[q_df.index].to_numpy(dtype=float)
+
+                sup_obs_prefix = np.full((LATE_HORIZON_START, J), np.nan, dtype=float)
+                sig_prefix = np.full((LATE_HORIZON_START, J), np.nan, dtype=float)
+                for b_step in budgets:
+                    sig_prefix[b_step - 1] = (
+                        rel.scales(diag_map[b_step][0], diag_map[b_step][1], tau, tau_raw)["personal"] * units
+                    )
+                    row_b = sup_df[sup_df.order.eq(b_step)]
+                    if not row_b.empty:
+                        sup_obs_prefix[b_step - 1] = row_b[E.TARGETS].iloc[0].to_numpy(dtype=float)
+
+                k_adap = decide_stop_prefix(sup_obs_prefix, sig_prefix, tau_stop, min_k=3)
+                for pname, k_nom in (("FIXED_K5", 5), ("FIXED_K10", 10), ("ADAPTIVE_CAUSAL", k_adap)):
+                    usable = int(sup_df[sup_df.order.le(k_nom)][E.TARGETS].notna().any(axis=1).sum())
+                    err_k = np.abs(base_q - shift_map[k_nom])
+                    sg_k = rel.scales(diag_map[k_nom][0], diag_map[k_nom][1], tau, tau_raw)["personal"]
+                    late_rec = {"err": {K: err_k}}
+                    late_row = C16.session_row(late_rec, q_sub90 * sg_k, 0.90, units)
                     c_policies[pname].append({
                         "nominal_support": int(k_nom),
                         "usable_support": usable,
@@ -458,6 +479,7 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
     )
 
     stage_b = {
+        "evaluated_targets": list(E.TARGETS),
         "HCP_EXACT_90": _agg_arm(b_rows["HCP_EXACT"]),
         "LEGACY_POOLED_90": _agg_arm(b_rows["LEGACY_POOLED"]),
         "max_abs_cell_threshold_diff": float(max(b_legacy_vs_exact_diffs)) if b_legacy_vs_exact_diffs else 0.0,

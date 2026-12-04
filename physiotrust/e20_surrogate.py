@@ -597,6 +597,7 @@ def whittle_standardized_jump_cmi(
     if not valid_segs or total_triples < min_triples:
         return {
             "feature_name": "whittle_standardized_jump_cmi",
+            "standardization_policy": "symmetric_leave_one_out_pool_B_plus_1",
             "valid": False,
             "degenerate_null": True,
             "n_segments": int(len(segments)),
@@ -609,7 +610,9 @@ def whittle_standardized_jump_cmi(
             "p_value": 1.0,
             "p_value_resolution": 1.0 / float(n_surrogates + 1),
             "one_surrogate_jump_cmi_bits": 0.0,
+            "one_surrogate_excess_bits": 0.0,
             "one_surrogate_z_score": 0.0,
+            "one_surrogate_p_value": 1.0,
         }
 
     obs_cmi = _aggregate_segment_cmi(valid_segs, n_states)
@@ -628,21 +631,26 @@ def whittle_standardized_jump_cmi(
         ]
         surr_vals[b] = _aggregate_segment_cmi(s_segs, n_states)
 
+    # Exact symmetric leave-one-out standardization over the (B + 1) exchangeable pool {obs, surr_0, ..., surr_{B-1}}
     s_mean = float(np.mean(surr_vals))
     s_std = float(np.std(surr_vals, ddof=1)) if n_surrogates > 1 else 0.0
     degenerate = s_std < 1e-8  # Never manufacture extreme z-scores from near-zero Monte Carlo variance
     excess = obs_cmi - s_mean
     z = 0.0 if degenerate else float(excess / s_std)
-    # Matched 1-surrogate draw for negative control (tested against remaining B-1 surrogates)
+
     surr_one = float(surr_vals[0])
-    surr_rest = surr_vals[1:] if n_surrogates > 1 else surr_vals
-    r_mean = float(np.mean(surr_rest))
-    r_std = float(np.std(surr_rest, ddof=1)) if len(surr_rest) > 1 else 0.0
-    z_surr_ctrl = 0.0 if r_std < 1e-8 else float((surr_one - r_mean) / r_std)
+    ref_for_surr = np.concatenate(([obs_cmi], surr_vals[1:])) if n_surrogates > 1 else np.array([obs_cmi], dtype=float)
+    r_mean = float(np.mean(ref_for_surr))
+    r_std = float(np.std(ref_for_surr, ddof=1)) if len(ref_for_surr) > 1 else 0.0
+    surr_excess = surr_one - r_mean
+    z_surr_ctrl = 0.0 if r_std < 1e-8 else float(surr_excess / r_std)
+    surr_count_ge = int(np.sum(ref_for_surr >= surr_one - 1e-12))
+    surr_p_val = float((1 + surr_count_ge) / (n_surrogates + 1))
 
     count_ge = int(np.sum(surr_vals >= obs_cmi - 1e-12))
     return {
         "feature_name": "whittle_standardized_jump_cmi",
+        "standardization_policy": "symmetric_leave_one_out_pool_B_plus_1",
         "valid": True,
         "degenerate_null": bool(degenerate),
         "n_segments": int(len(valid_segs)),
@@ -655,7 +663,9 @@ def whittle_standardized_jump_cmi(
         "p_value": float((1 + count_ge) / (n_surrogates + 1)),
         "p_value_resolution": 1.0 / float(n_surrogates + 1),
         "one_surrogate_jump_cmi_bits": surr_one,
+        "one_surrogate_excess_bits": float(surr_excess),
         "one_surrogate_z_score": float(z_surr_ctrl),
+        "one_surrogate_p_value": surr_p_val,
     }
 
 

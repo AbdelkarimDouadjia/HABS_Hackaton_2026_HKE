@@ -1,0 +1,278 @@
+{
+  "campaign": "PROJECT OMEGA - EMPIRICAL CLOSURE",
+  "branch": "research/final-ascent-neon-20261204",
+  "base_commit": "1f8c62d44f84a3e2ea972c8b8919321d62f0df19",
+  "canonical_fallback_commit": "a03e78d179fd71641495a6a1e814087e0bbce32e",
+  "frontier_checkpoint_commit": "4fa8b9d6378f42250588fcc21dc5c5336f19f555",
+  "codex_checkpoint_commit": "d7527d7f292aaccbbe0f991dceaff56356e7c605",
+  "empirical_h100_status": "blocked_pending_organizer_key_and_owner_approval",
+  "device_verified_locally": "cpu (cuda/torch not installed in clean-env)",
+  "protocol_freeze_audit": {
+    "FREEZE_E19_lf_sha256": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
+    "FREEZE_E19_matches_research_evidence": true,
+    "FREEZE_E20_lf_sha256": "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689",
+    "FREEZE_E20_matches_research_evidence": true,
+    "amendments_count": 0
+  },
+  "manifests_and_patches": {
+    "e19_code_manifest_sha256": "600725b7971cace458a4ef18378be3d5bc40fc9c5f3a5283fc32b43668922511",
+    "e20_code_manifest_sha256": "f977f081f192fdef795141fe08b75eb3035cee4538bed3ac7cea4c8ffee4d410",
+    "route_e19_patch_lf_sha256": "3cf37b828dbecb2da53b13c0554f9c301c98bd71d3c34a7daddc7b2838084095",
+    "route_e20_patch_lf_sha256": "59fc4dc01fd29a90de1b97b7c9404d955055c82377dc0df6f0251fed975dcf6b",
+    "engine_code_fingerprint_worktree": "d9aab80064682d5354174618ba014dfdc0b50c8461b6a188854f61679594173d",
+    "engine_code_fingerprint_note": "Changes solely because E.code_fingerprint() hashes HERE.glob(*.py); engine.py, method/*, capabilities.json, process.py, cloud.py, score_cloud.py have empty git diff vs canonical a03e78d and 4fa8b9d.",
+    "frozen_core_diff_empty_vs_a03e78d": true,
+    "frozen_core_diff_empty_vs_4fa8b9d": true
+  },
+  "verified_test_suites": {
+    "test_empirical_closure_acceptance": {
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "exit_code": 0,
+      "seconds": 758.102,
+      "covers": "Tests A-L + non-AST certificate witness + E19 Stage A/C horizon parity + E20 symmetric LOO & positive surrogate refusal"
+    },
+    "test_campaign_e20": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "exit_code": 0,
+      "seconds": 53.211
+    },
+    "test_campaign_e19": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "exit_code": 0,
+      "seconds": 429.47
+    },
+    "test_verdict_evidence_planner_engine": {
+      "tests": 47,
+      "passed": 47,
+      "failed": 0,
+      "exit_code": 0,
+      "seconds": 134.749
+    },
+    "vendor_method_check": {
+      "exit_code": 0,
+      "output": "fork matches generator"
+    },
+    "vendor_raw_check": {
+      "exit_code": 0,
+      "output": "raw fork matches generator"
+    },
+    "research_workflow_demo": {
+      "exit_code": 0
+    }
+  },
+  "non_ast_certificate_witness_real_dataframe": {
+    "validation_participants": 61,
+    "least_squares_lower_info_bound": 11.818777348902552,
+    "irls_optimized_lower_info_bound": 13.372798874266962,
+    "evidence_planner_certified_bound": 13.372798874266962,
+    "precommitted_irls_used": true,
+    "radius_reduction": 0.06296316848279526
+  },
+  "research_workflow_demo_snapshot": {
+    "workflow": "PhysioTrust End-to-End Scientific Decision Workflow",
+    "step_1_physiological_prediction": {
+      "estimand": "operational available-coordinate physiological prediction (M18, E3-E5)",
+      "evidence_class": "habs_receipt",
+      "status": "prediction_measured_biology_not_identified",
+      "quantities": {
+        "normalized_mae_from_receipt": 0.931744,
+        "receipt_path_in_json": [
+          "decision",
+          "E3",
+          "observed",
+          "mae_no_eye_by_budget",
+          "5"
+        ],
+        "biological_identification": {
+          "population_reactivity": "identified",
+          "stability_of_individual_slopes": "identified",
+          "latent_stability": "identified_under_assumption",
+          "reactivity_vs_gain": "not_identified",
+          "reactivity_vs_theme_affinity": "identified_under_assumption",
+          "person_x_video_response": "not_identified"
+        }
+      },
+      "reasons": [
+        "personalization is a level offset; persistent levels are not response traits",
+        "reactivity vs gain needs a gain reference"
+      ],
+      "provenance": {
+        "receipt": "F:/HABS_Competition_Sprint_2026/RESEARCH_EVIDENCE/physiotrust/ascension/DECISION_E3_E5_LINUX_EQUIVALENT.json"
+      }
+    },
+    "step_2_biological_identifiability": {
+      "population_reactivity": {
+        "status": "identified",
+        "detail": "conditional on the stimulus sample; a stimulus-random-effects interval needs videos resampled"
+      },
+      "stability_of_individual_slopes": {
+        "status": "identified",
+        "detail": "observed slope estimates; attenuated by estimation error"
+      },
+      "latent_stability": {
+        "status": "identified_under_assumption",
+        "detail": "parallel replicates: no theme, autocorrelation or gain covariance shared by halves; with two sessions, stationarity cannot be tested"
+      },
+      "reactivity_vs_gain": {
+        "status": "not_identified",
+        "detail": "persistent gain and stable reactivity give the same slope covariance; more trials do not help"
+      },
+      "reactivity_vs_theme_affinity": {
+        "status": "identified_under_assumption",
+        "detail": "only 3.9% of the stimulus-property variation lies within themes: a theme-fixed-effect slope keeps that share (variance x26); otherwise separation requires person x theme affinity unrelated to theme arousal (crossed random effects)"
+      },
+      "person_x_video_response": {
+        "status": "not_identified",
+        "detail": "no video is repeated across a person's visits"
+      }
+    },
+    "step_3_predictive_assurance": {
+      "sufficient_m29_session_fraction_80_at_90": {
+        "effective_participants": 29,
+        "q": 1.33,
+        "is_infinite": false
+      },
+      "underpowered_m8_session_fraction_80_at_90": {
+        "effective_participants": 8,
+        "is_infinite": true
+      },
+      "unbounded_coordinate_record": {
+        "estimand": "90% predictive interval",
+        "evidence_class": "synthetic",
+        "status": "unbounded_interval",
+        "quantities": {
+          "usable_finite_interval": false,
+          "numerical_error": false,
+          "served": {
+            "prediction": 0.4,
+            "interval90": [
+              null,
+              null
+            ]
+          }
+        },
+        "reasons": [
+          "a valid conformal statement can be unbounded when calibration mass is insufficient"
+        ],
+        "provenance": {}
+      }
+    },
+    "step_4_insufficient_evidence_detection": {
+      "risk_control_m8_beta_0p10": {
+        "estimand": "expected unconditional bounded loss <= beta (CRC, participant bags)",
+        "evidence_class": "math",
+        "status": "vacuous_calibration_too_small",
+        "quantities": {
+          "m": 8,
+          "beta": 0.1,
+          "loss_bound": 1.0,
+          "minimum_m_for_nonvacuity": 9
+        },
+        "reasons": [
+          "nonvacuity is not achieved certification; conditional error among retained outputs, retention and whole-session guarantees are separate statuses",
+          "a fixed-policy 95% intersection-union test needs at least 29 participants for best-case nonvacuity (Neon; not independently verified)",
+          "need at least 9 participants; have 8"
+        ],
+        "provenance": {}
+      },
+      "risk_control_m29_beta_0p05": {
+        "estimand": "expected unconditional bounded loss <= beta (CRC, participant bags)",
+        "evidence_class": "math",
+        "status": "nonvacuous_certificate_possible",
+        "quantities": {
+          "m": 29,
+          "beta": 0.05,
+          "loss_bound": 1.0,
+          "minimum_m_for_nonvacuity": 19
+        },
+        "reasons": [
+          "nonvacuity is not achieved certification; conditional error among retained outputs, retention and whole-session guarantees are separate statuses",
+          "a fixed-policy 95% intersection-union test needs at least 29 participants for best-case nonvacuity (Neon; not independently verified)"
+        ],
+        "provenance": {}
+      },
+      "disconnected_contrast_graph": {
+        "estimand": "mu_0 - mu_2",
+        "evidence_class": "synthetic",
+        "status": "not_identified",
+        "quantities": {
+          "components": [
+            [
+              0,
+              1
+            ],
+            [
+              2
+            ]
+          ],
+          "resistance_after_one_added_block_0_2": 2.000000000000001
+        },
+        "reasons": [
+          "no participant rated clip 2 with clips 0 or 1",
+          "one added participant block {0,2} identifies the contrast; precision then needs a noise scale"
+        ],
+        "provenance": {
+          "note": "synthetic: every real HABS within-theme graph is connected (CONVERGENCE audit)"
+        }
+      }
+    },
+    "step_5_next_observation_recommendation": {
+      "exact_fraction_min_cost_completion": {
+        "status": "feasible",
+        "cost": 6,
+        "counts": [
+          0,
+          2
+        ],
+        "gain": 1.0,
+        "gain_exact": "1"
+      },
+      "recommended_bridging_action": {
+        "components": [
+          [
+            0,
+            1
+          ],
+          [
+            2
+          ]
+        ],
+        "resistance_after_one_added_block_0_2": 2.000000000000001
+      },
+      "campaign_status_ledger": {
+        "evidence_classes_vocabulary": [
+          "Observed",
+          "Model-based",
+          "Partially identified",
+          "Mathematically guaranteed under assumptions",
+          "Empirically validated",
+          "Synthetic",
+          "Unsupported",
+          "Not identifiable",
+          "Blocked"
+        ],
+        "historical_verified_claims_count": 33,
+        "E19": {
+          "campaign": "E19",
+          "evidence_class": "Blocked",
+          "status": "not_yet_dispatched",
+          "reason": "No mounted H100 E19 receipt present; run gated on organizer dispatch",
+          "measured": null
+        },
+        "E20": {
+          "campaign": "E20",
+          "evidence_class": "Blocked",
+          "status": "not_yet_dispatched",
+          "reason": "No mounted H100 E20 receipt present; Stage-0 and mount dispatch pending",
+          "measured": null
+        }
+      }
+    }
+  }
+}

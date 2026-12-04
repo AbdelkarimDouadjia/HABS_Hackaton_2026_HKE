@@ -21,8 +21,27 @@ PINNED_PROTOCOL_CRLF_SHA256 = "1d4bc66edc20e3513f0b0915b2eb0890d490008e07e1bdd7e
 STAGES = ("E19_assurance",)
 
 
+def _valid_mounted_exclusion(ce: object) -> bool:
+    from .raw import cohort_filter as C
+
+    if not isinstance(ce, dict) or ce.get("fixture"):
+        return False
+    elig = ce.get("eligible_cohorts_after_metadata_filter")
+    return (
+        ce.get("policy") == C.POLICY_ID
+        and ce.get("source_metadata_sha256") == C.PINNED_TABLES
+        and ce.get("frozen_protection_proof_passed") is True
+        and ce.get("c1_recorded_codes_excluded") == 113
+        and ce.get("protected_codes_proved_excluded_in_local_audit") == 36
+        and isinstance(elig, list)
+        and len(elig) > 0
+        and "1" not in [str(c) for c in elig]
+    )
+
+
 def score(receipt: dict, allow_fixture: bool = False) -> dict:
     from . import campaign_e19 as C19
+    from . import engine as E
 
     ck = SC.Checker()
     if not isinstance(receipt, dict):
@@ -42,10 +61,15 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("provenance_mismatch:code_sha256")
     if not SC._zero(ck.get(receipt, "extraction", "eye_access_violations")):
         ck.problems.append("eye_access_violations_not_zero")
+    if mode == "organizer_mount" and not _valid_mounted_exclusion(receipt.get("cohort_exclusion")):
+        ck.problems.append("unauthorized_population_or_missing_cohort_exclusion_proof")
 
     stages = ck.get(receipt, "stages")
     if not isinstance(stages, dict) or set(stages) != set(STAGES):
         ck.problems.append("stages_not_the_frozen_set")
+    elif not isinstance(stages.get("E19_assurance"), dict) or stages["E19_assurance"].get("status") != "computed":
+        ck.problems.append("E19_assurance_stage_not_computed")
+
     e19 = ck.get(receipt, "E19")
     if not isinstance(e19, dict) or e19.get("status") != "computed":
         ck.problems.append("E19:not_computed")
@@ -54,11 +78,55 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     a = e19.get("analysis") or {}
     for sec in ("Stage_A_parity", "Stage_B_hcp", "Stage_C_causal_budget", "Stage_D_session_fraction", "Stage_E_usable_assurance"):
         ck.find(a, sec)
-    ck.count(a, "sessions")
-    ck.count(a, "queries")
+    sess_n = ck.count(a, "sessions")
+    qry_n = ck.count(a, "queries")
+    if sess_n is not None and sess_n < 1:
+        ck.problems.append("sessions_must_be_positive")
+    if qry_n is not None and qry_n < 1:
+        ck.problems.append("queries_must_be_positive")
+
+    sb = a.get("Stage_B_hcp")
+    if not isinstance(sb, dict) or sb.get("evaluated_targets") != list(E.TARGETS):
+        ck.problems.append("altered_target_mask")
+    else:
+        folds_b = sb.get("m_eff_by_fold")
+        if not isinstance(folds_b, list) or not folds_b or any(
+            not isinstance(item, dict)
+            or not isinstance(item.get("m_eff_by_coordinate"), dict)
+            or set(item["m_eff_by_coordinate"].keys()) != set(E.TARGETS)
+            for item in folds_b
+        ):
+            ck.problems.append("altered_target_mask")
+
+    sc_node = a.get("Stage_C_causal_budget")
+    if not isinstance(sc_node, dict):
+        ck.problems.append("Stage_C_causal_budget_invalid")
+    else:
+        if qry_n is not None and sc_node.get("common_late_queries_evaluated") != qry_n:
+            ck.problems.append("Stage_C_late_query_horizon_mismatch")
+        audit = sc_node.get("adversarial_perturbation_audit")
+        if not isinstance(audit, dict) or not all(
+            audit.get(k) is True
+            for k in ("future_support_invariant", "future_missingness_invariant", "future_outcome_invariant")
+        ):
+            ck.problems.append("Stage_C_causal_audit_failed")
+
     ck.number(a, "Stage_D_session_fraction", "any_finite_eligibility", "session_fraction_ge80_rate", lo=0, hi=1)
     ck.number(a, "Stage_D_session_fraction", "any_finite_eligibility", "finite_query_availability", lo=0, hi=1)
     ck.interval(a, "Stage_D_session_fraction", "any_finite_eligibility", "ci95")
+    fin_avail_e = ck.number(a, "Stage_E_usable_assurance", "finite_interval_availability", lo=0, hi=1)
+    useful_cov_e = ck.number(a, "Stage_E_usable_assurance", "useful_and_covered_rate", lo=0, hi=1)
+    math_joint_e = (a.get("Stage_E_usable_assurance") or {}).get("mathematical_joint_coverage")
+    if useful_cov_e is not None and fin_avail_e is not None and useful_cov_e > fin_avail_e + 1e-12:
+        ck.problems.append("impossible_intersection:useful_and_covered_gt_finite_availability")
+    if (
+        useful_cov_e is not None
+        and isinstance(math_joint_e, (int, float))
+        and not isinstance(math_joint_e, bool)
+        and useful_cov_e > float(math_joint_e) + 1e-12
+    ):
+        ck.problems.append("impossible_intersection:useful_and_covered_gt_joint_coverage")
+
     if ck.problems:
         return {"status": "refused", "problems": sorted(set(ck.problems))}
 

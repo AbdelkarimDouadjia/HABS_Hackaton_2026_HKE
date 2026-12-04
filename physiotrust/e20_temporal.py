@@ -561,8 +561,8 @@ def build_ladder_frame(
             "ms_jump_cmi_excess": float(t_res["excess_jump_cmi_bits"]) if t_res["valid"] else 0.0,
             "ms_jump_cmi_rank_signal": float(1.0 - t_res["p_value"]) if t_res["valid"] else 0.0,
             "ms_surr_cmi_z": float(t_res["one_surrogate_z_score"]) if t_res["valid"] else 0.0,
-            "ms_surr_cmi_excess": float(t_res["one_surrogate_jump_cmi_bits"] - t_res["surr_mean_bits"]) if t_res["valid"] else 0.0,
-            "ms_surr_cmi_rank_signal": 0.5,
+            "ms_surr_cmi_excess": float(t_res["one_surrogate_excess_bits"]) if t_res["valid"] else 0.0,
+            "ms_surr_cmi_rank_signal": float(1.0 - t_res["one_surrogate_p_value"]) if t_res["valid"] else 0.0,
         }
         for col in X.FEATURES:
             row[col] = float(tr.get(col, np.nan))
@@ -801,12 +801,26 @@ def evaluate_e20_ladder(
     n_folds: int = 5,
     n_surrogates: int = DEFAULT_N_SURROGATES,
     seed: int = 20261204,
+    repeated_exposure_policy: str = "first_exposure_only",
 ) -> dict[str, Any]:
     """Run person-disjoint 5-fold (primary) AND crossed participant x theme split diagnostic."""
-    # Deduplicate to 1 observation per (participant_id, video) or retain valid rated trials consistently:
-    valid_trials = [t for t in trials if np.isfinite(t.get("rating_arousal", np.nan)) and len(t.get("gfp_segments") or []) > 0]
-    if not valid_trials:
+    if repeated_exposure_policy not in {"first_exposure_only", "all_valid_exposures_unmerged"}:
+        raise ValueError(f"Unsupported repeated_exposure_policy: {repeated_exposure_policy}")
+    raw_valid = [t for t in trials if np.isfinite(t.get("rating_arousal", np.nan)) and len(t.get("gfp_segments") or []) > 0]
+    if not raw_valid:
         raise ValueError("No valid E20 trials with arousal ratings and clean GFP segments")
+    if repeated_exposure_policy == "first_exposure_only":
+        best_by_cell: dict[tuple[str, str], tuple[tuple[int, int, int, int], dict[str, Any]]] = {}
+        for orig_idx, t in enumerate(raw_valid):
+            cell = (str(t["participant_id"]), str(t["video"]))
+            sort_key = (int(t.get("exposure", 1)), int(t.get("day", 1)), int(t.get("order", 0)), orig_idx)
+            prev = best_by_cell.get(cell)
+            if prev is None or sort_key < prev[0]:
+                best_by_cell[cell] = (sort_key, t)
+        kept_orig_indices = {v[0][3] for v in best_by_cell.values()}
+        valid_trials = [t for orig_idx, t in enumerate(raw_valid) if orig_idx in kept_orig_indices]
+    else:
+        valid_trials = list(raw_valid)
 
     pids = np.array([str(t["participant_id"]) for t in valid_trials])
     themes = np.array([str(t.get("theme", "")) for t in valid_trials])
@@ -919,6 +933,16 @@ def evaluate_e20_ladder(
 
     return {
         "n_trials_scored": int(len(valid_trials)),
+        "repeated_exposure_policy": repeated_exposure_policy,
+        "repeated_exposure_audit": {
+            "policy": repeated_exposure_policy,
+            "valid_trials_before_policy": int(len(raw_valid)),
+            "trials_retained": int(len(valid_trials)),
+            "repeated_exposures_excluded": int(len(raw_valid) - len(valid_trials)),
+            "unique_pid_video_cells": int(len({(str(t["participant_id"]), str(t["video"])) for t in valid_trials})),
+            "silent_averaging_performed": False,
+        },
+        "standardization_policy": "symmetric_leave_one_out_pool_B_plus_1",
         "template_meta": template_meta,
         "fold_summary": fold_stats,
         "feature_diagnostics": {
