@@ -29,6 +29,7 @@ from .raw import full_data as F
 HERE = Path(__file__).resolve().parent
 REPORT = "physiotrust_e20_study.json"
 COVERAGE = "PHYSIOTRUST_E20_COVERAGE.json"
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 PLAN = {"wall_seconds": 3300, "extraction_seconds": 1500, "analysis_seconds": 1500, "finalize_seconds": 90}
 WORKERS = 8
 MIN_PARTICIPANTS_MOUNTED = 150
@@ -113,6 +114,23 @@ def decide(a: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def stage_analysis_e20(payload: tuple[Any, int, dict[str, Any]], path: str) -> None:
+    """Top-level multiprocessing worker running bounded E20 temporal analysis."""
+    trials_extracted, n_surrogates, stage0_report = payload
+    with threadpool_limits(limits=1), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            analysis = E20T.evaluate_e20_ladder(
+                trials_extracted, n_folds=5, n_surrogates=int(n_surrogates), seed=20261204
+            )
+            analysis["stage0"] = stage0_report
+            decisions = decide(analysis)
+            out_d = {"status": "computed", "analysis": analysis, "decisions": decisions}
+        except Exception as err:  # noqa: BLE001
+            out_d = {"status": "failed", "error": type(err).__name__}
+    Path(path).write_text(json.dumps(_json_safe(out_d), allow_nan=False), encoding="utf-8")
+
+
 def run(
     data_dir,
     out_dir,
@@ -162,17 +180,19 @@ def run(
     cloud._write(out / REPORT, receipt)
 
     excluded, cohort_evidence = C.mounted_exclusions(root) if mounted else (frozenset(), {"fixture": True})
-    recordings, released, _ = X.inventory(root, excluded, prospective=False)
-    if any(C.cohort(r.trials[0]["cohort"]) in {None, "1"} for r in recordings):
+    recordings_meta, released_meta, _ = E20T.inventory_metadata_only(root, excluded)
+    if any(C.cohort(r.trials[0]["cohort"]) in {None, "1"} for r in recordings_meta):
         raise ValueError("Protected or ambiguous cohort entered E20 Stage 0")
 
-    tasks = sorted(recordings, key=lambda r: hashlib.sha256(r.bdf.name.encode()).hexdigest())
-    stage0_report, eligible_tasks = E20T.stage0_metadata_audit(tasks, cfg, min_participants=min_p, min_videos=min_v)
+    tasks_meta = sorted(recordings_meta, key=lambda r: hashlib.sha256(r.bdf.name.encode()).hexdigest())
+    stage0_report, eligible_meta = E20T.stage0_metadata_audit(
+        tasks_meta, cfg, min_participants=min_p, min_videos=min_v
+    )
     receipt["stage0"] = stage0_report
     receipt |= {
         "cohort_exclusion": cohort_evidence,
-        "inventory": released,
-        "declared_streams": F.channels(eligible_tasks),
+        "inventory": released_meta,
+        "declared_streams": F.channels(eligible_meta),
     }
 
     if not stage0_report["stage0_passed"]:
@@ -180,10 +200,21 @@ def run(
         receipt["job_status"] = "stage0_rejected"
         receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
         cloud._write(out / REPORT, receipt)
-        cloud._write(out / COVERAGE, {"status": "stage0_rejected", "stage0": stage0_report, "inventory": released})
+        cloud._write(out / COVERAGE, {"status": "stage0_rejected", "stage0": stage0_report, "inventory": released_meta})
         sums = "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in (REPORT, COVERAGE))
         (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
         return receipt
+
+    # Parse numeric ratings strictly AFTER Stage 0 metadata gate passes
+    recordings, released, _ = X.inventory(root, excluded, prospective=False)
+    if any(C.cohort(r.trials[0]["cohort"]) in {None, "1"} for r in recordings):
+        raise ValueError("Protected or ambiguous cohort entered E20 extraction")
+    eligible_keys = {(str(r.trials[0]["participant_id"]), int(r.trials[0]["day"])) for r in eligible_meta}
+    eligible_tasks = sorted(
+        [r for r in recordings if (str(r.trials[0]["participant_id"]), int(r.trials[0]["day"])) in eligible_keys],
+        key=lambda r: hashlib.sha256(r.bdf.name.encode()).hexdigest(),
+    )
+    receipt["inventory"] = released
 
     receipt["job_status"] = "extraction_started"
     cloud._write(out / REPORT, receipt)
@@ -216,28 +247,59 @@ def run(
         "median_recording_seconds": float(np.median(runtimes)) if runtimes else None,
         "unresolved_recording_manifest_sha256": unresolved,
         "eye_access_violations": int(counts["eye_access_violations"]),
+        "recordings_without_violation_report": int(
+            counts.get("timed_out_recordings", 0) + counts.get("unattempted_recordings", 0)
+        ),
     }
 
-    if not trials_extracted:
-        receipt["job_status"] = "no_rows"
+    budget = min(PLAN["analysis_seconds"], deadline - time.monotonic() - PLAN["finalize_seconds"])
+    extraction_complete = bool(
+        eligible_tasks
+        and unresolved == EMPTY_SHA256
+        and int(counts.get("timed_out_recordings", 0)) == 0
+        and int(counts.get("unattempted_recordings", 0)) == 0
+        and int(counts.get("attempted_recordings", 0)) == len(eligible_tasks)
+    )
+
+    if budget <= 0:
+        receipt["stages"] = {"E20_temporal": {"status": "time_budget_exceeded", "wall_seconds": 0.0}}
+        receipt["E20"] = None
+        receipt["job_status"] = "analysis_time_budget_exceeded"
+        receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
         cloud._write(out / REPORT, receipt)
+        cloud._write(out / COVERAGE, {"status": receipt["job_status"], "stage0": stage0_report, "inventory": released, "extraction": receipt["extraction"]})
+        sums = "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in (REPORT, COVERAGE))
+        (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
+        return receipt
+
+    if not trials_extracted or not extraction_complete:
+        receipt["stages"] = {"E20_temporal": {"status": "skipped_incomplete_extraction"}}
+        receipt["E20"] = None
+        receipt["job_status"] = "no_rows" if not trials_extracted else "incomplete_extraction"
+        receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
+        cloud._write(out / REPORT, receipt)
+        cloud._write(out / COVERAGE, {"status": receipt["job_status"], "stage0": stage0_report, "inventory": released, "extraction": receipt["extraction"]})
+        sums = "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in (REPORT, COVERAGE))
+        (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
         return receipt
 
     receipt["job_status"] = "analysis_started"
     cloud._write(out / REPORT, receipt)
 
-    with threadpool_limits(limits=1), warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        try:
-            analysis = E20T.evaluate_e20_ladder(trials_extracted, n_folds=5, n_surrogates=n_surrogates, seed=20261204)
-            analysis["stage0"] = stage0_report
-            decisions = decide(analysis)
-            receipt["E20"] = _json_safe({"status": "computed", "analysis": analysis, "decisions": decisions})
-            receipt["device"] = (analysis.get("template_meta") or {}).get("device_profile", {}).get("device", "cpu")
-            receipt["job_status"] = "completed"
-        except Exception as err:  # noqa: BLE001
-            receipt["E20"] = None
-            receipt["job_status"] = f"analysis_failed:{type(err).__name__}"
+    stages = cloud._bounded({"E20_temporal": (stage_analysis_e20, (trials_extracted, n_surrogates, stage0_report))}, budget)
+    receipt["stages"] = {name: phase for name, (_, phase) in stages.items()}
+    st_val, st_phase = stages["E20_temporal"]
+    if st_phase["status"] == "computed" and isinstance(st_val, dict) and st_val.get("status") == "computed":
+        receipt["E20"] = st_val
+        receipt["device"] = ((st_val.get("analysis") or {}).get("template_meta") or {}).get("device_profile", {}).get("device", "cpu")
+        receipt["job_status"] = "completed"
+    elif st_phase["status"] == "time_budget_exceeded":
+        receipt["E20"] = None
+        receipt["job_status"] = "analysis_time_budget_exceeded"
+    else:
+        err_tag = st_val.get("error") if isinstance(st_val, dict) else st_phase["status"]
+        receipt["E20"] = None
+        receipt["job_status"] = f"analysis_failed:{err_tag}"
 
     receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
     cloud._write(out / REPORT, receipt)
@@ -265,3 +327,4 @@ if __name__ == "__main__":
     a = parser.parse_args()
     r = run(a.data, a.out, mounted=False, workers=a.workers)
     print(r["job_status"], r.get("elapsed_seconds"))
+    raise SystemExit(0 if r["job_status"] == "completed" else 1)

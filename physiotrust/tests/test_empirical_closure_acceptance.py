@@ -461,6 +461,88 @@ class EmpiricalClosureAcceptanceTests(unittest.TestCase):
         self.assertEqual(dec["primary_e20_status"], "surrogate_control_failed_positive")
         self.assertFalse(dec["surr_null_passed"])
 
+    def test_witness_e19_joint_max_preserves_pos_inf_and_k5_slot_invariance(self):
+        # Probe Q: +inf in any coordinate must yield +inf in Stage D joint max-score (while all-NaN -> NaN)
+        arr = np.array([[np.inf, 1.0], [2.0, np.nan], [np.nan, np.nan]])
+        got = C19.joint_max_score(arr, np.ones(2), np.ones(2))
+        self.assertEqual(got[0], math.inf)
+        self.assertAlmostEqual(got[1], 2.0)
+        self.assertTrue(math.isnan(got[2]))
+
+        # Probe A invariant: perturbing late support slots 6..10 must NEVER change Stage C FIXED_K5
+        f1 = synthetic_cohort(n_people=16, clips=18, seed=19)
+        f1["cohort"] = "2"
+        f2 = f1.copy()
+        late_sup = (f2["order"] > 5) & (f2["order"] <= 10)
+        f2.loc[late_sup, E.TARGETS] = f2.loc[late_sup, E.TARGETS].to_numpy() * 3.0 + 1.5
+        a1 = C19.analyse(f1)
+        a2 = C19.analyse(f2)
+        self.assertEqual(a1["Stage_C_causal_budget"]["horizon_key_sha256"], a1["query_key_sha256"])
+        self.assertEqual(a1["Stage_C_causal_budget"]["horizon_key_sha256"], a2["Stage_C_causal_budget"]["horizon_key_sha256"])
+        self.assertEqual(a1["Stage_C_causal_budget"]["policies"]["FIXED_K5"], a2["Stage_C_causal_budget"]["policies"]["FIXED_K5"])
+
+    def test_witness_strict_json_partial_extraction_and_stage_e_intersection(self):
+        # Probe R19 / F / R20: duplicate keys, 1e9999 float overflow, and partial extraction must fail closed
+        for mod_name, rec in (("physiotrust.score_e19", self.e19_receipt), ("physiotrust.score_e20", self.e20_receipt)):
+            with tempfile.TemporaryDirectory() as td:
+                p = Path(td)
+                dup = p / "dup.json"
+                dup.write_text('{"mode":"synthetic_fixture",' + json.dumps(rec, allow_nan=False)[1:], encoding="utf-8")
+                rc_dup, d_dup = _score_cli(mod_name, dup, allow_fixture=True)
+                self.assertEqual(rc_dup, 1)
+                self.assertEqual(d_dup["status"], "refused")
+
+                ovf = p / "overflow.json"
+                ovf.write_text('{"extra":1e9999,' + json.dumps(rec, allow_nan=False)[1:], encoding="utf-8")
+                rc_ovf, d_ovf = _score_cli(mod_name, ovf, allow_fixture=True)
+                self.assertEqual(rc_ovf, 1)
+                self.assertEqual(d_ovf["status"], "refused")
+
+                part = copy.deepcopy(rec)
+                part["extraction"]["counts"]["unattempted_recordings"] = 1
+                part_p = p / "partial.json"
+                part_p.write_text(json.dumps(part, allow_nan=False), encoding="utf-8")
+                rc_part, d_part = _score_cli(mod_name, part_p, allow_fixture=True)
+                self.assertEqual(rc_part, 1)
+                self.assertEqual(d_part["status"], "refused")
+                self.assertIn("incomplete_extraction", d_part["problems"])
+
+        # Probe U: verify direct intersection accounting fields exist and agree with rate
+        se = self.e19_receipt["E19"]["analysis"]["Stage_E_usable_assurance"]
+        self.assertGreater(se["useful_and_covered_denominator"], 0)
+        self.assertLessEqual(se["useful_and_covered_numerator"], se["finite_queries_numerator"])
+        self.assertLessEqual(se["finite_queries_numerator"], se["useful_and_covered_denominator"])
+        self.assertAlmostEqual(
+            se["useful_and_covered_rate"],
+            se["useful_and_covered_numerator"] / se["useful_and_covered_denominator"],
+            places=9,
+        )
+
+    def test_witness_e20_metadata_only_pre_stage0_and_empty_cli_exit_1(self):
+        # Verify E20 Stage-0 parses zero numeric ratings on MaskedTokenOnly wrapper and empty CLI exits 1
+        import csv
+
+        class _MaskOnly(str):
+            def __float__(self):
+                raise AssertionError("Parsed numeric rating before Stage 0")
+
+        class _Row(dict):
+            def __getitem__(self, k):
+                if k in {"rating_arousal", "rating_valence"}:
+                    return _MaskOnly(super().__getitem__(k))
+                return super().__getitem__(k)
+
+        orig_reader = csv.DictReader
+
+        def _wrap(handle):
+            rows = orig_reader(handle)
+            return (_Row(r) for r in rows) if Path(handle.name).name == "labels_train.csv" else rows
+
+        rel20 = Path(self.tmp.name) / "rel_e20"
+        with tempfile.TemporaryDirectory() as td, patch.object(csv, "DictReader", _wrap):
+            r = C20.run(rel20, Path(td) / "out_meta", mounted=False, min_participants=150, min_videos=200)
+            self.assertEqual(r["job_status"], "stage0_rejected")
+
 
 if __name__ == "__main__":
     unittest.main()

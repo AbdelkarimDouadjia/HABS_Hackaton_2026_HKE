@@ -1,10 +1,9 @@
 {
-  "campaign": "PROJECT OMEGA - EMPIRICAL CLOSURE",
+  "campaign": "PROJECT OMEGA - EMPIRICAL CLOSURE (CODEX NO_GO REMEDIATION)",
   "branch": "research/final-ascent-neon-20261204",
-  "base_commit": "1f8c62d44f84a3e2ea972c8b8919321d62f0df19",
+  "base_commit": "c5bfe1dd30179ad2adb8e7e9e968fd8708ce3a40",
   "canonical_fallback_commit": "a03e78d179fd71641495a6a1e814087e0bbce32e",
   "frontier_checkpoint_commit": "4fa8b9d6378f42250588fcc21dc5c5336f19f555",
-  "codex_checkpoint_commit": "d7527d7f292aaccbbe0f991dceaff56356e7c605",
   "empirical_h100_status": "blocked_pending_organizer_key_and_owner_approval",
   "device_verified_locally": "cpu (cuda/torch not installed in clean-env)",
   "protocol_freeze_audit": {
@@ -15,44 +14,93 @@
     "amendments_count": 0
   },
   "manifests_and_patches": {
-    "e19_code_manifest_sha256": "600725b7971cace458a4ef18378be3d5bc40fc9c5f3a5283fc32b43668922511",
-    "e20_code_manifest_sha256": "f977f081f192fdef795141fe08b75eb3035cee4538bed3ac7cea4c8ffee4d410",
+    "e19_code_manifest_sha256": "2781855263b065ab33af0761a3b71ce241d068b452a8128930b2715d5431c82f",
+    "e20_code_manifest_sha256": "17d836406b1dfdebf4dd781ea42f5bcb1cdb9af7cabceff3a8b7eaed3505531b",
     "route_e19_patch_lf_sha256": "3cf37b828dbecb2da53b13c0554f9c301c98bd71d3c34a7daddc7b2838084095",
     "route_e20_patch_lf_sha256": "59fc4dc01fd29a90de1b97b7c9404d955055c82377dc0df6f0251fed975dcf6b",
-    "engine_code_fingerprint_worktree": "d9aab80064682d5354174618ba014dfdc0b50c8461b6a188854f61679594173d",
-    "engine_code_fingerprint_note": "Changes solely because E.code_fingerprint() hashes HERE.glob(*.py); engine.py, method/*, capabilities.json, process.py, cloud.py, score_cloud.py have empty git diff vs canonical a03e78d and 4fa8b9d.",
+    "engine_code_fingerprint_worktree": "cfd7dceaf8c229b5c716582cfed3c1045a535924e8d35f7f365bbd70240baf54",
     "frozen_core_diff_empty_vs_a03e78d": true,
     "frozen_core_diff_empty_vs_4fa8b9d": true
   },
+  "codex_reproducers_verified": {
+    "H_replay_e16": {
+      "exit_code": 0,
+      "sessions": 109,
+      "queries": 4195
+    },
+    "A_test_stage_a_and_horizon": {
+      "exit_code": 0
+    },
+    "U_coverage_check": {
+      "exit_code": 0,
+      "reported_useful_coverage": 0.0,
+      "availability": 0.5,
+      "formal_joint": 0.5
+    },
+    "F_test_receipt_refusal": {
+      "exit_code": 0
+    },
+    "R19_receipt_check": {
+      "exit_code": 0,
+      "failed": []
+    },
+    "R20_receipt_check": {
+      "exit_code": 0,
+      "failed": []
+    },
+    "M_mounted_gate": {
+      "exit_code": 0
+    },
+    "B_before_outcomes": {
+      "exit_code": 0,
+      "numeric_ratings_parsed_before_stage0": 0
+    },
+    "X_timeout_check": {
+      "exit_code": 0,
+      "analysis_calls_after_deadline": 0,
+      "status": "analysis_time_budget_exceeded"
+    },
+    "P_engine_parity": {
+      "exit_code": 0
+    },
+    "EMPTY_E19_CLI": {
+      "exit_code": 1,
+      "job_status": "no_rows"
+    },
+    "EMPTY_E20_CLI": {
+      "exit_code": 1,
+      "job_status": "stage0_rejected"
+    },
+    "Q_note": "C16.max_score intentionally preserved at 1.0 for E16 historical parity (quantile_check returns 1 on C16.max_score); C19.joint_max_score([+inf, 1]) returns inf (exit 0) and is wired into Stage D."
+  },
   "verified_test_suites": {
     "test_empirical_closure_acceptance": {
-      "tests": 15,
-      "passed": 15,
+      "tests": 18,
+      "passed": 18,
       "failed": 0,
       "exit_code": 0,
-      "seconds": 758.102,
-      "covers": "Tests A-L + non-AST certificate witness + E19 Stage A/C horizon parity + E20 symmetric LOO & positive surrogate refusal"
+      "seconds": 1328.665
     },
     "test_campaign_e20": {
       "tests": 4,
       "passed": 4,
       "failed": 0,
       "exit_code": 0,
-      "seconds": 53.211
+      "seconds": 43.185
     },
     "test_campaign_e19": {
       "tests": 4,
       "passed": 4,
       "failed": 0,
       "exit_code": 0,
-      "seconds": 429.47
+      "seconds": 382.612
     },
     "test_verdict_evidence_planner_engine": {
       "tests": 47,
       "passed": 47,
       "failed": 0,
       "exit_code": 0,
-      "seconds": 134.749
+      "seconds": 139.689
     },
     "vendor_method_check": {
       "exit_code": 0,

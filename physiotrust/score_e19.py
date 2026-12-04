@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -19,6 +20,50 @@ HERE = Path(__file__).resolve().parent
 PINNED_PROTOCOL_LF_SHA256 = "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec"
 PINNED_PROTOCOL_CRLF_SHA256 = "1d4bc66edc20e3513f0b0915b2eb0890d490008e07e1bdd7ea06e14b28f6e377"
 STAGES = ("E19_assurance",)
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+HISTORICAL_E16_SESSIONS = 109
+HISTORICAL_E16_QUERIES = 4195
+HISTORICAL_E16_QUERY_SHA256 = "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c"
+
+
+def _reject_dup_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    out: dict[str, object] = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"duplicate JSON key {k!r}")
+        out[k] = v
+    return out
+
+
+def _finite_float(raw: str) -> float:
+    val = float(raw)
+    if not math.isfinite(val):
+        raise ValueError(f"non-finite float literal {raw!r}")
+    return val
+
+
+def _has_nonfinite(obj: object) -> bool:
+    if isinstance(obj, dict):
+        return any(_has_nonfinite(v) for v in obj.values())
+    if isinstance(obj, list):
+        return any(_has_nonfinite(v) for v in obj)
+    if isinstance(obj, float):
+        return not math.isfinite(obj)
+    return False
+
+
+def strict_load(path: str | Path) -> dict:
+    """Strict JSON loader rejecting duplicate keys, NaN/Infinity constants, and float overflow (e.g. 1e9999)."""
+    text = Path(path).read_text(encoding="utf-8")
+    obj = json.loads(
+        text,
+        parse_constant=SC._reject_constant,
+        parse_float=_finite_float,
+        object_pairs_hook=_reject_dup_keys,
+    )
+    if not isinstance(obj, dict):
+        raise ValueError("receipt root must be a JSON object")
+    return obj
 
 
 def _valid_mounted_exclusion(ce: object) -> bool:
@@ -46,6 +91,8 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     ck = SC.Checker()
     if not isinstance(receipt, dict):
         return {"status": "refused", "problems": ["receipt_not_an_object"]}
+    if _has_nonfinite(receipt):
+        return {"status": "refused", "problems": ["nonfinite_value_in_receipt"]}
     mode = ck.get(receipt, "mode")
     if mode != "organizer_mount" and not (allow_fixture and mode == "synthetic_fixture"):
         ck.problems.append("mode_not_scorable")
@@ -61,6 +108,23 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("provenance_mismatch:code_sha256")
     if not SC._zero(ck.get(receipt, "extraction", "eye_access_violations")):
         ck.problems.append("eye_access_violations_not_zero")
+
+    ext = receipt.get("extraction")
+    planned = ck.count(receipt, "extraction", "recordings_planned")
+    counts = ext.get("counts") if isinstance(ext, dict) else None
+    if (
+        not isinstance(ext, dict)
+        or not isinstance(counts, dict)
+        or planned is None
+        or planned < 1
+        or ext.get("unresolved_recording_manifest_sha256") != EMPTY_SHA256
+        or counts.get("attempted_recordings") != planned
+        or counts.get("unattempted_recordings", 0) != 0
+        or counts.get("timed_out_recordings", 0) != 0
+        or ext.get("recordings_without_violation_report", 0) != 0
+    ):
+        ck.problems.append("incomplete_extraction")
+
     if mode == "organizer_mount" and not _valid_mounted_exclusion(receipt.get("cohort_exclusion")):
         ck.problems.append("unauthorized_population_or_missing_cohort_exclusion_proof")
 
@@ -84,6 +148,18 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("sessions_must_be_positive")
     if qry_n is not None and qry_n < 1:
         ck.problems.append("queries_must_be_positive")
+    if a.get("stage_a_query_key_parity") is not True:
+        ck.problems.append("stage_a_query_key_parity_false")
+    sa_node = a.get("Stage_A_parity")
+    if not isinstance(sa_node, dict) or sa_node.get("query_key_sha256") != a.get("query_key_sha256"):
+        ck.problems.append("stage_a_query_key_sha_mismatch")
+    if mode == "organizer_mount":
+        if (sess_n, qry_n, a.get("query_key_sha256")) != (
+            HISTORICAL_E16_SESSIONS,
+            HISTORICAL_E16_QUERIES,
+            HISTORICAL_E16_QUERY_SHA256,
+        ):
+            ck.problems.append("mounted_population_differs_from_pinned_e16_cohort")
 
     sb = a.get("Stage_B_hcp")
     if not isinstance(sb, dict) or sb.get("evaluated_targets") != list(E.TARGETS):
@@ -104,6 +180,8 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     else:
         if qry_n is not None and sc_node.get("common_late_queries_evaluated") != qry_n:
             ck.problems.append("Stage_C_late_query_horizon_mismatch")
+        if sc_node.get("horizon_key_sha256") != a.get("query_key_sha256"):
+            ck.problems.append("Stage_C_horizon_key_sha_mismatch")
         audit = sc_node.get("adversarial_perturbation_audit")
         if not isinstance(audit, dict) or not all(
             audit.get(k) is True
@@ -116,6 +194,14 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     ck.interval(a, "Stage_D_session_fraction", "any_finite_eligibility", "ci95")
     fin_avail_e = ck.number(a, "Stage_E_usable_assurance", "finite_interval_availability", lo=0, hi=1)
     useful_cov_e = ck.number(a, "Stage_E_usable_assurance", "useful_and_covered_rate", lo=0, hi=1)
+    u_num = ck.count(a, "Stage_E_usable_assurance", "useful_and_covered_numerator")
+    u_den = ck.count(a, "Stage_E_usable_assurance", "useful_and_covered_denominator")
+    f_num = ck.count(a, "Stage_E_usable_assurance", "finite_queries_numerator")
+    if u_num is not None and u_den is not None and f_num is not None:
+        if u_den < 1 or u_num > f_num or f_num > u_den:
+            ck.problems.append("impossible_intersection:invalid_query_counts")
+        elif useful_cov_e is not None and abs(useful_cov_e - (u_num / u_den)) > 1e-9:
+            ck.problems.append("impossible_intersection:rate_numerator_denominator_mismatch")
     math_joint_e = (a.get("Stage_E_usable_assurance") or {}).get("mathematical_joint_coverage")
     if useful_cov_e is not None and fin_avail_e is not None and useful_cov_e > fin_avail_e + 1e-12:
         ck.problems.append("impossible_intersection:useful_and_covered_gt_finite_availability")
@@ -167,7 +253,7 @@ def main(argv=None) -> int:
     p.add_argument("--allow-fixture", action="store_true")
     args = p.parse_args(argv)
     try:
-        decision = score(SC.load(args.receipt), args.allow_fixture)
+        decision = score(strict_load(args.receipt), args.allow_fixture)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
         decision = {"status": "refused", "problems": [f"unreadable_receipt: {type(err).__name__}"]}
     text = json.dumps(decision, indent=2, allow_nan=False)

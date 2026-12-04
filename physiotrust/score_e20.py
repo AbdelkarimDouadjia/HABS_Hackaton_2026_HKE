@@ -15,11 +15,13 @@ import sys
 from pathlib import Path
 
 from . import score_cloud as SC
+from . import score_e19 as S19
 
 HERE = Path(__file__).resolve().parent
 PINNED_PROTOCOL_LF_SHA256 = "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689"
 PINNED_PROTOCOL_CRLF_SHA256 = "2e221168f6fc5632f864c3340f2cb52bfa17ff6511dc478069cf53a634bc5512"
 EXPECTED_ARMS = {"T0", "T1", "T2", "T3", "T3_SURR"}
+STAGES = ("E20_temporal",)
 
 
 def _valid_mounted_exclusion(ce: object) -> bool:
@@ -46,6 +48,8 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     ck = SC.Checker()
     if not isinstance(receipt, dict):
         return {"status": "refused", "problems": ["receipt_not_an_object"]}
+    if S19._has_nonfinite(receipt):
+        return {"status": "refused", "problems": ["nonfinite_value_in_receipt"]}
     mode = ck.get(receipt, "mode")
     if mode != "organizer_mount" and not (allow_fixture and mode == "synthetic_fixture"):
         ck.problems.append("mode_not_scorable")
@@ -61,8 +65,31 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("provenance_mismatch:code_sha256")
     if not SC._zero(ck.get(receipt, "extraction", "eye_access_violations")):
         ck.problems.append("eye_access_violations_not_zero")
+
+    ext = receipt.get("extraction")
+    planned = ck.count(receipt, "extraction", "recordings_planned")
+    counts = ext.get("counts") if isinstance(ext, dict) else None
+    if (
+        not isinstance(ext, dict)
+        or not isinstance(counts, dict)
+        or planned is None
+        or planned < 1
+        or ext.get("unresolved_recording_manifest_sha256") != S19.EMPTY_SHA256
+        or counts.get("attempted_recordings") != planned
+        or counts.get("unattempted_recordings", 0) != 0
+        or counts.get("timed_out_recordings", 0) != 0
+        or ext.get("recordings_without_violation_report", 0) != 0
+    ):
+        ck.problems.append("incomplete_extraction")
+
     if mode == "organizer_mount" and not _valid_mounted_exclusion(receipt.get("cohort_exclusion")):
         ck.problems.append("unauthorized_population_or_missing_cohort_exclusion_proof")
+
+    stages = ck.get(receipt, "stages")
+    if not isinstance(stages, dict) or set(stages) != set(STAGES):
+        ck.problems.append("stages_not_the_frozen_set")
+    elif not isinstance(stages.get("E20_temporal"), dict) or stages["E20_temporal"].get("status") != "computed":
+        ck.problems.append("E20_temporal_stage_not_computed")
 
     e20 = ck.get(receipt, "E20")
     if not isinstance(e20, dict) or e20.get("status") != "computed":
@@ -126,6 +153,9 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         return {"status": "refused", "problems": [f"labels_not_derivable:{type(err).__name__}"]}
 
     stored = e20.get("decisions") or {}
+    surr_ci = (prim.get("contrasts") or {}).get("T3_SURR_minus_T2", {}).get("ci95") or [None, None]
+    if stored.get("primary_e20_status") == "t3_higher_order_supported" and surr_ci[0] is not None and surr_ci[0] > 0.0:
+        ck.problems.append("surrogate_control_failed_positive")
     if stored.get("primary_e20_status") != derived.get("primary_e20_status"):
         ck.problems.append("primary_e20_status:stored_label_mismatch")
     if ck.problems:
@@ -153,7 +183,7 @@ def main(argv=None) -> int:
     p.add_argument("--allow-fixture", action="store_true")
     args = p.parse_args(argv)
     try:
-        decision = score(SC.load(args.receipt), args.allow_fixture)
+        decision = score(S19.strict_load(args.receipt), args.allow_fixture)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
         decision = {"status": "refused", "problems": [f"unreadable_receipt: {type(err).__name__}"]}
     text = json.dumps(decision, indent=2, allow_nan=False)

@@ -7,9 +7,12 @@ same-fold within-video concordance, and zero-self-pair crossed U-statistic boots
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+import csv
 from fractions import Fraction
 import hashlib
 import math
+from pathlib import Path
+import re
 import time
 import warnings
 from typing import Any, Sequence
@@ -40,6 +43,101 @@ PRACTICAL_MARGIN = 0.01  # frozen primary margin: mean Delta C >= 0.01
 # =========================================================================
 # Stage 0: Authoritative Mounted Metadata Gate (before opening outcomes)
 # =========================================================================
+def inventory_metadata_only(
+    root: Path,
+    excluded_ids: frozenset[str] = frozenset(),
+) -> tuple[list[X.Recording], dict[str, Any], Counter[str]]:
+    """Discover E20 recordings strictly from markers, IDs, paths, and non-outcome columns without parsing ratings."""
+    counts: Counter[str] = Counter()
+    with (root / "markers.csv").open(encoding="utf-8-sig", newline="") as handle:
+        marker_categories = {
+            (int(row["Start Marker"]), int(row["End Marker"])): row["Emotion or task"].strip().casefold()
+            for row in csv.DictReader(handle)
+        }
+    rows: list[dict[str, Any]] = []
+    masked: set[str] = set()
+    reserved: set[tuple[str, int]] = set()
+    with (root / "labels_train.csv").open(encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            counts["all_label_rows"] += 1
+            pid = (row["participant_id"] or "").strip()
+            if pid in excluded_ids:
+                counts["reserved_label_rows_excluded"] += 1
+                try:
+                    day_val = float(row["day"])
+                    if day_val.is_integer() and day_val > 0:
+                        reserved.add((pid, int(day_val)))
+                except (TypeError, ValueError):
+                    pass
+                continue
+            # String-only sentinel check on rating/cohort/label columns — never float() outcome columns before Stage 0
+            if any(str(row[k]).strip().upper() == "TESTSUBJECT" for k in (*X.RATINGS, "cohort", "final_emotion_label")):
+                masked.add(pid)
+                counts["excluded_masked_rows"] += 1
+                continue
+            try:
+                day_number = float(row["day"])
+                start = int(row["start_marker"])
+                end = int(row["end_marker"])
+            except (TypeError, ValueError):
+                counts["invalid_labels_or_day_marker"] += 1
+                continue
+            video = X.canonical(row["video"])
+            theme = row["video_theme"].strip().casefold()
+            if not re.fullmatch(r"P[0-9]+", pid) or not day_number.is_integer() or day_number < 1 or not video:
+                counts["invalid_labels_or_day_marker"] += 1
+                continue
+            category = marker_categories.get((start, end))
+            if category is None:
+                counts["unknown_marker_category"] += 1
+                continue
+            rows.append({
+                "category": category,
+                "participant_id": pid,
+                "day": int(day_number),
+                "marker": start,
+                "end_marker": end,
+                "video": video,
+                "theme": theme,
+                "cohort": row["cohort"].strip(),
+                "rating_arousal": None,
+                "rating_valence": None,
+            })
+
+    retained = [r for r in rows if r["participant_id"] not in masked]
+    counts["excluded_mixed_masked_id_rows"] = len(rows) - len(retained)
+    groups: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    seen_markers: set[tuple[str, int, int]] = set()
+    for r in retained:
+        key = (r["participant_id"], r["day"])
+        mkey = (*key, r["marker"])
+        if mkey in seen_markers:
+            raise ValueError("Duplicate trial key in labeled release")
+        seen_markers.add(mkey)
+        groups[key].append(r)
+
+    recordings: list[X.Recording] = []
+    counts["eligible_label_rows"] = len(retained)
+    counts["eligible_label_ids"] = len({r["participant_id"] for r in retained})
+    counts["eligible_label_sessions"] = len(groups)
+    counts["eligible_videos"] = len({r["video"] for r in retained})
+    counts["eligible_themes"] = len({r["theme"] for r in retained if r["theme"]})
+    counts["eligible_cohorts"] = len({r["cohort"] for r in retained})
+    counts["metadata_only_pre_stage0"] = True
+    for (pid, day), trials in sorted(groups.items()):
+        bdf, record_map, metadata = X.recording_paths(root, pid, day)
+        if not all(p.is_file() for p in (bdf, record_map, metadata)):
+            counts["missing_preprocessed_triplet_sessions"] += 1
+            continue
+        if len({t["cohort"] for t in trials}) != 1:
+            counts["ambiguous_cohort_session"] += 1
+            continue
+        recordings.append(X.Recording(root, bdf, metadata, trials))
+    counts["available_recordings"] = len(recordings)
+    counts["available_ids"] = len({r.trials[0]["participant_id"] for r in recordings})
+    return recordings, dict(counts), counts
+
+
 def stage0_metadata_audit(
     recordings: Sequence[X.Recording],
     cfg: dict[str, Any],

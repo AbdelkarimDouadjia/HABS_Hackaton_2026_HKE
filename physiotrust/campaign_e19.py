@@ -37,6 +37,7 @@ from .raw import full_data as F
 HERE = Path(__file__).resolve().parent
 REPORT = "physiotrust_e19_study.json"
 COVERAGE = "PHYSIOTRUST_E19_COVERAGE.json"
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 PLAN = {"wall_seconds": 3300, "extraction_seconds": 1500, "analysis_seconds": 1500, "finalize_seconds": 90}
 WORKERS = 8
 K, DAY, SEED = C16.K, C16.DAY, 19
@@ -163,6 +164,19 @@ def session_fraction_quantile(
     return {**res, "dedup_participants": int(n_ids)}
 
 
+def joint_max_score(err: np.ndarray, sig: np.ndarray, c: np.ndarray) -> np.ndarray:
+    """Coordinate-wise standardized max-score preserving +inf (unlike C16.max_score, which drops inf)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        z = np.asarray(err, dtype=float) / (np.asarray(sig, dtype=float) * np.asarray(c, dtype=float))
+        pos_inf = np.any(np.isposinf(z), axis=1)
+        all_nan = np.all(np.isnan(z), axis=1)
+        # Replace -inf/nan safely only after recording pos_inf and all_nan
+        vals = np.nanmax(np.where(np.isnan(z), -np.inf, z), axis=1)
+        out = np.where(all_nan, np.nan, np.where(pos_inf, np.inf, vals))
+    return out
+
+
 # ================================================================= Stage C Causal Stopping Policy
 def decide_stop_prefix(err_prefix: np.ndarray, sig_prefix: np.ndarray, sig_threshold: float, min_k: int = 3) -> int:
     """Strictly causal FIT-selected prefix-only stopping policy: looks ONLY at indices 0..k.
@@ -259,26 +273,39 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
     b_rows = {"HCP_EXACT": [], "LEGACY_POOLED": []}
     b_m_eff_by_fold: list[dict[str, Any]] = []
     b_legacy_vs_exact_diffs: list[float] = []
+    b_fin_inf_disagreements = 0
 
     d_rows = {"SESSION_FRAC_80_90": [], "BONF_SESSION_90": [], "MAX_SCORE_90": []}
     d_any_fin_pass: list[float] = []
     d_complete_req_pass: list[float] = []
     d_bonf_pass: list[float] = []
     d_cal_effective_pids: list[int] = []
+    d_cal_effective_pids_comp: list[int] = []
     d_inf_cal_folds = 0
+    d_inf_cal_folds_comp = 0
     d_total_queries = 0
     d_finite_queries_frac = 0
+    d_covered_queries_frac = 0
+    d_finite_and_covered_queries_frac = 0
     d_finite_queries_bonf = 0
 
     c_policies = {"FIXED_K5": [], "FIXED_K10": [], "ADAPTIVE_CAUSAL": []}
     c_late_queries_total = 0
+    c_horizon_keys: list[str] = []
 
     verify_keys: list[str] = []
+    fold_commitments: list[dict[str, Any]] = []
+    seen_held_pids: set[str] = set()
 
     for f in sorted(outer.unique()):
         train, held = frame[outer != f], frame[outer == f]
         pop, _, _, _ = C13.fit_fold(train, cfg)
         test_cf = C13.records(pop, held)
+        fold_pids = [str(r["pid"]) for r in test_cf]
+        if len(fold_pids) != len(set(fold_pids)) or (seen_held_pids & set(fold_pids)):
+            raise RuntimeError(f"fold {f}: Day-2 grouping violated one-held-session-per-ID invariant")
+        seen_held_pids.update(fold_pids)
+
         split = sm.folds(train, 3, "e16-split", cfg["seed"])
         fit, cal_ = train[split != 0], train[split == 0]
 
@@ -291,9 +318,24 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         # Strict query-key match check against Stage A
         kf = sorted(C16._key(r["pid"], i) for r in test_sp for i in r["index"])
         verify_keys.extend(kf)
+        fold_mask_digest = hashlib.sha256(
+            ",".join(
+                f"{C16._key(r['pid'], idx)}:{''.join('1' if v else '0' for v in np.isfinite(r['err'][K][row_i]))}"
+                for r in sorted(test_sp, key=lambda x: str(x["pid"]))
+                for row_i, idx in enumerate(r["index"])
+            ).encode("utf-8")
+        ).hexdigest()
+        fold_commitments.append({
+            "fold": int(f),
+            "held_sessions": len(test_sp),
+            "held_queries": len(kf),
+            "query_key_sha256": hashlib.sha256("\n".join(kf).encode()).hexdigest(),
+            "target_mask_sha256": fold_mask_digest,
+        })
 
         cal_scores = [r["err"][K] / C16.sigma(r, tau, tau_raw) for r in cal_recs]
         cal_max = [C16.max_score(r["err"][K], C16.sigma(r, tau, tau_raw), c) for r in cal_recs]
+        cal_max_d = [joint_max_score(r["err"][K], C16.sigma(r, tau, tau_raw), c) for r in cal_recs]
 
         # Fit causal stopping uncertainty threshold strictly inside FIT cross-fit (never pop_s on fit!)
         f2 = sm.folds(fit, 2, "e16-tau", cfg["seed"])
@@ -324,26 +366,29 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
             fold_m_eff[tname] = hres["effective_groups"]
             lp_val = float(ri.cluster_quantile([np.asarray(v, float) for v in bags_j.values()], 0.90)[0])
             q_pool[j_idx] = lp_val
-            if math.isfinite(hres["q"]) and math.isfinite(lp_val):
+            if math.isfinite(hres["q"]) != math.isfinite(lp_val):
+                b_fin_inf_disagreements += 1
+            elif math.isfinite(hres["q"]) and math.isfinite(lp_val):
                 b_legacy_vs_exact_diffs.append(abs(float(hres["q"]) - lp_val))
         b_m_eff_by_fold.append({"fold": int(f), "m_eff_by_coordinate": fold_m_eff})
 
-        # Stage C causal residualization on held partition (same held_sessions logic as C13.records)
-        residual_s, _ = pop_s.residualize(held)
-        stim_h = pd.Series(True, index=held.index)
+        # Stage C causal residualization on held partition (when full DayPopulation is active)
         held_sessions_by_pid: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
-        for sup_h, q_h in C67.day_sessions(held, stim_h, stim_h, True, target_day=DAY):
-            q_h = q_h[residual_s.loc[q_h.index].notna().any(axis=1)]
-            if not q_h.empty:
-                held_sessions_by_pid[str(q_h.participant_id.iloc[0])] = (sup_h, q_h)
+        if hasattr(pop_s, "residualize"):
+            residual_s, _ = pop_s.residualize(held)
+            stim_h = pd.Series(True, index=held.index)
+            for sup_h, q_h in C67.day_sessions(held, stim_h, stim_h, True, target_day=DAY):
+                q_h = q_h[residual_s.loc[q_h.index].notna().any(axis=1)]
+                if not q_h.empty:
+                    held_sessions_by_pid[str(q_h.participant_id.iloc[0])] = (sup_h, q_h)
 
-        # ---- Stage D: Deduplicated 80%-at-90% calibration threshold on joint max-score
+        # ---- Stage D: Deduplicated 80%-at-90% calibration threshold on joint max-score (+inf preserved)
         cal_max_by_pid_any: dict[str, list[float]] = {}
         cal_max_by_pid_comp: dict[str, list[float]] = {}
         for rc in cal_recs:
             pid = str(rc["pid"])
             sig_rc = C16.sigma(rc, tau, tau_raw)
-            ms = C16.max_score(rc["err"][K], sig_rc, c)
+            ms = joint_max_score(rc["err"][K], sig_rc, c)
             # any_finite eligibility vs complete_required eligibility
             cal_max_by_pid_any.setdefault(pid, []).extend(ms.tolist())
             comp_mask = np.isfinite(rc["err"][K]).all(axis=1)
@@ -353,9 +398,13 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         sf_res = session_fraction_quantile(cal_max_by_pid_any, epsilon=SESSION_FRACTION_EPS, delta=SESSION_FRACTION_DELTA)
         sf_comp = session_fraction_quantile(cal_max_by_pid_comp, epsilon=SESSION_FRACTION_EPS, delta=SESSION_FRACTION_DELTA)
         q_frac = sf_res["q"]
+        q_comp = sf_comp["q"]
         if sf_res["is_infinite"]:
             d_inf_cal_folds += 1
+        if sf_comp["is_infinite"]:
+            d_inf_cal_folds_comp += 1
         d_cal_effective_pids.append(sf_res["effective_groups"])
+        d_cal_effective_pids_comp.append(sf_comp["effective_groups"])
 
         # Per-query max-score Bonferroni comparator inflated to session coverage:
         # With max observed session query length n_s, per-query level delta / max(1, n_s) or median query bound
@@ -381,9 +430,9 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
             comp_mask = fin_e.all(axis=1)
             n_any = int(any_mask.sum())
 
-            # Per-session Bonferroni inflated threshold (union bound over n_any session queries)
+            # Per-session Bonferroni inflated threshold (union bound over n_any session queries, preserving +inf)
             q_bonf_sess = C16.conformal_rank(
-                C16.one_max_per_id(cal_max, np.random.default_rng([SEED, int(f), max(1, n_any)])),
+                C16.one_max_per_id(cal_max_d, np.random.default_rng([SEED, int(f), max(1, n_any)])),
                 0.10 / max(1, n_any),
             )
             row_bonf = C16.session_row(rs, q_bonf_sess * sg * c, 0.90, units)
@@ -398,23 +447,34 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                 np.where(fin_e, np.where(np.isinf(w_frac), True, u_e <= w_frac), True),
                 axis=1,
             )
+            q_fin_obs = np.all(np.where(fin_e, np.isfinite(w_frac), True), axis=1)
             if any_mask.any():
                 frac_cov_any = float(np.mean(joint_hits[any_mask]))
                 d_any_fin_pass.append(1.0 if frac_cov_any + 1e-12 >= 0.80 else 0.0)
+                q_fin_any = q_fin_obs[any_mask]
+                q_cov_any = joint_hits[any_mask]
                 d_total_queries += int(any_mask.sum())
-                d_finite_queries_frac += int(np.sum(np.isfinite(w_frac[any_mask]).all(axis=1)))
+                d_finite_queries_frac += int(np.sum(q_fin_any))
+                d_covered_queries_frac += int(np.sum(q_cov_any))
+                d_finite_and_covered_queries_frac += int(np.sum(q_fin_any & q_cov_any))
                 w_bonf = np.broadcast_to((q_bonf_sess * sg * c) * units, e_mat.shape)
-                d_finite_queries_bonf += int(np.sum(np.isfinite(w_bonf[any_mask]).all(axis=1)))
+                d_finite_queries_bonf += int(np.sum(np.all(np.where(fin_e, np.isfinite(w_bonf), True), axis=1)[any_mask]))
                 joint_bonf = np.all(np.where(fin_e, np.where(np.isinf(w_bonf), True, u_e <= w_bonf), True), axis=1)
                 d_bonf_pass.append(1.0 if float(np.mean(joint_bonf[any_mask])) + 1e-12 >= 0.80 else 0.0)
             if comp_mask.any():
-                frac_cov_comp = float(np.mean(joint_hits[comp_mask]))
+                w_comp = np.broadcast_to((q_comp * sg * c) * units, e_mat.shape)
+                joint_hits_comp = np.all(
+                    np.where(fin_e, np.where(np.isinf(w_comp), True, u_e <= w_comp), True),
+                    axis=1,
+                )
+                frac_cov_comp = float(np.mean(joint_hits_comp[comp_mask]))
                 d_complete_req_pass.append(1.0 if frac_cov_comp + 1e-12 >= 0.80 else 0.0)
 
             # ---- Stage C: Causal prefix budget comparison on exact Stage A late-query horizon (order > 10)
             if rc["pid"] in held_sessions_by_pid:
                 sup_df, q_df = held_sessions_by_pid[rc["pid"]]
                 c_late_queries_total += int(len(q_df))
+                c_horizon_keys.extend(C16._key(rc["pid"], idx) for idx in q_df.index)
                 budgets = tuple(range(1, LATE_HORIZON_START + 1))
                 _, shift_map, diag_map = E._session_core(pop_s, sup_df, q_df, residual_s, budgets)
                 base_q = residual_s.loc[q_df.index].to_numpy(dtype=float)
@@ -483,14 +543,17 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         "HCP_EXACT_90": _agg_arm(b_rows["HCP_EXACT"]),
         "LEGACY_POOLED_90": _agg_arm(b_rows["LEGACY_POOLED"]),
         "max_abs_cell_threshold_diff": float(max(b_legacy_vs_exact_diffs)) if b_legacy_vs_exact_diffs else 0.0,
+        "finite_vs_infinite_disagreements": int(b_fin_inf_disagreements),
         "m_eff_by_fold": b_m_eff_by_fold,
         "min_m_eff_across_all_folds_coords": int(min(v for f in b_m_eff_by_fold for v in f["m_eff_by_coordinate"].values()))
         if b_m_eff_by_fold
         else 0,
     }
 
+    horizon_sha = hashlib.sha256("\n".join(sorted(c_horizon_keys)).encode()).hexdigest() if c_horizon_keys else None
     stage_c = {
         "common_late_queries_evaluated": int(c_late_queries_total),
+        "horizon_key_sha256": horizon_sha,
         "horizon_start_index": LATE_HORIZON_START,
         "tau_stop_fit_only": tau_stop if "tau_stop" in locals() else None,
         "guided_acquisition_note": "Historical negative guided-acquisition result preserved; no acquisition claim made.",
@@ -513,6 +576,7 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         "delta": SESSION_FRACTION_DELTA,
         "nominal_theorem_target": 1.0 - SESSION_FRACTION_DELTA,
         "empirical_acceptance_lb_rule": 0.85,
+        "one_held_session_per_id_verified": True,
         "cal_effective_participants_by_fold": d_cal_effective_pids,
         "infinite_cal_folds": int(d_inf_cal_folds),
         "any_finite_eligibility": {
@@ -523,6 +587,8 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         },
         "complete_required_eligibility": {
             "sessions": len(d_complete_req_pass),
+            "cal_effective_participants_by_fold": d_cal_effective_pids_comp,
+            "infinite_cal_folds": int(d_inf_cal_folds_comp),
             "session_fraction_ge80_rate": comp_mean,
             "ci95": [comp_lo, comp_hi],
         },
@@ -535,27 +601,31 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         "summary": d_90_stats,
     }
 
-    # Useful-and-covered = finite AND jointly covered probability
-    useful_and_covered = (
-        float(finite_rate_d * float(d_90_stats["joint"]))
-        if (d_90_stats["joint"] is not None)
-        else None
-    )
+    # Exact direct query-level intersection: finite AND jointly covered on the same eligible query & coordinates
+    useful_and_covered = float(d_finite_and_covered_queries_frac / d_total_queries) if d_total_queries > 0 else None
+    formal_query_joint = float(d_covered_queries_frac / d_total_queries) if d_total_queries > 0 else None
     min_cal_m = min(d_cal_effective_pids) if d_cal_effective_pids else 0
     stage_e = {
         "mathematical_joint_coverage": d_90_stats["joint"],
+        "formal_query_joint_coverage": formal_query_joint,
         "mathematical_marginal_coverage": d_90_stats["cov"],
         "finite_interval_availability": finite_rate_d,
         "practical_width": d_90_stats["wid"],
         "width_ratio_vs_stage_a_cf": width_vs_cf,
         "useful_and_covered_rate": useful_and_covered,
+        "useful_and_covered_numerator": int(d_finite_and_covered_queries_frac),
+        "useful_and_covered_denominator": int(d_total_queries),
+        "finite_queries_numerator": int(d_finite_queries_frac),
+        "formal_joint_covered_queries_numerator": int(d_covered_queries_frac),
         "point_mae": d_90_stats["mae"],
         "evidence_consumption_k": K,
         "refusals_infinite_folds": int(d_inf_cal_folds),
         "selective_risk_nonvacuity": {
             "min_cal_participants": int(min_cal_m),
             "min_m_required_at_alpha0p10": 9,
-            "nonvacuous": bool(min_cal_m >= 9),
+            "infinite_cal_folds": int(d_inf_cal_folds),
+            "finite_interval_availability": finite_rate_d,
+            "nonvacuous": bool(min_cal_m >= 9 and d_inf_cal_folds == 0 and finite_rate_d > 0.0),
             "note": "Feasibility report only; Uniform(0,1) m=9 counterexample proves narrow-width selection (q<=0.5) drops E[q] from 0.90 to 0.45.",
         },
     }
@@ -565,6 +635,7 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         "queries": stage_a_e16["queries"],
         "query_key_sha256": expected_keys_sha,
         "stage_a_query_key_parity": bool(key_parity_ok),
+        "fold_commitments": fold_commitments,
         "Stage_A_parity": stage_a_e16,
         "Stage_B_hcp": stage_b,
         "Stage_C_causal_budget": stage_c,
@@ -688,10 +759,24 @@ def run(data_dir, out_dir, *, mounted: bool, workers: int = WORKERS) -> dict[str
         "median_recording_seconds": float(np.median(runtimes)) if runtimes else None,
         "unresolved_recording_manifest_sha256": unresolved,
         "eye_access_violations": int(counts["eye_access_violations"]),
+        "recordings_without_violation_report": int(
+            counts.get("timed_out_recordings", 0) + counts.get("unattempted_recordings", 0)
+        ),
     }
-    if not results:
-        receipt["job_status"] = "no_rows"
+    extraction_complete = bool(
+        tasks
+        and unresolved == EMPTY_SHA256
+        and int(counts.get("timed_out_recordings", 0)) == 0
+        and int(counts.get("unattempted_recordings", 0)) == 0
+        and int(counts.get("attempted_recordings", 0)) == len(tasks)
+    )
+    if not results or not extraction_complete:
+        receipt["job_status"] = "no_rows" if not results else "incomplete_extraction"
+        receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
         cloud._write(out / REPORT, receipt)
+        cloud._write(out / COVERAGE, {"status": receipt["job_status"], "inventory": released, "extraction": receipt["extraction"]})
+        sums = "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in (REPORT, COVERAGE))
+        (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
         return receipt
 
     frame = X.frame_from(results)
@@ -750,3 +835,4 @@ if __name__ == "__main__":
     a = parser.parse_args()
     r = run(a.data, a.out, mounted=False, workers=a.workers)
     print(r["job_status"], r.get("elapsed_seconds"))
+    raise SystemExit(0 if r["job_status"] == "completed" else 1)

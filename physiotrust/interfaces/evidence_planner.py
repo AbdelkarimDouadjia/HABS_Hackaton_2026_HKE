@@ -169,11 +169,15 @@ def campaign_status_ledger(
         if rpath is None or not Path(rpath).is_file():
             return {"campaign": name, "evidence_class": "Blocked", "status": "not_yet_dispatched",
                     "reason": reason_missing, "measured": None}
-        payload = json.loads(Path(rpath).read_text(encoding="utf-8"))
+        from physiotrust import score_e19 as S19, score_e20 as S20
+        try:
+            payload = S19.strict_load(rpath)
+        except (OSError, ValueError, TypeError) as err:
+            return {"campaign": name, "evidence_class": "Blocked", "status": "unreadable_receipt",
+                    "scorer_problems": [f"unreadable_receipt:{type(err).__name__}"], "decisions": None}
         mode = payload.get("mode")
         problems: list[str] = []
         if mode == "organizer_mount":
-            from physiotrust import score_e19 as S19, score_e20 as S20
             scorer = S19 if name == "E19" else S20
             scored = scorer.score(payload, allow_fixture=False)
             if scored.get("status") == "scored":

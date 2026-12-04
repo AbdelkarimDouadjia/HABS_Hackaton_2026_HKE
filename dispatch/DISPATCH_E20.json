@@ -1,7 +1,7 @@
 {
   "campaign": "E20",
   "candidate_branch": "research/final-ascent-neon-20261204",
-  "candidate_base_commit": "1f8c62d44f84a3e2ea972c8b8919321d62f0df19",
+  "candidate_base_commit": "c5bfe1dd30179ad2adb8e7e9e968fd8708ce3a40",
   "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d E3-E5 hand-in fallback intact)",
   "route_patch_file": "dispatch/route_e20.patch",
   "route_patch_lf_sha256": "59fc4dc01fd29a90de1b97b7c9404d955055c82377dc0df6f0251fed975dcf6b",
@@ -9,7 +9,7 @@
   "scorer": "physiotrust.score_e20:score",
   "protocol_file": "physiotrust/FREEZE_E20.md",
   "protocol_lf_sha256": "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689",
-  "code_manifest_sha256": "f977f081f192fdef795141fe08b75eb3035cee4538bed3ac7cea4c8ffee4d410",
+  "code_manifest_sha256": "17d836406b1dfdebf4dd781ea42f5bcb1cdb9af7cabceff3a8b7eaed3505531b",
   "device": "cpu (local verified; CUDA/GPU not installed in local environment)",
   "requirements_file": "requirements.txt",
   "requirements_summary": [
@@ -32,7 +32,7 @@
   "surrogate_method": "last_exit_tree_exact_int",
   "surrogate_standardization_policy": "symmetric_leave_one_out_pool_B_plus_1",
   "repeated_exposure_policy": "first_exposure_only",
-  "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Stage-0 metadata gate requires >=150 participants & >=200 videos before reading outcomes; Cohort 1 & eye streams excluded",
+  "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Stage-0 metadata-only gate (zero numeric rating reads before Stage-0 pass; >=150 PIDs & >=200 videos); Cohort 1 & eye streams excluded",
   "acceptance_rule": "Stage-0 passed + primary 5-fold person-disjoint T3 - T2 mean >= 0.01 & 95% CI > 0 + surrogate control null (T3_SURR - T2 CI lower <= 0) + paired real-minus-surr 95% CI > 0",
   "wall_budget_seconds": 3300,
   "expected_artifacts": [
@@ -41,7 +41,7 @@
     "SHA256SUMS.txt"
   ],
   "rollback_plan": "git apply -R dispatch/route_e20.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py",
-  "independent_review_status": "Adversarial acceptance suite (Tests A-L + symmetric LOO + positive surrogate refusal) and test_campaign_e20 executed cleanly on synthetic/isolated fixtures; zero empirical HABS physiology run yet",
+  "independent_review_status": "All Codex reproducers (M, B, X, R20, empty-CLI) + test_empirical_closure_acceptance (18/18) + test_campaign_e20 (4/4) passed offline on CPU; zero empirical HABS mount run yet",
   "organizer_authorization_status": "Blocked: requires mounted Stage-0 metadata gate pass, organizer HABS_KEY team-transfer resolution (AGENTS.md), and explicit owner approval",
   "dispatch_authorized": false,
   "blockers": [
