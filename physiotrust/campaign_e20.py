@@ -22,6 +22,7 @@ from threadpoolctl import threadpool_limits
 
 from . import cloud
 from . import e20_temporal as E20T
+from . import receipt_contract as RC
 from .raw import cohort_filter as C
 from .raw import extract as X
 from .raw import full_data as F
@@ -77,6 +78,7 @@ def decide(a: dict[str, Any]) -> dict[str, Any]:
     c_node = (prim.get("contrasts") or {}).get("T3_minus_T2") or {}
     s_node = (prim.get("contrasts") or {}).get("T3_SURR_minus_T2") or {}
     d_node = (prim.get("contrasts") or {}).get("paired_real_minus_surr_differential") or {}
+    n_pairs = prim.get("untied_fold_matched_pairs", 1)
 
     mean_dc = c_node.get("mean")
     ci = c_node.get("ci95") or [None, None]
@@ -85,30 +87,42 @@ def decide(a: dict[str, Any]) -> dict[str, Any]:
 
     if not stage0_ok:
         label = "rejected_stage0_gate"
-    elif mean_dc is None or ci[0] is None:
+        category = "insufficient_eligible_data"
+    elif mean_dc is None or ci[0] is None or ci[1] is None or (isinstance(n_pairs, int) and n_pairs < 1):
         label = "insufficient_data"
+        category = "insufficient_eligible_data"
+    elif surr_ci[0] is None or diff_ci[0] is None:
+        label = "surrogate_control_missing"
+        category = "control_failure"
+    elif surr_ci[0] > 0.0:
+        label = "surrogate_control_failed_positive"
+        category = "control_failure"
     else:
         practical_met = mean_dc >= PRACTICAL_MARGIN
         stat_pos = ci[0] > 0.0
-        surr_positive_fail = (surr_ci[0] is not None) and (surr_ci[0] > 0.0)
-        surr_null = (surr_ci[0] is not None) and (surr_ci[0] <= 0.0)
-        beats_surr = (diff_ci[0] is not None) and (diff_ci[0] > 0.0)
-        if surr_positive_fail:
-            label = "surrogate_control_failed_positive"
-        elif practical_met and stat_pos and surr_null and beats_surr:
+        beats_surr = diff_ci[0] > 0.0
+        if practical_met and stat_pos and beats_surr:
             label = "t3_higher_order_supported"
+            category = "practical_positive_gain_supported"
         elif stat_pos and not beats_surr:
             label = "t3_not_above_markov1_surrogate"
+            category = "gain_not_established"
+        elif ci[1] < PRACTICAL_MARGIN:
+            label = "practical_gain_excluded"
+            category = "practical_gain_excluded"
         else:
-            label = "no_practical_t3_gain"
+            label = "inconclusive_precision"
+            category = "inconclusive_precision"
 
     return {
         "primary_e20_status": label,
+        "decision_category": category,
         "stage0_passed": stage0_ok,
         "surr_null_passed": bool(stage0_ok and mean_dc is not None and ci[0] is not None and surr_ci[0] is not None and surr_ci[0] <= 0.0),
         "practical_margin": PRACTICAL_MARGIN,
         "t3_minus_t2_mean": mean_dc,
         "t3_minus_t2_ci95_lo": ci[0],
+        "t3_minus_t2_ci95_hi": ci[1],
         "t3_surr_minus_t2_ci95_lo": surr_ci[0],
         "real_minus_surr_ci95_lo": diff_ci[0],
     }
@@ -167,6 +181,7 @@ def run(
     cfg = cloud.config()
     manifest = code_manifest()
     receipt: dict[str, Any] = {
+        "contract_version": RC.CONTRACT_VERSION,
         "study": "PhysioTrust Campaign E20 (higher-order temporal EEG microstate syntax & arousal concordance)",
         "mode": "organizer_mount" if mounted else "synthetic_fixture",
         "protocol_lf_sha256": manifest["files"]["FREEZE_E20.md"],
@@ -215,6 +230,14 @@ def run(
         key=lambda r: hashlib.sha256(r.bdf.name.encode()).hexdigest(),
     )
     receipt["inventory"] = released
+    receipt["outcome_availability_post_stage0"] = {
+        "metadata_eligible_recordings": int(len(eligible_meta)),
+        "rated_eligible_recordings": int(len(eligible_tasks)),
+        "metadata_label_rows": int(released_meta.get("eligible_label_rows", 0)),
+        "valid_rated_rows": int(released.get("eligible_label_rows", 0)),
+        "invalid_or_missing_rating_rows": int(released.get("invalid_labels_or_day_marker", 0)),
+        "stage0_thresholds_lowered_after_outcomes": False,
+    }
 
     receipt["job_status"] = "extraction_started"
     cloud._write(out / REPORT, receipt)
@@ -292,6 +315,21 @@ def run(
     if st_phase["status"] == "computed" and isinstance(st_val, dict) and st_val.get("status") == "computed":
         receipt["E20"] = st_val
         receipt["device"] = ((st_val.get("analysis") or {}).get("template_meta") or {}).get("device_profile", {}).get("device", "cpu")
+        an = st_val.get("analysis") or {}
+        pr = an.get("primary_person_disjoint_5fold") or {}
+        receipt["dataset_coverage_accounting"] = {
+            "authorized_candidate_recordings": int(len(recordings_meta)),
+            "stage0_mapped_recordings": int(len(eligible_meta)),
+            "rated_planned_recordings": int(len(eligible_tasks)),
+            "valid_e20_trials": int(counts.get("valid_e20_trials", 0)),
+            "exclusion_counts": dict(stage0_report.get("exclusion_counts") or {}),
+            "distinct_participants_scored": int(pr.get("n_participants", 0)),
+            "distinct_videos_scored": int(pr.get("n_videos", 0)),
+            "distinct_themes_scored": int(pr.get("n_themes", 0)),
+            "scored_cells": int(pr.get("unique_scored_observations", 0)),
+            "same_fold_viewer_pairs": int(pr.get("untied_fold_matched_pairs", 0)),
+            "endpoint_information_time_contract": "trial_window_local_prerate_crop_first (not a 2-second streaming-prefix claim)",
+        }
         receipt["job_status"] = "completed"
     elif st_phase["status"] == "time_budget_exceeded":
         receipt["E20"] = None

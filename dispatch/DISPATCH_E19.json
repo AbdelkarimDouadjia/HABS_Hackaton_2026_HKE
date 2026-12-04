@@ -1,7 +1,12 @@
 {
   "campaign": "E19",
   "candidate_branch": "research/final-ascent-neon-20261204",
-  "candidate_base_commit": "c5bfe1dd30179ad2adb8e7e9e968fd8708ce3a40",
+  "candidate_base_commit": "31ea99d5c81d0740ba30e1ffd3d87f6912f8ddb3",
+  "contract_version": "physiotrust.receipt_contract/1",
+  "provenance_version": "physiotrust.trusted_provenance/1",
+  "scorer_revision": "score_e19/1",
+  "queue_slot": 1,
+  "queue_capacity": 4,
   "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d E3-E5 hand-in fallback intact)",
   "route_patch_file": "dispatch/route_e19.patch",
   "route_patch_lf_sha256": "3cf37b828dbecb2da53b13c0554f9c301c98bd71d3c34a7daddc7b2838084095",
@@ -9,7 +14,7 @@
   "scorer": "physiotrust.score_e19:score",
   "protocol_file": "physiotrust/FREEZE_E19.md",
   "protocol_lf_sha256": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
-  "code_manifest_sha256": "2781855263b065ab33af0761a3b71ce241d068b452a8128930b2715d5431c82f",
+  "code_manifest_sha256": "7cb3ca2e4f61fc7b3563219a18a235f74e096f38cde1128d54d8c0687c64d28b",
   "device": "cpu",
   "requirements_file": "requirements.txt",
   "requirements_summary": [
@@ -35,7 +40,7 @@
     "SHA256SUMS.txt"
   ],
   "rollback_plan": "git apply -R dispatch/route_e19.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py",
-  "independent_review_status": "All Codex reproducers (H, A, U, F, R19, empty-CLI) + test_empirical_closure_acceptance (18/18) + test_campaign_e19 (4/4) passed offline on CPU; zero empirical HABS mount run yet",
+  "independent_review_status": "PENDING_CODEX_INDEPENDENT_RETEST: offline CPU verification passed on Codex reproducers (H, A, U, F, R19, empty-CLI) + test_final_offensive_p0 (7/7) + test_empirical_closure_acceptance (18/18) + test_campaign_e19 (4/4); zero empirical HABS mount run",
   "organizer_authorization_status": "Blocked: requires organizer HABS_KEY team-transfer resolution (AGENTS.md) and explicit owner approval",
   "dispatch_authorized": false,
   "blockers": [

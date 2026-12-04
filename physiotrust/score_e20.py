@@ -14,14 +14,16 @@ import json
 import sys
 from pathlib import Path
 
+from . import receipt_contract as RC
 from . import score_cloud as SC
-from . import score_e19 as S19
 
 HERE = Path(__file__).resolve().parent
 PINNED_PROTOCOL_LF_SHA256 = "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689"
 PINNED_PROTOCOL_CRLF_SHA256 = "2e221168f6fc5632f864c3340f2cb52bfa17ff6511dc478069cf53a634bc5512"
 EXPECTED_ARMS = {"T0", "T1", "T2", "T3", "T3_SURR"}
 STAGES = ("E20_temporal",)
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+SCORER_REVISION = "score_e20/1"
 
 
 def _valid_mounted_exclusion(ce: object) -> bool:
@@ -33,23 +35,32 @@ def _valid_mounted_exclusion(ce: object) -> bool:
     return (
         ce.get("policy") == C.POLICY_ID
         and ce.get("source_metadata_sha256") == C.PINNED_TABLES
-        and ce.get("frozen_protection_proof_passed") is True
-        and ce.get("c1_recorded_codes_excluded") == 113
-        and ce.get("protected_codes_proved_excluded_in_local_audit") == 36
+        and RC.exact_bool(ce.get("frozen_protection_proof_passed")) is True
+        and RC.exact_int(ce.get("c1_recorded_codes_excluded")) == 113
+        and RC.exact_int(ce.get("protected_codes_proved_excluded_in_local_audit")) == 36
         and isinstance(elig, list)
         and len(elig) > 0
-        and "1" not in [str(c) for c in elig]
+        and all(isinstance(c, str) for c in elig)
+        and "1" not in elig
     )
 
 
-def score(receipt: dict, allow_fixture: bool = False) -> dict:
+def score(
+    receipt: dict,
+    allow_fixture: bool = False,
+    *,
+    provenance_path: str | Path | None = None,
+    receipt_path: str | Path | None = None,
+) -> dict:
     from . import campaign_e20 as C20
 
     ck = SC.Checker()
     if not isinstance(receipt, dict):
         return {"status": "refused", "problems": ["receipt_not_an_object"]}
-    if S19._has_nonfinite(receipt):
+    if RC.has_nonfinite(receipt):
         return {"status": "refused", "problems": ["nonfinite_value_in_receipt"]}
+    if receipt.get("contract_version") != RC.CONTRACT_VERSION:
+        ck.problems.append("unsupported_contract_version")
     mode = ck.get(receipt, "mode")
     if mode != "organizer_mount" and not (allow_fixture and mode == "synthetic_fixture"):
         ck.problems.append("mode_not_scorable")
@@ -61,29 +72,48 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("protocol_file_differs_from_pinned_preregistration")
     if receipt.get("protocol_lf_sha256") != PINNED_PROTOCOL_LF_SHA256:
         ck.problems.append("provenance_mismatch:protocol_lf_sha256")
-    if receipt.get("code_sha256") != C20.code_manifest()["sha256"]:
+    manifest_sha = C20.code_manifest()["sha256"]
+    if receipt.get("code_sha256") != manifest_sha:
         ck.problems.append("provenance_mismatch:code_sha256")
-    if not SC._zero(ck.get(receipt, "extraction", "eye_access_violations")):
+    if RC.exact_int(ck.get(receipt, "extraction", "eye_access_violations")) != 0:
         ck.problems.append("eye_access_violations_not_zero")
 
     ext = receipt.get("extraction")
-    planned = ck.count(receipt, "extraction", "recordings_planned")
+    planned = RC.exact_int(ck.get(receipt, "extraction", "recordings_planned"), lo=1)
     counts = ext.get("counts") if isinstance(ext, dict) else None
     if (
         not isinstance(ext, dict)
         or not isinstance(counts, dict)
         or planned is None
-        or planned < 1
-        or ext.get("unresolved_recording_manifest_sha256") != S19.EMPTY_SHA256
-        or counts.get("attempted_recordings") != planned
-        or counts.get("unattempted_recordings", 0) != 0
-        or counts.get("timed_out_recordings", 0) != 0
-        or ext.get("recordings_without_violation_report", 0) != 0
+        or ext.get("unresolved_recording_manifest_sha256") != EMPTY_SHA256
+        or RC.exact_int(counts.get("attempted_recordings"), lo=1) != planned
+        or RC.exact_int(counts.get("unattempted_recordings", 0)) != 0
+        or RC.exact_int(counts.get("timed_out_recordings", 0)) != 0
+        or RC.exact_int(ext.get("recordings_without_violation_report", 0)) != 0
     ):
         ck.problems.append("incomplete_extraction")
 
     if mode == "organizer_mount" and not _valid_mounted_exclusion(receipt.get("cohort_exclusion")):
         ck.problems.append("unauthorized_population_or_missing_cohort_exclusion_proof")
+
+    prov_verified = False
+    if provenance_path is not None:
+        if mode != "organizer_mount" or receipt_path is None:
+            ck.problems.append("provenance_requires_organizer_mount_receipt_file")
+        else:
+            pres = RC.verify_trusted_provenance(
+                receipt_path,
+                receipt,
+                provenance_path,
+                expected_campaign="E20",
+                expected_protocol_lf_sha256=PINNED_PROTOCOL_LF_SHA256,
+                expected_code_sha256=manifest_sha,
+                expected_scorer_revision=SCORER_REVISION,
+            )
+            if not pres["verified"]:
+                ck.problems.extend(pres["problems"])
+            else:
+                prov_verified = True
 
     stages = ck.get(receipt, "stages")
     if not isinstance(stages, dict) or set(stages) != set(STAGES):
@@ -119,9 +149,11 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         if n_v is not None and n_v < C20.MIN_VIDEOS_MOUNTED:
             ck.problems.append("mounted_videos_below_200")
         if isinstance(st0, dict):
-            if int(st0.get("eligible_participants", 0)) < C20.MIN_PARTICIPANTS_MOUNTED:
+            ep_cnt = RC.exact_int(st0.get("eligible_participants"))
+            ev_cnt = RC.exact_int(st0.get("eligible_videos"))
+            if ep_cnt is None or ep_cnt < C20.MIN_PARTICIPANTS_MOUNTED:
                 ck.problems.append("stage0_participants_below_150")
-            if int(st0.get("eligible_videos", 0)) < C20.MIN_VIDEOS_MOUNTED:
+            if ev_cnt is None or ev_cnt < C20.MIN_VIDEOS_MOUNTED:
                 ck.problems.append("stage0_videos_below_200")
 
     arms = (prim or {}).get("arm_mean_concordance") if isinstance(prim, dict) else None
@@ -156,16 +188,24 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     surr_ci = (prim.get("contrasts") or {}).get("T3_SURR_minus_T2", {}).get("ci95") or [None, None]
     if stored.get("primary_e20_status") == "t3_higher_order_supported" and surr_ci[0] is not None and surr_ci[0] > 0.0:
         ck.problems.append("surrogate_control_failed_positive")
+    if derived.get("primary_e20_status") == "surrogate_control_missing":
+        ck.problems.append("surrogate_control_missing")
     if stored.get("primary_e20_status") != derived.get("primary_e20_status"):
         ck.problems.append("primary_e20_status:stored_label_mismatch")
+    if "decision_category" in stored and stored.get("decision_category") != derived.get("decision_category"):
+        ck.problems.append("decision_category:stored_label_mismatch")
     if ck.problems:
         return {"status": "refused", "problems": sorted(set(ck.problems))}
 
     return {
         "status": "scored",
+        "scorer_revision": SCORER_REVISION,
+        "contract_version": RC.CONTRACT_VERSION,
         "mode": mode,
+        "trusted_provenance_verified": prov_verified,
         "eye_free_gate": "pass",
         "primary_e20_status": derived["primary_e20_status"],
+        "decision_category": derived["decision_category"],
         "n_participants": prim["n_participants"],
         "n_videos": prim["n_videos"],
         "untied_fold_matched_pairs": prim["untied_fold_matched_pairs"],
@@ -181,9 +221,15 @@ def main(argv=None) -> int:
     p.add_argument("receipt", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--allow-fixture", action="store_true")
+    p.add_argument("--provenance", type=Path)
     args = p.parse_args(argv)
     try:
-        decision = score(S19.strict_load(args.receipt), args.allow_fixture)
+        decision = score(
+            RC.strict_load_json(args.receipt),
+            args.allow_fixture,
+            provenance_path=args.provenance,
+            receipt_path=args.receipt,
+        )
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
         decision = {"status": "refused", "problems": [f"unreadable_receipt: {type(err).__name__}"]}
     text = json.dumps(decision, indent=2, allow_nan=False)

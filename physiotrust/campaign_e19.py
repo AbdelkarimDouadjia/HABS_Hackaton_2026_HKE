@@ -26,6 +26,7 @@ from . import campaign_e16 as C16
 from . import campaign_e6_e7 as C67
 from . import cloud
 from . import engine as E
+from . import receipt_contract as RC
 from . import reliability as rel
 from . import study
 from .method import reliability_intervals as ri
@@ -281,6 +282,8 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
     d_bonf_pass: list[float] = []
     d_cal_effective_pids: list[int] = []
     d_cal_effective_pids_comp: list[int] = []
+    d_primary_qs: list[float] = []
+    d_comp_qs: list[float] = []
     d_inf_cal_folds = 0
     d_inf_cal_folds_comp = 0
     d_total_queries = 0
@@ -399,6 +402,8 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         sf_comp = session_fraction_quantile(cal_max_by_pid_comp, epsilon=SESSION_FRACTION_EPS, delta=SESSION_FRACTION_DELTA)
         q_frac = sf_res["q"]
         q_comp = sf_comp["q"]
+        d_primary_qs.append(float(q_frac))
+        d_comp_qs.append(float(q_comp))
         if sf_res["is_infinite"]:
             d_inf_cal_folds += 1
         if sf_comp["is_infinite"]:
@@ -581,12 +586,14 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         "infinite_cal_folds": int(d_inf_cal_folds),
         "any_finite_eligibility": {
             "sessions": len(d_any_fin_pass),
+            "primary_fold_thresholds_tagged": [RC.encode_unbounded(q) for q in d_primary_qs],
             "session_fraction_ge80_rate": frac_mean,
             "ci95": [frac_lo, frac_hi],
             "finite_query_availability": finite_rate_d,
         },
         "complete_required_eligibility": {
             "sessions": len(d_complete_req_pass),
+            "complete_fold_thresholds_tagged": [RC.encode_unbounded(q) for q in d_comp_qs],
             "cal_effective_participants_by_fold": d_cal_effective_pids_comp,
             "infinite_cal_folds": int(d_inf_cal_folds_comp),
             "session_fraction_ge80_rate": comp_mean,
@@ -703,6 +710,7 @@ def run(data_dir, out_dir, *, mounted: bool, workers: int = WORKERS) -> dict[str
     cfg = cloud.config()
     manifest = code_manifest()
     receipt: dict[str, Any] = {
+        "contract_version": RC.CONTRACT_VERSION,
         "study": "PhysioTrust Campaign E19 (session-fraction predictive assurance & HCP)",
         "mode": "organizer_mount" if mounted else "synthetic_fixture",
         "protocol_lf_sha256": manifest["files"]["FREEZE_E19.md"],

@@ -14,6 +14,7 @@ import math
 import sys
 from pathlib import Path
 
+from . import receipt_contract as RC
 from . import score_cloud as SC
 
 HERE = Path(__file__).resolve().parent
@@ -24,46 +25,10 @@ EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 HISTORICAL_E16_SESSIONS = 109
 HISTORICAL_E16_QUERIES = 4195
 HISTORICAL_E16_QUERY_SHA256 = "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c"
+SCORER_REVISION = "score_e19/1"
 
-
-def _reject_dup_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
-    out: dict[str, object] = {}
-    for k, v in pairs:
-        if k in out:
-            raise ValueError(f"duplicate JSON key {k!r}")
-        out[k] = v
-    return out
-
-
-def _finite_float(raw: str) -> float:
-    val = float(raw)
-    if not math.isfinite(val):
-        raise ValueError(f"non-finite float literal {raw!r}")
-    return val
-
-
-def _has_nonfinite(obj: object) -> bool:
-    if isinstance(obj, dict):
-        return any(_has_nonfinite(v) for v in obj.values())
-    if isinstance(obj, list):
-        return any(_has_nonfinite(v) for v in obj)
-    if isinstance(obj, float):
-        return not math.isfinite(obj)
-    return False
-
-
-def strict_load(path: str | Path) -> dict:
-    """Strict JSON loader rejecting duplicate keys, NaN/Infinity constants, and float overflow (e.g. 1e9999)."""
-    text = Path(path).read_text(encoding="utf-8")
-    obj = json.loads(
-        text,
-        parse_constant=SC._reject_constant,
-        parse_float=_finite_float,
-        object_pairs_hook=_reject_dup_keys,
-    )
-    if not isinstance(obj, dict):
-        raise ValueError("receipt root must be a JSON object")
-    return obj
+strict_load = RC.strict_load_json
+_has_nonfinite = RC.has_nonfinite
 
 
 def _valid_mounted_exclusion(ce: object) -> bool:
@@ -75,24 +40,33 @@ def _valid_mounted_exclusion(ce: object) -> bool:
     return (
         ce.get("policy") == C.POLICY_ID
         and ce.get("source_metadata_sha256") == C.PINNED_TABLES
-        and ce.get("frozen_protection_proof_passed") is True
-        and ce.get("c1_recorded_codes_excluded") == 113
-        and ce.get("protected_codes_proved_excluded_in_local_audit") == 36
+        and RC.exact_bool(ce.get("frozen_protection_proof_passed")) is True
+        and RC.exact_int(ce.get("c1_recorded_codes_excluded")) == 113
+        and RC.exact_int(ce.get("protected_codes_proved_excluded_in_local_audit")) == 36
         and isinstance(elig, list)
         and len(elig) > 0
-        and "1" not in [str(c) for c in elig]
+        and all(isinstance(c, str) for c in elig)
+        and "1" not in elig
     )
 
 
-def score(receipt: dict, allow_fixture: bool = False) -> dict:
+def score(
+    receipt: dict,
+    allow_fixture: bool = False,
+    *,
+    provenance_path: str | Path | None = None,
+    receipt_path: str | Path | None = None,
+) -> dict:
     from . import campaign_e19 as C19
     from . import engine as E
 
     ck = SC.Checker()
     if not isinstance(receipt, dict):
         return {"status": "refused", "problems": ["receipt_not_an_object"]}
-    if _has_nonfinite(receipt):
+    if RC.has_nonfinite(receipt):
         return {"status": "refused", "problems": ["nonfinite_value_in_receipt"]}
+    if receipt.get("contract_version") != RC.CONTRACT_VERSION:
+        ck.problems.append("unsupported_contract_version")
     mode = ck.get(receipt, "mode")
     if mode != "organizer_mount" and not (allow_fixture and mode == "synthetic_fixture"):
         ck.problems.append("mode_not_scorable")
@@ -104,29 +78,48 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
         ck.problems.append("protocol_file_differs_from_pinned_preregistration")
     if receipt.get("protocol_lf_sha256") != PINNED_PROTOCOL_LF_SHA256:
         ck.problems.append("provenance_mismatch:protocol_lf_sha256")
-    if receipt.get("code_sha256") != C19.code_manifest()["sha256"]:
+    manifest_sha = C19.code_manifest()["sha256"]
+    if receipt.get("code_sha256") != manifest_sha:
         ck.problems.append("provenance_mismatch:code_sha256")
-    if not SC._zero(ck.get(receipt, "extraction", "eye_access_violations")):
+    if RC.exact_int(ck.get(receipt, "extraction", "eye_access_violations")) != 0:
         ck.problems.append("eye_access_violations_not_zero")
 
     ext = receipt.get("extraction")
-    planned = ck.count(receipt, "extraction", "recordings_planned")
+    planned = RC.exact_int(ck.get(receipt, "extraction", "recordings_planned"), lo=1)
     counts = ext.get("counts") if isinstance(ext, dict) else None
     if (
         not isinstance(ext, dict)
         or not isinstance(counts, dict)
         or planned is None
-        or planned < 1
         or ext.get("unresolved_recording_manifest_sha256") != EMPTY_SHA256
-        or counts.get("attempted_recordings") != planned
-        or counts.get("unattempted_recordings", 0) != 0
-        or counts.get("timed_out_recordings", 0) != 0
-        or ext.get("recordings_without_violation_report", 0) != 0
+        or RC.exact_int(counts.get("attempted_recordings"), lo=1) != planned
+        or RC.exact_int(counts.get("unattempted_recordings", 0)) != 0
+        or RC.exact_int(counts.get("timed_out_recordings", 0)) != 0
+        or RC.exact_int(ext.get("recordings_without_violation_report", 0)) != 0
     ):
         ck.problems.append("incomplete_extraction")
 
     if mode == "organizer_mount" and not _valid_mounted_exclusion(receipt.get("cohort_exclusion")):
         ck.problems.append("unauthorized_population_or_missing_cohort_exclusion_proof")
+
+    prov_verified = False
+    if provenance_path is not None:
+        if mode != "organizer_mount" or receipt_path is None:
+            ck.problems.append("provenance_requires_organizer_mount_receipt_file")
+        else:
+            pres = RC.verify_trusted_provenance(
+                receipt_path,
+                receipt,
+                provenance_path,
+                expected_campaign="E19",
+                expected_protocol_lf_sha256=PINNED_PROTOCOL_LF_SHA256,
+                expected_code_sha256=manifest_sha,
+                expected_scorer_revision=SCORER_REVISION,
+            )
+            if not pres["verified"]:
+                ck.problems.extend(pres["problems"])
+            else:
+                prov_verified = True
 
     stages = ck.get(receipt, "stages")
     if not isinstance(stages, dict) or set(stages) != set(STAGES):
@@ -192,23 +185,42 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     ck.number(a, "Stage_D_session_fraction", "any_finite_eligibility", "session_fraction_ge80_rate", lo=0, hi=1)
     ck.number(a, "Stage_D_session_fraction", "any_finite_eligibility", "finite_query_availability", lo=0, hi=1)
     ck.interval(a, "Stage_D_session_fraction", "any_finite_eligibility", "ci95")
+    for t_key in ("primary_fold_thresholds_tagged",):
+        t_list = ck.get(a, "Stage_D_session_fraction", "any_finite_eligibility", t_key)
+        if not isinstance(t_list, list) or not t_list:
+            ck.problems.append("missing_tagged_fold_thresholds")
+        else:
+            try:
+                for item in t_list:
+                    RC.decode_unbounded(item)
+            except ValueError:
+                ck.problems.append("malformed_tagged_fold_threshold")
+
     fin_avail_e = ck.number(a, "Stage_E_usable_assurance", "finite_interval_availability", lo=0, hi=1)
     useful_cov_e = ck.number(a, "Stage_E_usable_assurance", "useful_and_covered_rate", lo=0, hi=1)
-    u_num = ck.count(a, "Stage_E_usable_assurance", "useful_and_covered_numerator")
-    u_den = ck.count(a, "Stage_E_usable_assurance", "useful_and_covered_denominator")
-    f_num = ck.count(a, "Stage_E_usable_assurance", "finite_queries_numerator")
-    if u_num is not None and u_den is not None and f_num is not None:
-        if u_den < 1 or u_num > f_num or f_num > u_den:
+    formal_q_joint = ck.number(a, "Stage_E_usable_assurance", "formal_query_joint_coverage", lo=0, hi=1)
+    u_num = RC.exact_int(ck.get(a, "Stage_E_usable_assurance", "useful_and_covered_numerator"))
+    u_den = RC.exact_int(ck.get(a, "Stage_E_usable_assurance", "useful_and_covered_denominator"), lo=1)
+    f_num = RC.exact_int(ck.get(a, "Stage_E_usable_assurance", "finite_queries_numerator"))
+    c_num = RC.exact_int(ck.get(a, "Stage_E_usable_assurance", "formal_joint_covered_queries_numerator"))
+    if None in (u_num, u_den, f_num, c_num):
+        ck.problems.append("impossible_intersection:missing_or_nonint_query_counts")
+    else:
+        if u_num > f_num or u_num > c_num or f_num > u_den or c_num > u_den or u_num < (c_num + f_num - u_den):
             ck.problems.append("impossible_intersection:invalid_query_counts")
         elif useful_cov_e is not None and abs(useful_cov_e - (u_num / u_den)) > 1e-9:
             ck.problems.append("impossible_intersection:rate_numerator_denominator_mismatch")
+    if useful_cov_e is not None and fin_avail_e is not None and formal_q_joint is not None:
+        frechet_lo = max(0.0, formal_q_joint + fin_avail_e - 1.0)
+        frechet_hi = min(formal_q_joint, fin_avail_e)
+        if useful_cov_e < frechet_lo - 1e-9 or useful_cov_e > frechet_hi + 1e-9:
+            ck.problems.append("impossible_intersection:frechet_bounds_violated")
     math_joint_e = (a.get("Stage_E_usable_assurance") or {}).get("mathematical_joint_coverage")
     if useful_cov_e is not None and fin_avail_e is not None and useful_cov_e > fin_avail_e + 1e-12:
         ck.problems.append("impossible_intersection:useful_and_covered_gt_finite_availability")
     if (
         useful_cov_e is not None
-        and isinstance(math_joint_e, (int, float))
-        and not isinstance(math_joint_e, bool)
+        and RC.exact_finite_float(math_joint_e) is not None
         and useful_cov_e > float(math_joint_e) + 1e-12
     ):
         ck.problems.append("impossible_intersection:useful_and_covered_gt_joint_coverage")
@@ -232,7 +244,10 @@ def score(receipt: dict, allow_fixture: bool = False) -> dict:
     se = a["Stage_E_usable_assurance"]
     return {
         "status": "scored",
+        "scorer_revision": SCORER_REVISION,
+        "contract_version": RC.CONTRACT_VERSION,
         "mode": mode,
+        "trusted_provenance_verified": prov_verified,
         "eye_free_gate": "pass",
         "primary_e19_status": derived["primary_e19_status"],
         "sessions": a["sessions"],
@@ -251,9 +266,15 @@ def main(argv=None) -> int:
     p.add_argument("receipt", type=Path)
     p.add_argument("--out", type=Path)
     p.add_argument("--allow-fixture", action="store_true")
+    p.add_argument("--provenance", type=Path)
     args = p.parse_args(argv)
     try:
-        decision = score(strict_load(args.receipt), args.allow_fixture)
+        decision = score(
+            RC.strict_load_json(args.receipt),
+            args.allow_fixture,
+            provenance_path=args.provenance,
+            receipt_path=args.receipt,
+        )
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
         decision = {"status": "refused", "problems": [f"unreadable_receipt: {type(err).__name__}"]}
     text = json.dumps(decision, indent=2, allow_nan=False)

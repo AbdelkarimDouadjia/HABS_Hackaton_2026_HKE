@@ -1052,3 +1052,142 @@ def evaluate_e20_ladder(
         "primary_person_disjoint_5fold": primary_eval,
         "strict_crossed_participant_x_theme": crossed_split_summary,
     }
+
+
+# =========================================================================
+# End-to-End Information-Time & Crop-First Resampling Audits (Sections 12-13)
+# =========================================================================
+def audit_team24_crop_first_resampling(seed: int = 20261204) -> dict[str, Any]:
+    """Verify full-segment resample_poly leaks post-t perturbations while crop-first gives exact 0.0 diff."""
+    rng = np.random.default_rng(seed)
+    fs_in, fs_out, duration_s, t_cut_s = 1000, 250, 10, 2
+    n_in = fs_in * duration_s
+    cut_in = fs_in * t_cut_s
+    cut_out = fs_out * t_cut_s
+    t = np.arange(n_in) / fs_in
+    sig_a = np.sin(2.0 * np.pi * 10.0 * t) + 0.25 * rng.normal(size=n_in)
+    sig_b = sig_a.copy()
+    sig_b[cut_in:] += rng.normal(0.0, 2.0, size=n_in - cut_in)
+
+    full_a = resample_poly(sig_a, fs_out, fs_in)[:cut_out]
+    full_b = resample_poly(sig_b, fs_out, fs_in)[:cut_out]
+    full_diff = np.abs(full_a - full_b)
+
+    crop_a = resample_poly(sig_a[:cut_in], fs_out, fs_in)
+    crop_b = resample_poly(sig_b[:cut_in], fs_out, fs_in)
+    crop_diff = np.abs(crop_a - crop_b)
+
+    return {
+        "fs_in": fs_in,
+        "fs_out": fs_out,
+        "prefix_seconds": t_cut_s,
+        "prefix_output_samples": cut_out,
+        "full_segment_resample_changed_samples": int(np.sum(full_diff > 1e-12)),
+        "full_segment_resample_max_abs_diff": float(np.max(full_diff)),
+        "crop_first_resample_changed_samples": int(np.sum(crop_diff > 1e-12)),
+        "crop_first_resample_max_abs_diff": float(np.max(crop_diff)),
+    }
+
+
+def audit_e20_prerate_causality(data_dir: Path, cfg: dict[str, Any]) -> dict[str, Any]:
+    """Corrupt raw BDF samples strictly AFTER clip 1's pre-rating window and verify 0.0 feature diff on clip 1."""
+    import shutil
+    import tempfile
+    import pyedflib
+
+    root = Path(data_dir).resolve(strict=True)
+    if str(root).replace("\\", "/").rstrip("/") == "/data":
+        raise ValueError("audit_e20_prerate_causality runs strictly on synthetic fixtures, never /data mount")
+
+    recs, _, _ = X.inventory(root, frozenset(), prospective=False)
+    if not recs:
+        raise ValueError("No synthetic recordings found for causality audit")
+    rec_orig = recs[0]
+    rows_orig, _, _ = extract_recording_e20(rec_orig, cfg)
+    if not rows_orig:
+        raise ValueError("No valid trials extracted in original synthetic recording")
+    first_trial = min(rows_orig, key=lambda r: int(r["order"]))
+    first_marker = int(first_trial["marker"])
+
+    with tempfile.TemporaryDirectory() as td:
+        cloned = Path(td) / "cloned"
+        shutil.copytree(root, cloned)
+        recs_c, _, _ = X.inventory(cloned, frozenset(), prospective=False)
+        rec_c = next(r for r in recs_c if r.bdf.name == rec_orig.bdf.name)
+
+        # Read exact digital 24-bit samples & headers so prefix samples before cut_sample are bit-identical
+        with pyedflib.EdfReader(str(rec_c.bdf)) as rdr:
+            n_sigs = rdr.signals_in_file
+            n_rec = rdr.datarecords_in_file
+            dur = float(rdr.datarecord_duration)
+            headers = rdr.getSignalHeaders()
+            sigs_dig = [rdr.readSignal(i, digital=True).astype(np.int32, copy=True) for i in range(n_sigs)]
+            ann_onsets, ann_durs, ann_descs = rdr.readAnnotations()
+            fs0 = float(rdr.getSampleFrequency(0))
+
+        # Locate clip 1 pre-rating end sample via end_s from extracted metadata
+        meta = json_load_safe(rec_c.metadata)
+        rmap = json_load_safe(rec_c.bdf.with_suffix(".record_map"))
+        streams = G.allowed_streams(rmap["stream_map"])
+        with G.open_reader(rec_c.bdf, streams) as gr:
+            windows = X.placements(gr, {t["marker"]: t["end_marker"] for t in rec_c.trials})
+        onset_s, end_s = windows[first_marker]
+        events = X.metadata_events(meta, rec_c.trials[0]["participant_id"], rec_c.trials[0]["day"], cfg)
+        _, expected, _, _ = events[first_marker]
+        bounds, _ = X.segment_window(onset_s, end_s, expected, fs0, len(sigs_dig[0]), cfg)
+        assert bounds is not None
+        _, stop_idx = bounds
+
+        # Corrupt every physiology channel strictly AFTER stop_idx in integer digital domain (leave prefix bit-exact!)
+        eeg_idx = set(X.indices(streams["eeg"]))
+        allowed_ch = set(eeg_idx)
+        for sname in ("ecg", "gsr", "resp"):
+            if sname in streams:
+                allowed_ch.update(X.indices(streams[sname]))
+        rng = np.random.default_rng(20261204)
+        for ch_idx in allowed_ch:
+            rate = float(headers[ch_idx]["sample_frequency"])
+            cut_sample = int(math.ceil(stop_idx * (rate / fs0))) + 1
+            if cut_sample < len(sigs_dig[ch_idx]):
+                dmin = int(headers[ch_idx]["digital_min"])
+                dmax = int(headers[ch_idx]["digital_max"])
+                delta = rng.integers(-50000, 50001, size=len(sigs_dig[ch_idx]) - cut_sample, dtype=np.int64)
+                pert = np.clip(sigs_dig[ch_idx][cut_sample:].astype(np.int64) + delta, dmin, dmax).astype(np.int32)
+                sigs_dig[ch_idx][cut_sample:] = pert
+
+        rec_c.bdf.unlink()
+        wr = pyedflib.EdfWriter(str(rec_c.bdf), n_sigs, file_type=pyedflib.FILETYPE_BDFPLUS)
+        try:
+            wr.setSignalHeaders(headers)
+            if abs(dur - 1.0) > 1e-9:
+                wr.setDatarecordDuration(int(round(dur * 100000)))
+            sps = [int(round(float(h["sample_frequency"]) * dur)) for h in headers]
+            for r_i in range(n_rec):
+                block = np.concatenate([sigs_dig[c_i][r_i * sps[c_i] : (r_i + 1) * sps[c_i]] for c_i in range(n_sigs)])
+                wr.blockWriteDigitalSamples(block)
+            for ao, ad, adesc in zip(ann_onsets, ann_durs, ann_descs):
+                wr.writeAnnotation(float(ao), float(ad), str(adesc))
+        finally:
+            wr.close()
+
+        rows_pert, _, _ = extract_recording_e20(rec_c, cfg)
+
+    row_pert = next(r for r in rows_pert if int(r["marker"]) == first_marker)
+    feat_diffs = []
+    for col in X.FEATURES:
+        v1, v2 = float(first_trial.get(col, np.nan)), float(row_pert.get(col, np.nan))
+        if math.isnan(v1) and math.isnan(v2):
+            continue
+        feat_diffs.append(abs(v1 - v2))
+
+    segs1 = first_trial["gfp_segments"]
+    segs2 = row_pert["gfp_segments"]
+    assert len(segs1) == len(segs2)
+    gfp_diff = max((float(np.max(np.abs(a - b))) for a, b in zip(segs1, segs2) if a.size), default=0.0)
+    return {
+        "endpoint_information_time_contract": "trial_window_local_prerate_crop_first (not a 2-second streaming-prefix claim)",
+        "clip1_marker": first_marker,
+        "stop_sample_eeg": int(stop_idx),
+        "max_abs_static_feature_diff": float(max(feat_diffs, default=0.0)),
+        "max_abs_gfp_peak_diff": float(gfp_diff),
+    }

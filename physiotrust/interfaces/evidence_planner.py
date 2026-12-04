@@ -157,6 +157,8 @@ def campaign_status_ledger(
     evidence_path: str | Path | None = None,
     e19_receipt: str | Path | None = None,
     e20_receipt: str | Path | None = None,
+    e19_provenance: str | Path | None = None,
+    e20_provenance: str | Path | None = None,
 ) -> dict:
     """Surface verified evidence statuses for historical claims and E19/E20 without fabricating unrun empirical results."""
     ev_file = Path(evidence_path) if evidence_path is not None else Path(__file__).resolve().parents[1] / "evidence.json"
@@ -165,32 +167,38 @@ def campaign_status_ledger(
         data = json.loads(ev_file.read_text(encoding="utf-8"))
         historical_count = len(data.get("claims") or [])
 
-    def _inspect_campaign(name: str, rpath: str | Path | None, reason_missing: str) -> dict:
+    def _inspect_campaign(name: str, rpath: str | Path | None, ppath: str | Path | None, reason_missing: str) -> dict:
         if rpath is None or not Path(rpath).is_file():
             return {"campaign": name, "evidence_class": "Blocked", "status": "not_yet_dispatched",
                     "reason": reason_missing, "measured": None}
-        from physiotrust import score_e19 as S19, score_e20 as S20
+        from physiotrust import receipt_contract as RC, score_e19 as S19, score_e20 as S20
         try:
-            payload = S19.strict_load(rpath)
+            payload = RC.strict_load_json(rpath)
         except (OSError, ValueError, TypeError) as err:
             return {"campaign": name, "evidence_class": "Blocked", "status": "unreadable_receipt",
                     "scorer_problems": [f"unreadable_receipt:{type(err).__name__}"], "decisions": None}
         mode = payload.get("mode")
         problems: list[str] = []
+        provenance_verified = False
         if mode == "organizer_mount":
             scorer = S19 if name == "E19" else S20
-            scored = scorer.score(payload, allow_fixture=False)
-            if scored.get("status") == "scored":
-                cls = "Empirically validated"
-            else:
+            scored = scorer.score(payload, allow_fixture=False, provenance_path=ppath, receipt_path=rpath)
+            if scored.get("status") != "scored":
                 cls = "Blocked"
                 problems = list(scored.get("problems") or ["scorer_refused"])
+            elif ppath is None:
+                cls = "Blocked"
+                problems = ["missing_or_unverified_trusted_provenance"]
+            else:
+                cls = "Empirically validated"
+                provenance_verified = True
         elif mode == "synthetic_fixture":
             cls = "Synthetic"
         else:
             cls = "Blocked"
         out = {"campaign": name, "evidence_class": cls, "status": payload.get("job_status"),
-               "mode": mode, "decisions": (payload.get(name) or {}).get("decisions")}
+               "mode": mode, "trusted_provenance_verified": provenance_verified,
+               "decisions": (payload.get(name) or {}).get("decisions")}
         if problems:
             out["scorer_problems"] = problems
         return out
@@ -198,8 +206,8 @@ def campaign_status_ledger(
     return QS.strict({
         "evidence_classes_vocabulary": list(EVIDENCE_CLASSES),
         "historical_verified_claims_count": historical_count,
-        "E19": _inspect_campaign("E19", e19_receipt, "No mounted H100 E19 receipt present; run gated on organizer dispatch"),
-        "E20": _inspect_campaign("E20", e20_receipt, "No mounted H100 E20 receipt present; Stage-0 and mount dispatch pending"),
+        "E19": _inspect_campaign("E19", e19_receipt, e19_provenance, "No mounted H100 E19 receipt present; run gated on organizer dispatch"),
+        "E20": _inspect_campaign("E20", e20_receipt, e20_provenance, "No mounted H100 E20 receipt present; Stage-0 and mount dispatch pending"),
     })
 
 
