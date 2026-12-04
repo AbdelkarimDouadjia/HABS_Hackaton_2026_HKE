@@ -81,7 +81,20 @@ class Checkpoint(unittest.TestCase):
     def test_exact_completion_beats_greedy_counterexample(self):
         # owner: A gain 0.6/rating at cost 2 (up to 2), B gain 0.8 at cost 3 (up to 1); need 0.7
         r = V.min_cost_completion([(0.6, 2, 2), (0.8, 3, 1)], 0.7)
+        self.assertEqual(r["status"], "feasible")
         self.assertEqual(r["cost"], 3)  # greedy by gain-per-cost buys two A ratings (cost 4)
+        self.assertEqual(r["counts"], [0, 1])
+
+    def test_exact_fraction_rejects_shortfall_below_float_tolerance(self):
+        # Strictly infeasible by 5e-13 must NEVER be accepted as feasible
+        r = V.min_cost_completion([(0.9999999999995, 1, 1)], 1.0)
+        self.assertEqual(r["status"], "infeasible")
+
+    def test_bounded_residual_bias_allowance(self):
+        h0 = np.array([0.5, -0.5, 0.0, 0.0])
+        h = h0 + np.array([0.001, -0.002, 0.001, 0.0])
+        b = V.bounded_residual_bias_bound(h, h0)
+        self.assertAlmostEqual(b["max_residual_bias_allowance"], 4.0 * 0.004)
 
     def test_fixed_policy_scalar_pass_is_not_confidence(self):
         self.assertAlmostEqual(V.fixed_policy_pass_probability(9, 0.2), 0.8 ** 9)

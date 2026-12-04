@@ -1,0 +1,18 @@
+{
+  "campaign": "E20",
+  "entrypoint": "physiotrust.campaign_e20:process",
+  "scorer": "physiotrust.score_e20:score",
+  "protocol_file": "physiotrust/FREEZE_E20.md",
+  "protocol_lf_sha256": "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689",
+  "code_manifest_sha256": "b9383d65eaa465b14f89e275dea56c21a7ac309d30007c69ffb6d25431c6403c",
+  "stage0_gate_min_participants": 150,
+  "stage0_gate_min_videos": 200,
+  "primary_temporal_feature": "whittle_standardized_jump_cmi",
+  "surrogate_method": "last_exit_tree_exact_int",
+  "wall_budget_seconds": 3300,
+  "dispatch_authorized": false,
+  "blockers": [
+    "Mounted Stage-0 metadata gate executes at runtime start before opening outcomes",
+    "Requires organizer team key resolution & explicit owner approval"
+  ]
+}

@@ -14,6 +14,7 @@ interval (counterexample in `test_verdict.py`).
 """
 from __future__ import annotations
 
+from fractions import Fraction
 import hashlib
 import itertools
 import math
@@ -293,18 +294,57 @@ def pair_blocks_needed(r0: float, sigma2: float, target_se: float) -> dict:
     return {"n": n, "r_star": r_star, "formula": "n = ceil(2 (R0 - R*) / (R0 R*))"}
 
 
+def _to_frac(value: float | int | Fraction | str) -> Fraction:
+    if isinstance(value, bool):
+        raise ValueError("Boolean value is invalid for rational arithmetic")
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, int):
+        return Fraction(value, 1)
+    if isinstance(value, float) and not math.isfinite(value):
+        raise ValueError("Non-finite float is invalid for rational arithmetic")
+    return Fraction(str(value))
+
+
 # ---------------------------------------------------------------- 6. exact discrete acquisition and fixed-policy checks
-def min_cost_completion(items: list[tuple[float, int, int]], need: float) -> dict:
-    """Exact minimum total cost of integer counts x_i <= max_i with sum x_i gain_i >= need.
-    items = (gain_per_unit, cost_per_unit, max_units). Exhaustive over counts (small inventories only)."""
+def min_cost_completion(items: list[tuple[float | int | Fraction, int, int]], need: float | int | Fraction) -> dict:
+    """Exact rational minimum total cost of integer counts x_i <= max_i with sum x_i gain_i >= need.
+    items = (gain_per_unit, cost_per_unit, max_units). Exhaustive over counts with exact Fraction arithmetic
+    (never accepts a plan falling below `need` by a float tolerance)."""
+    need_f = _to_frac(need)
+    gains_f = [_to_frac(gi) for gi, _, _ in items]
+    costs = [int(ci) for _, ci, _ in items]
+    caps = [int(m) for _, _, m in items]
     best = None
-    for xs in itertools.product(*[range(m + 1) for _, _, m in items]):
-        g = sum(x * gi for x, (gi, _, _) in zip(xs, items))
-        if g + 1e-12 >= need:
-            c = sum(x * ci for x, (_, ci, _) in zip(xs, items))
+    for xs in itertools.product(*[range(m + 1) for m in caps]):
+        g = sum((x * gf for x, gf in zip(xs, gains_f)), Fraction(0, 1))
+        if g >= need_f:
+            c = sum(x * ci for x, ci in zip(xs, costs))
             if best is None or c < best[0]:
-                best = (c, xs)
-    return {"status": "feasible", "cost": best[0], "counts": list(best[1])} if best else {"status": "infeasible"}
+                best = (c, xs, g)
+    if best is None:
+        return {"status": "infeasible", "need": float(need_f)}
+    return {"status": "feasible", "cost": int(best[0]), "counts": list(best[1]), "gain": float(best[2]),
+            "gain_exact": f"{best[2].numerator}/{best[2].denominator}" if best[2].denominator != 1 else str(best[2].numerator)}
+
+
+def bounded_residual_bias_bound(h, h0, low: float = 1.0, high: float = 9.0) -> dict:
+    """Bounded-observation residual allowance when weight vector h deviates slightly from exact feasible h0:
+        |E[h^T (Y - (low+high)/2)] - u^T mu| <= ((high - low) / 2) * ||h - h0||_1
+    (= 4 ||h - h0||_1 for [1, 9]), requiring Y in [low, high]^n, E[Y|X,Z] = X mu + Z alpha, X^T h0 = u, Z^T h0 = 0,
+    and 1 in col(Z) (block/participant intercept so h0^T 1 = 0)."""
+    h_arr = np.asarray(h, dtype=float)
+    h0_arr = np.asarray(h0, dtype=float)
+    if h_arr.shape != h0_arr.shape or h_arr.ndim != 1:
+        raise ValueError("h and h0 must be 1D vectors of identical shape")
+    half_range = 0.5 * (float(high) - float(low))
+    l1_diff = float(np.sum(np.abs(h_arr - h0_arr)))
+    return {
+        "half_range": half_range,
+        "l1_weight_deviation": l1_diff,
+        "max_residual_bias_allowance": half_range * l1_diff,
+        "requires": ["Y in [low, high]^n", "E[Y|X,Z] = X mu + Z alpha", "X^T h0 = u, Z^T h0 = 0", "1 in col(Z)"],
+    }
 
 
 def fixed_policy_pass_probability(m: int, true_risk: float) -> float:

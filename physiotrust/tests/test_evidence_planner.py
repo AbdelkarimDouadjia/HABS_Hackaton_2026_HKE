@@ -60,6 +60,41 @@ class Planner(unittest.TestCase):
             json.dumps(r, allow_nan=False)
             self.assertNotIn("score", r)  # no aggregate trust score
 
+    def test_design_certificate_uses_precommitted_irls_never_post_outcome_max(self):
+        import ast
+        from pathlib import Path
+        from unittest.mock import patch
+        tree = ast.parse(Path(EP.__file__).read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.FunctionDef) and node.name == "design_certificate":
+                for sub in ast.walk(node):
+                    if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name):
+                        self.assertNotEqual(sub.func.id, "max")
+
+        fake_cert = {
+            "status": "zero_certificate",
+            "certified_lower_info_bound": 0.0,
+            "precommitted_weight_rule": "irls",
+            "least_squares": {"estimate": 3.0, "radius": 2.0, "lower_info_bound": 1.0},
+            "irls_optimized": {"estimate": 1.0, "radius": 2.0, "lower_info_bound": 0.0, "constraint_residual": 0.0},
+            "validation_participants": 40,
+            "assumptions": ["precommitted"],
+        }
+        with patch("physiotrust.design.verdict.directional_certificate", return_value=fake_cert):
+            rec = EP.design_certificate(None)
+        self.assertEqual(rec["quantities"]["lower_info_bound"], 0.0)
+        self.assertEqual(rec["quantities"]["certified_lower_info_bound"], 0.0)
+        self.assertEqual(rec["quantities"]["least_squares"]["lower_info_bound"], 1.0)
+
+    def test_campaign_status_ledger_surfaces_blocked_without_fake_receipts(self):
+        led = EP.campaign_status_ledger()
+        self.assertEqual(len(EP.EVIDENCE_CLASSES), 9)
+        self.assertEqual(led["historical_verified_claims_count"], 33)
+        self.assertEqual(led["E19"]["evidence_class"], "Blocked")
+        self.assertEqual(led["E20"]["evidence_class"], "Blocked")
+        self.assertEqual(len(EP.researcher_workflow_examples()), 4)
+        json.dumps(led, allow_nan=False)
+
 
 if __name__ == "__main__":
     unittest.main()

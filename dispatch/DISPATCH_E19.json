@@ -1,0 +1,14 @@
+{
+  "campaign": "E19",
+  "entrypoint": "physiotrust.campaign_e19:process",
+  "scorer": "physiotrust.score_e19:score",
+  "protocol_file": "physiotrust/FREEZE_E19.md",
+  "protocol_lf_sha256": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
+  "code_manifest_sha256": "568bab65b7c33500060316cda2fc9e5e1eb14c22735d84bf62c4081a0b8b182c",
+  "device": "cpu",
+  "wall_budget_seconds": 3300,
+  "dispatch_authorized": false,
+  "blockers": [
+    "Requires organizer team key resolution & explicit owner approval"
+  ]
+}

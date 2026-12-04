@@ -1,0 +1,257 @@
+"""Campaign E20: higher-order temporal EEG syntax & individual emotional arousal concordance.
+
+FREEZE_E20.md. Runs Stage 0 metadata gate before opening outcomes, streaming eye-free extraction through
+physiotrust/raw guardrails, training-only microstates, T0-T3 + matched Last-Exit-Tree surrogate control
+T3_SURR, same-fold concordance, and zero-self-pair crossed U-statistic bootstrap.
+Outputs aggregates only; `_write` refuses participant codes.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import time
+import warnings
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from threadpoolctl import threadpool_limits
+
+from . import cloud
+from . import e20_temporal as E20T
+from .raw import cohort_filter as C
+from .raw import extract as X
+from .raw import full_data as F
+
+HERE = Path(__file__).resolve().parent
+REPORT = "physiotrust_e20_study.json"
+COVERAGE = "PHYSIOTRUST_E20_COVERAGE.json"
+PLAN = {"wall_seconds": 3300, "extraction_seconds": 1500, "analysis_seconds": 1500, "finalize_seconds": 90}
+WORKERS = 8
+MIN_PARTICIPANTS_MOUNTED = 150
+MIN_VIDEOS_MOUNTED = 200
+PRACTICAL_MARGIN = E20T.PRACTICAL_MARGIN
+
+
+def code_manifest() -> dict:
+    """Platform-independent (POSIX-sorted) LF SHA-256 manifest for E20."""
+    files = [
+        *HERE.glob("*.py"),
+        *HERE.glob("method/*"),
+        *HERE.glob("raw/*"),
+        HERE / "FREEZE_E20.md",
+        HERE / "capabilities.json",
+    ]
+    digest = {
+        p.relative_to(HERE).as_posix(): hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        for p in files
+        if p.is_file() and p.suffix in {".py", ".json", ".md"}
+    }
+    whole = hashlib.sha256("".join(f"{k}\t{digest[k]}\n" for k in sorted(digest)).encode()).hexdigest()
+    return {"files": digest, "sha256": whole}
+
+
+def _json_safe(obj: Any) -> Any:
+    if isinstance(obj, dict):
+        return {str(k): _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    if isinstance(obj, (bool, np.bool_)):
+        return bool(obj)
+    if isinstance(obj, (int, np.integer)):
+        return int(obj)
+    if isinstance(obj, (float, np.floating)):
+        v = float(obj)
+        return v if math.isfinite(v) else None
+    return obj
+
+
+def decide(a: dict[str, Any]) -> dict[str, Any]:
+    """Frozen FREEZE_E20 advancement decision rules (T3 - T2 > 0 CI & >= 0.01 margin, vs surrogate)."""
+    stage0_ok = bool((a.get("stage0") or {}).get("stage0_passed", False))
+    prim = a.get("primary_person_disjoint_5fold") or {}
+    c_node = (prim.get("contrasts") or {}).get("T3_minus_T2") or {}
+    s_node = (prim.get("contrasts") or {}).get("T3_SURR_minus_T2") or {}
+    d_node = (prim.get("contrasts") or {}).get("paired_real_minus_surr_differential") or {}
+
+    mean_dc = c_node.get("mean")
+    ci = c_node.get("ci95") or [None, None]
+    surr_ci = s_node.get("ci95") or [None, None]
+    diff_ci = d_node.get("ci95") or [None, None]
+
+    if not stage0_ok:
+        label = "rejected_stage0_gate"
+    elif mean_dc is None or ci[0] is None:
+        label = "insufficient_data"
+    else:
+        practical_met = mean_dc >= PRACTICAL_MARGIN
+        stat_pos = ci[0] > 0.0
+        surr_null = (surr_ci[0] is not None) and (surr_ci[0] <= 0.0)
+        beats_surr = (diff_ci[0] is not None) and (diff_ci[0] > 0.0)
+        if practical_met and stat_pos and beats_surr:
+            label = "t3_higher_order_supported"
+        elif stat_pos and not beats_surr:
+            label = "t3_not_above_markov1_surrogate"
+        else:
+            label = "no_practical_t3_gain"
+
+    return {
+        "primary_e20_status": label,
+        "stage0_passed": stage0_ok,
+        "practical_margin": PRACTICAL_MARGIN,
+        "t3_minus_t2_mean": mean_dc,
+        "t3_minus_t2_ci95_lo": ci[0],
+        "t3_surr_minus_t2_ci95_lo": surr_ci[0],
+        "real_minus_surr_ci95_lo": diff_ci[0],
+    }
+
+
+def run(
+    data_dir,
+    out_dir,
+    *,
+    mounted: bool,
+    workers: int = WORKERS,
+    min_participants: int | None = None,
+    min_videos: int | None = None,
+    n_surrogates: int = E20T.DEFAULT_N_SURROGATES,
+) -> dict[str, Any]:
+    """End-to-end E20 runner: Stage 0 metadata gate -> streaming extraction -> T0..T3 ladder + crossed inference."""
+    started = time.monotonic()
+    deadline = started + PLAN["wall_seconds"]
+    root, out = Path(data_dir).resolve(strict=True), Path(out_dir).resolve()
+    if mounted != (root == cloud.MOUNT):
+        raise ValueError("the organizer mount is read only in mounted mode, and mounted mode reads only the mount")
+    if out.is_relative_to(root):
+        raise ValueError("output must lie outside the input tree")
+    out.mkdir(parents=True, exist_ok=True)
+    if (out / REPORT).exists():
+        raise FileExistsError("use a fresh output directory")
+
+    min_p = MIN_PARTICIPANTS_MOUNTED if min_participants is None else int(min_participants)
+    min_v = MIN_VIDEOS_MOUNTED if min_videos is None else int(min_videos)
+    if not mounted and min_participants is None:
+        min_p, min_v = 8, 8
+
+    cfg = cloud.config()
+    manifest = code_manifest()
+    receipt: dict[str, Any] = {
+        "study": "PhysioTrust Campaign E20 (higher-order temporal EEG microstate syntax & arousal concordance)",
+        "mode": "organizer_mount" if mounted else "synthetic_fixture",
+        "protocol_lf_sha256": manifest["files"]["FREEZE_E20.md"],
+        "code_sha256": manifest["sha256"],
+        "code_files": manifest["files"],
+        "job_status": "started",
+        "device": "cpu",
+        "versions": cloud._versions(),
+        "effective_cpu_count": len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count(),
+    }
+    cloud._write(out / REPORT, receipt)
+
+    excluded, cohort_evidence = C.mounted_exclusions(root) if mounted else (frozenset(), {"fixture": True})
+    recordings, released, _ = X.inventory(root, excluded, prospective=False)
+    if any(C.cohort(r.trials[0]["cohort"]) in {None, "1"} for r in recordings):
+        raise ValueError("Protected or ambiguous cohort entered E20 Stage 0")
+
+    tasks = sorted(recordings, key=lambda r: hashlib.sha256(r.bdf.name.encode()).hexdigest())
+    stage0_report, eligible_tasks = E20T.stage0_metadata_audit(tasks, cfg, min_participants=min_p, min_videos=min_v)
+    receipt["stage0"] = stage0_report
+    receipt |= {
+        "cohort_exclusion": cohort_evidence,
+        "inventory": released,
+        "declared_streams": F.channels(eligible_tasks),
+    }
+
+    if not stage0_report["stage0_passed"]:
+        receipt["E20"] = {"status": "rejected_before_outcomes", "analysis": {"stage0": stage0_report}, "decisions": decide({"stage0": stage0_report})}
+        receipt["job_status"] = "stage0_rejected"
+        receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
+        cloud._write(out / REPORT, receipt)
+        cloud._write(out / COVERAGE, {"status": "stage0_rejected", "stage0": stage0_report, "inventory": released})
+        sums = "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in (REPORT, COVERAGE))
+        (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
+        return receipt
+
+    receipt["job_status"] = "extraction_started"
+    cloud._write(out / REPORT, receipt)
+
+    stop = min(started + PLAN["extraction_seconds"], deadline - PLAN["analysis_seconds"] - PLAN["finalize_seconds"])
+
+    def checkpoint(counts, attempted, pending, rows):
+        cloud._write(
+            out / COVERAGE,
+            {
+                "status": "extracting",
+                "attempted": attempted,
+                "pending": pending,
+                "rows": rows,
+                "eye_access_violations": int(counts.get("eye_access_violations", 0)),
+            },
+        )
+
+    t = time.monotonic()
+    trials_extracted, counts, runtimes, unresolved = F.run_extraction(
+        eligible_tasks, cfg, workers, stop, E20T.extract_recording_e20, checkpoint
+    )
+    counts = dict(counts)
+    counts.setdefault("eye_access_violations", 0)
+    receipt["extraction"] = {
+        "counts": counts,
+        "recordings_planned": len(eligible_tasks),
+        "workers": workers,
+        "wall_seconds": round(time.monotonic() - t, 3),
+        "median_recording_seconds": float(np.median(runtimes)) if runtimes else None,
+        "unresolved_recording_manifest_sha256": unresolved,
+        "eye_access_violations": int(counts["eye_access_violations"]),
+    }
+
+    if not trials_extracted:
+        receipt["job_status"] = "no_rows"
+        cloud._write(out / REPORT, receipt)
+        return receipt
+
+    receipt["job_status"] = "analysis_started"
+    cloud._write(out / REPORT, receipt)
+
+    with threadpool_limits(limits=1), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        try:
+            analysis = E20T.evaluate_e20_ladder(trials_extracted, n_folds=5, n_surrogates=n_surrogates, seed=20261204)
+            analysis["stage0"] = stage0_report
+            decisions = decide(analysis)
+            receipt["E20"] = _json_safe({"status": "computed", "analysis": analysis, "decisions": decisions})
+            receipt["device"] = (analysis.get("template_meta") or {}).get("device_profile", {}).get("device", "cpu")
+            receipt["job_status"] = "completed"
+        except Exception as err:  # noqa: BLE001
+            receipt["E20"] = None
+            receipt["job_status"] = f"analysis_failed:{type(err).__name__}"
+
+    receipt["elapsed_seconds"] = round(time.monotonic() - started, 3)
+    cloud._write(out / REPORT, receipt)
+    cloud._write(
+        out / COVERAGE,
+        {"status": "final", "stage0": stage0_report, "inventory": released, "extraction": receipt["extraction"]},
+    )
+    sums = "".join(f"{hashlib.sha256((out / n).read_bytes()).hexdigest()}  {n}\n" for n in (REPORT, COVERAGE))
+    (out / "SHA256SUMS.txt").write_text(sums, encoding="utf-8")
+    return receipt
+
+
+def process(data_dir, out_dir) -> None:
+    """HABS dispatch entry point (organizer mount only after explicit owner approval)."""
+    receipt = run(data_dir, out_dir, mounted=True)
+    if receipt["job_status"] != "completed":
+        raise RuntimeError(f"campaign E20 incomplete: {receipt['job_status']}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--workers", type=int, default=2)
+    a = parser.parse_args()
+    r = run(a.data, a.out, mounted=False, workers=a.workers)
+    print(r["job_status"], r.get("elapsed_seconds"))

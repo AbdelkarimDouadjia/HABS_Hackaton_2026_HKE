@@ -1,0 +1,241 @@
+{
+  "study": "PROJECT OMEGA \u2014 FINAL ASCENT: Acceptance, Catalog Reconciliation & Dispatch Readiness",
+  "seed": 20261204,
+  "elapsed_seconds": 322.907,
+  "code_fingerprint": "83d82fe0cf1d5210f57e88d331676807a9c844c9b3f39260406e6bc820b13906",
+  "zero_physiology_read_habs": true,
+  "cohort_1_excluded": true,
+  "zero_participant_ids_exposed": true,
+  "catalog_section7_audit": {
+    "present": true,
+    "claim_label": "Observed HABS non-C1 label reconciliation (no physiology read, zero PIDs)",
+    "raw_total_rows": 29514,
+    "excluded_c1_or_testsubject_rows": 10619,
+    "dropped_non_numeric_arousal_rows": 19,
+    "numeric_non_c1_rows": 18876,
+    "repeated_video_participant_cells_averaged": 30,
+    "max_rows_per_cell": 2,
+    "unique_video_participant_cells": 18846,
+    "eligible_participants": 211,
+    "videos": 252,
+    "rating_representation": {
+      "range": [
+        1.0,
+        9.0
+      ],
+      "raw_distinct_values": 501,
+      "min_grid_step": 0.015999999999999126,
+      "raw_integer_share": 0.07708200890019072,
+      "averaged_distinct_values": 515,
+      "averaged_integer_share": 0.07709858855990662,
+      "continuous_vs_discrete": "continuous_501_step_slider_grid_step_0.016_on_[1,9]"
+    },
+    "pair_tie_reconciliation": {
+      "total_same_video_viewer_pairs": 872863,
+      "non_tied_pairs": 865587,
+      "tied_pairs": 7276,
+      "discrete_9_level_lower_bound": 88608,
+      "reconciled": true,
+      "explanation": "7,276 tied pairs lies below the 88,609 9-integer bound because source arousal ratings are on a 501-step continuous slider [1.0, 9.0] (only 7.71% exact integers), not 9 discrete bins.",
+      "ties_per_video_min_median_max": [
+        0,
+        11.0,
+        378
+      ],
+      "videos_with_zero_ties": 13
+    }
+  },
+  "last_exit_tree_verification_and_benchmark": {
+    "claim_label": "Exact rational + CPU synthetic benchmark",
+    "deterministic_fixtures_5_passed": true,
+    "deterministic_fixtures": [
+      {
+        "name": "owner_6_seq_ABC",
+        "count": 6,
+        "uniform_prob_ok": true
+      },
+      {
+        "name": "closed_trail_u_eq_t",
+        "count": 6,
+        "uniform_prob_ok": true
+      },
+      {
+        "name": "self_loops_mixed",
+        "count": 6,
+        "uniform_prob_ok": true
+      },
+      {
+        "name": "unused_state_present",
+        "count": 3,
+        "uniform_prob_ok": true
+      },
+      {
+        "name": "singleton_sequence",
+        "count": 1,
+        "uniform_prob_ok": true
+      }
+    ],
+    "random_120_mismatches": 0,
+    "invalid_degenerate_rejected": true,
+    "benchmark_100_chains_250_states_39_surrogates": {
+      "total_sequences": 3900,
+      "prepare_seconds": 0.0065,
+      "last_exit_tree_sampling_seconds": 0.3848,
+      "throughput_seqs_per_sec": 10134.1,
+      "extrapolated_734994_seqs_seconds": 72.5,
+      "whittle_best_est_100_chains_seconds": 18.363,
+      "speedup_factor_over_whittle_best": 46.93
+    }
+  },
+  "verdict_and_planner_fixes": {
+    "min_cost_owner_example_cost3": {
+      "status": "feasible",
+      "cost": 3,
+      "counts": [
+        0,
+        1
+      ],
+      "gain": 0.8,
+      "gain_exact": "4/5"
+    },
+    "min_cost_shortfall_5e13_rejected": {
+      "status": "infeasible",
+      "need": 1.0
+    },
+    "planner_ledger": {
+      "evidence_classes_vocabulary": [
+        "Observed",
+        "Model-based",
+        "Partially identified",
+        "Mathematically guaranteed under assumptions",
+        "Empirically validated",
+        "Synthetic",
+        "Unsupported",
+        "Not identifiable",
+        "Blocked"
+      ],
+      "historical_verified_claims_count": 33,
+      "E19": {
+        "campaign": "E19",
+        "evidence_class": "Blocked",
+        "status": "not_yet_dispatched",
+        "reason": "No mounted H100 E19 receipt present; run gated on organizer dispatch",
+        "measured": null
+      },
+      "E20": {
+        "campaign": "E20",
+        "evidence_class": "Blocked",
+        "status": "not_yet_dispatched",
+        "reason": "No mounted H100 E20 receipt present; Stage-0 and mount dispatch pending",
+        "measured": null
+      }
+    }
+  },
+  "synthetic_e19_acceptance": {
+    "job_status": "completed",
+    "scored": {
+      "status": "scored",
+      "mode": "synthetic_fixture",
+      "eye_free_gate": "pass",
+      "primary_e19_status": "session_fraction_accepted",
+      "sessions": 60,
+      "queries": 300,
+      "query_key_sha256": "a26643e719cbeaca8abbb50be13db9077f3379faeaf25c4b3aeb9905516e7e05",
+      "session_fraction_80_at_90": {
+        "sessions": 60,
+        "session_fraction_ge80_rate": 0.9333333333333333,
+        "ci95": [
+          0.8666666666666667,
+          0.9833333333333333
+        ],
+        "finite_query_availability": 1.0
+      },
+      "finite_query_availability": 1.0,
+      "useful_and_covered_rate": 0.9233333333333332,
+      "width_ratio_vs_stage_a_cf": 57258.491229515785,
+      "stage_a_e16_decisions": {
+        "H1": "validity_is_costly",
+        "H2a": "marginal_intervals_not_jointly_valid",
+        "H2b": "joint_target_met",
+        "H2c": "bonferroni_infeasible"
+      }
+    }
+  },
+  "synthetic_e20_acceptance": {
+    "job_status": "completed",
+    "scored": {
+      "status": "scored",
+      "mode": "synthetic_fixture",
+      "eye_free_gate": "pass",
+      "primary_e20_status": "no_practical_t3_gain",
+      "n_participants": 12,
+      "n_videos": 24,
+      "untied_fold_matched_pairs": 90,
+      "arm_mean_concordance": {
+        "T0": 0.5490424430641822,
+        "T1": 0.49984472049689443,
+        "T2": 0.5465320910973084,
+        "T3": 0.5443581780538301,
+        "T3_SURR": 0.540734989648033
+      },
+      "T3_minus_T2": {
+        "mean": -0.0021739130434782483,
+        "se": 0.031809720582063855,
+        "ci95": [
+          -0.06363881771950058,
+          0.06895081217112792
+        ]
+      },
+      "T3_SURR_minus_T2": {
+        "mean": -0.005797101449275366,
+        "se": 0.03216957419578787,
+        "ci95": [
+          -0.07920475260193127,
+          0.06189042029165747
+        ]
+      },
+      "paired_real_minus_surr_differential": {
+        "mean": 0.0036231884057971175,
+        "se": 0.037881529876894984,
+        "ci95": [
+          -0.06459744112183136,
+          0.09518912991512014
+        ]
+      }
+    }
+  },
+  "dispatch_packages": {
+    "DISPATCH_E19": {
+      "campaign": "E19",
+      "entrypoint": "physiotrust.campaign_e19:process",
+      "scorer": "physiotrust.score_e19:score",
+      "protocol_file": "physiotrust/FREEZE_E19.md",
+      "protocol_lf_sha256": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
+      "code_manifest_sha256": "568bab65b7c33500060316cda2fc9e5e1eb14c22735d84bf62c4081a0b8b182c",
+      "device": "cpu",
+      "wall_budget_seconds": 3300,
+      "dispatch_authorized": false,
+      "blockers": [
+        "Requires organizer team key resolution & explicit owner approval"
+      ]
+    },
+    "DISPATCH_E20": {
+      "campaign": "E20",
+      "entrypoint": "physiotrust.campaign_e20:process",
+      "scorer": "physiotrust.score_e20:score",
+      "protocol_file": "physiotrust/FREEZE_E20.md",
+      "protocol_lf_sha256": "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689",
+      "code_manifest_sha256": "b9383d65eaa465b14f89e275dea56c21a7ac309d30007c69ffb6d25431c6403c",
+      "stage0_gate_min_participants": 150,
+      "stage0_gate_min_videos": 200,
+      "primary_temporal_feature": "whittle_standardized_jump_cmi",
+      "surrogate_method": "last_exit_tree_exact_int",
+      "wall_budget_seconds": 3300,
+      "dispatch_authorized": false,
+      "blockers": [
+        "Mounted Stage-0 metadata gate executes at runtime start before opening outcomes",
+        "Requires organizer team key resolution & explicit owner approval"
+      ]
+    }
+  }
+}

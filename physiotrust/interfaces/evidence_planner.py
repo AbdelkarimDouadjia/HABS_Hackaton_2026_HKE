@@ -13,12 +13,26 @@ There is no aggregate trust score. Real catalog inputs and synthetic illustratio
 """
 from __future__ import annotations
 
+from pathlib import Path
+import json
 import math
 
 import numpy as np
 
 from physiotrust.design import assignment_graph as AG, identifiability as ID
 from physiotrust.interfaces import query_scope as QS
+
+EVIDENCE_CLASSES = (
+    "Observed",
+    "Model-based",
+    "Partially identified",
+    "Mathematically guaranteed under assumptions",
+    "Empirically validated",
+    "Synthetic",
+    "Unsupported",
+    "Not identifiable",
+    "Blocked",
+)
 
 
 def _record(estimand, evidence_class, status, quantities=None, reasons=None, provenance=None):
@@ -62,12 +76,15 @@ def disconnected_demo() -> dict:
 
 def design_certificate(f, n: int = 50, alpha: float = 0.05) -> dict:
     """Participant-clustered directional lower information bound, computed from the provided ratings frame
-    (verdict.directional_certificate)."""
+    (verdict.directional_certificate). Uses strictly the precommitted design-only IRLS bound; least squares
+    is retained solely as a diagnostic comparator and never selected post-outcome."""
     from physiotrust.design import verdict as V
     c = V.directional_certificate(f, n=n, alpha=alpha)
-    best = max(c["least_squares"]["lower_info_bound"], c["irls_optimized"]["lower_info_bound"])
+    certified = float(c["certified_lower_info_bound"])
     return _record("I(S) >= max(0, h^T Y - r_alpha(h))^2 for the panel-A-selected design", "catalog", c["status"],
-                   {"lower_info_bound": best, "least_squares": c["least_squares"], "irls": c["irls_optimized"],
+                   {"lower_info_bound": certified, "certified_lower_info_bound": certified,
+                    "precommitted_weight_rule": c["precommitted_weight_rule"],
+                    "least_squares": c["least_squares"], "irls": c["irls_optimized"],
                     "validation_participants": c["validation_participants"]}, c["assumptions"])
 
 
@@ -134,3 +151,48 @@ def selective_risk_feasibility(m_participants: int, beta: float, loss_bound: flo
                     "whole-session guarantees are separate statuses",
                     "a fixed-policy 95% intersection-union test needs at least 29 participants for best-case nonvacuity (Neon; "
                     "not independently verified)"] + ([] if ok else [f"need at least {m_min} participants; have {m_participants}"]))
+
+
+def campaign_status_ledger(
+    evidence_path: str | Path | None = None,
+    e19_receipt: str | Path | None = None,
+    e20_receipt: str | Path | None = None,
+) -> dict:
+    """Surface verified evidence statuses for historical claims and E19/E20 without fabricating unrun empirical results."""
+    ev_file = Path(evidence_path) if evidence_path is not None else Path(__file__).resolve().parents[1] / "evidence.json"
+    historical_count = 0
+    if ev_file.is_file():
+        data = json.loads(ev_file.read_text(encoding="utf-8"))
+        historical_count = len(data.get("claims") or [])
+
+    def _inspect_campaign(name: str, rpath: str | Path | None, reason_missing: str) -> dict:
+        if rpath is None or not Path(rpath).is_file():
+            return {"campaign": name, "evidence_class": "Blocked", "status": "not_yet_dispatched",
+                    "reason": reason_missing, "measured": None}
+        payload = json.loads(Path(rpath).read_text(encoding="utf-8"))
+        mode = payload.get("mode")
+        if mode == "organizer_mount" and payload.get("job_status") == "completed":
+            cls = "Empirically validated"
+        elif mode == "synthetic_fixture":
+            cls = "Synthetic"
+        else:
+            cls = "Blocked"
+        return {"campaign": name, "evidence_class": cls, "status": payload.get("job_status"),
+                "mode": mode, "decisions": (payload.get(name) or {}).get("decisions")}
+
+    return QS.strict({
+        "evidence_classes_vocabulary": list(EVIDENCE_CLASSES),
+        "historical_verified_claims_count": historical_count,
+        "E19": _inspect_campaign("E19", e19_receipt, "No mounted H100 E19 receipt present; run gated on organizer dispatch"),
+        "E20": _inspect_campaign("E20", e20_receipt, "No mounted H100 E20 receipt present; Stage-0 and mount dispatch pending"),
+    })
+
+
+def researcher_workflow_examples() -> list[dict]:
+    """Executable examples showing inference boundaries, ambiguity, assignment limits, and next evidence needed."""
+    return [
+        disconnected_demo(),
+        unbounded_interval_demo(),
+        selective_risk_feasibility(m_participants=8, beta=0.10),
+        selective_risk_feasibility(m_participants=29, beta=0.05),
+    ]

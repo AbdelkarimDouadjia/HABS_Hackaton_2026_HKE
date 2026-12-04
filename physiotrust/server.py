@@ -143,9 +143,12 @@ def make_handler(app: App):
             self.wfile.write(body)
 
         def do_GET(self):
+            from .interfaces import evidence_planner as EP
             routes = {"/api/health": app.health, "/api/capabilities": app.capabilities,
                       "/api/demo": lambda: app.demo,
-                      "/api/evidence": lambda: json.loads((HERE / "evidence.json").read_text(encoding="utf-8"))}
+                      "/api/evidence": lambda: json.loads((HERE / "evidence.json").read_text(encoding="utf-8")),
+                      "/api/planner": lambda: {"ledger": EP.campaign_status_ledger(),
+                                               "examples": EP.researcher_workflow_examples()}}
             if self.path in ("/", "/index.html"):
                 return self._send(200, (HERE / "studio" / "index.html").read_bytes(), "text/html; charset=utf-8")
             if self.path in routes:
