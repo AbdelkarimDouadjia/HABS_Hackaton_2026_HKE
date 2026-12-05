@@ -221,3 +221,20 @@ quadruple participant's target ratings.
    - **Same-group pairs:** the joint shift is enumerated over the n − 1 non-self shifts.
    - **Aggregation:** E22's video weights. A Monte Carlo SD from 200 joint draws (seed 20261207) and the shift-1..5
      reproduction are reported alongside.
+
+## Amendment A2 (2026-12-05, before any real-data E23C outcome; found by the synthetic identity test)
+
+**The problem:** CAL5's predicted double difference is algebraically 0, but floating-point rounding makes it
+±1e-16. Under section 2's "D̂ = 0 exactly" rule, such values would be scored 0 or 1 instead of 0.5.
+
+**The fix:** |D̂| ≤ 1e-9 is a prediction tie and scores 0.5. 1e-9 is many orders of magnitude below rating resolution
+(integer or 0.01 steps) and below any substantive model difference.
+
+**Unchanged:** the identity check in section 4 keeps its 1e-9 bound. No other rule changes.
+
+**A2 addendum (also before outcomes):**
+
+- **Part L adds one descriptive result:** the C1 exact wrong-person CAL5 expectation on the labels population.
+  - **How it is built:** E22's frame and predictions code. Context the labels lack is set to missing, and
+    all-missing columns are zeroed, as in E22.
+- **Decision role:** none. It shows the control's null distribution before Part M.
