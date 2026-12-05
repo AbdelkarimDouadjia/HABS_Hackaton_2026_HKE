@@ -1,0 +1,36 @@
+# CHALLENGER_A scientific decision
+
+**Frozen decision: `calibration_gain_unestablished`.**
+
+**What the analysis is:** local CPU, labels only; an exposed population, so explanatory and not confirmatory.
+
+**Population:** 211 authoritative participants, 252 videos, 360 sessions, 15,246 query cells, 116041
+untied same-fold pairs.
+
+**Primary contrast, CAL-5 − context ridge (T0-replica):** **+0.0422
+[+0.0084, +0.0750]**, with a zero-self-pair crossed participant ×
+video bootstrap (1,000 draws).
+
+- **Mean:** above the 0.01 margin, at four times it.
+- **Lower bound:** 0.0084, which does not exceed 0.01. The frozen rule therefore gives **unestablished**, and it is
+  kept.
+
+**Supporting results:**
+
+| Result | Value |
+|---|---|
+| Held-theme sensitivity | +0.0407 [+0.0031, +0.0754] |
+| Context beyond calibration (A2 − A1) | +0.0003 [-0.0024, +0.0031] |
+| Dose-response, CAL-1 / 3 / 5 / 10 (descriptive) | 0.5285 / 0.5414 / 0.5439 / 0.5616 |
+| CAL-10 − context | +0.0599 [+0.0268, +0.0964] (descriptive, not decision-bearing) |
+
+**Against the incumbent (E20, mounted; not matched):** T3 − T2 = +0.000148. CAL-5's gain over its own matched context
+model is about 280 times larger.
+
+- **Why not matched:** E20 used a different population (203 IDs, all valid-T3 trials), so no paired claim is made.
+
+**Does it beat the champion?**
+
+- **Point prediction or assurance champions:** no. It is a different endpoint category.
+- **Within-video individual-response information:** it sets a stronger *comparator* standard for any future
+  physiological claim. **Promotion is for the referee to decide.**

@@ -1,0 +1,115 @@
+{
+ "schema": "physiotrust.arena.challenger_a/1",
+ "frozen_protocol_sha256": "6a5a695c2817104addd661c0600c05271a6622e99196451a8a6f527e07c8b681",
+ "eligibility": {
+  "policy": "pinned_release_non_c1_v1",
+  "eligible": 211,
+  "c1": 113,
+  "masked": 29,
+  "ambiguous": 37,
+  "eligible_set_sha256": "a4bde95b9b004aa621aa14906b5ea525b5a6693837a2ab6ffe74e59d062f23d1"
+ },
+ "population": {
+  "first_exposure_rows": 18846,
+  "query_rows": 15246,
+  "sessions": 360,
+  "query_participants": 211,
+  "query_videos": 252
+ },
+ "future_perturbation_invariance": true,
+ "primary": {
+  "pairs": 116041,
+  "participants": 211,
+  "videos": 252,
+  "arm_concordance": {
+   "B0": 0.49999999999999994,
+   "B1": 0.5017131327432311,
+   "A1": 0.5438649833128378,
+   "A2": 0.544118745935954,
+   "CAL1": 0.5284998787613677,
+   "CAL3": 0.541417772746732,
+   "CAL10": 0.5615768256558593
+  },
+  "contrasts": {
+   "A1_minus_B1": {
+    "mean": 0.042151850569606686,
+    "ci95": [
+     0.008391209291970162,
+     0.07498584701840466
+    ]
+   },
+   "A2_minus_A1": {
+    "mean": 0.0002537626231161605,
+    "ci95": [
+     -0.0023536818984917374,
+     0.0031008889997374118
+    ]
+   },
+   "CAL1_minus_B1": {
+    "mean": 0.026786746018136576,
+    "ci95": [
+     -0.005681623529321487,
+     0.05965067611735334
+    ]
+   },
+   "CAL3_minus_B1": {
+    "mean": 0.039704640003500824,
+    "ci95": [
+     0.007975721494841005,
+     0.07378055343889027
+    ]
+   },
+   "CAL10_minus_B1": {
+    "mean": 0.059863692912628164,
+    "ci95": [
+     0.026807544812879308,
+     0.09644931410765847
+    ]
+   }
+  }
+ },
+ "negative_control_wrong_person": {
+  "pairs": 116041,
+  "participants": 211,
+  "videos": 252,
+  "arm_concordance": {
+   "A1": 0.5026341150661764,
+   "B1": 0.5017131327432311
+  },
+  "contrasts": {
+   "wrong_A1_minus_B1": {
+    "mean": 0.0009209823229452407,
+    "ci95": [
+     -0.028292159659613587,
+     0.03819051683162232
+    ]
+   }
+  },
+  "passes_within_0.01_of_0.5": true
+ },
+ "held_theme_sensitivity": {
+  "pairs": 100215,
+  "participants": 211,
+  "videos": 252,
+  "arm_concordance": {
+   "A1": 0.540854460971784,
+   "B1": 0.5001379673858675
+  },
+  "contrasts": {
+   "heldtheme_A1_minus_B1": {
+    "mean": 0.04071649358591656,
+    "ci95": [
+     0.0030570707798707234,
+     0.07544426013014288
+    ]
+   }
+  }
+ },
+ "decision": "calibration_gain_unestablished",
+ "e20_mounted_reference_not_matched": {
+  "T2": 0.51868,
+  "T3": 0.51882
+ },
+ "runtime_seconds": 18.0,
+ "hardware": "local CPU"
+}

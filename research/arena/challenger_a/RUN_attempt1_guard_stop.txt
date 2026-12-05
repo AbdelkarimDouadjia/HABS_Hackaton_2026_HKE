@@ -1,0 +1,6 @@
+command: python -B research/arena/challenger_a/calibration_boundary.py --labels ../local-output/paired-input-view/labels_train.csv --participants ../H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv --out research/arena/challenger_a/RESULTS.json
+code: bedccf9a2519e072d723ccf768fe1b1a5f06a5b2 + uncommitted calibration_boundary.py sha256 82e7af42db696c5849bc30221a6af024250200c918492dbea7f55207c2b130bd
+started 2026-12-05T02:00:45Z
+future-perturbation invariance failed
+exit 1
+finished 2026-12-05T02:00:52Z

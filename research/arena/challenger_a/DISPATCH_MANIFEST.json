@@ -1,0 +1,8 @@
+{
+ "dispatch_requested": false,
+ "reason": "primary analysis needs no mounted data",
+ "proposed_next_mounted_question": "Does any physiological arm (E20 T1/T2/T3) add within-video concordance beyond CAL-5 on the E20 valid-T3 population? Single primary contrast (T1+CAL5) - CAL5, crossed bootstrap, frozen margin 0.01; requires an E20 runner arm addition and the neutral dispatch owner.",
+ "estimated_runtime_seconds": 3300,
+ "hardware": "CPU (E20 extraction; GPU only if profiled faster)",
+ "status": "proposal_only_not_frozen"
+}

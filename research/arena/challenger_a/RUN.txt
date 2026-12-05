@@ -1,0 +1,73 @@
+attempt 2 after test-design correction (attempt 1 stopped by the frozen invariance guard before any outcome; see RUN_attempt1_guard_stop.txt)
+command: python -B research/arena/challenger_a/calibration_boundary.py --labels ../local-output/paired-input-view/labels_train.csv --participants ../H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv --out research/arena/challenger_a/RESULTS.json
+code: bedccf9a2519e072d723ccf768fe1b1a5f06a5b2 + uncommitted calibration_boundary.py sha256 4043326b20652a3d94676f7c28ae8c9aa100463d713ec21772b8acc656bf9269
+started 2026-12-05T02:01:16Z
+{
+ "decision": "calibration_gain_unestablished",
+ "arm_concordance": {
+  "B0": 0.49999999999999994,
+  "B1": 0.5017131327432311,
+  "A1": 0.5438649833128378,
+  "A2": 0.544118745935954,
+  "CAL1": 0.5284998787613677,
+  "CAL3": 0.541417772746732,
+  "CAL10": 0.5615768256558593
+ },
+ "contrasts": {
+  "A1_minus_B1": {
+   "mean": 0.042151850569606686,
+   "ci95": [
+    0.008391209291970162,
+    0.07498584701840466
+   ]
+  },
+  "A2_minus_A1": {
+   "mean": 0.0002537626231161605,
+   "ci95": [
+    -0.0023536818984917374,
+    0.0031008889997374118
+   ]
+  },
+  "CAL1_minus_B1": {
+   "mean": 0.026786746018136576,
+   "ci95": [
+    -0.005681623529321487,
+    0.05965067611735334
+   ]
+  },
+  "CAL3_minus_B1": {
+   "mean": 0.039704640003500824,
+   "ci95": [
+    0.007975721494841005,
+    0.07378055343889027
+   ]
+  },
+  "CAL10_minus_B1": {
+   "mean": 0.059863692912628164,
+   "ci95": [
+    0.026807544812879308,
+    0.09644931410765847
+   ]
+  }
+ },
+ "wrong_person_A1": 0.5026341150661764,
+ "held_theme": {
+  "heldtheme_A1_minus_B1": {
+   "mean": 0.04071649358591656,
+   "ci95": [
+    0.0030570707798707234,
+    0.07544426013014288
+   ]
+  }
+ },
+ "pairs": 116041,
+ "pop": {
+  "first_exposure_rows": 18846,
+  "query_rows": 15246,
+  "sessions": 360,
+  "query_participants": 211,
+  "query_videos": 252
+ }
+}
+exit 0
+finished 2026-12-05T02:01:39Z
