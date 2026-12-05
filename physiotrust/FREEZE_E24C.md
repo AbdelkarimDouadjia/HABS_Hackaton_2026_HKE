@@ -300,3 +300,18 @@ seeds 1–10.
 hand-in route restored afterwards.
 
 **Status at freeze:** not authorized for dispatch. The dispatch request is prepared separately.
+
+## Amendment A1 (2026-12-05, after the Part L run, before any Part M outcome): naming only
+
+**Change:** the Part M physiology arms are renamed P0 → **PH0**, P1 → **PH1** and P1S → **PH1S**. The contrasts
+become `PH1_vs_T`, `PH1_vs_PH1S` and `PH0_vs_REF`.
+
+**Reason:** the receipt writer's privacy guard (`cloud.CODE_PATTERN = \bP[0-9]+\b`) correctly refuses any output
+containing participant-code-shaped tokens, and the names "P0" and "P1" matched it. Definitions, features, rules and
+constants are unchanged.
+
+**Effect on Part L:**
+
+- **Unaffected:** Part L has no physiology arms.
+- **Recorded binding:** Part L recorded the pre-amendment protocol hash `048dbb1a…` at code `de45dc9`.
+- **Pinned for Part M:** the post-amendment hash.

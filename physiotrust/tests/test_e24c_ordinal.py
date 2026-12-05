@@ -90,12 +90,12 @@ class Simulations(unittest.TestCase):
     def test_E_person_level_physiology_not_read_as_stimulus_specific(self):
         for kind, seed in (("identity", 5), ("scale", 6), ("scale_x_stimulus", 7)):
             r = _ev(SY.make(seed=seed, scale_sd=0.5, phys=kind), SY.PHYS)
-            self.assertLess(abs(r["contrasts"]["P1_vs_T:acc"]["mean"]), 0.005, kind)
+            self.assertLess(abs(r["contrasts"]["PH1_vs_T:acc"]["mean"]), 0.005, kind)
             self.assertNotEqual(O.decide_m(r)["label"], "physiology_ordering_gain_supported", kind)
 
     def test_E_positive_control_interaction_physiology_detected(self):
         r = _ev(SY.make(seed=8, scale_sd=0.5, taste_sd=0.6, phys="interaction"), SY.PHYS)
-        self.assertGreater(r["contrasts"]["P1_vs_T:acc"]["mean"], 0.02)
+        self.assertGreater(r["contrasts"]["PH1_vs_T:acc"]["mean"], 0.02)
         self.assertEqual(O.decide_m(r)["label"], "physiology_ordering_gain_supported")
         self.assertTrue(O.decide_m(r)["trial_specific"])
 

@@ -1,0 +1,254 @@
+command: python -B research/arena/challenger_a/e24c/run_part_l.py --labels ../local-output/paired-input-view/labels_train.csv --participants ../H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv --out research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json
+code: de45dc97d3f2531ae9cc9e4ecc5f6cee07290296
+started 2026-12-05T10:25:40Z
+F:\HABS_Competition_Sprint_2026\arena-claude\research\arena\challenger_a\e23c\run_part_l.py:32: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  f[c] = np.nan
+{
+ "decision": {
+  "status": "decided",
+  "label": "inconclusive",
+  "nonzero_below_margin": false,
+  "T_vs_REF_acc": {
+   "mean": 0.007131007339026739,
+   "ci95": [
+    0.0036198552493372014,
+    0.011426078022493059
+   ],
+   "valid_draws": 1000
+  },
+  "T_vs_REF_ll_reduction": {
+   "mean": 0.00733318653964844,
+   "ci95": [
+    0.0042721624706780915,
+    0.010417321903814175
+   ],
+   "valid_draws": 1000
+  },
+  "T_vs_LAG_acc": {
+   "mean": 0.007430712284192646,
+   "ci95": [
+    0.0038529181581997253,
+    0.011891011487742773
+   ],
+   "valid_draws": 1000
+  },
+  "donor_control_passes": true
+ },
+ "design": {
+  "pairs_total": 382248,
+  "rating_ties_excluded": 5507,
+  "untied_pairs": 376741,
+  "n_participants": 211,
+  "n_videos": 252,
+  "n_themes": 84,
+  "n_sessions": 359,
+  "pairs_with_taste_a": 0.4523266647378438,
+  "pairs_with_taste_b": 0.41418640392205786
+ },
+ "arms": {
+  "B0": {
+   "accuracy": 0.701,
+   "log_loss": 0.5772,
+   "ece10": 0.0086,
+   "confident_coverage": 0.7277,
+   "confident_accuracy": 0.7549,
+   "tie_inclusive_accuracy": 0.6909
+  },
+  "B1": {
+   "accuracy": 0.7009,
+   "log_loss": 0.5772,
+   "ece10": 0.0088,
+   "confident_coverage": 0.7279,
+   "confident_accuracy": 0.7548,
+   "tie_inclusive_accuracy": 0.6908
+  },
+  "B2": {
+   "accuracy": 0.7008,
+   "log_loss": 0.5645,
+   "ece10": 0.0064,
+   "confident_coverage": 0.7098,
+   "confident_accuracy": 0.764,
+   "tie_inclusive_accuracy": 0.6907
+  },
+  "REF": {
+   "accuracy": 0.7016,
+   "log_loss": 0.564,
+   "ece10": 0.0057,
+   "confident_coverage": 0.7115,
+   "confident_accuracy": 0.7639,
+   "tie_inclusive_accuracy": 0.6915
+  },
+  "LAG": {
+   "accuracy": 0.7014,
+   "log_loss": 0.564,
+   "ece10": 0.0058,
+   "confident_coverage": 0.712,
+   "confident_accuracy": 0.7637,
+   "tie_inclusive_accuracy": 0.6912
+  },
+  "T": {
+   "accuracy": 0.7088,
+   "log_loss": 0.5567,
+   "ece10": 0.0048,
+   "confident_coverage": 0.7317,
+   "confident_accuracy": 0.767,
+   "tie_inclusive_accuracy": 0.6986
+  }
+ },
+ "contrasts": {
+  "T_vs_REF:acc": [
+   0.0071,
+   0.0036,
+   0.0114
+  ],
+  "T_vs_REF:ll_reduction": [
+   0.0073,
+   0.0043,
+   0.0104
+  ],
+  "T_vs_LAG:acc": [
+   0.0074,
+   0.0039,
+   0.0119
+  ],
+  "T_vs_LAG:ll_reduction": [
+   0.0073,
+   0.0043,
+   0.0104
+  ],
+  "B2_vs_B1:acc": [
+   -0.0002,
+   -0.003,
+   0.0021
+  ],
+  "B2_vs_B1:ll_reduction": [
+   0.0128,
+   0.0045,
+   0.0222
+  ],
+  "REF_vs_B1:acc": [
+   0.0007,
+   -0.002,
+   0.0033
+  ],
+  "REF_vs_B1:ll_reduction": [
+   0.0132,
+   0.0051,
+   0.0225
+  ],
+  "B1_vs_B0:acc": [
+   -0.0001,
+   -0.0006,
+   0.0004
+  ],
+  "B1_vs_B0:ll_reduction": [
+   -0.0,
+   -0.0002,
+   0.0001
+  ],
+  "T_vs_B0:acc": [
+   0.0078,
+   0.0039,
+   0.0124
+  ],
+  "T_vs_B0:ll_reduction": [
+   0.0205,
+   0.0121,
+   0.03
+  ],
+  "LAG_vs_REF:acc": [
+   -0.0003,
+   -0.0012,
+   0.0006
+  ],
+  "LAG_vs_REF:ll_reduction": [
+   0.0,
+   -0.0002,
+   0.0002
+  ]
+ },
+ "donor_control": {
+  "draws": 100,
+  "seed": 20261209,
+  "mean_acc_minus_REF": -0.003159819609925287,
+  "sd": 0.0007643828846597071,
+  "q025": -0.004527705924227246,
+  "q975": -0.001824200705765518,
+  "pairs_without_donor_per_draw": 320.0,
+  "passes": true
+ },
+ "scale_challenge": {
+  "arms": {
+   "T0": 0.5043112971787398,
+   "T0DC": 0.5043112971787398,
+   "CAL5": 0.5,
+   "DRIFT": 0.5543380113171114,
+   "TASTE": 0.5810137931490056,
+   "SCALE_ROLL": 0.5514293523458058,
+   "SCALE_SUP": 0.5388331179188544
+  },
+  "dd": {
+   "untied_quadruples": 700517,
+   "candidate_quadruples": 732704,
+   "drift_window_excluded": 31060,
+   "rating_ties_excluded": 1127,
+   "n_participants": 211,
+   "n_videos": 252,
+   "n_video_pairs": 27766
+  },
+  "contrasts": {
+   "SCALE_ROLL_vs_T0": {
+    "mean": 0.04711805516706602,
+    "ci95": [
+     0.015502211254047773,
+     0.08135076566971347
+    ],
+    "valid_draws": 1000
+   },
+   "SCALE_SUP_vs_T0": {
+    "mean": 0.03452182074011456,
+    "ci95": [
+     0.002303330806838049,
+     0.06508490435121614
+    ],
+    "valid_draws": 1000
+   },
+   "TASTE_vs_SCALE_ROLL": {
+    "mean": 0.029584440803199774,
+    "ci95": [
+     0.0019438417884747555,
+     0.05822009453197484
+    ],
+    "valid_draws": 1000
+   },
+   "TASTE_vs_T0": {
+    "mean": 0.0767024959702658,
+    "ci95": [
+     0.04488846483397191,
+     0.10682868799453588
+    ],
+    "valid_draws": 1000
+   },
+   "SCALE_ROLL_vs_DRIFT": {
+    "mean": -0.0029086589713055444,
+    "ci95": [
+     -0.030640440137889673,
+     0.02759526723353809
+    ],
+    "valid_draws": 1000
+   }
+  }
+ },
+ "part_s": {
+  "acc_sd": 0.00028964329814575355,
+  "acc_min": 0.006877458730840453,
+  "acc_max": 0.007824203885449561,
+  "ll_sd": 8.040235662872959e-05
+ },
+ "runtime": {
+  "primary": 87.8,
+  "scale_challenge": 80.5,
+  "part_s": 153.6
+ }
+}
+exit 0 finished 2026-12-05T10:31:13Z
