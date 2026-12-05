@@ -39,3 +39,16 @@ python -B -m physiotrust.verify.e22_strict <e22 out>/physiotrust_e22_study.json 
 ```
 python -B -m unittest physiotrust.tests.test_e23c_interaction physiotrust.tests.test_verify_e22_strict physiotrust.tests.test_campaign_e23c
 ```
+
+# Reproduce E24C
+
+**Part L (labels, local CPU, about 5.5 min; frozen protocol `FREEZE_E24C.md`; seeds 20261208 for the bootstrap and
+20261209 for the donor control):**
+
+```
+python -B research/arena/challenger_a/e24c/run_part_l.py --labels <labels_train.csv sha c981a683...> --participants <participants_train.csv sha 07377e3e...> --out E24C_PART_L_RESULTS.json
+python -B research/arena/challenger_a/e24c/make_figure.py
+python -B -m unittest physiotrust.tests.test_e24c_ordinal physiotrust.tests.test_campaign_e24c
+```
+
+**Part M:** not executed. See `e24c/DISPATCH_REQUEST_E24C.md`; the scorer is `physiotrust.verify.score_e24c`.
