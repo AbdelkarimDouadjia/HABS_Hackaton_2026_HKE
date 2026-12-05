@@ -181,3 +181,43 @@ conditional bootstrap ignores. It does not change the frozen decision.
     habits, not felt emotion.
   - Theme-level TASTE is a lower bound on interaction information; it misses within-theme interactions.
   - Exclusion would apply only to the tested static feature family and to linear readout.
+
+## Amendment A1 (2026-12-05, before any E23C outcome; from an outcome-blind check of the position structure)
+
+**The check:**
+
+- **Gaps:** same-theme siblings sit a median of 10 positions apart within a session, and 19% are adjacent.
+- **Coverage:** 7,558 of 15,246 labels query rows have an earlier same-theme row.
+
+**Why it matters:** a TASTE gain could therefore reflect recent *mood or rating drift* rather than theme-specific
+taste. The original wrong-person TASTE transplant also had a flaw: a donor's history can include the other
+quadruple participant's target ratings.
+
+1. **New comparator arm, DRIFT.** It matches TASTE on history count and is biased toward recency.
+   - **Definition:** DRIFT_iv = (mean dev over the same session's positions [t − m, t − 1]) − off, where m is the
+     number of earlier same-theme rows of v. It is 0 when m = 0.
+   - **Coverage:** DRIFT is non-zero on exactly the rows where TASTE is, and averages the same number of ratings. Those
+     ratings are the most recent ones, regardless of theme.
+2. **Matched exclusion (applies to all arms).** A quadruple is dropped if, for i or for j, w lies in v's DRIFT window
+   or v lies in w's DRIFT window. TASTE needs no such exclusion, because of rule 3 (theme(v) ≠ theme(w)).
+3. **Part L decision (replaces section 4 for Part L):**
+   - **`interaction_gain_supported`:** TASTE − T0 has lower bound > 0 and mean ≥ 0.01, **and** TASTE − DRIFT has lower
+     bound > 0.
+   - **`history_gain_not_theme_specific`:** TASTE − T0 meets its criterion, but TASTE − DRIFT does not.
+   - **`practical_interaction_gain_excluded`:** TASTE − T0 has upper bound < 0.01.
+   - **`inconclusive`:** otherwise.
+   - **Part M secondary:** the TASTE contrasts are reported as secondary in Part M under the same definitions.
+4. **The negative control in section 5.1 is replaced by wrong-person support TASTE (WP_TASTE).**
+   - **Donor:** a non-self member of the same fold × day group, by cyclic shift.
+   - **Donor profile:** built from the donor's **support rows only** (positions < 10), as the mean of (dev − off_donor)
+     per theme. Support rows are never targets, so no target rating can enter.
+   - **Prediction:** the profile value at theme(v), or 0 when the donor has no support row of that theme.
+   - **Draws:** the mean DD concordance over 200 random joint shift draws (seed 20261207), with independent uniform
+     non-self shifts per group. Singleton groups are excluded.
+   - **Rule:** `control_failure` if that mean is outside 0.5 ± 0.01.
+5. **C1 of section 6.3 is made exact.**
+   - **Cross-group pairs:** for each E22 same-video pair (i, j) in *different* groups, the expected score is enumerated
+     over every donor pair (a ≠ i in G_i, b ≠ j in G_j).
+   - **Same-group pairs:** the joint shift is enumerated over the n − 1 non-self shifts.
+   - **Aggregation:** E22's video weights. A Monte Carlo SD from 200 joint draws (seed 20261207) and the shift-1..5
+     reproduction are reported alongside.
