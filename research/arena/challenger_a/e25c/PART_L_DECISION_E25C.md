@@ -82,9 +82,11 @@ Neither the `excluded` nor the `supported` condition holds, so the label is → 
      score and the prespecified decision loss.
    - It is below the predeclared 1-point practical margin in mean. A 1-point effect is not excluded (upper bound
      1.05).
-2. **Consistency is real and does not reorder (consistent with M2):**
-   - RC − R0 improves log loss by 0.008 with an accuracy change of ≈ 0 ± 0.0003. Accuracy ≈ 0 is guaranteed by
-     construction; the empirical content is the log-loss gain.
+2. **Consistency is real and reorders almost nothing (empirically):**
+   - RC − R0 improves log loss by 0.008 with an accuracy change of ≈ 0 ± 0.0003. *Correction (2026-12-05, OMEGA Decisive Ascent):* accuracy ≈ 0 is **not**
+     guaranteed by construction. RC scales only the stimulus term (α̂·Δθ), not the position term, and the two arms
+     have separately fitted coefficients. A deterministic witness with fold-0 coefficients reverses an R0 decision
+     (`../ascent/math/MATH_ASCENT.md`). Near-zero reordering is an empirical finding.
    - This is the rank-native counterpart of the E24C B2 − B1 personal-slope result (labels +0.0128 [+0.0045, +0.0222]; mounted Part M +0.0098 log loss; no accuracy gain).
    - A "personal model" that wins only on log loss should therefore not be read as personal *ordering*.
 3. **Failure to preserve: the strongest simple numeric method wins:**

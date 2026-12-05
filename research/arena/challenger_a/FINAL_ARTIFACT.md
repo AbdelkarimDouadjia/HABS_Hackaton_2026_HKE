@@ -9,13 +9,15 @@
 >     negative: gains of ≥ 0.002 are excluded. See `e24c/mounted/PART_M_DECISION.md`.
 > - **Fully rank-native pipeline (E25C, labels, exposed):** the frozen label is `inconclusive`.
 >   - Personal ordinal theme history beyond a consistency-only (Kaplan-Damary) model: +0.0064 [+0.0029, +0.0105].
->   - Consistency improves log loss (+0.0081) but never reorders.
+>   - Consistency improves log loss (+0.0081) while changing accuracy by only −0.00002 [−0.00028, +0.00024].
+>     This is empirical, not guaranteed: the frozen RC arm can reverse decisions in principle
+>     (`ascent/math/MATH_ASCENT.md`).
 >   - **Preserved failure:** the invariant pipeline is weaker than the numeric reference T: log loss −0.0070
 >     [−0.0124, −0.0014].
 >   - See `e25c/PART_L_DECISION_E25C.md`.
 >
 > **Current one sentence:** in HABS ratings, population stimulus ordering dominates. Personal *confidence* is
-> predictable but does not reorder. Personal theme history reorders by under one point, in both numeric and
+> predictable but reorders almost nothing (empirically). Personal theme history reorders by under one point, in both numeric and
 > rank-native form. Static clip physiology adds nothing measurable to individual ordering on the organizer-mounted
 > population. Figure: `omega/OMEGA_figure.png`.
 

@@ -47,7 +47,7 @@ causally per person (MAP from prior history only) instead of by marginal ML.
 
 **Falsification test:** RC − R0 should improve log loss but not accuracy (fixture D, then real data).
 
-**Evidence (E25C Part L, exposed labels):** RC − R0 log loss +0.0081 [+0.0032, +0.0138], accuracy −0.00002 [−0.0003, +0.0002]. As predicted, consistency improves the proper score and does not reorder (`../e25c/PART_L_DECISION_E25C.md`).
+**Evidence (E25C Part L, exposed labels):** RC − R0 log loss +0.0081 [+0.0032, +0.0138], accuracy −0.00002 [−0.0003, +0.0002]. Consistency improves the proper score and, empirically, reorders almost nothing. *Corrected 2026-12-05:* the frozen RC arm scales only the stimulus term, so reversal is possible in principle (fold-0 witness in `../ascent/math/MATH_ASCENT.md`). A strictly direction-preserving arm must scale the complete reference logit, exp(a_i)·η_ref (`../e25c/PART_L_DECISION_E25C.md`).
 
 ### Luo, Huang & Jeon (2026), *Psychometrika*, doi 10.1017/psy.2026.10146 (**Read**)
 
@@ -168,7 +168,8 @@ Teams 01, 09, 14 and the others were not re-inspected this round. No claims are 
 **Relevance of our evidence:**
 
 1. In this data, **population stimulus ordering dominates** individual ordering (about 0.70 accuracy).
-2. **Personal confidence/consistency** is predictable but does not reorder.
+2. **Personal confidence/consistency** is predictable, and empirically reorders almost nothing. It is not guaranteed
+   to preserve ordering in the frozen RC parameterization.
 3. **Personal theme history** reorders about 0.6–0.8 points (E25C +0.0064, E24C +0.0071 to +0.0081, with differing tie
    denominators). This is below the 0.01 margin, on exposed populations, and explanatory only.
 4. **Static clip physiology adds nothing** measurable to individual ordering (E24C Part M, precise negative).
