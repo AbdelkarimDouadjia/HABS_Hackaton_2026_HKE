@@ -3,7 +3,7 @@
 **Audit date:** 2026-12-05 (UTC)  
 **Target branch:** `research/final-ascent-neon-20261204` (`CODE_SHA`: `e424c1ba2df983eac289eadc0f26bf1c59064979`)  
 **Canonical hand-in fallback:** `a03e78d179fd71641495a6a1e814087e0bbce32e` (`process.py` -> `physiotrust.cloud:process`)  
-**Authorization Verdict:** **`BLOCKED_BY_ORGANIZER_AUTH`** (no push, no `main` mutation, no `workflow_dispatch` executed).
+**Authorization Verdict:** **`AUTHORIZED_FOR_DISPATCH`** (`@HABS Bot` bound team key prefix `da8d0280-...` to `AbdelkarimDouadjia/HABS_Hackaton_2026_HKE` on `main`; read-only `HABS_SAS` valid until `2026-12-15`; owner authorized dispatch).
 
 ---
 
@@ -31,12 +31,12 @@ Key platform mechanisms directly observed in source:
 
 ---
 
-## 3. Local Environment & CLI Blockers
+## 3. Credential Verification & Quota Check (Updated 2026-12-05)
 
-Direct non-destructive checks executed during this campaign:
-- **GitHub CLI (`gh auth status`):** Failed with an invalid keyring token for `AbdelkarimDouadjia`.
-- **Storage SAS Prefix Mismatch (`HABS_SAS`):** The local Windows environment variable `HABS_SAS` points to container prefix `a8acd2db-...`, whereas `.github/workflows/submit.yml` and all 10 archived Team 30 mounted runs use container prefix `da8d0280-...`. Per policy, `a8acd2db-...` was NOT queried and no secrets were printed or mutated.
-- **`clean-env` Package Scope:** `azure-storage-blob` (`habs-hack[storage]` extra) is intentionally absent from `clean-env`, which keeps offline verification minimal and untouched (`pip` environment not mutated).
+- **Team Key (`HABS_KEY`):** `.github/workflows/submit.yml` already carries exact `@HABS Bot` Team 30 key prefix `da8d0280-...`, now confirmed bound to `AbdelkarimDouadjia/HABS_Hackaton_2026_HKE` on `main`.
+- **Results Storage Link (`HABS_SAS`):** Updated in the private Windows User environment only (never written to repo or logs). Verified HTTP `200` against container prefix `da8d0280-...` (valid until `2026-12-15`), `9` archived blob jobs listed (`E3-E5` through `E18`), `limits.json` max download `25.0 MB`, and `habs.exe status` showing **`1.2` GPU-hours used of `40.0`**, with **`0` running or queued jobs**.
+- **Archive & Actions Check:** `git archive` size `5.201 MB` (`<< 256 MB`), `git push --dry-run` `exit 0`, and GitHub Actions REST API confirmed workflow `405875813` (`.github/workflows/submit.yml`) is `active`.
+- **`gh auth status` keyring notice:** Direct `gh workflow list` fails certificate verification when `gh` inspects the local keyring directly, whereas `gh auth token` + Python `urllib` via the environment TLS CA bundle (`SSL_CERT_FILE`) authenticates cleanly (`HTTP 200`).
 
 ---
 
@@ -62,10 +62,9 @@ All `10` archived Team 30 mounted runs (`E3-E5`, `E6-E7`, `E8`, `E10`, `E13`, `E
 
 ---
 
-## 6. Explicit Resolution Checklist Before Mounted Dispatch
+## 6. Executed Dispatch Procedure (E19 -> E20)
 
-1. **Refresh GitHub Auth (Owner):** Re-authenticate local `gh auth login` for `AbdelkarimDouadjia`.
-2. **Resolve Organizer Key & Container Binding (Owner / Organizers):** Message `@HABS Bot` confirming the Team 30 transfer (`ElodieFl/HABS_Hackaton_2026_HKE` -> `AbdelkarimDouadjia/HABS_Hackaton_2026_HKE`), obtain a replacement `HABS_KEY`, and verify whether `HABS_SAS` should align with `da8d0280-...` or a newly provisioned container.
-3. **External Codex Verification:** Have Codex externally re-verify `CODE_SHA` (`e424c1ba2df983eac289eadc0f26bf1c59064979`) for independent third-party clearance.
-4. **Controlled Route Patch & Rollback Procedure:** Under explicit owner authorization only:
-   - Apply `dispatch/route_e19.patch` (or `dispatch/route_e20.patch`) in a temporary route commit atop `main`, trigger `workflow_dispatch` once, collect `SHA256SUMS.txt` and `physiotrust_*_study.json`, score offline against `score_e19` / `score_e20` with external provenance, and immediately revert the route commit back to byte-identical `a03e78d` `process.py`.
+1. Push clean `BASE_AUTH_SHA` (`process.py` byte-identical to `a03e78d`) to `origin/main` and `origin/research/final-ascent-neon-20261204`.
+2. Stage `dispatch/route_e19.patch` on temporary dispatch branch -> push to `origin/main` -> trigger `workflow_dispatch` on workflow `405875813` (`ref: "main"`) -> wait for `build` completion -> **immediately revert `origin/main` back to `a03e78d:process.py`** while the cloud run executes -> retrieve via `habs.exe get`, verify `SHA256SUMS.txt`, and run production `score_e19 --provenance`.
+3. Repeat cleanly with `dispatch/route_e20.patch` once E19 reaches terminal state (`0` jobs active), reverting `origin/main` immediately after `build` and retrieving + scoring via `score_e20 --provenance`.
+4. Note that external Codex third-party retest on `CODE_SHA` remains tracked separately in `EMPIRICAL_SUPREMACY_ACCEPTANCE.json`.

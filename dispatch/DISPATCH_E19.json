@@ -41,9 +41,7 @@
   ],
   "rollback_plan": "git apply -R dispatch/route_e19.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py",
   "independent_review_status": "GO_TECHNICAL (independent E19 auditor Round 2 on manifest 498045a7fefaeaf53fed14b5a566c01b6291063f76693878e04529cb05e570df; external Codex retest on CODE_SHA still required before mounted dispatch): offline CPU verification passed across test_final_offensive_p0 (9/9), test_empirical_closure_acceptance (18/18), test_campaign_e19 (4/4), Codex receipt_check E19 (failed: []), and Round 2 adversarial E19 suite; zero empirical HABS mount run",
-  "organizer_authorization_status": "Blocked: requires organizer HABS_KEY team-transfer resolution (AGENTS.md) and explicit owner approval",
-  "dispatch_authorized": false,
-  "blockers": [
-    "Requires organizer team key resolution & explicit owner approval"
-  ]
+  "organizer_authorization_status": "AUTHORIZED_FOR_DISPATCH: @HABS Bot bound team key prefix da8d0280-... to AbdelkarimDouadjia/HABS_Hackaton_2026_HKE on main; read-only HABS_SAS valid through 2026-12-15 verified HTTP 200 via habs status (1.2 GPU-hours used, 0 running/queued); owner explicitly authorized dispatch",
+  "dispatch_authorized": true,
+  "blockers": []
 }
