@@ -1,0 +1,220 @@
+{
+  "campaign_program": "PROJECT OMEGA - EMPIRICAL SUPREMACY",
+  "date_utc": "2026-12-05",
+  "branch": "research/final-ascent-neon-20261204",
+  "base_sha": "9bf7ee8187dca428993cc304f980585fc466d8aa",
+  "code_sha": "e424c1ba2df983eac289eadc0f26bf1c59064979",
+  "canonical_fallback_sha": "a03e78d179fd71641495a6a1e814087e0bbce32e",
+  "manifests": {
+    "e19_code_manifest_sha256": "498045a7fefaeaf53fed14b5a566c01b6291063f76693878e04529cb05e570df",
+    "e20_code_manifest_sha256": "d20411778d0f4865f167928e80efd9be0db734810e12a58328d35498551c09e1",
+    "e19_protocol_lf_sha256": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
+    "e20_protocol_lf_sha256": "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689"
+  },
+  "verdicts": {
+    "e19_independent_technical_verdict": "GO_TECHNICAL",
+    "e20_independent_technical_verdict": "GO_TECHNICAL",
+    "mounted_dispatch_authorization_verdict": "BLOCKED_BY_ORGANIZER_AUTH",
+    "external_codex_retest_on_code_sha": "PENDING_EXTERNAL_RETEST",
+    "empirical_h100_execution_status": "NOT_RUN_BLOCKED"
+  },
+  "defects_closed_since_9bf7ee8": {
+    "e20_worker_b_round1_findings": [
+      {
+        "id": "E20-01",
+        "severity": "blocking",
+        "file": "physiotrust/e20_temporal.py, physiotrust/campaign_e20.py, physiotrust/score_e20.py",
+        "defect": "n_participants/n_videos counted trials failing T3 min_triple_support >= 8 and scorer lacked valid-T3 >=150/200 gate.",
+        "fix": "Tracked oof_valid_t3 inside CV loop; added n_participants_valid_t3, n_videos_valid_t3, valid_t3_observations and enforced >=150/200 on organizer_mount in score_e20.py."
+      },
+      {
+        "id": "E20-02",
+        "severity": "medium",
+        "file": "physiotrust/e20_temporal.py",
+        "defect": "Dead 100-iteration permutation loop mutated rng_perm before vectorized loop.",
+        "fix": "Removed dead permutation loop."
+      },
+      {
+        "id": "E20-03",
+        "severity": "medium",
+        "file": "physiotrust/score_e20.py",
+        "defect": "stage0.eye_access_violations check used != 0 allowing False bool coercion.",
+        "fix": "Switched to RC.exact_int(st0.get('eye_access_violations')) != 0."
+      },
+      {
+        "id": "E20-04",
+        "severity": "minor",
+        "file": "physiotrust/e20_surrogate.py",
+        "defect": "Unused perms variable computed in exact_last_exit_tree_distribution.",
+        "fix": "Removed dead variable."
+      },
+      {
+        "id": "E20-05",
+        "severity": "minor",
+        "file": "physiotrust/score_e20.py",
+        "defect": "decision_category only validated if present in stored dict.",
+        "fix": "Required decision_category unconditionally in score_e20.py."
+      }
+    ],
+    "e19_worker_a_and_principal_findings": [
+      {
+        "id": "E19-01",
+        "severity": "blocking",
+        "file": "physiotrust/campaign_e19.py",
+        "defect": "Float arithmetic ceil((1.0 - 0.20) * 35) evaluated to 29 instead of exact 28; Stage C policies reused K=5 CAL threshold.",
+        "fix": "Replaced with exact Fraction(1, 1) - Fraction(str(epsilon)); calibrated per-policy CAL conformal thresholds for FIXED_K5, FIXED_K10, ADAPTIVE_CAUSAL."
+      },
+      {
+        "id": "E19-02",
+        "severity": "blocking",
+        "file": "physiotrust/campaign_e19.py, physiotrust/score_e19.py",
+        "defect": "Stage C dropped late_isc/late_mae frontier metrics; Stage E omitted participant-balanced useful coverage and worst_modality_cov; score_e19 falsely refused unequal-session-size runs.",
+        "fix": "Added matched_evidence_cost_frontier (keeping 6 frozen keys in policies to preserve FIXED_K5 invariance), added participant-balanced Stage E rates & worst_modality_cov, and separated query-pooled vs participant-balanced Fr\u00e9chet checks in score_e19.py."
+      },
+      {
+        "id": "E19-03",
+        "severity": "high",
+        "file": "physiotrust/score_e19.py",
+        "defect": "common_late_queries_evaluated accepted True == 1 bool coercion; stripped Stage C policies/frontier and mismatched fold_commitments were not rejected.",
+        "fix": "Enforced RC.exact_int on common_late_queries_evaluated, validated Stage C calibration_mode/policies/frontier, and validated fold_commitments session/query sums."
+      },
+      {
+        "id": "E19-04",
+        "severity": "medium",
+        "file": "physiotrust/campaign_e19.py",
+        "defect": "_agg_arm returned finite_availability=1.0 when inf_share was None; tau_stop_fit_only overwrote earlier folds.",
+        "fix": "Returned None when inf_share_mean is None; added tau_stop_fit_only_by_fold with mean in tau_stop_fit_only."
+      }
+    ]
+  },
+  "principal_verification_suites": {
+    "test_final_offensive_p0": {
+      "tests": 9,
+      "exit_code": 0,
+      "duration_s": 407.081,
+      "run_on_code_sha_tree": true
+    },
+    "test_empirical_closure_acceptance": {
+      "tests": 18,
+      "exit_code": 0,
+      "duration_s": 1783.04,
+      "run_on_code_sha_tree": true
+    },
+    "test_campaign_e19_and_e20": {
+      "tests": 8,
+      "exit_code": 0,
+      "duration_s": 397.409,
+      "run_on_code_sha_tree": true
+    },
+    "test_verdict_and_evidence_planner": {
+      "tests": 17,
+      "exit_code": 0,
+      "duration_s": 0.543,
+      "run_on_code_sha_tree": true
+    },
+    "test_engine_and_verdict_combined_core": {
+      "tests": 51,
+      "passed": 50,
+      "skipped": 1,
+      "exit_code": 0,
+      "duration_s": 1046.088,
+      "note": "1 skipped locally (raw historical receipts dir env unset); ran pre-E19-Round2 patch, no engine/verdict files modified afterwards"
+    },
+    "vendor_method_check": {
+      "exit_code": 0,
+      "output": "fork matches generator"
+    },
+    "vendor_raw_check": {
+      "exit_code": 0,
+      "output": "raw fork matches generator"
+    },
+    "research_workflow_demo": {
+      "exit_code": 0
+    }
+  },
+  "codex_reproducers_observed": {
+    "H_replay_e16": {
+      "exit_code": 0,
+      "note": "Matches historical E16 DECISION at a285275 (109 sessions, 4195 queries, key 85c7cded...)"
+    },
+    "A_stage_a_and_horizon": {
+      "exit_code": 0
+    },
+    "Q_quantile_check": {
+      "exit_code": 1,
+      "note": "10 HCP/session-fraction cases passed; exits 1 solely because probe invokes frozen canonical C16.max_score([+inf, 1])->1.0 whereas campaign_e19.joint_max_score preserves +inf (verified in test_final_offensive_p0 and test_empirical_closure_acceptance)"
+    },
+    "U_coverage_check": {
+      "exit_code": 0,
+      "observed": "0.5 0.5 0.0 0"
+    },
+    "F_receipt_refusal": {
+      "exit_code": 0
+    },
+    "R19_receipt_check": {
+      "exit_code": 0,
+      "failed": []
+    },
+    "R20_receipt_check": {
+      "exit_code": 0,
+      "failed": []
+    },
+    "M_mounted_gate": {
+      "exit_code": 0
+    },
+    "B_before_outcomes": {
+      "exit_code": 0
+    },
+    "X_timeout_check": {
+      "exit_code": 0
+    },
+    "P_engine_parity": {
+      "exit_code": 0
+    },
+    "EMPTY_E19_CLI": {
+      "exit_code": 1,
+      "note": "Required non-zero exit on no_rows"
+    },
+    "EMPTY_E20_CLI": {
+      "exit_code": 1,
+      "note": "Required non-zero exit on stage0_rejected"
+    }
+  },
+  "independent_auditor_reviews": {
+    "worker_a_e19_round2": {
+      "verdict": "GO_TECHNICAL",
+      "manifest_sha256": "498045a7fefaeaf53fed14b5a566c01b6291063f76693878e04529cb05e570df",
+      "probes_passed": [
+        "audit_round2.py (14 checks, exit 0)",
+        "Codex receipt_check.py E19 (failed: [], exit 0)",
+        "test_campaign_e19 (4/4, exit 0)"
+      ]
+    },
+    "worker_b_e20_round2": {
+      "verdict": "GO_TECHNICAL",
+      "manifest_sha256": "d20411778d0f4865f167928e80efd9be0db734810e12a58328d35498551c09e1",
+      "probes_passed": [
+        "audit_round2.py (9 checks, exit 0)",
+        "test_campaign_e20 (4/4, exit 0)",
+        "test_forged_mounted_receipt_cannot_promote_planner_without_trusted_provenance (exit 0)"
+      ]
+    }
+  },
+  "archived_mounted_evidence_summary": {
+    "historical_claims_count": 33,
+    "mounted_runs_archived": 10,
+    "device_observed": "cpu (324 planned/attempted, 322 succeeded, 2 zero-aligned, 0 eye_access_violations)",
+    "run_commits": [
+      "787e8459ea63cd3c77c3c778daa29905a5b9cbf6",
+      "6d3db433698c318e6199dc1a8edd7c62f38fa2e8",
+      "e9d62392cea82a25b2113ea218916edabb88f183",
+      "b670df3aa321b5e8baa257eff6ee8a42287669b1",
+      "d74a5aa964953905b74da8adef32f4bdb085fe1e",
+      "ce9c2850fe12b5d3aca91673ffbf953c7a536d66",
+      "d2104e3085332b1c2d9b0492909d0ff7b3851d80",
+      "a285275ba6b3d4f018c1d6fccb90290da7f05ded",
+      "7ec0fd9f9fa2e0bd478f223e4db8742a54fa7fe3",
+      "e7ffb224795b1884c10c7185a479c8d1a92cfabb"
+    ]
+  }
+}
