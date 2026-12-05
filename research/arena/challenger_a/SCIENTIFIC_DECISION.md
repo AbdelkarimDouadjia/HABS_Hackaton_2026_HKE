@@ -57,3 +57,23 @@ Full details are in `E22_DECISION.md` and `E22_RESULTS.json`.
 - **What is not shown:** physiology does not show added within-video information once calibration is known.
 - **What cannot be claimed:** neither claim reaches the frozen inferential bar, so the challenger makes no superiority
   claim.
+
+## Follow-up E23C (frozen before outcome; A1–A3 before Part M)
+
+**Part L (labels):** `interaction_gain_supported`.
+
+- **Rating taste vs context:** TASTE − T0 = +0.077 [+0.045, +0.107].
+- **Rating taste vs drift:** TASTE − DRIFT = +0.027 [+0.004, +0.049].
+
+**Part M (mounted) primary, static physiology on the DD estimand:** `inconclusive`. T1DC − T0DC = −0.003 [−0.029,
++0.024].
+
+**Ratings on the mounted subset:** these secondary contrasts are consistent with Part L. TASTE − T0 = +0.063, and
+TASTE − DRIFT = +0.048, with both lower bounds > 0.
+
+**Verification:**
+
+- **Strict score:** `scored`, with no problems.
+- **E22 reproduction:** reproduced exactly inside the E23C job.
+
+**See also:** `FINAL_ARTIFACT.md` and `e23c/PART_M_DECISION.md`.
