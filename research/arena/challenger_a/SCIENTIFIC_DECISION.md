@@ -77,3 +77,20 @@ TASTE − DRIFT = +0.048, with both lower bounds > 0.
 - **E22 reproduction:** reproduced exactly inside the E23C job.
 
 **See also:** `FINAL_ARTIFACT.md` and `e23c/PART_M_DECISION.md`.
+
+## Follow-up E24C (frozen and pushed before the outcome; scale-invariant ordering)
+
+**Part L (labels):** `inconclusive`.
+
+- **The gain:** personal theme history improves the scale-invariant ordering of two upcoming stimuli. Accuracy
+  T − REF = +0.0071 [+0.0036, +0.0114]; log-loss reduction +0.0073 [+0.0043, +0.0104].
+- **Controls:** beyond the time-matched LAG; the donor control passes.
+- **Why inconclusive:** the mean is below the 0.01 margin.
+
+**Secondary:** personal-slope predictors without stimulus-specific personal information reach 45–61% of E23C's taste
+DD gain (point ratios). Much of E23C's magnitude "interaction" is therefore plausibly response-scale heterogeneity.
+
+**Part M (physiology):** prepared at cc69bd8, with GO_TECHNICAL granted. **Not dispatched**: blocked pending organizer
+confirmation and exact-revision owner approval.
+
+**See:** `e24c/PART_L_DECISION.md`.

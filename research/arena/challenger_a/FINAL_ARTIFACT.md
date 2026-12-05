@@ -1,5 +1,17 @@
 # CHALLENGER_A final artifact
 
+> **Update (E24C, 2026-12-05):** the E23C sentence below must be read with E24C.
+>
+> - **Scale share:** personal-slope predictors with no stimulus-specific personal information reach 45–61% of the
+>   E23C taste DD gain (point ratios).
+> - **What survives:** on a target invariant to every strictly increasing rating map, theme history improves
+>   individual ordering by only +0.0071 [+0.0036, +0.0114]. The frozen label is `inconclusive` (below the 0.01
+>   margin).
+>
+> **Current one sentence:** individual differences measured in rating *magnitudes* are largely response scale. Once
+> scale is removed by an ordinal target, a small, non-zero, history-predictable individual ordering remains, and its
+> practical size is unresolved. Physiology has not been tested on this target. Figure: `e24c/E24C_figure.png`.
+
 ## One sentence
 
 On HABS ratings, once person, person × session and stimulus effects are cancelled exactly, a participant's own
