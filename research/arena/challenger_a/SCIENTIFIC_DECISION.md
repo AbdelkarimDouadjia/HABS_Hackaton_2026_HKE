@@ -122,7 +122,7 @@ The population is exposed and overlaps the labels population, so this is not an 
 | RT − numeric T | −0.0053 [−0.0108, +0.00002] (includes 0) | −0.0070 [−0.0124, −0.0014] |
 
 - **Consistency** improves log loss without reordering.
-- **Price of invariance:** the rank-native pipeline is weaker than the strongest simple numeric method, so
+- **Price of invariance:** the rank-native pipeline is weaker than the strongest simple numeric method (clearly on log loss; the accuracy CI includes 0), so
   invariance has a measurable cost.
 
 The population is exposed, so this is explanatory. Details: `e25c/PART_L_DECISION_E25C.md`.

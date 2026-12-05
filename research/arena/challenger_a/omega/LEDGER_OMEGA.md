@@ -169,7 +169,7 @@ Teams 01, 09, 14 and the others were not re-inspected this round. No claims are 
 
 1. In this data, **population stimulus ordering dominates** individual ordering (about 0.70 accuracy).
 2. **Personal confidence/consistency** is predictable but does not reorder.
-3. **Personal theme history** reorders about 0.6–0.7 points (E25C +0.0064, E24C +0.0071 to +0.0081, with differing tie
+3. **Personal theme history** reorders about 0.6–0.8 points (E25C +0.0064, E24C +0.0071 to +0.0081, with differing tie
    denominators). This is below the 0.01 margin, on exposed populations, and explanatory only.
 4. **Static clip physiology adds nothing** measurable to individual ordering (E24C Part M, precise negative).
 

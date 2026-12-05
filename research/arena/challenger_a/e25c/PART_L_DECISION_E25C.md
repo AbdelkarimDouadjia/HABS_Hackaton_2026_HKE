@@ -116,10 +116,11 @@ result stays explanatory.
 
 **Auditor:** an independent read-only `habs-evidence-auditor`.
 
-**Round 1 verdict:** NOT_GRANTED, pending one blocker. All other checks passed, including the §8 rule, information-time,
+**Round 1 verdict:** NOT_GRANTED, pending one blocker (#1), plus one MAJOR provenance finding (#2) and minor text
+findings. There were no other blockers. Checks that passed in round 1: including the §8 rule, information-time,
 M1 invariance and the absence of participant data and secrets.
 
-**Blocker #1, module hash:** resolved by read-only git checks.
+**Blocker #1, module hash:** resolved by read-only git checks (executor-run; the auditor relied on the reported output plus file corroboration).
 
 - **What was compared:** the FREEZE note quoted module prefix `d249ad69` in session notes, while the run JSON records
   `b51cba2d…`.
@@ -130,7 +131,8 @@ M1 invariance and the absence of participant data and secrets.
 **Finding #2, scope of the clean check:** resolved by
 `git diff --stat f609ffa 66a4ec8 -- e25c physiotrust e23c calibration_boundary.py`. Only `run_part_l_e25c.py` was added.
 The frozen module, `physiotrust/`, `e23c/run_part_l.py` and `calibration_boundary.py` are unchanged between the freeze
-and the run.
+and the run. Their working-tree state at run time was not recorded, because the runner's clean check covered only
+`e25c/` and `physiotrust/`.
 
 - **Supporting evidence:** the design counts equal E24C Part L, whose eligible set is recorded as `a4bde95b…`.
 - **Not recorded:** this runner did not record an eligible-set hash. Future runners should record it.
@@ -144,3 +146,6 @@ and the run.
 - **Training-only invariance test (#9):** `test_training_only_transformed` checks one outer fold only, because it stops
   after fold 0.
 - **Invariance-test status:** the pass claims are executor-reported; the auditor did not run them.
+
+**Round 2 verdict:** GO_TECHNICAL (technical accuracy only; no new model claim and no hand-in change). Minor wording fixes
+R2-1 to R2-3 have been applied.
