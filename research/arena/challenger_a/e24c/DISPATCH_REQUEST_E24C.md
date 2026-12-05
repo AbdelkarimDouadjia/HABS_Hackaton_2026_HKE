@@ -132,6 +132,7 @@ same blob (`99297dc`) at `a03e78d`, main and `cc69bd8`.
 - `PHYSIOTRUST_E24C_COVERAGE.json`
 - `SHA256SUMS.txt`
 
-**Rollback:** revert the route commit; no force-push. `main` then equals the candidate plus a revert, with
-`process.py` identical to a03e78d. A failed job is preserved as a negative execution record and is not retried more
+**Rollback:** revert dispatch commit X with a normal revert, without force-push. Main's tree then equals
+`8d4fc69`'s exactly, and `process.py` is the a03e78d blob `99297dc`. X stays in history, so the scorer can still
+resolve it. A failed job is preserved as a negative execution record and is not retried more
 than once.
