@@ -29,17 +29,19 @@ CTX_L = ["ctx_order", "ctx_day", "ctx_norm"]
 
 
 # --------------------------------------------------------------------------------------------------- predictions
-def _phys_center(d: pd.DataFrame, phys: list[str]) -> None:
+def _phys_center(d: pd.DataFrame, phys: list[str]) -> pd.DataFrame:
     """Centre physiology on the session's support-window (pos < QUERY_FROM) mean; also a 1-step cyclic surrogate."""
     key = [d.pid, d.day]
     sup = d.pos < QUERY_FROM
+    new = {}
     for c in phys:
         x = d[c].astype(float)
         mu = x.where(sup).groupby(key).transform("mean")
-        d["c_" + c] = x - mu
+        new["c_" + c] = x - mu
         s = x.groupby(key).transform(lambda z: np.roll(z.to_numpy(), 1))
         mus = s.where(sup).groupby(key).transform("mean")
-        d["s_" + c] = s - mus
+        new["s_" + c] = s - mus
+    return pd.concat([d, pd.DataFrame(new, index=d.index)], axis=1)
 
 
 def _history(te: pd.DataFrame) -> None:
@@ -81,8 +83,8 @@ def predictions(f: pd.DataFrame, ctx: list[str], phys: list[str] | None = None) 
             d["off"] = [off.get((p, dd), np.nan) for p, dd in zip(d.pid, d.day)]
         tr["y_dc"] = tr.dev - tr.groupby(["pid", "day"]).dev.transform("mean")
         if phys:
-            _phys_center(tr, phys)
-            _phys_center(te, phys)
+            tr = _phys_center(tr, phys)
+            te = _phys_center(te, phys)
         _history(te)
         trq = tr[(tr.pos >= QUERY_FROM) & tr.off.notna()]
         teq = te[(te.pos >= QUERY_FROM) & te.off.notna()].copy()
@@ -119,6 +121,10 @@ def availability(q: pd.DataFrame, arms: list[str]) -> tuple[pd.DataFrame, dict]:
 
 
 # --------------------------------------------------------------------------------------------- DD concordance
+class InsufficientData(ValueError):
+    """The quadruple design is empty (reported as a status, never silently scored)."""
+
+
 class DD:
     """Quadruple structure for the double-difference estimand (built once, scored for any prediction vector)."""
 
@@ -150,6 +156,8 @@ class DD:
             later_is_b = pb > pa
             fl = np.where(later_is_b, pb - mb <= pa, pa - ma <= pb)
             ra.append(ia2); rb.append(ib2); flag.append(fl)
+        if not ra:
+            raise InsufficientData("no within-session different-theme query video pairs")
         ra, rb, flag = np.concatenate(ra), np.concatenate(rb), np.concatenate(flag)
         vid = q.video.map(vid_ix).to_numpy()
         fold = q.fold.to_numpy()
@@ -169,6 +177,8 @@ class DD:
                 cache[n] = np.triu_indices(n, 1)
             a, b = cache[n]
             K.append(a + s0); L.append(b + s0)
+        if not K:
+            raise InsufficientData("no fold x video-pair group with two participants")
         K, L = np.concatenate(K), np.concatenate(L)
         assert np.all(pid[ra[K]] != pid[ra[L]]), "a participant appears twice in one fold x video-pair group"
         excl = flag[K] | flag[L]
@@ -274,6 +284,8 @@ def _e22_pairs(p: pd.DataFrame):
         pi = p.pid.map(pids).to_numpy()
         keep = (pi[ia] != pi[ib]) & (y[ia] != y[ib])
         I.append(ia[keep]); J.append(ib[keep]); SY.append(np.sign(y[ia[keep]] - y[ib[keep]]))
+    if not I or sum(len(x) for x in I) == 0:
+        raise InsufficientData("no E22 same-video same-fold untied pairs")
     I, J, SY = np.concatenate(I), np.concatenate(J), np.concatenate(SY)
     V = p.video.map(vids).to_numpy()[I]
     w0 = 1.0 / np.bincount(V, minlength=len(vids)).astype(float)[V]
@@ -397,7 +409,15 @@ def evaluate(f: pd.DataFrame, ctx: list[str], phys: list[str] | None, *, n_boot:
     if avail["unavailable_fraction"] > MAX_UNAVAILABLE:
         res["status"] = "availability_failure"
         return res
-    dd = DD(q)
+    try:
+        dd = DD(q)
+    except InsufficientData as err:
+        res["status"] = "insufficient_quadruples"
+        res["detail"] = str(err)
+        return res
+    if len(dd.sD) < 2:
+        res["status"] = "insufficient_quadruples"
+        return res
     S = {a: dd.scores(q[a].to_numpy(float)) for a in arms}
     contrasts = {"TASTE_minus_T0": ("TASTE", "T0"), "TASTE_minus_DRIFT": ("TASTE", "DRIFT"),
                  "TASTE_minus_T0DC": ("TASTE", "T0DC"), "DRIFT_minus_T0": ("DRIFT", "T0"),
@@ -414,7 +434,10 @@ def evaluate(f: pd.DataFrame, ctx: list[str], phys: list[str] | None, *, n_boot:
     full = _full_with_dev(f)
     res["wp_taste_control"] = wp_taste_control(q, full, dd)
     if with_e22_c1:
-        res["e22_closure"] = {"c1": e22_control_c1(f)}
+        try:
+            res["e22_closure"] = {"c1": e22_control_c1(f)}
+        except InsufficientData as err:
+            res["e22_closure"] = {"c1": {"status": "insufficient_pairs", "detail": str(err)}}
         r22 = E22.concordance(E22.predictions(f), ["T0", "T0C", "T1", "CAL5", "T1C"], {}, n_boot=0)
         res["e22_closure"]["reproduced_arm_mean_concordance"] = r22["arm_mean_concordance"]
     res["status"] = "computed"
@@ -470,4 +493,25 @@ def decide(res: dict[str, Any], part: str) -> dict[str, Any]:
     else:
         out["primary_e23c_status"] = taste
     out["status"] = "decided"
+    return out
+
+
+# ------------------------------------------------------------------------------------------ mounted entry points
+def evaluate_e23c(trials: Sequence[dict[str, Any]], *, seed: int = 20261204, n_boot: int = N_BOOT) -> dict[str, Any]:
+    """Part M: E22's frame unchanged; DD arms incl. physiology; E22 closure (reproduction, C1); first-exposure audit."""
+    from .raw import extract as X
+
+    f = E22.frame(trials, seed=seed)
+    res = evaluate(f, CTX_M, list(X.FEATURES), n_boot=n_boot, with_e22_c1=True)
+    res["first_exposure_audit"] = first_exposure_audit(trials)
+    return res
+
+
+def decide_m(a: dict[str, Any]) -> dict[str, Any]:
+    if not bool((a.get("stage0") or {}).get("stage0_passed", False)):
+        return {"status": "rejected_stage0_gate", "primary_e23c_status": "rejected_stage0_gate"}
+    out = decide(a, "M")
+    c1 = ((a.get("e22_closure") or {}).get("c1") or {})
+    out["e22_c1_exact_wrong_person"] = c1.get("exact_expectation_all_nonself_shifts")
+    out["e22_c1_passes_within_0.01"] = c1.get("passes_within_0.01")
     return out

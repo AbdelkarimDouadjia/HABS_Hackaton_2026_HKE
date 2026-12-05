@@ -1,0 +1,112 @@
+command: python -B research/arena/challenger_a/e23c/run_part_l.py --labels ../local-output/paired-input-view/labels_train.csv --participants ../H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv --out research/arena/challenger_a/e23c/E23C_PART_L_RESULTS.json
+code: 7f6e4ae135a2b44a280ac55364105e93cac2c44e
+started 2026-12-05T08:52:14Z
+F:\HABS_Competition_Sprint_2026\arena-claude\research\arena\challenger_a\e23c\run_part_l.py:32: PerformanceWarning: DataFrame is highly fragmented.  This is usually the result of calling `frame.insert` many times, which has poor performance.  Consider joining all columns at once using pd.concat(axis=1) instead. To get a de-fragmented frame, use `newframe = frame.copy()`
+  f[c] = np.nan
+{
+ "decision": {
+  "wp_taste_control_mean": 0.4993940255656342,
+  "taste_status": "interaction_gain_supported",
+  "primary_e23c_status": "interaction_gain_supported",
+  "status": "decided"
+ },
+ "dd": {
+  "untied_quadruples": 700517,
+  "candidate_quadruples": 732704,
+  "drift_window_excluded": 31060,
+  "rating_ties_excluded": 1127,
+  "n_participants": 211,
+  "n_videos": 252,
+  "n_video_pairs": 27766,
+  "arm_mean_dd_concordance": {
+   "T0": 0.5043112971787398,
+   "T0DC": 0.5043112971787398,
+   "TASTE": 0.5810137931490056,
+   "DRIFT": 0.5543380113171114,
+   "CAL5": 0.5
+  },
+  "cal5_identity_max_abs_dev": 0.0,
+  "taste_nonzero_rows": 7558
+ },
+ "contrasts": {
+  "TASTE_minus_T0": {
+   "mean": 0.0767024959702658,
+   "ci95": [
+    0.04488846483397191,
+    0.10682868799453588
+   ],
+   "valid_draws": 1000
+  },
+  "TASTE_minus_DRIFT": {
+   "mean": 0.02667578183189423,
+   "ci95": [
+    0.003957237291359755,
+    0.049286023135274214
+   ],
+   "valid_draws": 1000
+  },
+  "TASTE_minus_T0DC": {
+   "mean": 0.0767024959702658,
+   "ci95": [
+    0.04488846483397191,
+    0.10682868799453588
+   ],
+   "valid_draws": 1000
+  },
+  "DRIFT_minus_T0": {
+   "mean": 0.050026714138371564,
+   "ci95": [
+    0.021736072605542688,
+    0.07748580628553278
+   ],
+   "valid_draws": 1000
+  },
+  "T0DC_minus_T0": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "valid_draws": 1000
+  }
+ },
+ "wp": {
+  "mean_over_draws": 0.4993940255656342,
+  "sd": 0.002839495865946207,
+  "q025_q50_q975": [
+   0.49383474580347564,
+   0.499537721274942,
+   0.5044884718838616
+  ],
+  "draws": 200,
+  "rows_in_singleton_groups_predict_zero": 26
+ },
+ "c1": {
+  "exact_expectation_all_nonself_shifts": 0.499268271101616,
+  "pairs_used": 115763,
+  "pairs_total": 116041,
+  "mc_single_draw_sd": 0.009953906716062654,
+  "mc_q025_q50_q975": [
+   0.47977243242849493,
+   0.5004232299946553,
+   0.5199583300287384
+  ],
+  "mc_draws": 200,
+  "e22_dispatched_shifts_1_5": [
+   0.5022228265479577,
+   0.513900357084677,
+   0.510777717410755,
+   0.5167682921601745,
+   0.4893947990516042
+  ],
+  "e22_dispatched_mean": 0.5066127984510337,
+  "passes_within_0.01": true
+ },
+ "part_s": {
+  "sd": 0.007040373433849878,
+  "min": 0.03763887084558365,
+  "max": 0.06312198163749128
+ }
+}
+exit 0
+finished 2026-12-05T09:01:49Z
