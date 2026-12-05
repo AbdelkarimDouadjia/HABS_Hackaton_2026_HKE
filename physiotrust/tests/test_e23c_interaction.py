@@ -162,3 +162,24 @@ class FirstExposure(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Oracle(unittest.TestCase):
+    def test_dd_sign_oracle(self):
+        f = synth(10, taste_sd=0.5)
+        p = E.predictions(f, E.CTX_L, None)
+        q, _ = E.availability(p, ["T0"])
+        dd = E.DD(q.reset_index(drop=True))
+        r = dd.q.r.to_numpy(float)
+        self.assertEqual(float((dd.w0 * dd.scores(r)).sum()), 1.0)
+        self.assertEqual(float((dd.w0 * dd.scores(-r)).sum()), 0.0)
+        self.assertAlmostEqual(float((dd.w0 * dd.scores(np.zeros_like(r))).sum()), 0.5)
+
+
+class PinnedProtocol(unittest.TestCase):
+    def test_scorer_pin_equals_frozen_file(self):
+        import hashlib
+        from pathlib import Path
+        from physiotrust.verify import score_e23c as S
+        lf = hashlib.sha256((Path(E.__file__).parent / "FREEZE_E23C.md").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        self.assertEqual(S.PINNED_PROTOCOL_LF_SHA256, lf)

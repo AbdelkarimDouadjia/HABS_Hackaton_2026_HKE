@@ -1,0 +1,9 @@
+{
+ "status": "verified",
+ "problems": [],
+ "verifier": "verify_e22_strict/1",
+ "receipt_sha256": "e251c32bcb68cab896108191e9aea5193d97f8a2a2f04028b670a56835a5dd64",
+ "bound_revision": "3fbf5cd42847822ceab37ae8cf213867bb4d8138",
+ "derived_label": "inconclusive",
+ "trusted_provenance": true
+}

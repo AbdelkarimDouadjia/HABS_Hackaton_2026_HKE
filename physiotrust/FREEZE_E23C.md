@@ -238,3 +238,24 @@ quadruple participant's target ratings.
   - **How it is built:** E22's frame and predictions code. Context the labels lack is set to missing, and
     all-missing columns are zeroed, as in E22.
 - **Decision role:** none. It shows the control's null distribution before Part M.
+
+## Amendment A3 (2026-12-05, after the Part L outcome and before any Part M outcome; independent pre-dispatch audit)
+
+**Reporting rule for Part M; the decision rule is unchanged.**
+
+- **The rule:** the Part M primary label is computed exactly as frozen. A `interaction_gain_supported` result may be
+  *described* as trial-specific physiology carrying person × stimulus information only if T1DC − T1DC_SURR also has
+  95% lower bound > 0.
+- **Otherwise:** it is reported as "physiology adds DD signal, possibly slow physiological drift or sensor state".
+
+**Disclosures:**
+
+1. **Rating ties** in D use exact equality. Ratings are discrete, so floating-point noise in D can only arise from
+   arithmetic on equal ratings, and that noise affects every arm identically.
+2. **Coverage accounting:** the `dataset_coverage_accounting` block, inherited from E22, reads keys E23C does not write.
+   Its scored-pair counts are not applicable to E23C. The DD counts are in `E23C.analysis.dd`.
+3. **The CI** is conditional on the fitted predictions; refit and fold variability is not included. Part S measured it
+   for the labels CAL-5 contrast: fold SD 0.007.
+
+**What A3 does not change:** Part L's outcome. Its frozen label stands under the freeze hash it recorded
+(`70834aab…`).
