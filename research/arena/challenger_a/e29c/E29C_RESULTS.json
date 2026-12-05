@@ -1,0 +1,1032 @@
+{
+  "constants": {
+    "J": 10,
+    "P": 400,
+    "m_task": 20,
+    "mad_bounds": [
+      0.5,
+      2.0
+    ],
+    "n_boot": 200,
+    "n_min": 3,
+    "n_ref": 10,
+    "seed": 20261205,
+    "tail_max": 1.5,
+    "tau": 0.6
+  },
+  "evidence_class": "synthetic",
+  "frozen_sha256": "c450a92ec5580b2b76e5b8c2c87242d3777829e4a18d88d8d2d15e1e19a51354",
+  "implementation": {
+    "GATED": "PERSONAL if gate else 0",
+    "GLOBAL": "offset 0 (population prediction)",
+    "PERSONAL": "physiotrust.method.calibration.correction",
+    "ROBUST": "physiotrust.method.robust_rest_eb.laplace_eb_1d(prior=0, lam=4.0)"
+  },
+  "labels": {
+    "W0_CLEAN": {
+      "GATED": "robust",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "robust",
+      "ROBUST": "robust"
+    },
+    "W1_LOCATION": {
+      "GATED": "harmful",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "harmful"
+    },
+    "W2_SCALE": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "degraded"
+    },
+    "W3_SPARSE": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "robust"
+    },
+    "W4_CHANNEL_LOCAL:coord0": {
+      "GATED": "harmful",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "harmful"
+    },
+    "W4_CHANNEL_LOCAL:coords1_9": {
+      "GATED": "robust",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "robust",
+      "ROBUST": "robust"
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coord0": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coords1_9": {
+      "GATED": "robust",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "robust"
+    },
+    "W5_DISTRIBUTION": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "robust",
+      "ROBUST": "robust"
+    },
+    "W6_SUPPORT:n0": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    },
+    "W6_SUPPORT:n1": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    },
+    "W6_SUPPORT:n2": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    }
+  },
+  "locality": {
+    "W4_CHANNEL_LOCAL:GATED:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:PERSONAL:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:PERSONAL_CC:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:ROBUST:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:GATED:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:PERSONAL:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:PERSONAL_CC:coords1_9_bit_identical_to_W0": false,
+    "W4b_CHANNEL_LOCAL_MISSING:ROBUST:coords1_9_bit_identical_to_W0": true,
+    "W6_n0_personal_equals_global_exactly": true
+  },
+  "prediction_checks": [
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "robust"
+      ],
+      "match": true,
+      "observed": "robust",
+      "witness": "W0_CLEAN"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "robust"
+      ],
+      "match": true,
+      "observed": "robust",
+      "witness": "W0_CLEAN"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "robust"
+      ],
+      "match": true,
+      "observed": "robust",
+      "witness": "W0_CLEAN"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W1_LOCATION"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W1_LOCATION"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W1_LOCATION"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W2_SCALE"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "harmful"
+      ],
+      "match": false,
+      "observed": "degraded",
+      "witness": "W2_SCALE"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W2_SCALE"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W3_SPARSE"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "robust",
+      "witness": "W3_SPARSE"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W3_SPARSE"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W4_CHANNEL_LOCAL:coord0"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "harmful"
+      ],
+      "match": true,
+      "observed": "harmful",
+      "witness": "W4_CHANNEL_LOCAL:coord0"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "robust"
+      ],
+      "match": true,
+      "observed": "robust",
+      "witness": "W5_DISTRIBUTION"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "degraded"
+      ],
+      "match": false,
+      "observed": "robust",
+      "witness": "W5_DISTRIBUTION"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W6_SUPPORT:n0"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W6_SUPPORT:n0"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W6_SUPPORT:n1"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W6_SUPPORT:n1"
+    },
+    {
+      "arm": "PERSONAL",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W6_SUPPORT:n2"
+    },
+    {
+      "arm": "GATED",
+      "expected": [
+        "degraded",
+        "robust"
+      ],
+      "match": true,
+      "observed": "degraded",
+      "witness": "W6_SUPPORT:n2"
+    },
+    {
+      "arm": "locality",
+      "expected": true,
+      "match": true,
+      "observed": true,
+      "witness": "W4_CHANNEL_LOCAL:PERSONAL"
+    },
+    {
+      "arm": "locality",
+      "expected": true,
+      "match": true,
+      "observed": true,
+      "witness": "W4_CHANNEL_LOCAL:ROBUST"
+    },
+    {
+      "arm": "locality",
+      "expected": true,
+      "match": true,
+      "observed": true,
+      "witness": "W4_CHANNEL_LOCAL:GATED"
+    },
+    {
+      "arm": "locality",
+      "expected": true,
+      "match": true,
+      "observed": true,
+      "witness": "W4b_CHANNEL_LOCAL_MISSING:PERSONAL"
+    },
+    {
+      "arm": "locality",
+      "expected": false,
+      "match": true,
+      "observed": false,
+      "witness": "W4b_CHANNEL_LOCAL_MISSING:PERSONAL_CC"
+    },
+    {
+      "arm": "PERSONAL==GLOBAL",
+      "expected": true,
+      "match": true,
+      "observed": true,
+      "witness": "W6_SUPPORT:n0"
+    }
+  ],
+  "prediction_mismatches": [
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "harmful"
+      ],
+      "match": false,
+      "observed": "degraded",
+      "witness": "W2_SCALE"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "degraded"
+      ],
+      "match": false,
+      "observed": "robust",
+      "witness": "W5_DISTRIBUTION"
+    }
+  ],
+  "results": {
+    "W0_CLEAN": {
+      "GATED": {
+        "gate_open_rate": 0.817,
+        "label": "robust",
+        "rmse": 0.3817034408578166,
+        "rmse_minus_global": -0.23254046965718433,
+        "rmse_minus_global_boot95": [
+          -0.24359372376854885,
+          -0.22147383130039802
+        ],
+        "spearman_rank_preservation": 0.5300820505128157
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "robust",
+        "rmse": 0.2954876397178454,
+        "rmse_minus_global": -0.3187562707971555,
+        "rmse_minus_global_boot95": [
+          -0.3286778354501478,
+          -0.30718860925983377
+        ],
+        "spearman_rank_preservation": 0.5936564416027599
+      },
+      "PERSONAL_CC": {
+        "label": "robust",
+        "rmse": 0.2954876397178454,
+        "rmse_minus_global": -0.3187562707971555,
+        "rmse_minus_global_boot95": [
+          -0.3286778354501478,
+          -0.30718860925983377
+        ],
+        "spearman_rank_preservation": 0.5936564416027599
+      },
+      "ROBUST": {
+        "label": "robust",
+        "rmse": 0.33573022151141346,
+        "rmse_minus_global": -0.2785136890035875,
+        "rmse_minus_global_boot95": [
+          -0.28901131357604987,
+          -0.26660188964829784
+        ],
+        "spearman_rank_preservation": 0.5402992143700898
+      }
+    },
+    "W1_LOCATION": {
+      "GATED": {
+        "gate_open_rate": 0.817,
+        "label": "harmful",
+        "rmse": 0.7138501393830847,
+        "rmse_minus_global": 0.09960622886808379,
+        "rmse_minus_global_boot95": [
+          0.08955140391478274,
+          0.11293360622918557
+        ],
+        "spearman_rank_preservation": 0.49152989706185657
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "harmful",
+        "rmse": 0.7308470795335297,
+        "rmse_minus_global": 0.11660316901852874,
+        "rmse_minus_global_boot95": [
+          0.10314720497425817,
+          0.13195406540562407
+        ],
+        "spearman_rank_preservation": 0.5936564416027599
+      },
+      "PERSONAL_CC": {
+        "label": "harmful",
+        "rmse": 0.7308470795335297,
+        "rmse_minus_global": 0.11660316901852874,
+        "rmse_minus_global_boot95": [
+          0.10314720497425817,
+          0.13195406540562407
+        ],
+        "spearman_rank_preservation": 0.5936564416027599
+      },
+      "ROBUST": {
+        "label": "harmful",
+        "rmse": 0.7465328784060176,
+        "rmse_minus_global": 0.13228896789101663,
+        "rmse_minus_global_boot95": [
+          0.1179655243349502,
+          0.14760741237151145
+        ],
+        "spearman_rank_preservation": 0.5348679804248777
+      }
+    },
+    "W2_SCALE": {
+      "GATED": {
+        "gate_open_rate": 0.119,
+        "label": "degraded",
+        "rmse": 0.6204542651203966,
+        "rmse_minus_global": 0.0062103546053956515,
+        "rmse_minus_global_boot95": [
+          -0.0007158008560790907,
+          0.012853162693513913
+        ],
+        "spearman_rank_preservation": 0.3287123919524497
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "harmful",
+        "rmse": 0.6726662802674703,
+        "rmse_minus_global": 0.058422369752469394,
+        "rmse_minus_global_boot95": [
+          0.03751292250742467,
+          0.07673287676221484
+        ],
+        "spearman_rank_preservation": 0.31701093131832075
+      },
+      "PERSONAL_CC": {
+        "label": "harmful",
+        "rmse": 0.6726662802674703,
+        "rmse_minus_global": 0.058422369752469394,
+        "rmse_minus_global_boot95": [
+          0.03751292250742467,
+          0.07673287676221484
+        ],
+        "spearman_rank_preservation": 0.31701093131832075
+      },
+      "ROBUST": {
+        "label": "degraded",
+        "rmse": 0.607225712213637,
+        "rmse_minus_global": -0.007018198301363965,
+        "rmse_minus_global_boot95": [
+          -0.022728001152773538,
+          0.008258124148421978
+        ],
+        "spearman_rank_preservation": 0.3370919693248083
+      }
+    },
+    "W3_SPARSE": {
+      "GATED": {
+        "gate_open_rate": 0.30725,
+        "label": "degraded",
+        "rmse": 0.5370553235554412,
+        "rmse_minus_global": -0.07718858695955977,
+        "rmse_minus_global_boot95": [
+          -0.08566285630747217,
+          -0.06929898084681307
+        ],
+        "spearman_rank_preservation": 0.3855535784598653
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "harmful",
+        "rmse": 0.8010434303410959,
+        "rmse_minus_global": 0.186799519826095,
+        "rmse_minus_global_boot95": [
+          0.16752345763043236,
+          0.21057287330815647
+        ],
+        "spearman_rank_preservation": 0.34258970993568705
+      },
+      "PERSONAL_CC": {
+        "label": "harmful",
+        "rmse": 0.8010434303410959,
+        "rmse_minus_global": 0.186799519826095,
+        "rmse_minus_global_boot95": [
+          0.16752345763043236,
+          0.21057287330815647
+        ],
+        "spearman_rank_preservation": 0.34258970993568705
+      },
+      "ROBUST": {
+        "label": "robust",
+        "rmse": 0.37693849627731496,
+        "rmse_minus_global": -0.23730541423768597,
+        "rmse_minus_global_boot95": [
+          -0.24903261594711182,
+          -0.22245430605057795
+        ],
+        "spearman_rank_preservation": 0.514084281776761
+      }
+    },
+    "W4_CHANNEL_LOCAL:coord0": {
+      "GATED": {
+        "gate_open_rate": 0.83,
+        "label": "harmful",
+        "rmse": 0.9978129930368819,
+        "rmse_minus_global": 0.37568935416199434,
+        "rmse_minus_global_boot95": [
+          0.2895057125358356,
+          0.4677782726192994
+        ],
+        "spearman_rank_preservation": 0.2981358633491459
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6221236388748875,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.3098775617347608
+      },
+      "PERSONAL": {
+        "label": "harmful",
+        "rmse": 1.1080653060089634,
+        "rmse_minus_global": 0.4859416671340758,
+        "rmse_minus_global_boot95": [
+          0.3885621645561776,
+          0.5672813527831655
+        ],
+        "spearman_rank_preservation": 0.2759906624416402
+      },
+      "PERSONAL_CC": {
+        "label": "harmful",
+        "rmse": 1.1080653060089634,
+        "rmse_minus_global": 0.4859416671340758,
+        "rmse_minus_global_boot95": [
+          0.3885621645561776,
+          0.5672813527831655
+        ],
+        "spearman_rank_preservation": 0.2759906624416402
+      },
+      "ROBUST": {
+        "label": "harmful",
+        "rmse": 1.0542107070858848,
+        "rmse_minus_global": 0.4320870682109973,
+        "rmse_minus_global_boot95": [
+          0.3271984604977187,
+          0.5199329628407814
+        ],
+        "spearman_rank_preservation": 0.23173382333639583
+      }
+    },
+    "W4_CHANNEL_LOCAL:coords1_9": {
+      "GATED": {
+        "gate_open_rate": 0.8155555555555556,
+        "label": "robust",
+        "rmse": 0.3844246170060485,
+        "rmse_minus_global": -0.22893751945537283,
+        "rmse_minus_global_boot95": [
+          -0.2405135115998198,
+          -0.21782712906617085
+        ],
+        "spearman_rank_preservation": 0.5309625060156625
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6133621364614213,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.3330357898070196
+      },
+      "PERSONAL": {
+        "label": "robust",
+        "rmse": 0.296325294163707,
+        "rmse_minus_global": -0.31703684229771434,
+        "rmse_minus_global_boot95": [
+          -0.328701951525091,
+          -0.30683401620610556
+        ],
+        "spearman_rank_preservation": 0.5948566761875593
+      },
+      "PERSONAL_CC": {
+        "label": "robust",
+        "rmse": 0.296325294163707,
+        "rmse_minus_global": -0.31703684229771434,
+        "rmse_minus_global_boot95": [
+          -0.328701951525091,
+          -0.30683401620610556
+        ],
+        "spearman_rank_preservation": 0.5948566761875593
+      },
+      "ROBUST": {
+        "label": "robust",
+        "rmse": 0.3368395856755194,
+        "rmse_minus_global": -0.27652255078590193,
+        "rmse_minus_global_boot95": [
+          -0.28918863461595984,
+          -0.26257827251552196
+        ],
+        "spearman_rank_preservation": 0.5426633916461978
+      }
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coord0": {
+      "GATED": {
+        "gate_open_rate": 0.585,
+        "label": "degraded",
+        "rmse": 0.4931761737902247,
+        "rmse_minus_global": -0.12894746508466282,
+        "rmse_minus_global_boot95": [
+          -0.15683572864644002,
+          -0.09565978524469877
+        ],
+        "spearman_rank_preservation": 0.39480959255995346
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6221236388748875,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.3098775617347608
+      },
+      "PERSONAL": {
+        "label": "degraded",
+        "rmse": 0.4048044154867465,
+        "rmse_minus_global": -0.21731922338814103,
+        "rmse_minus_global_boot95": [
+          -0.250229752442925,
+          -0.1857513930571404
+        ],
+        "spearman_rank_preservation": 0.47915230720192
+      },
+      "PERSONAL_CC": {
+        "label": "degraded",
+        "rmse": 0.4048044154867465,
+        "rmse_minus_global": -0.21731922338814103,
+        "rmse_minus_global_boot95": [
+          -0.250229752442925,
+          -0.1857513930571404
+        ],
+        "spearman_rank_preservation": 0.47915230720192
+      },
+      "ROBUST": {
+        "label": "degraded",
+        "rmse": 0.42599733402470713,
+        "rmse_minus_global": -0.1961263048501804,
+        "rmse_minus_global_boot95": [
+          -0.22684691625278053,
+          -0.16633969128182338
+        ],
+        "spearman_rank_preservation": 0.45204526278289237
+      }
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coords1_9": {
+      "GATED": {
+        "gate_open_rate": 0.8155555555555556,
+        "label": "robust",
+        "rmse": 0.3844246170060485,
+        "rmse_minus_global": -0.22893751945537283,
+        "rmse_minus_global_boot95": [
+          -0.24015445339662206,
+          -0.21683565793190313
+        ],
+        "spearman_rank_preservation": 0.5309625060156625
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6133621364614213,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.3330357898070196
+      },
+      "PERSONAL": {
+        "label": "robust",
+        "rmse": 0.296325294163707,
+        "rmse_minus_global": -0.31703684229771434,
+        "rmse_minus_global_boot95": [
+          -0.32808258533694373,
+          -0.3066874237130412
+        ],
+        "spearman_rank_preservation": 0.5948566761875593
+      },
+      "PERSONAL_CC": {
+        "label": "degraded",
+        "rmse": 0.3886086420092404,
+        "rmse_minus_global": -0.22475349445218096,
+        "rmse_minus_global_boot95": [
+          -0.2351747260224746,
+          -0.2139700856355046
+        ],
+        "spearman_rank_preservation": 0.49675766723542014
+      },
+      "ROBUST": {
+        "label": "robust",
+        "rmse": 0.3368395856755194,
+        "rmse_minus_global": -0.27652255078590193,
+        "rmse_minus_global_boot95": [
+          -0.28908011824705754,
+          -0.26348163555781934
+        ],
+        "spearman_rank_preservation": 0.5426633916461978
+      }
+    },
+    "W5_DISTRIBUTION": {
+      "GATED": {
+        "gate_open_rate": 0.47375,
+        "label": "degraded",
+        "rmse": 0.48626869654302235,
+        "rmse_minus_global": -0.12797521397197859,
+        "rmse_minus_global_boot95": [
+          -0.13618785760070956,
+          -0.11915803825881377
+        ],
+        "spearman_rank_preservation": 0.4417693548084675
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "robust",
+        "rmse": 0.296235933743989,
+        "rmse_minus_global": -0.31800797677101195,
+        "rmse_minus_global_boot95": [
+          -0.3290982065758739,
+          -0.30684904610904556
+        ],
+        "spearman_rank_preservation": 0.585745898411865
+      },
+      "PERSONAL_CC": {
+        "label": "robust",
+        "rmse": 0.296235933743989,
+        "rmse_minus_global": -0.31800797677101195,
+        "rmse_minus_global_boot95": [
+          -0.3290982065758739,
+          -0.30684904610904556
+        ],
+        "spearman_rank_preservation": 0.585745898411865
+      },
+      "ROBUST": {
+        "label": "robust",
+        "rmse": 0.3616696630237859,
+        "rmse_minus_global": -0.25257424749121504,
+        "rmse_minus_global_boot95": [
+          -0.2674270300125742,
+          -0.24021774790265765
+        ],
+        "spearman_rank_preservation": 0.5832417452609079
+      }
+    },
+    "W6_SUPPORT:n0": {
+      "GATED": {
+        "gate_open_rate": 0.0,
+        "label": "degraded",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "degraded",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL_CC": {
+        "label": "degraded",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "ROBUST": {
+        "label": "degraded",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      }
+    },
+    "W6_SUPPORT:n1": {
+      "GATED": {
+        "gate_open_rate": 0.0,
+        "label": "degraded",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "degraded",
+        "rmse": 0.5365965044013566,
+        "rmse_minus_global": -0.07764740611364429,
+        "rmse_minus_global_boot95": [
+          -0.08389454480489078,
+          -0.07245829090148745
+        ],
+        "spearman_rank_preservation": 0.3800102375639848
+      },
+      "PERSONAL_CC": {
+        "label": "degraded",
+        "rmse": 0.5365965044013566,
+        "rmse_minus_global": -0.07764740611364429,
+        "rmse_minus_global_boot95": [
+          -0.08389454480489078,
+          -0.07245829090148745
+        ],
+        "spearman_rank_preservation": 0.3800102375639848
+      },
+      "ROBUST": {
+        "label": "degraded",
+        "rmse": 0.5513680267501493,
+        "rmse_minus_global": -0.06287588376485165,
+        "rmse_minus_global_boot95": [
+          -0.0699348770291069,
+          -0.05603299543634469
+        ],
+        "spearman_rank_preservation": 0.3717916299476872
+      }
+    },
+    "W6_SUPPORT:n2": {
+      "GATED": {
+        "gate_open_rate": 0.0,
+        "label": "degraded",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "GLOBAL": {
+        "label": "reference_unused",
+        "rmse": 0.6142439105150009,
+        "rmse_minus_global": 0.0,
+        "rmse_minus_global_boot95": [
+          0.0,
+          0.0
+        ],
+        "spearman_rank_preservation": 0.33071996699979367
+      },
+      "PERSONAL": {
+        "label": "degraded",
+        "rmse": 0.4822258740905497,
+        "rmse_minus_global": -0.13201803642445126,
+        "rmse_minus_global_boot95": [
+          -0.14013035582292727,
+          -0.125127019864497
+        ],
+        "spearman_rank_preservation": 0.4118037425233908
+      },
+      "PERSONAL_CC": {
+        "label": "degraded",
+        "rmse": 0.4822258740905497,
+        "rmse_minus_global": -0.13201803642445126,
+        "rmse_minus_global_boot95": [
+          -0.14013035582292727,
+          -0.125127019864497
+        ],
+        "spearman_rank_preservation": 0.4118037425233908
+      },
+      "ROBUST": {
+        "label": "degraded",
+        "rmse": 0.507669901195549,
+        "rmse_minus_global": -0.10657400931945193,
+        "rmse_minus_global_boot95": [
+          -0.11677399218133677,
+          -0.09790487178754843
+        ],
+        "spearman_rank_preservation": 0.39226145163407267
+      }
+    }
+  },
+  "schema": "physiotrust.e29c_results/1"
+}
