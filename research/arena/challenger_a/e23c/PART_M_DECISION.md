@@ -20,7 +20,7 @@
 | Organizer job | `da8d0280…-20261205T093820-357973`, status ok, 6 min 00 s |
 | Analysis stage | 57.6 s on CPU (device `cpu`) |
 | Checksums | SHA256SUMS: both files OK |
-| Strict scorer | `score_e23c/1` bound to `4345e3b`. Only remaining problem: the pending independent GO_TECHNICAL |
+| Strict scorer | `score_e23c/1` bound to `4345e3b`, organizer SHA256SUMS and the trusted provenance envelope (independent GO_TECHNICAL, technical consistency only): status **`scored`**, no problems. `SCORE_E23C.json` sha256 `c1deb0423681c550…` |
 | Population | an exposed non-C1 mounted population (E20/E22): **explanatory**, not confirmatory |
 
 ## Population
@@ -48,6 +48,7 @@
 | T1 − T0 | −0.0101 | [−0.0376, +0.0174] |
 | T1DC − T1DC_SURR | +0.0081 | [−0.0211, +0.0360] |
 | TASTE − T0 | +0.0628 | [+0.0339, +0.0947] |
+| TASTE − T0DC | +0.0629 | [+0.0345, +0.0949] |
 | TASTE − DRIFT | +0.0480 | [+0.0222, +0.0756] |
 | DRIFT − T0 | +0.0148 | [−0.0166, +0.0461] |
 
@@ -63,29 +64,29 @@
    - **The estimates:** the point estimate is −0.003, and the 95% CI is ±0.027.
    - **What is not excluded:** a gain of +0.01. The DD design on 203 IDs and 252 videos is not precise enough for
      that.
-2. **Ratings:** the same person's earlier same-theme ratings carry interaction information on this population too.
-   - **Size:** about 25 times the physiology point-estimate scale. This is not a ratio claim: the physiology estimate
-     is near 0.
-   - **Margin:** TASTE beats context by 0.063 and beats recency-matched drift by 0.048.
-   - **Independence:** this is *not* an independent replication of Part L. The mounted population largely overlaps
-     the labels population.
-3. **Where E20/E22's within-video physiology concordance comes from.** On within-video concordance, T1 (0.517)
-   beats T0DC and T1DC. On DD, T1 drops to 0.4975 and T1DC to 0.505.
-   - **What is consistent with this:** the static-physiology "individual response" signal reflecting person- or
-     session-level state, which DD removes. It is not consistent with a stimulus-specific personal response.
-   - **The caveat:** this is a descriptive contrast across estimands. It has no CI.
+2. **Ratings:** the same person's earlier same-theme ratings carry interaction information on this population.
+   - **The contrasts:** TASTE − T0 = +0.063 [+0.034, +0.095], and TASTE − DRIFT = +0.048 [+0.022, +0.076].
+   - **No head-to-head with physiology:** no TASTE − T1DC contrast was frozen, so none is claimed.
+   - **Not a replication:** the 203 mounted IDs are a subset of the same 211 non-C1 IDs, with the same rating labels.
+     This is a re-analysis on a subset, not an independent replication of Part L.
+3. **What happens to static physiology across estimands (matched T1 − T0, descriptive):**
+   - **Within-video:** +0.0036 (no CI).
+   - **DD:** −0.0101 [−0.0376, +0.0174].
+   - **Reading:** this provides **no evidence for** a stimulus-specific personal response in static physiology. It is
+     compatible with the within-video gain reflecting person- or session-level state. The primary remains
+     `inconclusive`.
 
-## Precision and design recommendation (D-study style, descriptive)
+## Qualitative design recommendation (no variance components were estimated)
 
 **Why precision is limited:** the DD CI half-width for a physiology contrast is about 0.027 with 252 videos. Under
-crossed random effects (Westfall, Kenny & Judd 2014), the CI shrinks with the number of **stimuli and themes**, not
-only with participants.
+crossed random effects (Westfall, Kenny & Judd 2014), the CI depends on the number of **stimuli and themes**, not
+only on participants.
 
-**Two design changes would resolve the remaining ambiguity:**
+**Two design changes could reduce the remaining ambiguity:**
 
-1. **More stimuli within theme** (more than 3 siblings). This sharpens theme-level interaction.
-2. **A repeated-exposure subsample** of at least 2 exposures of the same video. This separates stable interaction
-   from occasion noise, which is not identifiable now: 8 multi-exposure cells exist in the mounted data.
+1. **More stimuli within theme** (more than 3 siblings).
+2. **A repeated-exposure subsample** of at least 2 exposures of the same video. This would make stable interaction
+   separable from occasion noise, which it is not now: 8 multi-exposure cells exist in the mounted data.
 
 ## Limits
 

@@ -18,12 +18,12 @@ E22's code path was re-run at the E23C dispatch on the same mounted population:
   only.
 - **The ambiguity:** A1.3 did not say how shifts combine across groups of different sizes.
 
-**The clarification (C1, frozen in FREEZE_E23C before any outcome):** the exact expectation under independent,
+**The A1.3-clarification (named `c1` in code and receipts; unrelated to the protected C1 reserve; frozen in FREEZE_E23C before any outcome):** the exact expectation under independent,
 uniform non-self cyclic shifts per fold × day group. The code matches brute-force enumeration in a test.
 
 | | Labels population | Mounted E22 population |
 |---|---|---|
-| **C1 exact expectation** | 0.4993 | **0.4970** (passes ±0.01) |
+| **A1.3-clarification exact expectation** | 0.4993 | **0.4970** (passes ±0.01) |
 | Single random draw: SD | 0.0100 | 0.0091 |
 | Single random draw: 95% range | [0.480, 0.520] | [0.480, 0.514] |
 | E22's dispatched shifts 1–5 | 0.502 / 0.514 / 0.511 / 0.517 / 0.489 | 0.4997 / 0.4982 / 0.4981 / **0.5317** / 0.5054 |
@@ -38,9 +38,9 @@ uniform non-self cyclic shifts per fold × day group. The code matches brute-for
 **Disclosed, unexplained:**
 
 - **The value:** E22's deterministic shift 4 (0.5317) is about 3.8 single-draw SDs above the exact expectation, and
-  outside the 200 random draws.
-- **Why it is different:** cyclic shifts over *pid-sorted* groups are not random permutations. A fixed shift can align
-  donors with structured neighbours in sort order, such as code ranges.
+  above the 97.5% quantile (0.514) of 200 random draws.
+- **Untested hypothesis:** cyclic shifts over *pid-sorted* groups are not random permutations, so a fixed shift could
+  align donors with structured neighbours in sort order, such as code ranges.
 - **Why it was not investigated:** that would need participant-level inspection, which was not done (no
   re-identification).
 - **Recommendation:** future controls should use exact expectations or seeded random derangements, not fixed cyclic
