@@ -1,0 +1,10 @@
+{
+ "challenger": "CHALLENGER_A (Claude)",
+ "branch": "research/arena-claude-20261205",
+ "base": "4b5306ddb1d23f747b119d7cf948e44d2c6a6996",
+ "frozen_protocol_sha256": "6a5a695c2817104addd661c0600c05271a6622e99196451a8a6f527e07c8b681",
+ "frozen_at_utc": "2026-12-05T01:59:37Z",
+ "candidate_arms": ["A1 CAL-5 personal offset", "A2 CAL-5 + T0-replica context"],
+ "comparators": ["B0 norm-only", "B1 T0-replica ridge"],
+ "outcomes_computed_before_freeze": false
+}
