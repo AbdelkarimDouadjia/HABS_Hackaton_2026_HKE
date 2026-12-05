@@ -1,5 +1,7 @@
 # Paper outline (2–5 pages plus at least 2 figures, as the organizer guide requires)
 
+> **Status note (5 Dec 2026, release):** this file belongs to the earlier `ascent` package and is kept as history. The authoritative entry point is `research/arena/challenger_a/release/START_HERE.md`. Where this file and the `final/jury` package disagree, the `final/jury` package and its receipts take precedence.
+
 **Status:** draft outline for owner and team review. It uses actual results only and has not been submitted.
 
 The review-ready PDF, its figures and slides are produced separately under `research/arena/challenger_a/final/jury/`

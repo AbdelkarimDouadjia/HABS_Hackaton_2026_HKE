@@ -42,6 +42,19 @@ def pr(t, d=3):
     return f"{m:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
 
 
+def later_status(j: dict) -> str:
+    """Summarise an optional later-campaign file using only fields it provides (nothing computed or invented)."""
+    parts = []
+    for k in ("status", "evidence_class", "label"):
+        if j.get(k) is not None:
+            parts.append(f"{k.replace('_', ' ')} {j[k]}")
+    if isinstance(j.get("decision"), dict) and j["decision"].get("label"):
+        parts.append(f"label {j['decision']['label']}")
+    if j.get("n_prediction_checks") is not None and j.get("n_prediction_mismatches") is not None:
+        parts.append(f"{j['n_prediction_mismatches']} of {j['n_prediction_checks']} predeclared predictions not met")
+    return "; ".join(parts) or "file present, no status field"
+
+
 def text(V):
     e16 = V["e16_levels90"]
     cf, mx, sub = e16["CF"], e16["MAX_SCORE"], e16["SPLIT_SUB"]
@@ -72,8 +85,15 @@ def text(V):
         lab = html.escape(str(e27.get("label", "unlabelled")))
         cs = "; ".join(f"{html.escape(k[:-4].replace('_vs_', ' − '))} {pt((v['mean'], *v['ci95']))}"
                        for k, v in e27["contrasts"].items() if k.endswith(":acc") and v.get("mean") is not None)
+        dl27, ch27 = V.get("e27c_decision_loss"), V.get("e27c_channels_P_vs_T")
+        rev = ""
+        if dl27 and ch27:
+            rev = (f" Decision accounting (abstention cost c = {V.get('e27c_abstain_cost')}, full population): decision loss T {dl27['T']:.4f}, P {dl27['P']:.4f}, "
+                   f"O {dl27['O']:.4f}; P reverses {100 * ch27['reversal_share']:.2f}% of T's orderings, "
+                   f"{100 * ch27['correct_reversal']:.2f}% correctly and {100 * ch27['incorrect_reversal']:.2f}% "
+                   "incorrectly: slightly more harmful than helpful reversals (receipt <span class='mono'>e27c/mounted/physiotrust_e27c_study.json</span>).")
         e27_txt = (f"<p><b>E27C result.</b> Frozen label <span class='mono'>{lab}</span>. Pairwise-accuracy contrasts: "
-                   f"{cs}. Source: <span class='mono'>e27c/E27C_RESULTS_FOR_JURY.json</span>.</p>")
+                   f"{cs}. Source: <span class='mono'>e27c/E27C_RESULTS_FOR_JURY.json</span>.{rev}</p>")
     else:
         state = (f"has been frozen (protocol LF SHA-256 <span class='mono'>{fz['lf_sha256'][:12]}…</span>)"
                  if fz and fz.get("present") else "was still being designed")
@@ -86,6 +106,14 @@ def text(V):
                    "respiration as a whole-window summary, a donor control drawn from an earlier clip of the same "
                    "session that is distinct from both target clips, and a pair-level support gate computed before any "
                    "outcome is read.</p>")
+    later = []
+    for key, name in (("e28c", "evidence-use policy (E28C)"), ("e29c", "reference-integrity witnesses (E29C)")):
+        j = V.get(key)
+        if isinstance(j, dict):
+            later.append(f"{name}: " + html.escape(later_status(j)) + f" (file <span class='mono'>{key}/…</span>)")
+        else:
+            later.append(f"{name}: not yet run, nothing reported")
+    e27_txt += "<p><i>Later analyses at build time.</i> " + "; ".join(later) + ".</p>"
     return dict(
         cf_cov=f"{cf['cov']:.3f}", cf_cov_ci=f"[{cf['cov_ci95'][0]:.3f}, {cf['cov_ci95'][1]:.3f}]",
         cf_joint=f"{cf['joint']:.3f}", cf_joint_ci=f"[{cf['joint_ci95'][0]:.3f}, {cf['joint_ci95'][1]:.3f}]",
@@ -193,7 +221,7 @@ sub, sup { font-size: 70%; line-height: 0; }
 
 def build_html(V, S):
     t = text(V)
-    fig = lambda n: (FIG / n).resolve().as_uri()  # noqa: E731
+    fig = lambda n: f"../figures/{n}"  # noqa: E731  (relative: the HTML is portable)
     body = f"""
 <div class="head">
 <h1>PhysioTrust — Minimum Sufficient Evidence Engine for individual physiological predictions</h1>
@@ -228,7 +256,7 @@ population, and none is pooled with another.</p>
 <h2>2  Data, design and evidence rules</h2>
 <ul>
 <li><b>Data.</b> HABS multimodal EEG–emotion release: EEG, ECG, electrodermal activity (EDA) and respiration recorded
-while participants watched short video clips and rated arousal. All outputs reported here are aggregates.</li>
+while participants watched short video clips and rated arousal [8]. All outputs reported here are aggregates.</li>
 <li><b>Protected populations.</b> A pinned metadata policy excludes every cohort-1 code (including the 36 protected
 reserve candidates), masked organiser targets and ambiguous codes from fitting, selection and diagnostics. Every
 remaining population had been analysed before, so all results are <i>explanatory</i>; none is an independent external
@@ -243,7 +271,7 @@ fixed before outcomes.</li>
 <li><b>Information time.</b> Features are computed after cropping each trial (≤10 s from video onset, ending 0.05 s
 before the end annotation). Zeroing every sample from the first query onward left {t['e17']} calibration rows
 bit-identical (E17). This establishes trial-window locality, not sample-by-sample streaming causality: ECG and
-respiration filters are zero-phase within the crop. Pairwise predictions that use both clips are
+respiration filters are zero-phase within the crop; EDA handling follows [5, 6]. Pairwise predictions that use both clips are
 <i>retrospective conditional</i> predictions made after clip b, not pre-viewing forecasts.</li>
 </ul>
 
@@ -254,7 +282,7 @@ at 0.5× and {t['r13_2']} at 2×; declaring a gain range restores {t['r13_05e']}
 targets lose gain invariance only through the absolute quality mask (E14). A personal interval at five calibration
 clips improves the 90% interval score over a one-size interval ({t['b5p']} vs {t['b5g']}, −{t['b5gain']}) at coverage
 {t['b5cov']}.</p>
-<p><b>Marginal is not joint (E16).</b> On {t['e16_sq']}, cross-fitted per-coordinate intervals cover {t['cf_cov']}
+<p><b>Marginal is not joint (E16).</b> On {t['e16_sq']}, cross-fitted per-coordinate conformal intervals [4] cover {t['cf_cov']}
 {t['cf_cov_ci']} of coordinates, yet all coordinates of a query are covered together only {t['cf_joint']}
 {t['cf_joint_ci']} of the time (Fig. 1b). A max-score construction reaches {t['mx_joint']} {t['mx_joint_ci']} jointly
 at {t['mx_wid']}× the cross-fitted width, and a proper participant split costs {t['isc_change']} in interval score. A
@@ -352,7 +380,7 @@ physiological coordinates and does not transfer automatically to subjective arou
 <p><b>Acquisition frontier (exploratory).</b> A causal stopping rule chosen on the fit split used {t['slots_a']}
 usable calibration slots on average, against {t['slots_10']} for a fixed budget of 10 (−{t['slot_red']}), with a
 late-query interval score of {t['isc_a']} against {t['isc_5']} for a fixed budget of 5 (Fig. 4a). These are secondary
-estimates without reported CIs. An earlier policy that used predicted uncertainty to choose who receives more
+point estimates without CIs; the arms do not give equal-quality evidence, so no Pareto claim is made. An earlier policy that used predicted uncertainty to choose who receives more
 calibration clips failed, and we keep that failure on record.</p>
 <p><b>A value-of-information stopping bound.</b> Let p = P(Y = 1 | X) for the ordinal outcome Y given current evidence
 X, with unit error cost and abstention cost c ≤ ½. Chow’s rule gives Bayes risk r(p) = min(p, 1 − p, c). After
@@ -361,7 +389,7 @@ affine functions, it is concave, and Jensen’s inequality gives V(X) = r(p) −
 V(X) ≤ r(p). Acquiring Z at cost κ can therefore pay off only if κ < r(p). When the current decision risk is below the
 acquisition cost, no physiological evidence can be worth acquiring, and this bound needs no model of Z. Assumptions:
 calibrated conditional probabilities, a risk-neutral decision maker, one acquisition step, and costs in error units.
-This is established decision theory [1–3], applied here to measurement-gated personalisation. On E25C pairs at
+This is established decision theory [1–3]; costly-feature acquisition generalises it to sequential budgets [7, 9]. We apply it to measurement-gated personalisation. On E25C pairs at
 c = 0.35, measured decision loss falls from {t['dl_r0']} (R0) to {t['dl_rt']} (RT); the RT − RC reduction is
 {t['dl_red']} (Fig. 4c). Estimating V(X) itself would need calibrated predictive distributions of q, which we have not
 validated, so only the bound is used operationally.</p>
@@ -390,7 +418,8 @@ All populations are exposed, so results are explanatory. Ordering effects are sm
 labelled <span class="mono">inconclusive</span>, not supported. E19 covers physiological coordinates, not arousal
 ordering. The physiology negatives are bounded by their frozen feature sets and by 10-s clips. Uncertainty intervals
 are conditional on fitted predictions. No result validates proprietary attention, engagement or purchase metrics, and
-no ranking against other teams is implied.</p>
+no ranking against other teams is implied. Stimulus identity can masquerade as affect in EEG [10], which is why every
+interval resamples videos as well as participants.</p>
 <p><i>Data use.</i> No cohort-1 reserve or masked organiser target was used. Eye streams are excluded from current
 campaigns. Only aggregates leave the approved environment; no raw signal, participant-level row or stimulus file is
 redistributed.</p>
@@ -412,7 +441,8 @@ in <span class="mono">FIGURE_VALUES.json</span>.</p>
 <h2>References</h2>
 <div class="refs">
 <p>[1] Chow CK (1970) On optimum recognition error and reject tradeoff. <i>IEEE Trans Inf Theory</i> 16(1):41–46.</p>
-<p>[2] Howard RA (1966) Information value theory. <i>IEEE Trans Syst Sci Cybern</i> 2(1):22–26.</p>
+<p>[2] Howard RA (1966) Information value theory. <i>IEEE Trans Syst Sci Cybern</i> 2(1):22–26.
+doi:10.1109/TSSC.1966.300074</p>
 <p>[3] Raiffa H, Schlaifer R (1961) <i>Applied Statistical Decision Theory</i>. Harvard University.</p>
 <p>[4] Vovk V, Gammerman A, Shafer G (2005) <i>Algorithmic Learning in a Random World</i>. Springer.</p>
 <p>[5] Boucsein W et al. (2012) Publication recommendations for electrodermal measurements. <i>Psychophysiology</i>
@@ -423,8 +453,12 @@ in <span class="mono">FIGURE_VALUES.json</span>.</p>
 arXiv:1909.02564.</p>
 <p>[8] HABS multimodal EEG–emotion dataset card, Hugging Face <span class="mono">HABSteam/multimodal-eeg-emotion</span>
 (gated).</p>
-<p class="small"><i>Bibliographic details are to be cross-checked against
-<span class="mono">final/competitors/LITERATURE_VERIFIED.md</span> before submission.</i></p>
+<p>[9] Janisch J, Pevný T, Lisý V (2024) Classification with costly features in hierarchical deep sets.
+<i>Mach Learn</i> 113(7):4487–4522. doi:10.1007/s10994-024-06565-4</p>
+<p>[10] Gerster M, Sirotina E, Orlovskii A, Hertz A, Champaud J, Guarino D, Tulli S (2026) Stimulus identity rather than
+emotion drives EEG classification on the FACED dataset. openRxiv preprint. doi:10.64898/2026.06.12.731889</p>
+<p class="small"><i>Verification status of each reference: <span class="mono">final/competitors/LITERATURE_VERIFIED.md</span>
+([1], [3] and [4] are standard references cited from knowledge and were not checked online).</i></p>
 </div>
 </div>
 """

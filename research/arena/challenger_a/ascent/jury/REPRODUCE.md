@@ -1,5 +1,7 @@
 # Reproduce the jury evidence from committed aggregates
 
+> **Status note (5 Dec 2026, release):** this file belongs to the earlier `ascent` package and is kept as history. The authoritative entry point is `research/arena/challenger_a/release/START_HERE.md`. Where this file and the `final/jury` package disagree, the `final/jury` package and its receipts take precedence.
+
 All commands run from the repository root (the worktree `F:/HABS_Competition_Sprint_2026/arena-claude`, branch
 `research/arena-claude-20261205`). They read committed aggregate files only: no participant data and no network.
 

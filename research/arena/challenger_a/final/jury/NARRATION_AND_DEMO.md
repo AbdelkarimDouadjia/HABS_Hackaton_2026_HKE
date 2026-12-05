@@ -1,0 +1,61 @@
+# Timed narration and live-demo sequence (draft for the team)
+
+**Format (VERIFIED-DOC):** the organiser kick-off deck (2 November 2026, page 26, "Grand final, 14 December 2026")
+states "Pitches: 10 min + 5 min of questions". Finalists are announced on 10 December 2026 (same deck). The
+recorded-presentation deliverable in `docs/Hackathon_Guidelines.pdf` gives no length; we assume the same 10 minutes.
+
+**Status:** an AI-drafted script. It has **not** been rehearsed or timed by any person. Timings are estimates at
+about 140 spoken words per minute and must be checked in a human rehearsal. Speaker roles are for the team to decide.
+Deck: `final/jury/slides/PhysioTrust_jury_deck.pptx` (12 content slides + 5 backups). Demo:
+`final/jury/demo/index.html` (offline; open it in a browser before the talk).
+
+## Talk plan: 10:00 total, 0:10 buffer
+
+| Clock | Slide | Time | Say (core message; numbers are on the slide) |
+|---|---|---|---|
+| 0:00 | 1 Title | 0:40 | One question: when is individual physiological evidence sufficient to change a prediction, and when should we stop collecting it? Every population we analysed had been seen before, so every result is explanatory, not an external confirmation. |
+| 0:40 | 2 Overview | 0:45 | Four connected answers, four estimands, never pooled: measurement validity, individuality, incremental value, evidence sufficiency. |
+| 1:25 | 3 Part I | 0:50 | Per-coordinate 90% intervals look calibrated (0.912 marginal), yet a whole query is covered only about half the time (E16). A user reading coordinates separately is misled about the profile. |
+| 2:15 | 4 Part IV result | 0:55 | Our principal positive result: E19 froze a session-level rule before execution, and on the organiser mount 0.908 [0.853, 0.954] of sessions met it (bar: lower bound ≥ 0.85). It costs width: 2.32× the cross-fitted intervals. Physiological coordinates only. |
+| 3:10 | 5 Part II | 0:50 | Levels persist across days; single-session reactivity slopes do not. Better confidence is not different decisions (E25C): log loss improves while ordering accuracy does not. |
+| 4:00 | 6 Part III | 0:50 | Static clip physiology adds nothing detectable beyond personal history (E24C, organiser-scored): −0.003 pt [−0.207, +0.179]. Scope: this frozen feature set and 10-s clips. |
+| 4:50 | 7 Process | 0:45 | We stopped our own experiment: E26C passed synthetic tests, but clips last about 10 s and 0 of 4,941 trials reached 12 s. An independent check, not the tests, caught it. |
+| 5:35 | 8 E27C | 0:50 | The redesigned same-horizon test ran once on the organiser mount and was strict-scored. Both labels exclude a 1-pt gain: P − T −0.04 pt [−0.37, +0.23]; time order P − O +0.11 pt [−0.31, +0.57]. Physiology reverses 2.22% of history's orderings, 1.09% correctly and 1.13% incorrectly: slightly more harmful than helpful. |
+| 6:25 | 9 Decision rule | 0:40 | Evidence is worth at most the current decision risk r(p) = min(p, 1 − p, c). If the acquisition cost exceeds r(p), no physiology can pay. Textbook decision theory, applied here. |
+| 7:05 | **Live demo** | 1:10 | See the sequence below. |
+| 8:15 | 10 Limitations | 0:35 | Exposed populations; effects ≤ 1 pt; negatives bounded by frozen feature sets and 10-s clips; intervals conditional on fitted predictions; no attention, engagement or purchase metric is validated. |
+| 8:50 | 11 Four more weeks | 0:30 | Longer stimuli for temporal physiology; a held-out test of the value rule against random acquisition; a confirmatory E19 run. Proposals only. |
+| 9:20 | 12 Take-home | 0:30 | Validate jointly and guarantee per session; personal history first; collect more only while it can change the decision. |
+| 9:50 | (buffer) | 0:10 | |
+
+## Live-demo sequence (1:10, inside the talk)
+
+Open `final/jury/demo/index.html` before the talk (it works offline). Default inputs: p = 0.62, moderate evidence
+(s = 1.5), valid signal, c = 0.35, k = 0.02.
+
+1. **(0:15) Default state.** "Abstain now; the evidence is worth acquiring: V exceeds k." Point to the dashed bound
+   r(p) and the solid value curve. Say that every input on the left is synthetic.
+2. **(0:15) Move p to 0.95.** Risk r(p) falls to 0.05; acquisition becomes worthless at higher k. Then set k = 0.06:
+   "Stopping bound: the risk is already below the cost, so no evidence can pay."
+3. **(0:10) Set quality to Invalid.** "Reject the measurement: an invalid signal carries no information and cannot
+   justify any cost."
+4. **(0:20) Scroll to "Measured decision accounting".** The E27C bar: 2.22% of orderings change, split 1.09% correct
+   and 1.13% incorrect. The E19 bars: 7.44 vs 9.52 calibration slots, not equal-quality evidence, no Pareto claim.
+5. **(0:10) Scroll to the evidence table.** Rows are grouped as validated, measured, classical mathematics,
+   synthetic and untested; each row names its source file and SHA-256. The self-check line shows that the page
+   reproduces the reference vectors of `final/jury/voi/voi.py`.
+
+Fallback if the browser fails: slide 9 carries the same rule; say "the demo computes this curve live".
+
+## Questions (5:00): where the answers are
+
+| Likely question | Backup / source |
+|---|---|
+| How were folds and uncertainty computed? | Slide 13 (B1); paper §2 |
+| Why could the consistency arm reorder? | Slide 14 (B2); `ascent/math/DECISION_MATH_RESULTS.json` |
+| Pupil populations vs eye-free pipeline; information time | Slide 15 (B3) |
+| Is every number traceable? | Slide 16 (B4); `figures/FIGURE_VALUES.json`; `release/CLAIMS.json` |
+| Data use and AI assistance | Slide 17 (B5); `final/jury/AI_PROVENANCE.md` |
+| Did you use the GPU? | No CUDA use is claimed: E27C computed on CPU although an H100 was visible |
+| Does this show physiology carries no affective information? | No. Bounded by the frozen feature sets, 10-s clips and these estimands |
+| Team mastery questions | `final/jury/TEAM_BRIEFING.md` §8 (18 questions) and §9 |

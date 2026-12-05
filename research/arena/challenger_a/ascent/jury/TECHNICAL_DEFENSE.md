@@ -1,5 +1,7 @@
 # Technical defense: backup answers for jury questions
 
+> **Status note (5 Dec 2026, release):** this file belongs to the earlier `ascent` package and is kept as history. The authoritative entry point is `research/arena/challenger_a/release/START_HERE.md`. Where this file and the `final/jury` package disagree, the `final/jury` package and its receipts take precedence.
+
 **Format:** each answer is at most 120 words and cites committed files. Paths are relative to
 `research/arena/challenger_a/` unless they start with `physiotrust/`.
 

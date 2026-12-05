@@ -221,6 +221,11 @@ def build(V):
     e27_short = {"result": "E27C result present (see slide 8)",
                  "frozen": "E27C frozen, not executed", "design": "E27C in design, not executed"}[state]
     sf, ci = T["sf"], T["sf_ci"]
+    e27_overview = ("its same-horizon successor E27C was organiser-mounted and strict-scored, and excluded a 1-pt gain "
+                    "from within-window time order." if state == "result" else
+                    "its successor E27C is frozen and not executed.")
+    e27_take = ("E27C, mounted and strict-scored, excluded a 1-pt gain from within-window time order." if state == "result"
+                else "E27C is frozen and not executed.")
 
     # 1 ------------------------------------------------------------------------------------------- title
     s = d.slide("PhysioTrust — Minimum Sufficient Evidence Engine", kicker="HABS Neuro-AI Hackathon 2026 · Team 30",
@@ -251,7 +256,7 @@ I: per-coordinate 90% intervals are marginally calibrated ({T['cf_cov']}) but co
 {T['cf_joint']} of the time (E16).
 II: physiological levels persist across days in {T['n_stable']} targets; single-session reactivity slopes do not.
 III: static clip physiology adds no detectable ordering beyond the personal-history reference (E24C, scored on the
-organiser side). The temporal follow-up E26C could not run; its successor E27C is frozen and not executed.
+organiser side). The temporal follow-up E26C could not run; {e27_overview}
 IV: session-level assurance holds (E19) - our principal positive result.""")
     cards = [("I", "Measurement validity", BLUE, f"Marginal 90% coverage {T['cf_cov']}, but only {T['cf_joint']} of "
               "queries covered jointly (E16)."),
@@ -406,6 +411,12 @@ Source: final/feasibility/DURATION_AUDIT_E26.json.""")
         title8, tag8 = ("Successor E27C: frozen, not executed" if state == "frozen"
                         else "Successor E27C: in design, not executed"), TAG_P
     sha = (fz or {}).get("lf_sha256", "")
+    _dl, _ch = V.get("e27c_decision_loss"), V.get("e27c_channels_P_vs_T")
+    e27_rev_note = (f"Decision accounting (receipt aggregates, full population): decision loss T {_dl['T']:.4f}, "
+                    f"P {_dl['P']:.4f}, O {_dl['O']:.4f}. P reverses {100 * _ch['reversal_share']:.2f}% of T's "
+                    f"orderings: {100 * _ch['correct_reversal']:.2f}% correctly, {100 * _ch['incorrect_reversal']:.2f}% "
+                    "incorrectly - about 2% of decisions change, with slightly more harmful than helpful reversals."
+                    if state == "result" and _dl and _ch else "")
     s = d.slide(title8, kicker="Part III · What comes next", tag=tag8, notes=f"""
 E27C asks a narrower, answerable question inside the same 10-s crop: does the time order of physiological
 observations add individual ordering information beyond the personal-history reference T, static summaries S and the
@@ -414,9 +425,10 @@ Status at build time: {'the jury results file exists and is shown as given' if s
 'frozen before any outcome (protocol physiotrust/FREEZE_E27C.md, LF SHA-256 ' + sha[:12] + '...) and NOT executed. There is no E27C result. If asked, say so plainly.'}
 The headline question (Q2) is P versus O on pairs with complete temporal data: only that contrast isolates
 chronology. A support gate is computed from validity flags before any outcome is read; a donor control uses
-earlier clips of the same session. Running it needs fresh owner approval and organiser scoring.
+earlier clips of the same session. {'It ran once on the organiser mount (exposed population, explanatory) and was scored by the strict scorer; the computation ran on CPU.' if state == 'result' else 'Running it needs fresh owner approval and organiser scoring.'}
+{e27_rev_note}
 This slide reads research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json when present; otherwise it shows
-this pending state.""")
+the pending state.""")
     arms = [("T", "personal-history reference (E24C)", BLUE), ("S", "T + order-free summaries of the crop", SKY),
             ("O", "S + per-bin values, order removed (sorted)", MUTED), ("P", "S + the same bins in time order", GREEN)]
     for i, (a, desc, col) in enumerate(arms):
@@ -430,10 +442,13 @@ this pending state.""")
     if state == "result":
         rows = e27c_rows(e27)
         label = e27.get("label") or e27.get("headline_label") or "label not given in file"
+        rev = ([[("Reversals vs T: ", {"bold": True}),
+                 f"{100 * _ch['reversal_share']:.2f}% ({100 * _ch['correct_reversal']:.2f}% correct, "
+                 f"{100 * _ch['incorrect_reversal']:.2f}% incorrect)"]] if _ch else [])
         body = [[("Status: result file present", {"bold": True, "font": HEAD, "size": 18})],
                 [("Label: ", {"bold": True}), str(label)]] + (rows[:8] or ["No contrasts in a recognised format; "
-                                                                           "see the JSON file."]) + \
-               [[("Source: e27c/E27C_RESULTS_FOR_JURY.json", {"size": 12, "color": MUTED})]]
+                                                                           "see the JSON file."]) + rev + \
+               [[("Sources: e27c/E27C_RESULTS_FOR_JURY.json; receipt in e27c/mounted/", {"size": 12, "color": MUTED})]]
         text(s, 7.7, 2.0, 4.8, 4.6, body, size=14, space=6)
     else:
         text(s, 7.7, 2.0, 4.8, 4.6, [
@@ -496,17 +511,18 @@ invariance. No attention, engagement or purchase metric is validated; no ranking
         text(s, x + 0.28, y + 0.78, 3.3, 1.35, body, size=15)
 
     # 11 ------------------------------------------------------------------------------------------ 4 weeks
-    s = d.slide("With four more weeks", kicker="Next steps", notes="""
+    s = d.slide("With four more weeks", kicker="Next steps", notes=f"""
 Aligned with final/jury/TEAM_BRIEFING.md section 6. None of these has been run.
-Week 1: run E27C only if its freeze is independently accepted, scored with the strict scorer, and with fresh owner
-approval; report it whatever the sign.
+Week 1: {'longer-horizon physiology needs longer stimuli: E27C excluded within-window time order at 10 s, so a new protocol with clips of 30 s or more would be needed (organiser data collection, not reanalysis).' if state == 'result' else 'run E27C only if its freeze is independently accepted, scored with the strict scorer, and with fresh owner approval; report it whatever the sign.'}
 Week 2: test the VoI acquisition rule on a held-out cohort with predeclared costs, calibrated pre-posterior
 predictions and a matched comparison against random acquisition. An earlier guided-acquisition test failed, so the
 benefit must be shown, not assumed.
 Week 3: a confirmatory E19 run on a population never touched in development, same frozen rule.
 Week 4: write up design recommendations with HABS and check them against an operational cost.
 The protected cohort-1 reserve is not used for any of this.""")
-    weeks = [("1", "Run E27C", "only if its freeze is independently accepted; strict organiser scoring"),
+    weeks = [(("1", "Longer stimuli", "E27C excluded time order at 10 s; test ≥ 30-s clips (new data collection)")
+              if state == "result" else
+              ("1", "Run E27C", "only if its freeze is independently accepted; strict organiser scoring")),
              ("2", "Test the VoI rule", "held-out cohort, predeclared costs, matched against random acquisition"),
              ("3", "Confirm E19", "a population never touched in development, same frozen rule"),
              ("4", "Design guidance", "recommendations for HABS, checked against operational cost")]
@@ -526,7 +542,7 @@ Close on three statements, each tied to its evidence.
 1. Validate jointly, guarantee per session: E16 showed marginal calibration hides joint failure; E19 met its frozen
 session-level bar ({sf} {ci}).
 2. Personal history first: static clip physiology added nothing detectable on 10-s clips (E24C); E26C was
-infeasible and stopped before dispatch; E27C is frozen and not executed.
+infeasible and stopped before dispatch; {e27_take}
 3. Collect more only while it can change the decision: kappa < r(p).
 No ranking against other teams is claimed.""")
     s.shapes.title.top = Inches(0.9)
@@ -632,17 +648,22 @@ clip b, not pre-viewing forecasts.""")
 figures/make_figures.py reads only these JSON files, records their SHA-256 and whether each is tracked at HEAD, and
 writes FIGURE_VALUES.json with the source key of every value. The paper and this deck format numbers from that file.
 Organiser workflow runs: E16 and E19 report CPU; workflow success is not proof of GPU use.
-Full hashes: final/jury/paper/README_BUILD.md.""")
+Full hashes: final/jury/figures/SOURCES.json (inputs) and release/RELEASE_MANIFEST.sha256 (outputs).""")
     inputs = src.get("inputs", {})
-    tbl = s.shapes.add_table(len(inputs) + 1, 3, Inches(0.6), Inches(1.75), Inches(12.15),
-                             Inches(0.36 * (len(inputs) + 1))).table
+    row_h = min(0.36, 4.75 / (len(inputs) + 1))          # keep the table above the footer however many inputs
+    fs = 11 if row_h >= 0.33 else 9
+    tbl = s.shapes.add_table(len(inputs) + 1, 3, Inches(0.6), Inches(1.6), Inches(12.15),
+                             Inches(row_h * (len(inputs) + 1))).table
+    for r in tbl.rows:
+        r.height = Inches(row_h)
     tbl.columns[0].width = Inches(1.6)
     tbl.columns[1].width = Inches(8.15)
     tbl.columns[2].width = Inches(2.4)
     for j, h in enumerate(("Key", "Path", "SHA-256 (first 12)")):
         c = tbl.cell(0, j)
         c.text = ""
-        _runs(c.text_frame.paragraphs[0], [(h, {"bold": True})], 12, WHITE, True, BODY)
+        c.margin_top = c.margin_bottom = Inches(0.01)
+        _runs(c.text_frame.paragraphs[0], [(h, {"bold": True})], fs + 1, WHITE, True, BODY)
         c.fill.solid(); c.fill.fore_color.rgb = INK
     for i, (key, meta) in enumerate(inputs.items(), 1):
         vals = (key, str(meta.get("path", "")).replace("research/arena/challenger_a/", "…/challenger_a/"),
@@ -650,8 +671,8 @@ Full hashes: final/jury/paper/README_BUILD.md.""")
         for j, v in enumerate(vals):
             c = tbl.cell(i, j)
             c.text = ""
-            c.margin_top = c.margin_bottom = Inches(0.02)
-            _runs(c.text_frame.paragraphs[0], [(v, {"font": "Consolas" if j else BODY})], 11, TEXT, False, BODY)
+            c.margin_top = c.margin_bottom = Inches(0.01)
+            _runs(c.text_frame.paragraphs[0], [(v, {"font": "Consolas" if j else BODY})], fs, TEXT, False, BODY)
             c.fill.solid(); c.fill.fore_color.rgb = TINT if i % 2 else WHITE
 
     # B5 ------------------------------------------------------------------------------------------ data use / AI

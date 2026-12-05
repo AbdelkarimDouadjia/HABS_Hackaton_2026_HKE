@@ -44,7 +44,10 @@ SOURCES = {
     "math": f"{CA}/ascent/math/DECISION_MATH_RESULTS.json",
     "duration": f"{CA}/final/feasibility/DURATION_AUDIT_E26.json",
 }
-OPTIONAL = {"e27c": f"{CA}/e27c/E27C_RESULTS_FOR_JURY.json"}
+OPTIONAL = {"e27c": f"{CA}/e27c/E27C_RESULTS_FOR_JURY.json",
+            "e27c_receipt": f"{CA}/e27c/mounted/physiotrust_e27c_study.json",   # aggregates only (decision accounting)
+            "e28c": f"{CA}/e28c/E28C_RESULTS_FOR_JURY.json",                    # optional: shown as "not yet run" if absent
+            "e29c": f"{CA}/e29c/E29C_SUMMARY.json"}                             # optional: shown as "not yet run" if absent
 
 # Okabe-Ito colour-blind-safe palette
 OI = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
@@ -218,6 +221,19 @@ def collect(D):
         put("e27c", D["e27c"], OPTIONAL["e27c"])
     else:
         put("e27c", None, f"{OPTIONAL['e27c']} (absent: not yet executed)")
+    if "e27c_receipt" in D:
+        pf = D["e27c_receipt"]["E27C"]["analysis"]["populations"]["full"]
+        src27 = f"{OPTIONAL['e27c_receipt']}:E27C.analysis.populations.full"
+        put("e27c_decision_loss", pf["decision_loss"], src27 + ".decision_loss")
+        put("e27c_channels_P_vs_T", pf["channels"]["P_vs_T"], src27 + ".channels.P_vs_T")
+        put("e27c_abstain_cost", D["e27c_receipt"]["E27C"]["analysis"]["frozen"]["abstain_cost"],
+            f"{OPTIONAL['e27c_receipt']}:E27C.analysis.frozen.abstain_cost")
+    else:
+        put("e27c_decision_loss", None, f"{OPTIONAL['e27c_receipt']} (absent)")
+        put("e27c_channels_P_vs_T", None, f"{OPTIONAL['e27c_receipt']} (absent)")
+    for k in ("e28c", "e29c"):
+        # Optional later campaigns: their files are passed through as given; nothing is computed or invented here.
+        put(k, D.get(k), OPTIONAL[k] if k in D else f"{OPTIONAL[k]} (absent: not yet run)")
     fz = REPO / "physiotrust/FREEZE_E27C.md"
     put("e27c_freeze", {"present": fz.exists(),
                         "lf_sha256": hashlib.sha256(fz.read_bytes().replace(b"\r\n", b"\n")).hexdigest() if fz.exists() else None,

@@ -1,5 +1,7 @@
 # PhysioTrust: claim-to-evidence index (jury draft for owner review)
 
+> **Status note (5 Dec 2026, release):** this file belongs to the earlier `ascent` package and is kept as history. The authoritative entry point is `research/arena/challenger_a/release/START_HERE.md`. Where this file and the `final/jury` package disagree, the `final/jury` package and its receipts take precedence.
+
 **Status:** draft for team review. Nothing in this file has been submitted.
 
 **Sources:** every number below is copied from a committed file. The source is cited as `path:key` or

@@ -1,5 +1,7 @@
 # Submission requirements and judging criteria: what is verifiable from local files
 
+> **Status note (5 Dec 2026, release):** this file belongs to the earlier `ascent` package and is kept as history. The authoritative entry point is `research/arena/challenger_a/release/START_HERE.md`. Where this file and the `final/jury` package disagree, the `final/jury` package and its receipts take precedence.
+
 **Status:** read-only recovery, 2026-12-05. No web research was done here; the ledger worker covers that in
 `ascent/ledger/`. Nothing has been submitted.
 

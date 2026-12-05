@@ -73,6 +73,22 @@
    "path": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json",
    "present": true,
    "sha256": "264b6f43c5283966069b8803e369a5f5d789e23687cfbe54bb201a98c5442f92",
+   "tracked_at_HEAD": true
+  },
+  "e27c_receipt": {
+   "path": "research/arena/challenger_a/e27c/mounted/physiotrust_e27c_study.json",
+   "present": true,
+   "sha256": "c5a298855087150b593cf2673419037d6dc04b3c56715751699cc96f1ea05eeb",
+   "tracked_at_HEAD": true
+  },
+  "e28c": {
+   "path": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
+   "present": false
+  },
+  "e29c": {
+   "path": "research/arena/challenger_a/e29c/E29C_SUMMARY.json",
+   "present": true,
+   "sha256": "c510db2044c2819fc6b0650afdd6ab3c0ecce9351ca5f72f52818d68628805f0",
    "tracked_at_HEAD": false
   }
  }

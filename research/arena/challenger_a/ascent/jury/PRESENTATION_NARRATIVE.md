@@ -1,5 +1,7 @@
 # Presentation narrative: 10 slides plus 4 backup (recorded PowerPoint)
 
+> **Status note (5 Dec 2026, release):** this file belongs to the earlier `ascent` package and is kept as history. The authoritative entry point is `research/arena/challenger_a/release/START_HERE.md`. Where this file and the `final/jury` package disagree, the `final/jury` package and its receipts take precedence.
+
 **Status:** draft for owner and team review. The human team must present and defend it. Numbers come only from
 `EVIDENCE_INDEX.md`.
 

@@ -36,23 +36,79 @@ def ci(lo, hi, nd=5):
     return f"[{lo:+.{nd}f}, {hi:+.{nd}f}]"
 
 
-def build() -> Path:
+# Evidence classes, in display order. Every row in the evidence panel carries exactly one of these.
+CLASSES = {
+    "validated": "Validated: met a frozen acceptance rule on the organiser mount (exposed population)",
+    "measured": "Measured on HABS data (aggregates; exposed populations, explanatory)",
+    "classical-math": "Classical mathematics (proved; no HABS data)",
+    "synthetic": "Synthetic intervention or demonstration (no HABS data)",
+    "untested": "Untested: no result exists",
+}
+OPTIONAL = {"e28c": "e28c/E28C_RESULTS_FOR_JURY.json", "e29c": "e29c/E29C_SUMMARY.json"}
+
+
+def later_status(j: dict) -> str:
+    """Summarise an optional later-campaign file using only fields it provides (nothing computed or invented)."""
+    parts = []
+    for k in ("status", "evidence_class", "label"):
+        if j.get(k) is not None:
+            parts.append(f"{k.replace('_', ' ')} {j[k]}")
+    if isinstance(j.get("decision"), dict) and j["decision"].get("label"):
+        parts.append(f"label {j['decision']['label']}")
+    if j.get("n_prediction_checks") is not None and j.get("n_prediction_mismatches") is not None:
+        parts.append(f"{j['n_prediction_mismatches']} of {j['n_prediction_checks']} predeclared predictions not met")
+    return "; ".join(parts) or "file present, no status field"
+
+
+def pct(x, nd=2):
+    return f"{100 * x:.{nd}f}%"
+
+
+def build(out: Path | None = None) -> Path:
     src = {
         "ledger": ROOT / "EMPIRICAL_SUPREMACY_ACCEPTANCE.json",
         "evidence": ROOT / "physiotrust/evidence.json",
         "e24c": A / "e24c/mounted/SCORE_E24C.json",
         "e25c": A / "e25c/E25C_PART_L_RESULTS.json",
         "e26": A / "final/feasibility/DURATION_AUDIT_E26.json",
+        "e27c": A / "e27c/E27C_RESULTS_FOR_JURY.json",
+        "e27c_receipt": A / "e27c/mounted/physiotrust_e27c_study.json",
+        "math": A / "ascent/math/DECISION_MATH_RESULTS.json",
+        "voimath": A / "final/jury/voi/VOI_MATH.md",
         "vectors": A / "final/jury/voi/voi_test_vectors.json",
     }
-    led, ev, s24, r25, d26, vec = (load(src[k]) for k in ("ledger", "evidence", "e24c", "e25c", "e26", "vectors"))
+    opt = {k: A / v for k, v in OPTIONAL.items() if (A / v).is_file()}
+    led, ev, s24, r25, d26, j27, rc27, dm, vec = (load(src[k]) for k in (
+        "ledger", "evidence", "e24c", "e25c", "e26", "e27c", "e27c_receipt", "math", "vectors"))
+    later = {k: load(v) for k, v in opt.items()}
     e19, e20 = led["mounted_executions"]["E19"], led["mounted_executions"]["E20"]
     e16 = next(c for c in ev["claims"] if c["id"] == "HABS-E16-SPLIT-CONFORMAL")["levels"]["90"]
     p24 = s24["primary"]
     c25, dc25 = r25["analysis"]["contrasts"], r25["analysis"]["decision_changes"]
-    srcinfo = {k: {"path": REL(v), "sha256": sha_lf(v)} for k, v in src.items()}
+    a27 = rc27["E27C"]["analysis"]
+    full27 = a27["populations"]["full"]
+    dl27, ch27 = full27["decision_loss"], full27["channels"]["P_vs_T"]
+    c27 = j27["contrasts"]
+    abst = a27["frozen"]["abstain_cost"]
+    srcinfo = {k: {"path": REL(v), "sha256": sha_lf(v)} for k, v in {**src, **opt}.items()}
+    red19 = 1 - e19["stage_c_adaptive_usable_support"] / e19["stage_c_fixed_k10_usable_support"]
+
+    def pt(c):
+        return f"{100 * c['mean']:+.2f} pt [{100 * c['ci95'][0]:+.2f}, {100 * c['ci95'][1]:+.2f}]"
 
     rows = [
+        {"id": "E19", "status": "validated", "title": "Session-fraction assurance met its frozen acceptance rule",
+         "value": (f"Share of sessions with at least 80% of queries jointly covered: {e19['session_fraction_ge80_rate']:.4f} "
+                   f"[{e19['session_fraction_ci95'][0]:.4f}, {e19['session_fraction_ci95'][1]:.4f}] (rule: lower bound "
+                   f">= 0.85); finite availability {e19['finite_query_availability']:.1f}; useful-and-covered "
+                   f"{e19['useful_and_covered_rate']:.5f} (participant-balanced "
+                   f"{e19['useful_and_covered_rate_participant_balanced']:.5f}); worst-modality coverage "
+                   f"{e19['worst_modality_cov']:.5f}; width {e19['width_ratio_vs_stage_a_cf']:.4f}x the Stage-A "
+                   "cross-fitted intervals"),
+         "scope": (f"{e19['sessions']} sessions, {e19['queries']:,} queries; physiological coordinates only; mounted run "
+                   f"{e19['workflow_run_id']}, device {e19['device_reported']}; scorer {e19['scorer_status']}; exposed "
+                   "population; does not transfer to arousal ordering"),
+         "source": "ledger", "key": "mounted_executions.E19"},
         {"id": "E16", "status": "measured", "title": "Marginal coverage is not joint coverage",
          "value": (f"Cross-fitted 90% intervals: marginal coverage {e16['CF']['cov']:.4f} "
                    f"[{e16['CF']['cov_ci95'][0]:.4f}, {e16['CF']['cov_ci95'][1]:.4f}], joint coverage of all "
@@ -60,34 +116,40 @@ def build() -> Path:
                    f"[{e16['CF']['joint_ci95'][0]:.4f}, {e16['CF']['joint_ci95'][1]:.4f}]"),
          "scope": "109 Day-2 sessions, 4,195 queries; physiological coordinates; exposed population; eye-free raw pipeline",
          "source": "evidence", "key": "claims[HABS-E16-SPLIT-CONFORMAL].levels.90.CF"},
-        {"id": "E19", "status": "measured", "title": "Session-fraction assurance met its frozen acceptance rule",
-         "value": (f"Share of sessions with at least 80% of queries jointly covered: {e19['session_fraction_ge80_rate']:.4f} "
-                   f"[{e19['session_fraction_ci95'][0]:.4f}, {e19['session_fraction_ci95'][1]:.4f}] (rule: lower bound "
-                   f">= 0.85); finite availability {e19['finite_query_availability']:.1f}; width "
-                   f"{e19['width_ratio_vs_stage_a_cf']:.2f}x the cross-fitted intervals"),
-         "scope": (f"{e19['sessions']} sessions, {e19['queries']:,} queries; physiological coordinates only; mounted run "
-                   f"{e19['workflow_run_id']}, device {e19['device_reported']}; scorer {e19['scorer_status']}; "
-                   "does not transfer to arousal ordering"),
-         "source": "ledger", "key": "mounted_executions.E19"},
-        {"id": "E19-C", "status": "measured", "title": "Exploratory: adaptive stopping used fewer calibration slots",
-         "value": (f"Adaptive {e19['stage_c_adaptive_usable_support']:.3f} vs fixed K10 "
-                   f"{e19['stage_c_fixed_k10_usable_support']:.3f} usable slots per session "
-                   f"({(1 - e19['stage_c_adaptive_usable_support'] / e19['stage_c_fixed_k10_usable_support']) * 100:.2f}% "
-                   f"fewer); late interval score adaptive {e19['stage_c_adaptive_late_isc']:.3f} vs fixed K5 "
-                   f"{e19['stage_c_fixed_k5_late_isc']:.3f}"),
+        {"id": "E19-C", "status": "measured", "title": "Exploratory width/support trade-off: fewer slots, wider intervals",
+         "value": (f"Adaptive stopping used {e19['stage_c_adaptive_usable_support']:.2f} vs fixed K10 "
+                   f"{e19['stage_c_fixed_k10_usable_support']:.2f} usable calibration slots per session "
+                   f"({red19 * 100:.2f}% fewer). Late interval score: adaptive "
+                   f"{e19['stage_c_adaptive_late_isc']:.4f} vs FIXED_K5 {e19['stage_c_fixed_k5_late_isc']:.4f} "
+                   "(the comparator is K5, not K10). Assured intervals are "
+                   f"{e19['width_ratio_vs_stage_a_cf']:.4f}x the Stage-A width. Not equal-quality evidence; no global "
+                   "Pareto claim from point estimates."),
          "scope": "Secondary, exploratory stage C of E19; point estimates, no interval recorded; no K10 interval score recorded",
-         "source": "ledger", "key": "mounted_executions.E19.stage_c_*"},
-        {"id": "E20", "status": "measured", "title": "Temporal EEG microstate surprisal: practical gain excluded",
-         "value": (f"T3 - T2 within-video concordance {e20['t3_minus_t2']['mean']:+.5f} "
-                   f"{ci(*e20['t3_minus_t2']['ci95'])}"),
-         "scope": f"{e20['n_participants']} participants, {e20['untied_fold_matched_pairs']:,} untied pairs; mounted run {e20['workflow_run_id']}",
-         "source": "ledger", "key": "mounted_executions.E20.t3_minus_t2"},
+         "source": "ledger", "key": "mounted_executions.E19.stage_c_*; width_ratio_vs_stage_a_cf"},
+        {"id": "E27C", "status": "measured", "title": "Same-horizon physiology: a 1-pt gain is excluded",
+         "value": (f"P - T (full population) {pt(c27['P_vs_T:acc'])}; P - O (both clips usable, headline) "
+                   f"{pt(c27['u|P_vs_O:acc'])}; P - P_DONOR {pt(c27['P_vs_P_DONOR:acc'])}. Labels "
+                   f"{j27['label_physiology']} and {j27['label_temporal']} (margin {j27['margin']})."),
+         "scope": (f"{j27['support']['participants']} participants, {j27['design']['full']['untied_pairs']:,} untied pairs; "
+                   f"organiser mount, strict-scored; device {j27['device']}; exposed population (explanatory)"),
+         "source": "e27c", "key": "contrasts; label_physiology; label_temporal"},
+        {"id": "E27C accounting", "status": "measured", "title": "About 2% of orderings change; helpful and harmful reversals nearly cancel",
+         "value": (f"Decision loss (abstention cost {abst}): T {dl27['T']:.4f}, P {dl27['P']:.4f}, O {dl27['O']:.4f}. "
+                   f"P reverses {pct(ch27['reversal_share'])} of T's orderings = {pct(ch27['correct_reversal'])} correct "
+                   f"+ {pct(ch27['incorrect_reversal'])} incorrect: slightly more harmful than helpful reversals."),
+         "scope": "Full population, aggregates from the mounted receipt; no subgroup was mined from these outcomes",
+         "source": "e27c_receipt", "key": "E27C.analysis.populations.full.decision_loss; channels.P_vs_T"},
         {"id": "E24C", "status": "measured", "title": "Static clip physiology adds no ordering beyond personal history",
          "value": (f"PH1 - T accuracy {p24['PH1_vs_T:acc'][0]:+.6f} {ci(p24['PH1_vs_T:acc'][1], p24['PH1_vs_T:acc'][2])}; "
                    f"history itself T - REF {p24['T_vs_REF:acc'][0]:+.5f} {ci(p24['T_vs_REF:acc'][1], p24['T_vs_REF:acc'][2])}; "
                    f"label {s24['derived']['label']}"),
          "scope": "203 participants, 200,423 untied pairs; organizer mount; strict scorer status " + s24["status"],
          "source": "e24c", "key": "primary"},
+        {"id": "E20", "status": "measured", "title": "Temporal EEG microstate surprisal: practical gain excluded",
+         "value": (f"T3 - T2 within-video concordance {e20['t3_minus_t2']['mean']:+.5f} "
+                   f"{ci(*e20['t3_minus_t2']['ci95'])}"),
+         "scope": f"{e20['n_participants']} participants, {e20['untied_fold_matched_pairs']:,} untied pairs; mounted run {e20['workflow_run_id']}",
+         "source": "ledger", "key": "mounted_executions.E20.t3_minus_t2"},
         {"id": "E25C", "status": "measured", "title": "Better confidence is not different decisions",
          "value": (f"RC - R0: log loss {c25['RC_vs_R0:ll_reduction']['mean']:+.5f} "
                    f"{ci(*c25['RC_vs_R0:ll_reduction']['ci95'])}, accuracy {c25['RC_vs_R0:acc']['mean']:+.5f} "
@@ -112,21 +174,54 @@ def build() -> Path:
          "scope": (f"Outcome-blind (no rating values read); {d26['recordings_audited']} local non-C1 day-1 recordings; "
                    f"eye access violations {d26['eye_access_violations']}"),
          "source": "e26", "key": "C_physical_annotation_s; e26c_freeze_eligible_trials (D26>=12)"},
-        {"id": "E27C", "status": "hypothesis", "title": "Does time order within the same 10 s add ordering information?",
-         "value": "Not run. A same-horizon successor (arms T, S, O, P, P_DONOR) is being frozen; no outcome exists.",
-         "scope": "No number may be shown until a frozen, independently accepted and scored result exists",
-         "source": None, "key": None},
-        {"id": "VoI policy", "status": "hypothesis", "title": "Value-guided acquisition of physiological evidence",
-         "value": ("Untested on HABS data. Only aggregate physiological results exist, so no individual acquisition "
-                   "decision has been empirically evaluated."),
-         "scope": "Requires calibrated pre-posterior predictions, declared costs and a matched-budget evaluation",
-         "source": None, "key": None},
+        {"id": "VoI bound", "status": "classical-math", "title": "Evidence is worth at most the current decision risk",
+         "value": ("With calibrated p and Bayes risk r(p) = min(p, 1 - p, c): 0 <= V <= r(p), so acquisition at cost k can "
+                   "pay only if k < r(p). Textbook expected value of sample information, not a novelty claim."),
+         "scope": "Holds under the stated assumptions (calibrated probabilities, one step, costs in error units); no HABS data",
+         "source": "voimath", "key": "section 4 (Theorem)"},
+        {"id": "Reversal identity", "status": "classical-math", "title": "Accuracy change = corrected - harmful reversals",
+         "value": (f"Checked on E25C aggregates: correct - incorrect {dm['e25c_aggregate_check']['correct_minus_incorrect']:+.6f}, "
+                   f"reported accuracy change {dm['e25c_aggregate_check']['reported_delta_accuracy']:+.6f}, residual "
+                   f"{dm['e25c_aggregate_check']['accuracy_identity_residual']:.1f}"),
+         "scope": "Algebraic identity; the check uses aggregates only",
+         "source": "math", "key": "e25c_aggregate_check"},
+        {"id": "Decision panel", "status": "synthetic", "title": "The interactive panel above",
+         "value": (f"All inputs are synthetic; the page re-computes {len(vec['vectors'])} reference vectors from "
+                   "final/jury/voi/voi.py on load (self-check below)."),
+         "scope": "A demonstration of the decision function, not a prediction for any participant",
+         "source": "vectors", "key": "vectors"},
     ]
+    if "e29c" in later:
+        rows.append({"id": "E29C", "status": "synthetic", "title": "Reference-integrity witnesses (synthetic interventions)",
+                     "value": "As given in its summary file: " + later_status(later["e29c"]) + ".",
+                     "scope": "Synthetic interventions against our reference-normalisation code; no HABS outcome",
+                     "source": "e29c", "key": "summary fields as given"})
+    else:
+        rows.append({"id": "E29C", "status": "untested", "title": "Reference-integrity witnesses",
+                     "value": "Not yet run. No result exists.", "scope": "Nothing may be shown until a result file exists",
+                     "source": None, "key": None})
+    if "e28c" in later:
+        rows.append({"id": "E28C", "status": later["e28c"].get("evidence_class") if later["e28c"].get("evidence_class") in CLASSES else "measured",
+                     "title": "Evidence-use policy (nested evaluation)",
+                     "value": "As given in its jury file: " + later_status(later["e28c"]) + ".",
+                     "scope": "See the file for population, comparators and limits", "source": "e28c",
+                     "key": "fields as given"})
+    else:
+        rows.append({"id": "E28C / VoI policy", "status": "untested", "title": "Value-guided use of physiological evidence",
+                     "value": ("Not yet run. No individual acquisition or use decision has been evaluated on HABS data; an "
+                               "earlier uncertainty-guided acquisition test failed and stays on record."),
+                     "scope": "Requires calibrated pre-posterior predictions, declared costs and a matched-budget evaluation",
+                     "source": None, "key": None})
+    acct = {"rev": ch27["reversal_share"], "cor": ch27["correct_reversal"], "inc": ch27["incorrect_reversal"],
+            "dl": {k: dl27[k] for k in ("T", "P", "O")}, "abst": abst,
+            "k10": e19["stage_c_fixed_k10_usable_support"], "ada": e19["stage_c_adaptive_usable_support"],
+            "isc_ada": e19["stage_c_adaptive_late_isc"], "isc_k5": e19["stage_c_fixed_k5_late_isc"],
+            "wr": e19["width_ratio_vs_stage_a_cf"]}
     data = {"voi": {"n_grid": vec["n_grid"], "half_width_sd": vec["half_width_sd"],
                     "degraded_factor": vec["degraded_factor"]},
-            "vectors": vec["vectors"], "rows": rows, "sources": srcinfo}
-    html = TEMPLATE.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")))
-    out = HERE / "index.html"
+            "vectors": vec["vectors"], "rows": rows, "sources": srcinfo, "classes": CLASSES, "class_order": list(CLASSES), "acct": acct}
+    html = TEMPLATE.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), sort_keys=True))
+    out = out or HERE / "index.html"
     out.write_text(html, encoding="utf-8", newline="\n")
     return out
 
@@ -181,7 +276,15 @@ dt{font-size:.86rem;color:var(--muted)} dd{margin:0;font-size:1.35rem;font-weigh
 .badge{display:inline-block;font-size:.78rem;font-weight:650;padding:.1rem .45rem;border-radius:1rem;margin-left:.4rem;vertical-align:middle;white-space:nowrap}
 .badge.math{border:1.5px solid var(--a);color:var(--a)}
 .badge.measured{background:var(--go);color:#fff;border:1.5px solid var(--go)}
-.badge.hypothesis{border:1.5px dashed var(--rej);color:var(--rej)}
+.badge.validated{background:#08483c;color:#fff;border:1.5px solid #08483c}
+.badge.classical-math{border:1.5px solid var(--a);color:var(--a)}
+.badge.synthetic{border:1.5px dotted var(--abst);color:var(--abst)}
+.badge.untested{border:1.5px dashed var(--rej);color:var(--rej)}
+tr.grp th{background:#eef1f3;color:var(--ink);font-size:.9rem;font-weight:650}
+.stack-bar{display:flex;height:1.1rem;border-radius:.2rem;overflow:hidden;background:#e7ebee;margin:.3rem 0}
+.stack-bar span{display:block;height:100%}
+.seg-cor{background:var(--go)} .seg-inc{background:var(--rej)} .seg-k10{background:var(--abst)} .seg-ada{background:var(--go)}
+.legend{font-size:.85rem;color:var(--muted)}
 svg text{font-family:inherit;font-size:12px;fill:var(--muted)}
 .chartwrap{margin-top:.8rem}
 table{width:100%;border-collapse:collapse;font-size:.92rem}
@@ -262,10 +365,17 @@ footer{max-width:72rem;margin:0 auto;padding:0 1.5rem 2rem;color:var(--muted);fo
       </div>
     </section>
 
+    <section aria-labelledby="h-acct">
+      <h2 id="h-acct">Measured decision accounting <span class="badge measured">Measured</span></h2>
+      <p class="why">Two measured trade-offs, read from committed result files when the page is built.</p>
+      <div id="acct"></div>
+    </section>
+
     <section aria-labelledby="h-ev">
       <h2 id="h-ev">What is measured, and what is not</h2>
-      <p class="why">Real-data rows are read from committed result files when the page is built. Each row names its
-      source file and that file's sha256. Nothing in this panel feeds the decision function above.</p>
+      <p class="why">Rows are grouped by evidence class: validated, measured, classical mathematics, synthetic, and
+      untested. Each row names its source file and that file's sha256. Nothing in this panel feeds the decision
+      function above.</p>
       <div style="overflow-x:auto"><table id="ev">
         <thead><tr><th scope="col" style="width:30%">Result and status</th><th scope="col">Value, scope and source</th></tr></thead>
         <tbody></tbody></table></div>
@@ -373,11 +483,28 @@ function drawChart(p0, se, c, k, q){
   g += `<text x="${L+6}" y="${T+12}" style="fill:#5d6672">dashed: upper bound r(p)</text><text x="${L+6}" y="${T+27}" style="fill:#0b6e5b">solid: value V of this evidence</text>`;
   svg.innerHTML = g;
 }
+function renderAccounting(){
+  const a = DATA.acct, el = $("acct"), P = x => (100*x).toFixed(2) + "%";
+  const sc = 100/a.rev, sk = 100/a.k10;
+  el.innerHTML = `<h3 class="hint" style="margin:.4rem 0 0">E27C: physiology (P) versus personal history (T), full population</h3>
+  <div class="stack-bar" role="img" aria-label="Reversals ${P(a.rev)}: ${P(a.cor)} correct, ${P(a.inc)} incorrect"><span class="seg-cor" style="width:${(a.cor*sc).toFixed(2)}%"></span><span class="seg-inc" style="width:${(a.inc*sc).toFixed(2)}%"></span></div>
+  <p class="legend num">P reverses ${P(a.rev)} of T's orderings: <span style="color:var(--go)">${P(a.cor)} correct</span> + <span style="color:var(--rej)">${P(a.inc)} incorrect</span>. Decision loss at abstention cost ${a.abst}: T ${a.dl.T.toFixed(4)}, P ${a.dl.P.toFixed(4)}, O ${a.dl.O.toFixed(4)}.</p>
+  <h3 class="hint" style="margin:.8rem 0 0">E19 stage C (exploratory): calibration slots per session</h3>
+  <div class="bars">
+   <div class="bar"><span>Fixed K10</span><span class="track"><span class="fill abstain" style="display:block;width:${(a.k10*sk).toFixed(2)}%"></span></span><span class="num">${a.k10.toFixed(2)}</span></div>
+   <div class="bar"><span>Adaptive stop</span><span class="track"><span class="fill" style="display:block;background:var(--go);width:${(a.ada*sk).toFixed(2)}%"></span></span><span class="num">${a.ada.toFixed(2)}</span></div>
+  </div>
+  <p class="legend num">${((1 - a.ada/a.k10)*100).toFixed(2)}% fewer slots. Late interval score adaptive ${a.isc_ada.toFixed(4)} vs FIXED_K5 ${a.isc_k5.toFixed(4)} (K5, not K10); assured width ${a.wr.toFixed(4)}&times; Stage A. Not equal-quality evidence; no global Pareto claim.</p>`;
+}
 function renderEvidence(){
   const tb = document.querySelector("#ev tbody");
-  const LBL = {measured: ["measured", "Measured historical evidence"], hypothesis: ["hypothesis", "Untested operational hypothesis"]};
-  for (const r of DATA.rows){
-    const tr = document.createElement("tr"), [cls, lab] = LBL[r.status];
+  const ORDER = DATA.class_order;  // explicit: JSON keys are sorted at build time
+  const rows = DATA.rows.slice().sort((x, y) => ORDER.indexOf(x.status) - ORDER.indexOf(y.status));
+  let last = null;
+  for (const r of rows){
+    if (!(r.status in DATA.classes)) throw new Error("unknown evidence class " + r.status);
+    if (r.status !== last){ const g = document.createElement("tr"); g.className = "grp"; g.innerHTML = `<th colspan="2" scope="colgroup">${DATA.classes[r.status]}</th>`; tb.appendChild(g); last = r.status; }
+    const tr = document.createElement("tr"), cls = r.status, lab = r.status.replace("-", " ");
     const src = r.source ? `${DATA.sources[r.source].path}<br>key: ${r.key}<br>sha256 ${DATA.sources[r.source].sha256.slice(0, 16)}&hellip;` : "no source: no result exists";
     tr.innerHTML = `<th scope="row" style="font-weight:400;color:inherit;font-size:.92rem"><strong>${r.id}</strong><br>${r.title}<br><span class="badge ${cls}" style="margin:.35rem 0 0">${lab}</span></th><td><div class="num">${r.value}</div><div class="why" style="font-size:.85rem">${r.scope}</div><div class="src">${src}</div></td>`;
     tb.appendChild(tr);
@@ -397,7 +524,7 @@ function selfCheck(){
   window.__selfcheck = {ok, bad, maxdev};
 }
 for (const id of ["p", "s", "c", "k", "q", "src"]) $(id).addEventListener("input", render);
-renderEvidence(); render(); selfCheck();
+renderAccounting(); renderEvidence(); render(); selfCheck();
 </script>
 </body>
 </html>

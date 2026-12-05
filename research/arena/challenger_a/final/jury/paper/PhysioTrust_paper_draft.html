@@ -62,7 +62,7 @@ population, and none is pooled with another.</p>
 <h2>2  Data, design and evidence rules</h2>
 <ul>
 <li><b>Data.</b> HABS multimodal EEG–emotion release: EEG, ECG, electrodermal activity (EDA) and respiration recorded
-while participants watched short video clips and rated arousal. All outputs reported here are aggregates.</li>
+while participants watched short video clips and rated arousal [8]. All outputs reported here are aggregates.</li>
 <li><b>Protected populations.</b> A pinned metadata policy excludes every cohort-1 code (including the 36 protected
 reserve candidates), masked organiser targets and ambiguous codes from fitting, selection and diagnostics. Every
 remaining population had been analysed before, so all results are <i>explanatory</i>; none is an independent external
@@ -77,7 +77,7 @@ fixed before outcomes.</li>
 <li><b>Information time.</b> Features are computed after cropping each trial (≤10 s from video onset, ending 0.05 s
 before the end annotation). Zeroing every sample from the first query onward left 190 of 190 calibration rows
 bit-identical (E17). This establishes trial-window locality, not sample-by-sample streaming causality: ECG and
-respiration filters are zero-phase within the crop. Pairwise predictions that use both clips are
+respiration filters are zero-phase within the crop; EDA handling follows [5, 6]. Pairwise predictions that use both clips are
 <i>retrospective conditional</i> predictions made after clip b, not pre-viewing forecasts.</li>
 </ul>
 
@@ -88,13 +88,13 @@ at 0.5× and 0.397 at 2×; declaring a gain range restores 0.938 and 0.976 (Fig.
 targets lose gain invariance only through the absolute quality mask (E14). A personal interval at five calibration
 clips improves the 90% interval score over a one-size interval (7.44 vs 7.85, −5.2%) at coverage
 0.912 [0.903, 0.922].</p>
-<p><b>Marginal is not joint (E16).</b> On 109 sessions and 4,195 queries, cross-fitted per-coordinate intervals cover 0.912
+<p><b>Marginal is not joint (E16).</b> On 109 sessions and 4,195 queries, cross-fitted per-coordinate conformal intervals [4] cover 0.912
 [0.903, 0.921] of coordinates, yet all coordinates of a query are covered together only 0.523
 [0.490, 0.558] of the time (Fig. 1b). A max-score construction reaches 0.887 [0.867, 0.905] jointly
 at 2.26× the cross-fitted width, and a proper participant split costs +22.8% [+13.1, +36.2] in interval score. A
 user who reads each coordinate separately is therefore misled about the whole profile.</p>
 
-<figure><img src="file:///F:/HABS_Competition_Sprint_2026/arena-claude/research/arena/challenger_a/final/jury/figures/fig1_measurement_assurance.svg">
+<figure><img src="../figures/fig1_measurement_assurance.svg">
 <figcaption><b>Figure 1.</b> Measurement validity and joint uncertainty. (a) E13: 90% coverage of respiration
 amplitude under synthetic amplifier gain, without and with a declared gain range. (b) E16: marginal (per coordinate)
 versus joint (all coordinates of a query) coverage at nominal 0.90, 95% CIs. (c) E19: share of sessions in which at
@@ -130,7 +130,7 @@ personal information too, but they answer different questions. The rank-native p
 one (RT − NT: accuracy −0.53 pt [−1.08, +0.00], log loss −0.70 pt [−1.23, −0.14]), but the two model families differ, so this is not a
 causal cost of rank invariance.</p>
 
-<figure><img src="file:///F:/HABS_Competition_Sprint_2026/arena-claude/research/arena/challenger_a/final/jury/figures/fig2_individuality.svg">
+<figure><img src="../figures/fig2_individuality.svg">
 <figcaption><b>Figure 2.</b> What is individual. (a) Day-1→Day-2 correlation of physiological levels (E15) and of
 single-session reactivity slopes (E18), with 95% CIs. (b) Double-difference concordance gains over context T0 for theme
 history and for rating-slope-only predictors (E24C Part L scale challenge). (c) Ordering-accuracy versus log-loss
@@ -161,9 +161,9 @@ constrains any 10-s design. With 6 bins, only 4.3% of valid ECG windows have at 
 2 breath peaks, so respiration can only be summarised over the whole window. Quality-valid shares were
 ECG 98.2%, EDA 81.8%, respiration 100.0%, and 77.6% of 75,065 candidate pairs had all three modalities valid in both
 clips.</p>
-<p><b>E27C result.</b> Frozen label <span class='mono'>temporal_order_gain_excluded</span>. Pairwise-accuracy contrasts: P − T −0.04 pt [−0.37, +0.23]; S − T −0.06 pt [−0.31, +0.15]; P − P_DONOR +0.02 pt [−0.33, +0.33]; u|P − O +0.11 pt [−0.31, +0.57]; u|P − S +0.08 pt [−0.28, +0.44]. Source: <span class='mono'>e27c/E27C_RESULTS_FOR_JURY.json</span>.</p>
+<p><b>E27C result.</b> Frozen label <span class='mono'>temporal_order_gain_excluded</span>. Pairwise-accuracy contrasts: P − T −0.04 pt [−0.37, +0.23]; S − T −0.06 pt [−0.31, +0.15]; P − P_DONOR +0.02 pt [−0.33, +0.33]; u|P − O +0.11 pt [−0.31, +0.57]; u|P − S +0.08 pt [−0.28, +0.44]. Source: <span class='mono'>e27c/E27C_RESULTS_FOR_JURY.json</span>. Decision accounting (abstention cost c = 0.35, full population): decision loss T 0.2647, P 0.2657, O 0.2662; P reverses 2.22% of T's orderings, 1.09% correctly and 1.13% incorrectly: slightly more harmful than helpful reversals (receipt <span class='mono'>e27c/mounted/physiotrust_e27c_study.json</span>).</p><p><i>Later analyses at build time.</i> evidence-use policy (E28C): not yet run, nothing reported; reference-integrity witnesses (E29C): evidence class synthetic; 2 of 28 predeclared predictions not met (file <span class='mono'>e29c/…</span>).</p>
 
-<figure><img src="file:///F:/HABS_Competition_Sprint_2026/arena-claude/research/arena/challenger_a/final/jury/figures/fig3_incremental_value.svg">
+<figure><img src="../figures/fig3_incremental_value.svg">
 <figcaption><b>Figure 3.</b> Incremental value of physiology. (a) Physiology contrasts on their own estimands
 (labelled), 95% crossed bootstrap CIs; grey band = ±1 pt practical margin; blue = personal-history reference for
 scale. (b) Outcome-blind duration audit: physical onset-to-end clip length (min, 5th–95th percentile, median, max)
@@ -186,7 +186,7 @@ physiological coordinates and does not transfer automatically to subjective arou
 <p><b>Acquisition frontier (exploratory).</b> A causal stopping rule chosen on the fit split used 7.44
 usable calibration slots on average, against 9.52 for a fixed budget of 10 (−21.9%), with a
 late-query interval score of 7.10 against 8.39 for a fixed budget of 5 (Fig. 4a). These are secondary
-estimates without reported CIs. An earlier policy that used predicted uncertainty to choose who receives more
+point estimates without CIs; the arms do not give equal-quality evidence, so no Pareto claim is made. An earlier policy that used predicted uncertainty to choose who receives more
 calibration clips failed, and we keep that failure on record.</p>
 <p><b>A value-of-information stopping bound.</b> Let p = P(Y = 1 | X) for the ordinal outcome Y given current evidence
 X, with unit error cost and abstention cost c ≤ ½. Chow’s rule gives Bayes risk r(p) = min(p, 1 − p, c). After
@@ -195,12 +195,12 @@ affine functions, it is concave, and Jensen’s inequality gives V(X) = r(p) −
 V(X) ≤ r(p). Acquiring Z at cost κ can therefore pay off only if κ < r(p). When the current decision risk is below the
 acquisition cost, no physiological evidence can be worth acquiring, and this bound needs no model of Z. Assumptions:
 calibrated conditional probabilities, a risk-neutral decision maker, one acquisition step, and costs in error units.
-This is established decision theory [1–3], applied here to measurement-gated personalisation. On E25C pairs at
+This is established decision theory [1–3]; costly-feature acquisition generalises it to sequential budgets [7, 9]. We apply it to measurement-gated personalisation. On E25C pairs at
 c = 0.35, measured decision loss falls from 0.2782 (R0) to 0.2702 (RT); the RT − RC reduction is
 0.0056 [0.0030, 0.0083] (Fig. 4c). Estimating V(X) itself would need calibrated predictive distributions of q, which we have not
 validated, so only the bound is used operationally.</p>
 
-<figure><img src="file:///F:/HABS_Competition_Sprint_2026/arena-claude/research/arena/challenger_a/final/jury/figures/fig4_evidence_sufficiency.svg">
+<figure><img src="../figures/fig4_evidence_sufficiency.svg">
 <figcaption><b>Figure 4.</b> Evidence sufficiency. (a) E19 Stage C, exploratory: mean usable calibration slots under a
 fixed budget of 10 and under the frozen adaptive stop; no CI reported. (b) <i>Mathematical illustration</i> of
 r(p) = min(p, 1 − p, c) at c = 0.35; the value of any additional evidence is bounded by r(p). (c) Measured decision
@@ -224,7 +224,8 @@ All populations are exposed, so results are explanatory. Ordering effects are sm
 labelled <span class="mono">inconclusive</span>, not supported. E19 covers physiological coordinates, not arousal
 ordering. The physiology negatives are bounded by their frozen feature sets and by 10-s clips. Uncertainty intervals
 are conditional on fitted predictions. No result validates proprietary attention, engagement or purchase metrics, and
-no ranking against other teams is implied.</p>
+no ranking against other teams is implied. Stimulus identity can masquerade as affect in EEG [10], which is why every
+interval resamples videos as well as participants.</p>
 <p><i>Data use.</i> No cohort-1 reserve or masked organiser target was used. Eye streams are excluded from current
 campaigns. Only aggregates leave the approved environment; no raw signal, participant-level row or stimulus file is
 redistributed.</p>
@@ -246,7 +247,8 @@ in <span class="mono">FIGURE_VALUES.json</span>.</p>
 <h2>References</h2>
 <div class="refs">
 <p>[1] Chow CK (1970) On optimum recognition error and reject tradeoff. <i>IEEE Trans Inf Theory</i> 16(1):41–46.</p>
-<p>[2] Howard RA (1966) Information value theory. <i>IEEE Trans Syst Sci Cybern</i> 2(1):22–26.</p>
+<p>[2] Howard RA (1966) Information value theory. <i>IEEE Trans Syst Sci Cybern</i> 2(1):22–26.
+doi:10.1109/TSSC.1966.300074</p>
 <p>[3] Raiffa H, Schlaifer R (1961) <i>Applied Statistical Decision Theory</i>. Harvard University.</p>
 <p>[4] Vovk V, Gammerman A, Shafer G (2005) <i>Algorithmic Learning in a Random World</i>. Springer.</p>
 <p>[5] Boucsein W et al. (2012) Publication recommendations for electrodermal measurements. <i>Psychophysiology</i>
@@ -257,8 +259,12 @@ in <span class="mono">FIGURE_VALUES.json</span>.</p>
 arXiv:1909.02564.</p>
 <p>[8] HABS multimodal EEG–emotion dataset card, Hugging Face <span class="mono">HABSteam/multimodal-eeg-emotion</span>
 (gated).</p>
-<p class="small"><i>Bibliographic details are to be cross-checked against
-<span class="mono">final/competitors/LITERATURE_VERIFIED.md</span> before submission.</i></p>
+<p>[9] Janisch J, Pevný T, Lisý V (2024) Classification with costly features in hierarchical deep sets.
+<i>Mach Learn</i> 113(7):4487–4522. doi:10.1007/s10994-024-06565-4</p>
+<p>[10] Gerster M, Sirotina E, Orlovskii A, Hertz A, Champaud J, Guarino D, Tulli S (2026) Stimulus identity rather than
+emotion drives EEG classification on the FACED dataset. openRxiv preprint. doi:10.64898/2026.06.12.731889</p>
+<p class="small"><i>Verification status of each reference: <span class="mono">final/competitors/LITERATURE_VERIFIED.md</span>
+([1], [3] and [4] are standard references cited from knowledge and were not checked online).</i></p>
 </div>
 </div>
 </body></html>
