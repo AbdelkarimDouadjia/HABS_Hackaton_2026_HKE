@@ -1,0 +1,57 @@
+{
+  "campaign": "E22",
+  "candidate_branch": "research/arena-neon-20261205",
+  "candidate_base_commit": "4b5306ddb1d23f747b119d7cf948e44d2c6a6996",
+  "contract_version": "physiotrust.receipt_contract/1",
+  "provenance_version": "physiotrust.trusted_provenance/1",
+  "scorer_revision": "score_e22/1",
+  "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d E3-E5 hand-in fallback intact)",
+  "route_patch_file": "dispatch/route_e22.patch",
+  "route_patch_lf_sha256": "4393543a9092bde4540d2d25ef254764037a42830f37b58580b045a80b6c84dc",
+  "entrypoint": "physiotrust.campaign_e22:process",
+  "scorer": "physiotrust.score_e22:score",
+  "protocol_file": "physiotrust/FREEZE_E22.md",
+  "protocol_lf_sha256": "e1a02ae0c47ce2858fdc744021a699731a69d2d5c39f4ed6fda442016875055e",
+  "code_manifest_sha256": "8f973c9a636a9b210658f4988eea63fe96c1d85d576344931ee323c6b375188d",
+  "device": "cpu",
+  "requirements_file": "requirements.txt",
+  "requirements_summary": [
+    "numpy==2.4.6",
+    "pandas==3.0.1",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "threadpoolctl==3.8.0",
+    "joblib==1.6.0",
+    "cloudpickle==3.1.2",
+    "narwhals==2.28.0",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6",
+    "pyedflib==0.1.42",
+    "mne==1.13.2"
+  ],
+  "candidate_arms": [
+    "E19_INCUMBENT",
+    "C1_LAGRANGIAN_TAIL_BOX",
+    "C2_ADAPTIVE_TAIL_ASSURED"
+  ],
+  "negative_controls": [
+    "NC_INVERTED_TAIL_WEIGHTS",
+    "NC_CAUSAL_PERTURBATION",
+    "NC_SMALL_M8_ABSTENTION"
+  ],
+  "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Cohort 1 excluded before outcome access; eye streams blocked by raw/guard.py",
+  "acceptance_rule": "Exact Day-2 query-key parity with E16/E19 (109 sessions, 4195 queries, 85c7cded...) + all 3 negative controls pass + Holm-Bonferroni (2 arms, BOOT=1000, seed=20261205) with CI LB >= 0.85, finite_availability >= 0.70, min_m_eff >= 9, worst_modality_cov >= E19 - 0.02, and paired width or ISC ratio <= 0.85",
+  "wall_budget_seconds": 3300,
+  "expected_artifacts": [
+    "physiotrust_e22_study.json",
+    "PHYSIOTRUST_E22_COVERAGE.json",
+    "SHA256SUMS.txt"
+  ],
+  "rollback_plan": "git apply -R dispatch/route_e22.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py",
+  "independent_review_status": "PENDING_E22_VERIFIER_SIGN_OFF",
+  "dispatch_authorized": false,
+  "blockers": [
+    "Requires @e22-verifier Phase 1 GO_TECHNICAL sign-off",
+    "Requires @coordinator Phase 2 dispatch authorization"
+  ]
+}
