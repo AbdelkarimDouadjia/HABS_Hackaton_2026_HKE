@@ -119,7 +119,7 @@ The population is exposed and overlaps the labels population, so this is not an 
 |---|---|---|
 | RT − RC (primary) | +0.00639 [+0.00288, +0.01047] | +0.00862 [+0.00549, +0.01174] |
 | RC − R0 (consistency) | ≈ 0 ± 0.0003 | +0.0081 |
-| RT − numeric T | −0.0053 [−0.0108, +0.0000] | −0.0070 [−0.0124, −0.0014] |
+| RT − numeric T | −0.0053 [−0.0108, +0.00002] (includes 0) | −0.0070 [−0.0124, −0.0014] |
 
 - **Consistency** improves log loss without reordering.
 - **Price of invariance:** the rank-native pipeline is weaker than the strongest simple numeric method, so

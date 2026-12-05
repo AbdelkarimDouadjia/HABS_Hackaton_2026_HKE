@@ -23,7 +23,7 @@
 | Pairs with earlier same-theme history | 45.3% (clip a), 41.5% (clip b) |
 | α̂ quantiles (5 / 25 / 50 / 75 / 95%) | 0.79 / 1.12 / 1.38 / 1.74 / 2.33 |
 
-All outer and inner fits converged.
+The outer Bradley–Terry fits converged. Convergence of the inner-fold BT, α̂ Fisher-scoring and logistic fits was not recorded.
 
 ## Arms (participant-equal; ties = 0.5)
 
@@ -53,7 +53,7 @@ All outer and inner fits converged.
 
 **Decision changes, RT versus RC (all eligible pairs):**
 
-- 6.11% of pairs change ordering: 3.31% become correct, 2.68% become incorrect, and 0.12% are tied outcomes;
+- 6.11% of pairs change ordering: 3.31% become correct, 2.67% become incorrect, and 0.12% are tied outcomes;
 - the log-loss gain splits into 0.00193 from changed pairs and 0.00669 from unchanged pairs.
 
 **History-theme shuffle control (20 draws):**
@@ -82,19 +82,23 @@ Neither the `excluded` nor the `supported` condition holds, so the label is → 
      score and the prespecified decision loss.
    - It is below the predeclared 1-point practical margin in mean. A 1-point effect is not excluded (upper bound
      1.05).
-2. **Consistency is real and does not reorder (M2 confirmed on data):**
-   - RC − R0 improves log loss by 0.008 with an accuracy change of ≈ 0 ± 0.0003.
-   - This is the rank-native counterpart of the E24C B2 − B1 personal-slope result (+0.0098 log loss, no accuracy).
+2. **Consistency is real and does not reorder (consistent with M2):**
+   - RC − R0 improves log loss by 0.008 with an accuracy change of ≈ 0 ± 0.0003. Accuracy ≈ 0 is guaranteed by
+     construction; the empirical content is the log-loss gain.
+   - This is the rank-native counterpart of the E24C B2 − B1 personal-slope result (labels +0.0128 [+0.0045, +0.0222]; mounted Part M +0.0098 log loss; no accuracy gain).
    - A "personal model" that wins only on log loss should therefore not be read as personal *ordering*.
 3. **Failure to preserve: the strongest simple numeric method wins:**
    - The fully invariant pipeline is weaker than the numeric E24C references on these labels: RT − numeric T is −0.0053
-     in accuracy and −0.0070 in log loss (CI excludes 0), and RC − REF is −0.0085 in log loss.
-   - **Interpretation:** rating magnitudes, which are discarded by design, carry predictive signal here. Possible
+     in accuracy (CI [−0.0108, +0.00002] includes 0) and −0.0070 in log loss (CI excludes 0), and RC − REF is −0.0085
+     in log loss (CI excludes 0).
+   - **Interpretation (hypothesis, not an ablation):** rating magnitudes, which are discarded by design, may carry
+     predictive signal here. This is confounded with model family: the numeric arms also differ in estimator (means vs
+     BT), slope and trend features, and untied-only training. Possible
      sources include within-person magnitude reuse, slider anchoring, or between-clip distances that dense ranks
      destroy.
    - Invariance to per-session monotone maps is therefore **bought at a measurable price**. E25C does not show that
      rank-native methods are better, only that the personal-history increment exists in both representations (E24C
-     T − REF +0.0071 on labels; E25C RT − RC +0.0064).
+     T − REF +0.0071 on labels, untied pairs only; E25C RT − RC +0.0064, ties = 0.5; the denominators differ).
 4. **Not shown:**
    - anything about physiology (none used here; see E24C Part M for the mounted precise negative);
    - confirmation on an unexposed population;
@@ -107,3 +111,36 @@ None on these labels: FREEZE §10 forbids alternative history features after the
 
 A confirmatory test would need an unexposed population that is not in C1. No such population is authorized, so the
 result stays explanatory.
+
+## Independent audit and provenance resolution (2026-12-05)
+
+**Auditor:** an independent read-only `habs-evidence-auditor`.
+
+**Round 1 verdict:** NOT_GRANTED, pending one blocker. All other checks passed, including the §8 rule, information-time,
+M1 invariance and the absence of participant data and secrets.
+
+**Blocker #1, module hash:** resolved by read-only git checks.
+
+- **What was compared:** the FREEZE note quoted module prefix `d249ad69` in session notes, while the run JSON records
+  `b51cba2d…`.
+- **Explanation:** `d249ad69…` is the sha256 of the **raw CRLF working-tree file**. `b51cba2d…` is the **LF-normalised**
+  hash, which the runner computes. It equals both the raw and the LF hash of the committed blob
+  `f609ffa:e25c/e25c_rank.py` (blob `9eeee4b0…`).
+
+**Finding #2, scope of the clean check:** resolved by
+`git diff --stat f609ffa 66a4ec8 -- e25c physiotrust e23c calibration_boundary.py`. Only `run_part_l_e25c.py` was added.
+The frozen module, `physiotrust/`, `e23c/run_part_l.py` and `calibration_boundary.py` are unchanged between the freeze
+and the run.
+
+- **Supporting evidence:** the design counts equal E24C Part L, whose eligible set is recorded as `a4bde95b…`.
+- **Not recorded:** this runner did not record an eligible-set hash. Future runners should record it.
+
+**Text fixes:** findings #3–#7 and #10 are applied above.
+
+**Disclosed, not changed (frozen code):**
+
+- **Shuffle-control docstring (#8):** the `hist_shuffle` docstring's "theme-count structure" wording is inexact. At a
+  cutoff, permuted theme labels may come from later rows. These are identities, not ratings, so nothing leaks.
+- **Training-only invariance test (#9):** `test_training_only_transformed` checks one outer fold only, because it stops
+  after fold 0.
+- **Invariance-test status:** the pass claims are executor-reported; the auditor did not run them.
