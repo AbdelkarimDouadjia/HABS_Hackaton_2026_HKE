@@ -14,9 +14,11 @@
   "verdicts": {
     "e19_independent_technical_verdict": "GO_TECHNICAL",
     "e20_independent_technical_verdict": "GO_TECHNICAL",
-    "mounted_dispatch_authorization_verdict": "BLOCKED_BY_ORGANIZER_AUTH",
+    "mounted_dispatch_authorization_verdict": "AUTHORIZED_FOR_DISPATCH",
     "external_codex_retest_on_code_sha": "PENDING_EXTERNAL_RETEST",
-    "empirical_h100_execution_status": "NOT_RUN_BLOCKED"
+    "empirical_h100_execution_status": "COMPLETED_E19_AND_E20_SCORED_CLEANLY",
+    "empirical_e19_mounted_execution": "COMPLETED_EMPIRICALLY_VALIDATED",
+    "empirical_e20_mounted_execution": "COMPLETED_EMPIRICALLY_VALIDATED"
   },
   "defects_closed_since_9bf7ee8": {
     "e20_worker_b_round1_findings": [
@@ -216,5 +218,99 @@
       "7ec0fd9f9fa2e0bd478f223e4db8742a54fa7fe3",
       "e7ffb224795b1884c10c7185a479c8d1a92cfabb"
     ]
+  },
+  "mounted_executions": {
+    "quota_used_gpu_hours_after_runs": 1.8,
+    "quota_limit_gpu_hours": 40.0,
+    "E19": {
+      "workflow_run_id": "47458157945",
+      "job_id_redacted": "<TEAM_KEY>--20261205T005920-9f83eb",
+      "execution_revision": "97fad349f0fc37f39f091b7832d1cf03e1173ec4",
+      "revert_revision_on_main": "a95f388fcdb70bcc6a0a983dbb1b63dba6d6408d",
+      "device_reported": "cpu",
+      "elapsed_seconds": 786.807,
+      "receipt_sha256": "92d25af72a128f95571a9a682a6e16efc210d685ec43c82b10760923cbbf51b5",
+      "coverage_sha256": "cab127e0899d7b3d1af9a163c6abc1d3997667bc0801f0eace21dade47c6349b",
+      "sha256sums_verified": true,
+      "scorer_status": "scored",
+      "trusted_provenance_verified": true,
+      "ledger_evidence_class": "Empirically validated",
+      "primary_e19_status": "session_fraction_accepted",
+      "sessions": 109,
+      "queries": 4195,
+      "query_key_sha256": "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c",
+      "session_fraction_ge80_rate": 0.908256880733945,
+      "session_fraction_ci95": [
+        0.8532110091743119,
+        0.9541284403669725
+      ],
+      "finite_query_availability": 1.0,
+      "useful_and_covered_rate": 0.9079856972586412,
+      "useful_and_covered_rate_participant_balanced": 0.9102367966955798,
+      "worst_modality_cov": 0.9409445527741173,
+      "width_ratio_vs_stage_a_cf": 2.3187448021862447,
+      "stage_c_adaptive_usable_support": 7.440366972477064,
+      "stage_c_fixed_k10_usable_support": 9.522935779816514,
+      "stage_c_adaptive_late_isc": 7.1033621981478765,
+      "stage_c_fixed_k5_late_isc": 8.392772001978825
+    },
+    "E20": {
+      "workflow_run_id": "47460183328",
+      "job_id_redacted": "<TEAM_KEY>--20261205T011719-58ae3e",
+      "execution_revision": "39fc2454df7454a89d5253222ec79bacf62d32aa",
+      "revert_revision_on_main": "02c8590b6907935edf157ac5c81a5dde882d19ce",
+      "device_reported": "cuda",
+      "elapsed_seconds": 1299.682,
+      "receipt_sha256": "cb253c56ec7d6d621ca3baf571599b40d35c50840b405f0341e3f7f2561e53bd",
+      "coverage_sha256": "d38320455e7f3a5481a52f25e732743f15590a93c9f25618c71bd46d582c0cba",
+      "sha256sums_verified": true,
+      "scorer_status": "scored",
+      "trusted_provenance_verified": true,
+      "ledger_evidence_class": "Empirically validated",
+      "stage0_passed": true,
+      "primary_e20_status": "practical_gain_excluded",
+      "n_participants": 203,
+      "n_videos": 252,
+      "n_participants_valid_t3": 203,
+      "n_videos_valid_t3": 252,
+      "valid_t3_observations": 14547,
+      "untied_fold_matched_pairs": 100838,
+      "arm_mean_concordance": {
+        "T0": 0.5110827944956229,
+        "T1": 0.5164734319187221,
+        "T2": 0.5186772722698572,
+        "T3": 0.5188247921360439,
+        "T3_SURR": 0.5191883244509607
+      },
+      "t3_minus_t2": {
+        "mean": 0.00014751986618677382,
+        "ci95": [
+          -0.004688061368593756,
+          0.006496369736844543
+        ]
+      },
+      "t3_surr_minus_t2": {
+        "mean": 0.0005110521811035884,
+        "ci95": [
+          -0.003884022968203761,
+          0.004659102655545752
+        ]
+      },
+      "paired_real_minus_surr": {
+        "mean": -0.0003635323149168146,
+        "ci95": [
+          -0.006510595877026302,
+          0.007287783062775
+        ]
+      },
+      "crossed_participant_x_theme_t3_minus_t2": {
+        "n_pairs": 182535,
+        "mean": -0.0015338139658405137,
+        "ci95": [
+          -0.004995965436806238,
+          0.0015025469773926453
+        ]
+      }
+    }
   }
 }

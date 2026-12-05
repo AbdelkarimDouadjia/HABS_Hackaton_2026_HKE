@@ -1,8 +1,8 @@
 # PROJECT OMEGA — EMPIRICAL SUPREMACY Checkpoint Report (Team 30: PhysioTrust)
 
 **Date:** 2026-12-05 | **Branch:** `research/final-ascent-neon-20261204` | **Code Commit (`CODE_SHA`):** `e424c1ba2df983eac289eadc0f26bf1c59064979`  
-**Canonical Fallback Commit:** `a03e78d179fd71641495a6a1e814087e0bbce32e` (`process.py` untouched)  
-**Technical Readiness:** E19 `GO_TECHNICAL` | E20 `GO_TECHNICAL` | **Mounted H100 Dispatch:** `BLOCKED_BY_ORGANIZER_AUTH` (zero E19/E20 mounted runs or GPU runs performed).
+**Canonical Fallback Commit:** `a03e78d179fd71641495a6a1e814087e0bbce32e` (`origin/main:process.py` reverted & preserved untouched)  
+**Technical & Empirical Status:** E19 **`Empirically validated`** (`session_fraction_accepted`, `cpu`, `786.807s`) | E20 **`Empirically validated`** (`practical_gain_excluded`, `cuda`, `1299.682s`) | External Codex retest on `CODE_SHA` + `E19`/`E20` receipts pending.
 
 ---
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | **1. Archived Mounted HABS Evidence (Real Participant Data)** | 10 completed `cpu` mounted runs (`E3-E5` through `E18`), `324` planned / `324` attempted / `322` succeeded / `2` zero-aligned / `0` eye-access violations; `33` provenance-tracked claims in `physiotrust/evidence.json` | **Verified & Preserved** (`a03e78d` byte-identical) |
 | **2. Offline Software & Adversarial Acceptance (Synthetic / Historical Replay)** | E19 (`498045a7...`) and E20 (`d2041177...`) hardened on `CODE_SHA`, passing all principal suites (`9/9`, `18/18`, `4/4`, `4/4`, `17/17`, vendor/workflow checks) and independent Worker A + Worker B Round 2 audits (`GO_TECHNICAL` each), plus Codex probes (`H, A, U, F, R19, R20, M, B, X, P, EMPTY_CLI`) | **Verified (`GO_TECHNICAL`)** |
-| **3. Mounted E19, E20, Study 11 CURATED, GPU Dispatch & External Codex Retest** | Pending `@HABS Bot` replacement `HABS_KEY` for `AbdelkarimDouadjia/HABS_Hackaton_2026_HKE`, `gh auth login`, and Codex external review of `CODE_SHA` | **Not Run (`BLOCKED`)** |
+| **3. New Authorized Mounted Executions (E19 & E20 on Real HABS Mount)** | **E19** (run `47458157945`, job `<TEAM_KEY>--20261205T005920-9f83eb`, `cpu`, `0:13:46`, `0` eye violations): `score_e19 --provenance` -> **`scored`**, `primary_e19_status: "session_fraction_accepted"`, `session_fraction_ge80_rate = 0.9083 [0.8532, 0.9541]`, `useful_and_covered = 0.9080` (`3809/4195`, PB `0.9102`), `finite_availability = 1.0`. **E20** (run `47460183328`, job `<TEAM_KEY>--20261205T011719-58ae3e`, `cuda`, `0:21:53`, `0` eye violations): `stage0_passed: true` (`203` PIDs, `252` videos, `14,547` valid T3 obs, `100,838` untied pairs), `score_e20 --provenance` -> **`scored`**, `primary_e20_status: "practical_gain_excluded"` (`T3 - T2 = +0.00015 [-0.00469, +0.00650]`, `T3_SURR - T2 = +0.00051 [-0.00388, +0.00466]`, `diff = -0.00036 [-0.00651, +0.00729]`). Quota: `1.8 / 40.0` GPU-hours. | **Completed & `Empirically validated`** |
 
 ---
 
@@ -39,6 +39,6 @@
 19. **Independent Worker A & Worker B Round 2 sign-offs:** Worker A issued **`GO_TECHNICAL`** for E19 on `498045a7...`; Worker B issued **`GO_TECHNICAL`** for E20 on `d2041177...`.
 20. **Route staging & rollback safety (`T`):** Default `process.py` remains byte-identical to `a03e78d` (`physiotrust.cloud:process`); `dispatch/route_e19.patch` and `dispatch/route_e20.patch` are staged for temporary-index forward/reverse rollback verification.
 21. **Competitor landscape benchmark (Worker C):** Verified public repos (`Teams 12, 07, 32, 06, 05, 01, 09, 24`); integrated Team 24 crop-first fix and fixed-horizon invariance while rejecting acausal session normalization and Cohort 1 / eye leakage.
-22. **Authorization & infrastructure blockers:** Detailed in [`DISPATCH_AUTHORIZATION_AUDIT.md`](DISPATCH_AUTHORIZATION_AUDIT.md) — `AbdelkarimDouadjia/HABS_Hackaton_2026_HKE` repo transfer requires replacement `@HABS Bot` `HABS_KEY`, `gh auth login`, and resolution of local `HABS_SAS` prefix mismatch (`a8acd2db-...` vs `da8d0280-...`).
-23. **Strict sanitization & immutability:** Canonical `a03e78d` runtime/method/raw/evidence files (`33` claims) and `FREEZE_E19.md`/`FREEZE_E20.md` are unmodified; zero full GUIDs, SAS tokens, keys, or `P###` participant IDs appear in committed artifacts.
-24. **Immediate post-handoff actions:** Owner resolves GitHub CLI auth + replacement Team 30 key -> Codex externally verifies `CODE_SHA` -> owner authorizes isolated `route_e19.patch` and `route_e20.patch` mounted CPU/H100 runs with immediate rollback to `a03e78d` `process.py`.
+22. **Authorization & execution completion (`E19` & `E20`):** Detailed in [`DISPATCH_AUTHORIZATION_AUDIT.md`](DISPATCH_AUTHORIZATION_AUDIT.md) — `@HABS Bot` key rebind and read-only `HABS_SAS` unblocked mounted execution (`1.8 / 40.0` GPU-hours total). Both E19 (`47458157945`, `cpu`, `session_fraction_accepted`) and E20 (`47460183328`, `cuda`, `practical_gain_excluded`) completed with `SHA256SUMS.txt` verified and `evidence_class = "Empirically validated"`.
+23. **Strict sanitization & immutability:** Canonical `a03e78d` runtime/method/raw/evidence files (`33` claims), `origin/main:process.py` (reverted cleanly after each build), and `FREEZE_E19.md`/`FREEZE_E20.md` are unmodified; zero full GUIDs, SAS tokens, keys, or `P###` participant IDs appear in committed artifacts.
+24. **Immediate next step:** Submit finalized repository & retrieved mounted evidence (`E3-E5` through `E20`), and optionally request external Codex sign-off on `CODE_SHA` + retrieved `PROVENANCE_E19.json` / `PROVENANCE_E20.json` + future Study 11 CURATED follow-up if budgeted.
