@@ -1,0 +1,106 @@
+{
+ "schema": "physiotrust.arena.challenger_a.e22/1",
+ "protocol": "physiotrust/FREEZE_E22.md (incl. Amendment A1, pre-outcome)",
+ "protocol_lf_sha256": "1445199c86876ce0e716e86e457d4cacabe06c94f1053f5e7150b503129070e4",
+ "candidate_code_commit": "db7aea21de968f56d8d036778e0eb1f02edd1e3d",
+ "dispatch_route_commit": "3fbf5cd42847822ceab37ae8cf213867bb4d8138",
+ "route_revert_commit": "307d058",
+ "code_manifest_sha256": "520933020dfcb44fd8e227f5c928017a3ef8c8950d0317d190c6c004b48aac7e",
+ "workflow_run": 47466687617,
+ "organizer_job": "da8d0280-636f-43ef-a776-53857c6d7941--20261205T021920-d83571",
+ "organizer_job_status": "ok",
+ "organizer_wall": "0:05:49",
+ "artifact_sha256": {
+  "physiotrust_e22_study.json": "e251c32bcb68cab896108191e9aea5193d97f8a2a2f04028b670a56835a5dd64",
+  "PHYSIOTRUST_E22_COVERAGE.json": "fa6227c9b8e22f5f13d48a946d948d7b626de1d8943ac733db4e8db5f77e1f40"
+ },
+ "pinned_scorer": {
+  "status": "scored",
+  "problems": [],
+  "decision": {
+   "primary_e22_status": "inconclusive",
+   "wrong_person_cal5": 0.5066106562453647
+  }
+ },
+ "stage0": {
+  "stage0_passed": true,
+  "eye_access_violations": 0,
+  "eligible_participants": 203,
+  "eligible_videos": 252,
+  "eligible_themes": 84,
+  "eligible_recordings": 322
+ },
+ "valid_first_exposure_trials": 14557,
+ "query_rows": 11337,
+ "primary_person_disjoint_5fold": {
+  "untied_fold_matched_pairs": 61256,
+  "n_participants": 203,
+  "n_videos": 252,
+  "n_themes": 84,
+  "unique_scored_observations": 11337,
+  "arm_mean_concordance": {
+   "T0": 0.5133975075297752,
+   "T0C": 0.54444092343482,
+   "T1": 0.516981926203724,
+   "CAL5": 0.5446163217657534,
+   "T1C": 0.5357941612358109
+  },
+  "contrasts": {
+   "T1C_minus_T0C": {
+    "mean": -0.008646762199009062,
+    "ci95": [
+     -0.032956756198055805,
+     0.01780773408628084
+    ]
+   },
+   "T1C_minus_CAL5": {
+    "mean": -0.008822160529942447,
+    "ci95": [
+     -0.03434983301449948,
+     0.019362710805918636
+    ]
+   },
+   "CAL5_minus_T1": {
+    "mean": 0.0276343955620294,
+    "ci95": [
+     -0.017645144055152502,
+     0.06549552262579697
+    ]
+   },
+   "T1_minus_T0_query_subset": {
+    "mean": 0.003584418673948764,
+    "ci95": [
+     -0.026394681042116223,
+     0.033896274803342966
+    ]
+   },
+   "T0C_minus_T0": {
+    "mean": 0.03104341590504478,
+    "ci95": [
+     -0.012260587115043922,
+     0.06807338030725728
+    ]
+   }
+  },
+  "total_same_video_fold_pairs": 61715,
+  "rating_ties_excluded": 459,
+  "prediction_ties_by_arm": {
+   "T0": 2,
+   "T0C": 0,
+   "T1": 0,
+   "CAL5": 0,
+   "T1C": 0
+  }
+ },
+ "negative_control_wrong_person": {
+  "wrong_person_cal5_mean_over_shifts": 0.5066106562453647,
+  "per_shift": [
+   0.49972107582805336,
+   0.4981856218670586,
+   0.4980920393899887,
+   0.5316567922779452,
+   0.5053977518637774
+  ]
+ },
+ "data_role": "exposed non-C1 mounted population (E20); explanatory, not confirmatory; no C1, no masked targets, no eye streams"
+}

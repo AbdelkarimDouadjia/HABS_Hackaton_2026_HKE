@@ -1,8 +1,21 @@
 {
- "dispatch_requested": false,
- "reason": "primary analysis needs no mounted data",
- "proposed_next_mounted_question": "Does any physiological arm (E20 T1/T2/T3) add within-video concordance beyond CAL-5 on the E20 valid-T3 population? Single primary contrast (T1+CAL5) - CAL5, crossed bootstrap, frozen margin 0.01; requires an E20 runner arm addition and the neutral dispatch owner.",
- "estimated_runtime_seconds": 3300,
- "hardware": "CPU (E20 extraction; GPU only if profiled faster)",
- "status": "proposal_only_not_frozen"
+ "labels_only_round": {"dispatch_requested": false, "reason": "primary analysis needs no mounted data"},
+ "e22": {
+  "dispatched": true,
+  "authorization": "owner standing permission in chat (2026-12-05)",
+  "protocol": "physiotrust/FREEZE_E22.md + Amendment A1 (pre-outcome)",
+  "protocol_lf_sha256": "1445199c86876ce0e716e86e457d4cacabe06c94f1053f5e7150b503129070e4",
+  "candidate_code_commit": "db7aea21de968f56d8d036778e0eb1f02edd1e3d",
+  "route_commit": "3fbf5cd42847822ceab37ae8cf213867bb4d8138",
+  "route_revert_commit": "307d058",
+  "process_py_identical_to_a03e78d_after_revert": true,
+  "workflow_run": 47466687617,
+  "organizer_job": "da8d0280-636f-43ef-a776-53857c6d7941--20261205T021920-d83571",
+  "job_status": "ok",
+  "wall": "0:05:49",
+  "quota_after": "1.9 GPU-hours used (team total, per habs status)",
+  "hardware_note": "workflow success is not proof of CUDA use; analysis is CPU ridge",
+  "result": "see E22_RESULTS.json / E22_DECISION.md",
+  "retries": 0
+ }
 }

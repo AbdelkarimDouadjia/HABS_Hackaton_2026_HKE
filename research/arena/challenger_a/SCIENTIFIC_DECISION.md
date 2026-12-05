@@ -34,3 +34,24 @@ model is about 280 times larger.
 - **Point prediction or assurance champions:** no. It is a different endpoint category.
 - **Within-video individual-response information:** it sets a stronger *comparator* standard for any future
   physiological claim. **Promotion is for the referee to decide.**
+
+## Follow-up E22 (mounted; frozen before outcome)
+
+**Decision: `inconclusive`.**
+
+**Primary result:** static physiology beyond calibration, T1C − T0C, is **−0.0086 [−0.0330, +0.0178]** on 203 IDs
+and 61,256 pairs.
+
+**Secondary results:**
+
+- **Calibration vs context:** +0.031 [−0.012, +0.068], with the same direction as the labels-only result.
+- **Wrong-person control:** 0.5066 on average, which passes.
+
+Full details are in `E22_DECISION.md` and `E22_RESULTS.json`.
+
+**Overall challenger verdict:**
+
+- **What holds:** personal calibration is the larger signal, in both rounds.
+- **What is not shown:** physiology does not show added within-video information once calibration is known.
+- **What cannot be claimed:** neither claim reaches the frozen inferential bar, so the challenger makes no superiority
+  claim.
