@@ -1,0 +1,31 @@
+E27C mounted dispatch commit X: binding record (computed 2026-12-05, before any push; X exists locally only)
+
+X = 5b75090ccc26c89261422d67125028614e8d078d
+  parent                     = c879e9a86899ae613d8c1bc9e1c2a7af1952b73f (origin/main at creation)
+  built in a core.autocrlf=false detached worktree (F:/HABS_Competition_Sprint_2026/dispatch-e27c):
+    git checkout 898ceeb -- physiotrust/
+    git show 898ceeb:dispatch/route_e27c.patch | git apply --index -
+  git diff --stat c879e9a X  = 21 added physiotrust files (E24C, E26C, E27C) + process.py (1 insertion, 1 deletion)
+
+Bindings, all verified:
+  git rev-parse X:physiotrust        = a80c37d5aac9cbec92c69ac61e6f69a717425762
+  git rev-parse 898ceeb:physiotrust  = a80c37d5aac9cbec92c69ac61e6f69a717425762   (identical tree object)
+  campaign_e27c.code_manifest() at X = e3db200d8969ee5a942aca2e5db668f3afc1a8e032b848adcccad977aa2c9025 (76 files)
+  score_e27c.manifest_at_revision(X) = e3db200d8969ee5a942aca2e5db668f3afc1a8e032b848adcccad977aa2c9025 (equal)
+    (digest = sha256 of json.dumps(manifest, sort_keys=True); manifest-internal "sha256" field also equal)
+  FREEZE_E27C.md LF sha256 at X      = bfe2b1b2e9eabf6f61523993ec6f583b5d518bfdf5ab918d860dcaabd6930aa4 (= scorer pin)
+  process.py route line at X         = from physiotrust.campaign_e27c import process as run_mounted_study
+  process.py blob at c879e9a         = 99297dc090678a7376b8bf4d65a500e08d6db8e7
+  (the planned revert restores this blob and the c879e9a tree 031bd2a7… exactly)
+
+Tests at X (clean worktree):
+  python -B -m unittest physiotrust.tests.test_e27c physiotrust.tests.test_campaign_e27c
+  Ran 25 tests in 135.772s, OK, EXIT 0
+  worktree clean afterwards (0 status lines)
+
+Queue at record time: last 3 workflow runs completed/success (latest 82b8c49, 2026-12-05T16:02:36Z); none in progress.
+
+Dispatch preconditions still open at record time:
+  - independent GO_TECHNICAL on 898ceeb (habs-evidence-auditor), pending
+  - organizer written permission for post-30-Nov runs: not found in repository evidence; eligibility of
+    December results for judging is UNVERIFIED (owner standing instruction to dispatch is recorded in chat)
