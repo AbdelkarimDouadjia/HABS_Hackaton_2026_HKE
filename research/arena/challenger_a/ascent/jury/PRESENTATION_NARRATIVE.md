@@ -230,7 +230,7 @@ median 10.25 s, maximum 11.60 s; 0 trials ≥ 12 s.
 - **Timing:** added the verified Grand Final format (10 min plus 5 min of questions, kick-off deck). The recorded
   PowerPoint length remains unverified.
 - **Slide 4:** rewritten as the principal positive result (E19), following the slide 3 problem.
-- **Slide 8:** now reports the E26C outcome-blind infeasibility audit. E27C is pending, with no numbers.
+- **Slide 8:** now reports the E26C outcome-blind infeasibility audit. E27C is pending, with no numbers. (Superseded 2026-12-05: deck slide 8 now shows the strict-scored E27C result, gain excluded.)
 - **Slide 9:** points to the working value-of-evidence demonstrator `final/jury/demo/index.html`.
 - **Wording:** added retrospective-conditional wording for physiology pairs, trial-window (not streaming)
   information time, the model-family caveat for rank-native vs numeric, and the note that magnitude and confidence are

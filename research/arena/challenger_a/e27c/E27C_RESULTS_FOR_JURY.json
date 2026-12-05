@@ -1,0 +1,143 @@
+{
+ "campaign": "E27C",
+ "status": "mounted, strict-scored (score_e27c/1: scored, decision_class scientific, problems [])",
+ "label": "temporal_order_gain_excluded",
+ "label_physiology": "same_horizon_physiology_gain_excluded",
+ "label_temporal": "temporal_order_gain_excluded",
+ "margin": 0.01,
+ "metric_note": "pairwise ordering accuracy differences; 95% crossed participant x video bootstrap, 1000 draws; exposed population (explanatory, not independent confirmation)",
+ "contrasts": {
+  "P_vs_T:acc": {
+   "mean": -0.0003956725876495603,
+   "ci95": [
+    -0.0037464553142492877,
+    0.0022665112866198903
+   ],
+   "valid_draws": 1000
+  },
+  "S_vs_T:acc": {
+   "mean": -0.0006262952079288059,
+   "ci95": [
+    -0.0031063040527742167,
+    0.0014767765112829517
+   ],
+   "valid_draws": 1000
+  },
+  "P_vs_P_DONOR:acc": {
+   "mean": 0.0002372976886799415,
+   "ci95": [
+    -0.0033143739646587576,
+    0.0032945944240467652
+   ],
+   "valid_draws": 1000
+  },
+  "u|P_vs_O:acc": {
+   "mean": 0.0010944963824473187,
+   "ci95": [
+    -0.0030501438283883167,
+    0.005721947066749934
+   ],
+   "valid_draws": 1000
+  },
+  "u|P_vs_S:acc": {
+   "mean": 0.0008169695714763585,
+   "ci95": [
+    -0.0027609652601547556,
+    0.004361993335694154
+   ],
+   "valid_draws": 1000
+  }
+ },
+ "ll_reduction": {
+  "full|P_vs_T": {
+   "mean": -0.001070498312424088,
+   "ci95": [
+    -0.004075961455604524,
+    0.0006286270300774793
+   ],
+   "valid_draws": 1000
+  },
+  "u|P_vs_O": {
+   "mean": 6.549315822274889e-05,
+   "ci95": [
+    -0.0031641446918756755,
+    0.003383076043149311
+   ],
+   "valid_draws": 1000
+  }
+ },
+ "support": {
+  "rows": 14557,
+  "participants": 203,
+  "sessions": 322,
+  "videos": 252,
+  "candidate_pairs": 202996,
+  "usable_temporal_pairs": 126064,
+  "pair_share": 0.6210171628997616,
+  "participant_mean_share": 0.658344484600809,
+  "participants_with_any_usable_pair": 183,
+  "gate_passed": true
+ },
+ "row_valid_share": {
+  "eda": 0.690939067115477,
+  "ecg": 0.9306862677749537,
+  "rsp": 1.0
+ },
+ "design": {
+  "full": {
+   "pairs_total": 202996,
+   "rating_ties_excluded": 2573,
+   "untied_pairs": 200423,
+   "n_participants": 203,
+   "n_videos": 252,
+   "n_themes": 84,
+   "n_sessions": 322,
+   "pairs_with_taste_a": 0.36164013112267557,
+   "pairs_with_taste_b": 0.3074148176606477,
+   "usable_temporal_pairs": 124491,
+   "usable_temporal_pair_share": 0.6211412861797299,
+   "participant_mean_usable_share": 0.6587064617167546,
+   "pairs_with_donor": 161352
+  },
+  "u": {
+   "pairs_total": 126064,
+   "rating_ties_excluded": 1573,
+   "untied_pairs": 124491,
+   "n_participants": 182,
+   "n_videos": 239,
+   "n_themes": 84,
+   "n_sessions": 250,
+   "pairs_with_taste_a": 0.36424319830349183,
+   "pairs_with_taste_b": 0.30299379071579474,
+   "usable_temporal_pairs": 124491,
+   "usable_temporal_pair_share": 1.0,
+   "participant_mean_usable_share": 1.0,
+   "pairs_with_donor": 124394
+  }
+ },
+ "device": "cpu",
+ "device_probe": {
+  "compute_device": "cpu",
+  "cuda_visible": true,
+  "gpu_name": "NVIDIA H100 NVL",
+  "torch": "2.14.1+cu126"
+ },
+ "execution": {
+  "revision": "5b75090ccc26c89261422d67125028614e8d078d",
+  "frozen_candidate": "898ceeb",
+  "workflow_run": "47565969898",
+  "job": "<TEAM_KEY>--20261205T203320-879f38",
+  "revert": "327ff80"
+ },
+ "sources": {
+  "receipt_sha256": "c5a298855087150b593cf2673419037d6dc04b3c56715751699cc96f1ea05eeb",
+  "score": "e27c/SCORE_E27C.json",
+  "provenance": "e27c/TRUSTED_PROVENANCE_E27C.json"
+ },
+ "caveats": [
+  "organizer permission owner-asserted; document not seen by agent; judging eligibility of December runs unverified",
+  "compute device cpu although an H100 was visible",
+  "pre-onset EDA read by the unchanged E20 pass enters no E27C feature, gate or arm (audit m1)",
+  "full-population donor contrast is conservative under unmatched missingness (audit m3)"
+ ]
+}

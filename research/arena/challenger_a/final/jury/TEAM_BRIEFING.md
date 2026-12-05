@@ -34,7 +34,7 @@ We ask this rather than "can we decode emotion?" for three reasons:
 | E24C Part L | Slope-only predictors vs T0 | 45–61% of the "taste" gain (point ratios, no CI) | Part of what looks like taste is personal use of the rating scale | `e24c/PART_L_DECISION.md` |
 | **E25C** | RC − R0 accuracy; RT − RC accuracy and decision loss | RC − R0 −0.00002 [−0.00028, +0.00024] with log loss +0.0081; RT − RC +0.0064, decision loss +0.0056 [+0.0030, +0.0083]; 77.6% of the log-loss gain on unchanged pairs; label `inconclusive` | Personal scaling changes confidence, not order. Most "gain" is calibration, not new decisions | `e25c/E25C_PART_L_RESULTS.json` |
 | **E26 audit** | Clip durations, outcome-blind | 4,941 trials; median 10.25 s, max 11.60 s; **0 trials ≥ 12 s** | Our E26C temporal design could not run on real clips; it was stopped before dispatch | `final/feasibility/DURATION_AUDIT_E26.json` |
-| E27C | Same-horizon temporal order vs static summaries | **No result.** Frozen pre-outcome by the main workstream (`physiotrust/FREEZE_E27C.md`) | Do not present any E27C number unless a scored receipt exists | — |
+| E27C | Same-horizon temporal order vs static summaries | **Gain excluded** for both frozen questions: P − O (u) +0.11 pt [−0.31, +0.57]; P − T −0.04 pt [−0.37, +0.23]. Strict scorer: scored, scientific | Say: "time order within a 10-s clip adds no ordering of a useful size"; never "physiology is useless" (10-s horizon, exposed population) |
 | VoI | Value of new evidence for a decision | Mathematics with 16 passing tests; **untested on HABS data** | Explains *why* E24C/E25C look the way they do; a policy proposal, not a result | `final/jury/voi/` |
 
 **Populations:** the mounted and labels populations were seen during development ("exposed"). None of these results is
@@ -79,7 +79,7 @@ synthetic data cannot reveal (clip duration).
 
 ## 6. If we had 4 more weeks
 
-1. **Week 1:** run E27C only if its freeze is independently accepted, and score it with the strict scorer.
+1. **Week 1:** longer-horizon physiology needs longer stimuli: E27C excluded within-window time order at 10 s, so a new protocol with ≥ 30-s clips would be required (organizer data collection, not reanalysis).
 2. **Week 2:** test the VoI acquisition rule on a held-out cohort: predeclared costs, calibrated pre-posterior
    predictions, and a matched comparison against random acquisition (the guided-acquisition test A1 failed, so this
    must be shown, not assumed).
@@ -122,7 +122,7 @@ Short answers; the long ones are in `ascent/jury/TECHNICAL_DEFENSE.md` (§ numbe
    not which clip is predicted higher. E25C: log loss +0.008, accuracy −0.00002. (§8)
 9. **Why did E26C not run?** Its design needed ≥ 12 s of signal; real clips last about 10 s. We found this before
    dispatch with an outcome-blind audit. (§14)
-10. **Is there an E27C result?** No. It is frozen before any outcome; we do not report it.
+10. **Is there an E27C result?** Yes, run on the organizer mount on 5 Dec after independent acceptance, and strict-scored: both gains excluded. Whether a December run counts for judging is not verified; say so if asked.
 11. **Is your value-of-information rule new?** No, the mathematics is classical (Raiffa and Schlaifer; Howard). Our
     contribution is the validity gate and linking it to our measured nulls. (§16)
 12. **Why did guided acquisition fail, and why is VoI different?** A1 ranked sessions by uncertainty; uncertainty bounds

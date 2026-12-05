@@ -223,7 +223,7 @@ E19 (run 47458157945) and E20 (run 47460183328) are recorded as scored in `EMPIR
    physiological coordinates, at about 2.3× width. Uncertainty bounds the value of more evidence but does not rank it.
 3. **What the negative covers, and what it does not:**
    - **Covers:** the frozen static per-clip pipeline.
-   - **Does not cover:** temporally ordered representations within the 10 s horizon (E27C is pending), neural
+   - **Does not cover:** temporally ordered representations within the 10 s horizon (E27C excludes a 1-pt gain from within-window time order; 10-s horizon only), neural
      specificity, and physiology in general.
 4. **Uncertainty:**
    - the CIs are conditional on fitted predictions;
