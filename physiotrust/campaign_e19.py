@@ -148,7 +148,8 @@ def participant_session_fraction_scores(
         fin = np.sort(raw[~np.isnan(raw)])
         if len(fin) == 0:
             continue
-        k_idx = max(1, min(len(fin), math.ceil((1.0 - epsilon) * len(fin)))) - 1
+        exact_k = math.ceil((Fraction(1, 1) - Fraction(str(epsilon))) * len(fin))
+        k_idx = max(1, min(len(fin), exact_k)) - 1
         out_bags.append([float(fin[k_idx])])
         n_sessions_collapsed += 1
     return out_bags, n_sessions_collapsed
@@ -291,10 +292,15 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
     d_covered_queries_frac = 0
     d_finite_and_covered_queries_frac = 0
     d_finite_queries_bonf = 0
+    d_pid_fin_avail: list[float] = []
+    d_pid_formal_joint: list[float] = []
+    d_pid_useful_cov: list[float] = []
 
     c_policies = {"FIXED_K5": [], "FIXED_K10": [], "ADAPTIVE_CAUSAL": []}
     c_late_queries_total = 0
     c_horizon_keys: list[str] = []
+    c_per_policy_cal_used = False
+    c_tau_stops: list[float] = []
 
     verify_keys: list[str] = []
     fold_commitments: list[dict[str, Any]] = []
@@ -353,6 +359,7 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
             if np.isfinite(C16.sigma(r, tau, tau_raw)).any()
         ]
         tau_stop = float(np.median(fit_sig_medians)) if fit_sig_medians else 1.5
+        c_tau_stops.append(tau_stop)
 
         # ---- Stage B: Exact HCP per coordinate vs Legacy Pooled at 90% (alpha=0.10)
         q_hcp = np.empty(J, dtype=float)
@@ -375,8 +382,9 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                 b_legacy_vs_exact_diffs.append(abs(float(hres["q"]) - lp_val))
         b_m_eff_by_fold.append({"fold": int(f), "m_eff_by_coordinate": fold_m_eff})
 
-        # Stage C causal residualization on held partition (when full DayPopulation is active)
+        # Stage C causal residualization on held & CAL partitions (when full DayPopulation is active)
         held_sessions_by_pid: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
+        c_cal_scores: dict[str, list[np.ndarray]] = {"FIXED_K5": [], "FIXED_K10": [], "ADAPTIVE_CAUSAL": []}
         if hasattr(pop_s, "residualize"):
             residual_s, _ = pop_s.residualize(held)
             stim_h = pd.Series(True, index=held.index)
@@ -384,6 +392,28 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                 q_h = q_h[residual_s.loc[q_h.index].notna().any(axis=1)]
                 if not q_h.empty:
                     held_sessions_by_pid[str(q_h.participant_id.iloc[0])] = (sup_h, q_h)
+
+            residual_cal, _ = pop_s.residualize(cal_)
+            stim_c = pd.Series(True, index=cal_.index)
+            budgets_cal = tuple(range(1, LATE_HORIZON_START + 1))
+            for sup_c, q_c in C67.day_sessions(cal_, stim_c, stim_c, True, target_day=DAY):
+                q_c = q_c[residual_cal.loc[q_c.index].notna().any(axis=1)]
+                if q_c.empty:
+                    continue
+                _, shift_c, diag_c = E._session_core(pop_s, sup_c, q_c, residual_cal, budgets_cal)
+                base_c = residual_cal.loc[q_c.index].to_numpy(dtype=float)
+                sup_obs_c = np.full((LATE_HORIZON_START, J), np.nan, dtype=float)
+                sig_c = np.full((LATE_HORIZON_START, J), np.nan, dtype=float)
+                for b_step in budgets_cal:
+                    sig_c[b_step - 1] = rel.scales(diag_c[b_step][0], diag_c[b_step][1], tau, tau_raw)["personal"] * units
+                    row_bc = sup_c[sup_c.order.eq(b_step)]
+                    if not row_bc.empty:
+                        sup_obs_c[b_step - 1] = row_bc[E.TARGETS].iloc[0].to_numpy(dtype=float)
+                k_adap_c = decide_stop_prefix(sup_obs_c, sig_c, tau_stop, min_k=3)
+                for pname, k_cal in (("FIXED_K5", 5), ("FIXED_K10", 10), ("ADAPTIVE_CAUSAL", k_adap_c)):
+                    err_c = np.abs(base_c - shift_c[k_cal])
+                    sg_c = rel.scales(diag_c[k_cal][0], diag_c[k_cal][1], tau, tau_raw)["personal"]
+                    c_cal_scores[pname].append(err_c / sg_c)
 
         # ---- Stage D: Deduplicated 80%-at-90% calibration threshold on joint max-score (+inf preserved)
         cal_max_by_pid_any: dict[str, list[float]] = {}
@@ -415,6 +445,19 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         # With max observed session query length n_s, per-query level delta / max(1, n_s) or median query bound
         # Evaluate union-bound Bonferroni across max finite queries per test session
         q_sub90, _, q_max90, _ = C16.split_thresholds(cal_scores, cal_max, 0.10, [SEED, int(f), 90])
+        q_sub90_by_policy: dict[str, np.ndarray] = {}
+        for p_idx, pname in enumerate(("FIXED_K5", "FIXED_K10", "ADAPTIVE_CAUSAL")):
+            if c_cal_scores[pname]:
+                c_per_policy_cal_used = True
+                q_pol, _, _, _ = C16.split_thresholds(
+                    c_cal_scores[pname],
+                    [np.zeros(len(s), dtype=float) for s in c_cal_scores[pname]],
+                    0.10,
+                    [SEED, int(f), 90, p_idx + 1],
+                )
+                q_sub90_by_policy[pname] = q_pol
+            else:
+                q_sub90_by_policy[pname] = q_sub90
 
         by_pid_sp = {r["pid"]: r for r in test_sp}
         for rc in test_cf:
@@ -462,6 +505,9 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                 d_finite_queries_frac += int(np.sum(q_fin_any))
                 d_covered_queries_frac += int(np.sum(q_cov_any))
                 d_finite_and_covered_queries_frac += int(np.sum(q_fin_any & q_cov_any))
+                d_pid_fin_avail.append(float(np.mean(q_fin_any)))
+                d_pid_formal_joint.append(float(np.mean(q_cov_any)))
+                d_pid_useful_cov.append(float(np.mean(q_fin_any & q_cov_any)))
                 w_bonf = np.broadcast_to((q_bonf_sess * sg * c) * units, e_mat.shape)
                 d_finite_queries_bonf += int(np.sum(np.all(np.where(fin_e, np.isfinite(w_bonf), True), axis=1)[any_mask]))
                 joint_bonf = np.all(np.where(fin_e, np.where(np.isinf(w_bonf), True, u_e <= w_bonf), True), axis=1)
@@ -500,7 +546,7 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                     err_k = np.abs(base_q - shift_map[k_nom])
                     sg_k = rel.scales(diag_map[k_nom][0], diag_map[k_nom][1], tau, tau_raw)["personal"]
                     late_rec = {"err": {K: err_k}}
-                    late_row = C16.session_row(late_rec, q_sub90 * sg_k, 0.90, units)
+                    late_row = C16.session_row(late_rec, q_sub90_by_policy[pname] * sg_k, 0.90, units)
                     c_policies[pname].append({
                         "nominal_support": int(k_nom),
                         "usable_support": usable,
@@ -508,6 +554,7 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
                         "late_joint": late_row["joint"],
                         "late_wid": late_row["wid"],
                         "late_isc": late_row["isc"],
+                        "late_mae": late_row["mae"],
                     })
 
     verify_sha = hashlib.sha256("\n".join(sorted(verify_keys)).encode()).hexdigest()
@@ -517,15 +564,29 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
 
     def _agg_arm(rlist: list[dict[str, Any]]) -> dict[str, Any]:
         if not rlist:
-            return {"cov": None, "joint": None, "wid": None, "isc": None, "mae": None, "inf_share": None}
+            return {
+                "cov": None,
+                "joint": None,
+                "wid": None,
+                "isc": None,
+                "mae": None,
+                "inf_share": None,
+                "finite_availability": None,
+                "worst_modality_cov": None,
+            }
+        mod_covs = {m: C16._mean(rlist, f"cov_{m}") for m in C13.MODALITIES if f"cov_{m}" in rlist[0]}
+        finite_mod = [v for v in mod_covs.values() if v is not None]
+        inf_share_mean = C16._mean(rlist, "inf_share")
         return {
             "cov": C16._mean(rlist, "cov"),
             "joint": C16._mean(rlist, "joint"),
             "wid": C16._mean(rlist, "wid"),
             "isc": C16._mean(rlist, "isc"),
             "mae": C16._mean(rlist, "mae"),
-            "inf_share": C16._mean(rlist, "inf_share"),
-            "finite_availability": 1.0 - float(C16._mean(rlist, "inf_share") or 0.0),
+            "inf_share": inf_share_mean,
+            "finite_availability": (1.0 - float(inf_share_mean)) if inf_share_mean is not None else None,
+            "worst_modality_cov": min(finite_mod) if finite_mod else None,
+            **{f"cov_{m}": v for m, v in mod_covs.items()},
         }
 
     # Stage D bootstrap lower bound (95%)
@@ -556,24 +617,58 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
     }
 
     horizon_sha = hashlib.sha256("\n".join(sorted(c_horizon_keys)).encode()).hexdigest() if c_horizon_keys else None
+    policy_summaries = {
+        pname: {
+            "sessions": len(plist),
+            "mean_nominal_support": float(np.mean([p["nominal_support"] for p in plist])) if plist else None,
+            "mean_usable_support": float(np.mean([p["usable_support"] for p in plist])) if plist else None,
+            "late_cov": C16._mean([{"cov": p["late_cov"]} for p in plist], "cov") if plist else None,
+            "late_joint": C16._mean([{"joint": p["late_joint"]} for p in plist], "joint") if plist else None,
+            "late_wid": C16._mean([{"wid": p["late_wid"]} for p in plist], "wid") if plist else None,
+        }
+        for pname, plist in c_policies.items()
+    }
+    frontier_rows = {
+        pname: {
+            **policy_summaries[pname],
+            "late_isc": C16._mean([{"isc": p["late_isc"]} for p in plist], "isc") if plist else None,
+            "late_mae": C16._mean([{"mae": p["late_mae"]} for p in plist], "mae") if plist else None,
+        }
+        for pname, plist in c_policies.items()
+    }
+    frontier: dict[str, Any] = {}
+    for pname, ps in frontier_rows.items():
+        dom = False
+        if ps["mean_usable_support"] is not None and ps["late_wid"] is not None and ps["late_mae"] is not None:
+            for oname, osum in frontier_rows.items():
+                if oname == pname or osum["mean_usable_support"] is None or osum["late_wid"] is None or osum["late_mae"] is None:
+                    continue
+                if (
+                    osum["mean_usable_support"] <= ps["mean_usable_support"]
+                    and osum["late_wid"] <= ps["late_wid"]
+                    and osum["late_mae"] <= ps["late_mae"]
+                    and (osum["late_joint"] or 0.0) >= (ps["late_joint"] or 0.0)
+                    and (
+                        osum["mean_usable_support"] < ps["mean_usable_support"]
+                        or osum["late_wid"] < ps["late_wid"]
+                        or osum["late_mae"] < ps["late_mae"]
+                        or (osum["late_joint"] or 0.0) > (ps["late_joint"] or 0.0)
+                    )
+                ):
+                    dom = True
+                    break
+        frontier[pname] = {**ps, "pareto_dominated": dom}
     stage_c = {
         "common_late_queries_evaluated": int(c_late_queries_total),
         "horizon_key_sha256": horizon_sha,
         "horizon_start_index": LATE_HORIZON_START,
-        "tau_stop_fit_only": tau_stop if "tau_stop" in locals() else None,
+        "calibration_mode": "per_policy_cal_split_conformal" if c_per_policy_cal_used else "shared_cal_fallback",
+        "tau_stop_fit_only": float(np.mean(c_tau_stops)) if c_tau_stops else None,
+        "tau_stop_fit_only_by_fold": c_tau_stops,
         "guided_acquisition_note": "Historical negative guided-acquisition result preserved; no acquisition claim made.",
         "adversarial_perturbation_audit": run_causal_perturbation_audit(SEED),
-        "policies": {
-            pname: {
-                "sessions": len(plist),
-                "mean_nominal_support": float(np.mean([p["nominal_support"] for p in plist])) if plist else None,
-                "mean_usable_support": float(np.mean([p["usable_support"] for p in plist])) if plist else None,
-                "late_cov": C16._mean([{"cov": p["late_cov"]} for p in plist], "cov") if plist else None,
-                "late_joint": C16._mean([{"joint": p["late_joint"]} for p in plist], "joint") if plist else None,
-                "late_wid": C16._mean([{"wid": p["late_wid"]} for p in plist], "wid") if plist else None,
-            }
-            for pname, plist in c_policies.items()
-        },
+        "policies": policy_summaries,
+        "matched_evidence_cost_frontier": frontier,
     }
 
     stage_d = {
@@ -608,18 +703,25 @@ def analyse(frame: pd.DataFrame) -> dict[str, Any]:
         "summary": d_90_stats,
     }
 
-    # Exact direct query-level intersection: finite AND jointly covered on the same eligible query & coordinates
+    # Exact direct query-level intersection AND participant-balanced intersection
     useful_and_covered = float(d_finite_and_covered_queries_frac / d_total_queries) if d_total_queries > 0 else None
     formal_query_joint = float(d_covered_queries_frac / d_total_queries) if d_total_queries > 0 else None
+    useful_pb = float(np.mean(d_pid_useful_cov)) if d_pid_useful_cov else None
+    fin_avail_pb = float(np.mean(d_pid_fin_avail)) if d_pid_fin_avail else None
+    formal_joint_pb = float(np.mean(d_pid_formal_joint)) if d_pid_formal_joint else None
     min_cal_m = min(d_cal_effective_pids) if d_cal_effective_pids else 0
     stage_e = {
         "mathematical_joint_coverage": d_90_stats["joint"],
         "formal_query_joint_coverage": formal_query_joint,
         "mathematical_marginal_coverage": d_90_stats["cov"],
+        "worst_modality_cov": d_90_stats.get("worst_modality_cov"),
         "finite_interval_availability": finite_rate_d,
         "practical_width": d_90_stats["wid"],
         "width_ratio_vs_stage_a_cf": width_vs_cf,
         "useful_and_covered_rate": useful_and_covered,
+        "useful_and_covered_rate_participant_balanced": useful_pb,
+        "finite_interval_availability_participant_balanced": fin_avail_pb,
+        "formal_joint_coverage_participant_balanced": formal_joint_pb,
         "useful_and_covered_numerator": int(d_finite_and_covered_queries_frac),
         "useful_and_covered_denominator": int(d_total_queries),
         "finite_queries_numerator": int(d_finite_queries_frac),

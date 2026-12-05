@@ -691,7 +691,6 @@ def exact_last_exit_tree_distribution(R: Sequence[Sequence[int]], u: int, t: int
         for v, parent in zip(prep.nonterminals, tree):
             rem_edges = list(prep.base_outgoing[v])
             rem_edges.remove(parent)
-            perms = list(set(itertools.permutations(rem_edges))) if rem_edges else [()]
             # Preserve exact multiplicity probability via Counter of full permutations
             nonterm_choices.append([(*p, parent) for p in itertools.permutations(rem_edges)] if rem_edges else [(parent,)])
         term_edges = list(prep.base_outgoing[prep.t])

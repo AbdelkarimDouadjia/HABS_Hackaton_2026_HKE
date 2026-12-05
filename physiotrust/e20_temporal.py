@@ -825,22 +825,6 @@ def same_fold_concordance_and_crossed_inference(
     rng_perm = np.random.default_rng(seed + 99)
     perm_ge = 0
     n_perm = 100
-    for _ in range(n_perm):
-        p_perm = pred_map["T3"].copy()
-        for v_id in range(n_v):
-            for f_id in np.unique(folds_arr):
-                msk = (v_j == v_id) & (folds_arr == f_id)
-                if int(np.sum(msk)) >= 2:
-                    vals_m = p_perm[msk].copy()
-                    rng_perm.shuffle(vals_m)
-                    p_perm[msk] = vals_m
-        # Quick diff on shuffled T3 vs T2
-        hits = []
-        for idx_p, (w_val, pv_score) in enumerate(zip(w0, arr_scores["T2"])):
-            # recompute pair concordance on shuffled T3 not strictly identical indices; approximate check on row indices
-            pass
-        # Exact pair computation using stored index pairs
-    # Clean exact within-video permutation on stored pairs
     pair_r1, pair_r2 = [], []
     for vid_idx in range(len(unique_vids)):
         rows_v = np.flatnonzero(v_j == vid_idx)
@@ -867,9 +851,22 @@ def same_fold_concordance_and_crossed_inference(
         if perm_delta >= obs_t3_t2 - 1e-12:
             perm_ge += 1
 
+    if "ms_jump_cmi_valid" in df_eval.columns:
+        valid_t3_mask = df_eval["ms_jump_cmi_valid"].to_numpy(dtype=bool)
+        n_p_valid_t3 = int(len(set(pids[valid_t3_mask])))
+        n_v_valid_t3 = int(len(set(vids[valid_t3_mask])))
+        n_obs_valid_t3 = int(np.sum(valid_t3_mask))
+    else:
+        n_p_valid_t3 = int(n_p)
+        n_v_valid_t3 = int(n_v)
+        n_obs_valid_t3 = int(len(df_eval))
+
     return {
         "n_participants": int(n_p),
         "n_videos": int(n_v),
+        "n_participants_valid_t3": n_p_valid_t3,
+        "n_videos_valid_t3": n_v_valid_t3,
+        "valid_t3_observations": n_obs_valid_t3,
         "n_themes": int(n_th),
         "unique_scored_observations": int(len(df_eval)),
         "total_same_video_pairs": int(total_same_vid_pairs),
@@ -939,6 +936,7 @@ def evaluate_e20_ladder(
     arms_cols = {"T0": t0_cols, "T1": t1_cols, "T2": t2_cols, "T3": t3_cols, "T3_SURR": t3_surr_cols}
 
     oof_preds = {a: np.full(len(valid_trials), np.nan, dtype=float) for a in arms_cols}
+    oof_valid_t3 = np.zeros(len(valid_trials), dtype=bool)
     fold_stats: list[dict[str, Any]] = []
     template_meta: dict[str, Any] = {}
     feat_diag_list: list[dict[str, Any]] = []
@@ -963,6 +961,7 @@ def evaluate_e20_ladder(
 
         df_tr = df_fold[tr_mask]
         df_te = df_fold[te_mask]
+        oof_valid_t3[te_mask] = df_te["ms_jump_cmi_valid"].to_numpy(dtype=bool)
         y_tr = df_tr["rating_arousal"].to_numpy(dtype=float)
         v_tr = df_tr["video"].astype(str).to_numpy()
         for a, cols in arms_cols.items():
@@ -984,6 +983,7 @@ def evaluate_e20_ladder(
         })
 
     assert full_eval_df is not None
+    full_eval_df["ms_jump_cmi_valid"] = oof_valid_t3
     primary_eval = same_fold_concordance_and_crossed_inference(full_eval_df, oof_preds, folds_arr, n_boot=400, seed=seed)
 
     # Strict crossed participant x theme split check (when >= 2 distinct themes)

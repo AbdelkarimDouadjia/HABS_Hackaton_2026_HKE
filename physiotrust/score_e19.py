@@ -171,7 +171,8 @@ def score(
     if not isinstance(sc_node, dict):
         ck.problems.append("Stage_C_causal_budget_invalid")
     else:
-        if qry_n is not None and sc_node.get("common_late_queries_evaluated") != qry_n:
+        c_late_n = RC.exact_int(sc_node.get("common_late_queries_evaluated"), lo=0)
+        if c_late_n is None or (qry_n is not None and c_late_n != qry_n):
             ck.problems.append("Stage_C_late_query_horizon_mismatch")
         if sc_node.get("horizon_key_sha256") != a.get("query_key_sha256"):
             ck.problems.append("Stage_C_horizon_key_sha_mismatch")
@@ -181,6 +182,39 @@ def score(
             for k in ("future_support_invariant", "future_missingness_invariant", "future_outcome_invariant")
         ):
             ck.problems.append("Stage_C_causal_audit_failed")
+        expected_pols = ("FIXED_K5", "FIXED_K10", "ADAPTIVE_CAUSAL")
+        cal_mode = sc_node.get("calibration_mode")
+        pols = sc_node.get("policies")
+        frontier = sc_node.get("matched_evidence_cost_frontier")
+        if (
+            cal_mode not in {"per_policy_cal_split_conformal", "shared_cal_fallback"}
+            or not isinstance(pols, dict)
+            or not all(isinstance(pols.get(p), dict) and RC.exact_int(pols[p].get("sessions"), lo=0) is not None for p in expected_pols)
+            or not isinstance(frontier, dict)
+            or not all(
+                isinstance(frontier.get(p), dict)
+                and RC.exact_bool(frontier[p].get("pareto_dominated")) is not None
+                and "late_isc" in frontier[p]
+                and "late_mae" in frontier[p]
+                for p in expected_pols
+            )
+        ):
+            ck.problems.append("Stage_C_policies_or_frontier_invalid")
+
+    fcs = a.get("fold_commitments")
+    if isinstance(fcs, list):
+        if not fcs or any(
+            not isinstance(fc, dict)
+            or RC.exact_int(fc.get("held_sessions"), lo=0) is None
+            or RC.exact_int(fc.get("held_queries"), lo=0) is None
+            for fc in fcs
+        ):
+            ck.problems.append("fold_commitments_invalid")
+        else:
+            fc_sess = sum(RC.exact_int(fc.get("held_sessions"), lo=0) or 0 for fc in fcs)
+            fc_qry = sum(RC.exact_int(fc.get("held_queries"), lo=0) or 0 for fc in fcs)
+            if (sess_n is not None and fc_sess != sess_n) or (qry_n is not None and fc_qry != qry_n):
+                ck.problems.append("fold_commitments_count_mismatch")
 
     ck.number(a, "Stage_D_session_fraction", "any_finite_eligibility", "session_fraction_ge80_rate", lo=0, hi=1)
     ck.number(a, "Stage_D_session_fraction", "any_finite_eligibility", "finite_query_availability", lo=0, hi=1)
@@ -215,15 +249,26 @@ def score(
         frechet_hi = min(formal_q_joint, fin_avail_e)
         if useful_cov_e < frechet_lo - 1e-9 or useful_cov_e > frechet_hi + 1e-9:
             ck.problems.append("impossible_intersection:frechet_bounds_violated")
-    math_joint_e = (a.get("Stage_E_usable_assurance") or {}).get("mathematical_joint_coverage")
     if useful_cov_e is not None and fin_avail_e is not None and useful_cov_e > fin_avail_e + 1e-12:
         ck.problems.append("impossible_intersection:useful_and_covered_gt_finite_availability")
+    if useful_cov_e is not None and formal_q_joint is not None and useful_cov_e > formal_q_joint + 1e-12:
+        ck.problems.append("impossible_intersection:useful_and_covered_gt_query_joint_coverage")
+
+    useful_pb = ck.number(a, "Stage_E_usable_assurance", "useful_and_covered_rate_participant_balanced", lo=0, hi=1)
+    fin_avail_pb = ck.number(a, "Stage_E_usable_assurance", "finite_interval_availability_participant_balanced", lo=0, hi=1)
+    formal_joint_pb = ck.number(a, "Stage_E_usable_assurance", "formal_joint_coverage_participant_balanced", lo=0, hi=1)
+    math_joint_e = (a.get("Stage_E_usable_assurance") or {}).get("mathematical_joint_coverage")
+    if useful_pb is not None and fin_avail_pb is not None and formal_joint_pb is not None:
+        pb_lo = max(0.0, formal_joint_pb + fin_avail_pb - 1.0)
+        pb_hi = min(formal_joint_pb, fin_avail_pb)
+        if useful_pb < pb_lo - 1e-9 or useful_pb > pb_hi + 1e-9:
+            ck.problems.append("impossible_intersection:participant_balanced_frechet_violated")
     if (
-        useful_cov_e is not None
+        useful_pb is not None
         and RC.exact_finite_float(math_joint_e) is not None
-        and useful_cov_e > float(math_joint_e) + 1e-12
+        and useful_pb > float(math_joint_e) + 1e-12
     ):
-        ck.problems.append("impossible_intersection:useful_and_covered_gt_joint_coverage")
+        ck.problems.append("impossible_intersection:participant_balanced_useful_gt_joint_coverage")
 
     if ck.problems:
         return {"status": "refused", "problems": sorted(set(ck.problems))}
@@ -256,6 +301,8 @@ def score(
         "session_fraction_80_at_90": sd["any_finite_eligibility"],
         "finite_query_availability": se["finite_interval_availability"],
         "useful_and_covered_rate": se["useful_and_covered_rate"],
+        "useful_and_covered_rate_participant_balanced": se["useful_and_covered_rate_participant_balanced"],
+        "worst_modality_cov": se.get("worst_modality_cov"),
         "width_ratio_vs_stage_a_cf": se["width_ratio_vs_stage_a_cf"],
         "stage_a_e16_decisions": derived["stage_a_e16_decisions"],
     }

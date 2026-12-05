@@ -130,12 +130,16 @@ def score(
     st0 = ck.find(a, "stage0")
     if not isinstance(st0, dict) or st0.get("stage0_passed") is not True:
         ck.problems.append("stage0_not_passed")
-    elif st0.get("eye_access_violations") != 0:
+    elif RC.exact_int(st0.get("eye_access_violations")) != 0:
         ck.problems.append("stage0_eye_access_violations_nonzero")
 
     prim = ck.find(a, "primary_person_disjoint_5fold")
     n_p = ck.count(a, "primary_person_disjoint_5fold", "n_participants")
     n_v = ck.count(a, "primary_person_disjoint_5fold", "n_videos")
+    n_p_t3 = RC.exact_int(ck.get(a, "primary_person_disjoint_5fold", "n_participants_valid_t3"), lo=0)
+    n_v_t3 = RC.exact_int(ck.get(a, "primary_person_disjoint_5fold", "n_videos_valid_t3"), lo=0)
+    if n_p_t3 is None or n_v_t3 is None:
+        ck.problems.append("missing_or_invalid_valid_t3_support")
     n_pairs = ck.count(a, "primary_person_disjoint_5fold", "untied_fold_matched_pairs")
     if n_p is not None and n_p < 1:
         ck.problems.append("n_participants_must_be_positive")
@@ -148,6 +152,10 @@ def score(
             ck.problems.append("mounted_participants_below_150")
         if n_v is not None and n_v < C20.MIN_VIDEOS_MOUNTED:
             ck.problems.append("mounted_videos_below_200")
+        if n_p_t3 is not None and n_p_t3 < C20.MIN_PARTICIPANTS_MOUNTED:
+            ck.problems.append("mounted_participants_valid_t3_below_150")
+        if n_v_t3 is not None and n_v_t3 < C20.MIN_VIDEOS_MOUNTED:
+            ck.problems.append("mounted_videos_valid_t3_below_200")
         if isinstance(st0, dict):
             ep_cnt = RC.exact_int(st0.get("eligible_participants"))
             ev_cnt = RC.exact_int(st0.get("eligible_videos"))
@@ -192,7 +200,7 @@ def score(
         ck.problems.append("surrogate_control_missing")
     if stored.get("primary_e20_status") != derived.get("primary_e20_status"):
         ck.problems.append("primary_e20_status:stored_label_mismatch")
-    if "decision_category" in stored and stored.get("decision_category") != derived.get("decision_category"):
+    if stored.get("decision_category") != derived.get("decision_category"):
         ck.problems.append("decision_category:stored_label_mismatch")
     if ck.problems:
         return {"status": "refused", "problems": sorted(set(ck.problems))}
@@ -208,6 +216,8 @@ def score(
         "decision_category": derived["decision_category"],
         "n_participants": prim["n_participants"],
         "n_videos": prim["n_videos"],
+        "n_participants_valid_t3": prim["n_participants_valid_t3"],
+        "n_videos_valid_t3": prim["n_videos_valid_t3"],
         "untied_fold_matched_pairs": prim["untied_fold_matched_pairs"],
         "arm_mean_concordance": prim["arm_mean_concordance"],
         "T3_minus_T2": prim["contrasts"]["T3_minus_T2"],

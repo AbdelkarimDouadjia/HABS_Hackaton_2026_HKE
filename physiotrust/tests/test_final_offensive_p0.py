@@ -103,6 +103,8 @@ class TestSharedReceiptContractAndProvenance(unittest.TestCase):
             forged["E20"]["analysis"]["stage0"] = forged["stage0"]
             forged["E20"]["analysis"]["primary_person_disjoint_5fold"]["n_participants"] = 211
             forged["E20"]["analysis"]["primary_person_disjoint_5fold"]["n_videos"] = 252
+            forged["E20"]["analysis"]["primary_person_disjoint_5fold"]["n_participants_valid_t3"] = 211
+            forged["E20"]["analysis"]["primary_person_disjoint_5fold"]["n_videos_valid_t3"] = 252
             forged["E20"]["decisions"] = C20.decide(forged["E20"]["analysis"])
 
             forged_path = base / "forged_e20.json"
@@ -139,13 +141,35 @@ class TestSharedReceiptContractAndProvenance(unittest.TestCase):
             self.assertEqual(ledger_ok["E20"]["evidence_class"], "Empirically validated")
             self.assertTrue(ledger_ok["E20"]["trusted_provenance_verified"])
 
-            # Boolean coercion inside receipt (e.g. eye_access_violations=False) MUST fail closed
+            # Boolean coercion inside receipt (extraction & stage0 eye_access_violations=False) MUST fail closed
             bool_tamper = copy.deepcopy(forged)
             bool_tamper["extraction"]["eye_access_violations"] = False
             self.assertIn(
                 "eye_access_violations_not_zero",
                 S20.score(bool_tamper, provenance_path=prov_path, receipt_path=forged_path)["problems"],
             )
+            bool_st0 = copy.deepcopy(forged)
+            bool_st0["E20"]["analysis"]["stage0"]["eye_access_violations"] = False
+            self.assertIn(
+                "stage0_eye_access_violations_nonzero",
+                S20.score(bool_st0, provenance_path=prov_path, receipt_path=forged_path)["problems"],
+            )
+
+            # Missing decision_category MUST fail closed
+            miss_cat = copy.deepcopy(forged)
+            miss_cat["E20"]["decisions"].pop("decision_category", None)
+            self.assertIn(
+                "decision_category:stored_label_mismatch",
+                S20.score(miss_cat, provenance_path=prov_path, receipt_path=forged_path)["problems"],
+            )
+
+            # Valid-T3 support below 150/200 MUST fail closed even if total participants >= 150 and videos >= 200
+            low_t3 = copy.deepcopy(forged)
+            low_t3["E20"]["analysis"]["primary_person_disjoint_5fold"]["n_participants_valid_t3"] = 149
+            low_t3["E20"]["analysis"]["primary_person_disjoint_5fold"]["n_videos_valid_t3"] = 199
+            probs_t3 = S20.score(low_t3, provenance_path=prov_path, receipt_path=forged_path)["problems"]
+            self.assertIn("mounted_participants_valid_t3_below_150", probs_t3)
+            self.assertIn("mounted_videos_valid_t3_below_200", probs_t3)
 
             # Mutating 1 byte of the receipt on disk invalidates external provenance digest binding
             forged_path.write_text(json.dumps(forged, indent=2, allow_nan=False), encoding="utf-8")
@@ -188,6 +212,124 @@ class TestE19UsefulCoverageAndInfinity(unittest.TestCase):
 
         self.assertTrue(C19.hcp_quantile([[float(i)] for i in range(8)], alpha=0.10)["is_infinite"])
         self.assertFalse(C19.hcp_quantile([[float(i)] for i in range(9)], alpha=0.10)["is_infinite"])
+
+        # Exact rational ceil(4*35/5) == 28 (avoids IEEE-754 float (1-0.20)*35 = 28.000000000000004 -> 29)
+        t_bags_35, n_id = C19.participant_session_fraction_scores({"P1": [float(k) for k in range(1, 36)]}, epsilon=0.20)
+        self.assertEqual(n_id, 1)
+        self.assertEqual(t_bags_35[0][0], 28.0)
+
+    def test_stage_c_per_policy_cal_and_unequal_session_frechet_bounds(self):
+        from physiotrust.synthetic import cohort as synthetic_cohort
+        frame = synthetic_cohort(n_people=20, clips=16, seed=911)
+        frame["cohort"] = "2"
+        a19 = C19.analyse(frame)
+        sc = a19["Stage_C_causal_budget"]
+        self.assertEqual(sc["calibration_mode"], "per_policy_cal_split_conformal")
+        self.assertIsInstance(sc.get("tau_stop_fit_only_by_fold"), list)
+        self.assertGreaterEqual(len(sc["tau_stop_fit_only_by_fold"]), 2)
+        for pol in ("FIXED_K5", "FIXED_K10", "ADAPTIVE_CAUSAL"):
+            pnode = sc["policies"][pol]
+            self.assertEqual(set(pnode.keys()), {"sessions", "mean_nominal_support", "mean_usable_support", "late_cov", "late_joint", "late_wid"})
+            fnode = sc["matched_evidence_cost_frontier"][pol]
+            self.assertIn("late_isc", fnode)
+            self.assertIn("late_mae", fnode)
+            self.assertIn("pareto_dominated", fnode)
+        se = a19["Stage_E_usable_assurance"]
+        self.assertIsNotNone(se["useful_and_covered_rate_participant_balanced"])
+        self.assertIsNotNone(se["worst_modality_cov"])
+        u_pb = se["useful_and_covered_rate_participant_balanced"]
+        f_pb = se["finite_interval_availability_participant_balanced"]
+        c_pb = se["formal_joint_coverage_participant_balanced"]
+        self.assertGreaterEqual(u_pb, max(0.0, c_pb + f_pb - 1.0) - 1e-12)
+        self.assertLessEqual(u_pb, min(c_pb, f_pb) + 1e-12)
+
+        # Unequal session sizes: query-pooled u_rate can exceed session-mean math_joint without failing scorer,
+        # while participant-balanced u_pb > math_joint MUST still be refused.
+        manifest = C19.code_manifest()
+        mock_pols = {
+            p: {"sessions": 16, "mean_nominal_support": 5.0, "mean_usable_support": 5.0, "late_cov": 0.9, "late_joint": 0.85, "late_wid": 1.2}
+            for p in ("FIXED_K5", "FIXED_K10", "ADAPTIVE_CAUSAL")
+        }
+        mock_frontier = {
+            p: {**v, "late_isc": 2.0, "late_mae": 0.7, "pareto_dominated": False}
+            for p, v in mock_pols.items()
+        }
+        mock_analysis = {
+            "sessions": 16,
+            "queries": 72,
+            "query_key_sha256": "abc",
+            "stage_a_query_key_parity": True,
+            "fold_commitments": [{"fold": 0, "held_sessions": 16, "held_queries": 72, "query_key_sha256": "abc", "target_mask_sha256": "def"}],
+            "Stage_A_parity": {
+                "query_key_sha256": "abc",
+                "levels": {"90": {"isc_rel_change_sub_vs_cf": [0.1, [0.05, 0.15]], "SPLIT_SUB": {"joint_ci95": [0.4, 0.6]}, "MAX_SCORE": {"joint_ci95": [0.8, 0.95]}}},
+                "split": {"split_sub_infinite_coordinates": {"90": 0}, "bonferroni_infinite_coordinates": {"90": 1}},
+            },
+            "Stage_B_hcp": {"evaluated_targets": list(C19.E.TARGETS), "m_eff_by_fold": [{"fold": 0, "m_eff_by_coordinate": {t: 12 for t in C19.E.TARGETS}}], "min_m_eff_across_all_folds_coords": 12},
+            "Stage_C_causal_budget": {
+                "common_late_queries_evaluated": 72,
+                "horizon_key_sha256": "abc",
+                "calibration_mode": "per_policy_cal_split_conformal",
+                "adversarial_perturbation_audit": {"future_support_invariant": True, "future_missingness_invariant": True, "future_outcome_invariant": True},
+                "policies": mock_pols,
+                "matched_evidence_cost_frontier": mock_frontier,
+            },
+            "Stage_D_session_fraction": {
+                "any_finite_eligibility": {
+                    "primary_fold_thresholds_tagged": [1.5],
+                    "session_fraction_ge80_rate": 0.9,
+                    "finite_query_availability": 1.0,
+                    "ci95": [0.85, 0.95],
+                }
+            },
+            "Stage_E_usable_assurance": {
+                "mathematical_joint_coverage": 0.50,
+                "formal_query_joint_coverage": 64 / 72,
+                "finite_interval_availability": 1.0,
+                "useful_and_covered_rate": 64 / 72,
+                "useful_and_covered_numerator": 64,
+                "useful_and_covered_denominator": 72,
+                "finite_queries_numerator": 72,
+                "formal_joint_covered_queries_numerator": 64,
+                "useful_and_covered_rate_participant_balanced": 0.50,
+                "finite_interval_availability_participant_balanced": 1.0,
+                "formal_joint_coverage_participant_balanced": 0.50,
+                "worst_modality_cov": 0.85,
+                "width_ratio_vs_stage_a_cf": 1.5,
+            },
+        }
+        rec_unequal = {
+            "contract_version": RC.CONTRACT_VERSION,
+            "mode": "synthetic_fixture",
+            "protocol_lf_sha256": S19.PINNED_PROTOCOL_LF_SHA256,
+            "code_sha256": manifest["sha256"],
+            "job_status": "completed",
+            "extraction": {
+                "eye_access_violations": 0,
+                "recordings_planned": 16,
+                "unresolved_recording_manifest_sha256": C19.EMPTY_SHA256,
+                "recordings_without_violation_report": 0,
+                "counts": {"attempted_recordings": 16, "unattempted_recordings": 0, "timed_out_recordings": 0},
+            },
+            "stages": {"E19_assurance": {"status": "computed"}},
+            "E19": {"status": "computed", "analysis": mock_analysis, "decisions": C19.decide(mock_analysis)},
+        }
+        self.assertEqual(S19.score(rec_unequal, allow_fixture=True)["status"], "scored")
+
+        bad_pb = copy.deepcopy(rec_unequal)
+        bad_pb["E19"]["analysis"]["Stage_E_usable_assurance"]["useful_and_covered_rate_participant_balanced"] = 0.75
+        self.assertIn("impossible_intersection:participant_balanced_frechet_violated", S19.score(bad_pb, allow_fixture=True)["problems"])
+
+        # Worker A regression probes: bool coercion True==1 in Stage C queries, stripped policies/frontier MUST refuse
+        bool_c = copy.deepcopy(rec_unequal)
+        bool_c["E19"]["analysis"]["queries"] = 1
+        bool_c["E19"]["analysis"]["fold_commitments"][0]["held_queries"] = 1
+        bool_c["E19"]["analysis"]["Stage_C_causal_budget"]["common_late_queries_evaluated"] = True
+        self.assertIn("Stage_C_late_query_horizon_mismatch", S19.score(bool_c, allow_fixture=True)["problems"])
+
+        stripped_c = copy.deepcopy(rec_unequal)
+        stripped_c["E19"]["analysis"]["Stage_C_causal_budget"]["policies"] = {}
+        self.assertIn("Stage_C_policies_or_frontier_invalid", S19.score(stripped_c, allow_fixture=True)["problems"])
 
 
 class TestE20DecisionsAndInformationTime(unittest.TestCase):
@@ -278,6 +420,31 @@ class TestE20DecisionsAndInformationTime(unittest.TestCase):
             rc = E20T.audit_e20_prerate_causality(rel_dir, C20.cloud.config())
             self.assertEqual(rc["max_abs_static_feature_diff"], 0.0)
             self.assertEqual(rc["max_abs_gfp_peak_diff"], 0.0)
+
+    def test_valid_t3_support_counts_strictly_exclude_low_triple_trials(self):
+        rng = np.random.default_rng(77)
+        trials = []
+        for p in range(10):
+            for v in range(6):
+                # Give half the participants short segments (< 8 jumps -> ms_jump_cmi_valid == False)
+                n_peaks = 60 if p < 5 else 3
+                seg = rng.normal(size=(n_peaks, 8)).astype(np.float32)
+                trials.append({
+                    "participant_id": f"P{p:03d}",
+                    "video": f"vid_{v}",
+                    "theme": f"th_{v % 2}",
+                    "day": 1,
+                    "exposure": 1,
+                    "order": v + 1,
+                    "duration": 10.0,
+                    "rating_arousal": 4.0 + 0.3 * v + 0.1 * p,
+                    "gfp_segments": [seg],
+                })
+        res = E20T.evaluate_e20_ladder(trials, n_folds=5, n_surrogates=9, seed=77)
+        pr = res["primary_person_disjoint_5fold"]
+        self.assertEqual(pr["n_participants"], 10)
+        self.assertLessEqual(pr["n_participants_valid_t3"], 5)
+        self.assertLess(pr["valid_t3_observations"], pr["unique_scored_observations"])
 
 
 if __name__ == "__main__":

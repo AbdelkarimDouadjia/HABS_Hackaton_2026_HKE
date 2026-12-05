@@ -1,7 +1,7 @@
 {
   "campaign": "E20",
   "candidate_branch": "research/final-ascent-neon-20261204",
-  "candidate_base_commit": "31ea99d5c81d0740ba30e1ffd3d87f6912f8ddb3",
+  "candidate_base_commit": "9bf7ee8187dca428993cc304f980585fc466d8aa",
   "contract_version": "physiotrust.receipt_contract/1",
   "provenance_version": "physiotrust.trusted_provenance/1",
   "scorer_revision": "score_e20/1",
@@ -14,7 +14,7 @@
   "scorer": "physiotrust.score_e20:score",
   "protocol_file": "physiotrust/FREEZE_E20.md",
   "protocol_lf_sha256": "40afefbbdcaf995c317dc472cf81471159772d539d2f9bbdc148a9ade190a689",
-  "code_manifest_sha256": "e2d4d692ffea64e60d7afcd1a72b452367ec315a6750391fed2d2923229c82df",
+  "code_manifest_sha256": "d20411778d0f4865f167928e80efd9be0db734810e12a58328d35498551c09e1",
   "device": "cpu (local verified; CUDA/GPU not installed in local environment)",
   "requirements_file": "requirements.txt",
   "requirements_summary": [
@@ -46,7 +46,7 @@
     "SHA256SUMS.txt"
   ],
   "rollback_plan": "git apply -R dispatch/route_e20.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py",
-  "independent_review_status": "PENDING_CODEX_INDEPENDENT_RETEST: offline CPU verification passed on Codex reproducers (M, B, X, R20, empty-CLI) + test_final_offensive_p0 (7/7) + test_empirical_closure_acceptance (18/18) + test_campaign_e20 (4/4); zero empirical HABS mount run",
+  "independent_review_status": "GO_TECHNICAL (independent E20 auditor Round 2 & sign-off on manifest d20411778d0f4865f167928e80efd9be0db734810e12a58328d35498551c09e1; external Codex retest on CODE_SHA still required before mounted dispatch): offline CPU verification passed across test_final_offensive_p0 (9/9), test_empirical_closure_acceptance (18/18), test_campaign_e20 (4/4), Codex R20/M/B/X, and Round 2 adversarial E20 suite; zero empirical HABS mount run",
   "organizer_authorization_status": "Blocked: requires mounted Stage-0 metadata gate pass, organizer HABS_KEY team-transfer resolution (AGENTS.md), and explicit owner approval",
   "dispatch_authorized": false,
   "blockers": [
