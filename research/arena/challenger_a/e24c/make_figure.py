@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 H = Path(__file__).resolve().parent
 d = json.loads((H / "E24C_PART_L_RESULTS.json").read_text(encoding="utf-8"))
 sc, c = d["e23c_scale_challenge"]["contrasts"], d["analysis"]["contrasts"]
-left = [("Rating taste (E23C TASTE)", sc["TASTE_vs_T0"]), ("Pure personal slope, rolling", sc["SCALE_ROLL_vs_T0"]),
+left = [("Rating taste (E23C TASTE)", sc["TASTE_vs_T0"]), ("Personal slope, rolling (incl. slope drift)", sc["SCALE_ROLL_vs_T0"]),
         ("Pure personal slope, support only", sc["SCALE_SUP_vs_T0"]), ("Taste beyond rolling slope", sc["TASTE_vs_SCALE_ROLL"])]
 right = [("Personal slope (B2 vs B1; ~0 by construction)", c["B2_vs_B1:acc"]), ("Theme history (T vs REF)", c["T_vs_REF:acc"]),
          ("Theme history vs time-matched (T vs LAG)", c["T_vs_LAG:acc"])]
@@ -22,7 +22,7 @@ for a, rows, col, title, xl in (
         y = len(rows) - k
         a.plot(v["ci95"], [y, y], color=col, lw=3)
         a.plot(v["mean"], y, "o", color=col, ms=8)
-        a.annotate(f"{v['mean']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]", xy=(1.02, y),
+        a.annotate(f"{v['mean']:+.4f} [{v['ci95'][0]:+.4f}, {v['ci95'][1]:+.4f}]", xy=(1.02, y),
                    xycoords=("axes fraction", "data"), va="center", fontsize=8, color="#333")
     a.set_yticks(range(len(rows), 0, -1), [r[0] for r in rows], fontsize=9)
     a.axvline(0, color="#555", lw=1)

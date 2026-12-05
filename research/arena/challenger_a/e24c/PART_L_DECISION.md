@@ -76,7 +76,8 @@ a sign flip of the effective slope. The near-zero accuracy change is **expected 
   - person-specific latent sensitivity or noise;
   - rating granularity;
   - link misspecification.
-- **Conclusion:** this is a **departure from H0 in the consistency dimension**, not support for H0.
+- **Conclusion:** this is a **departure from H0 in the consistency dimension, or model misspecification**, and in
+  either case not support for H0.
 - **Untested hypothesis:** it is analogous to the order-versus-consistency distinction of Kaplan-Damary et al. That
   paper's full text was not read.
 
@@ -87,7 +88,7 @@ The exact E23C DD design was re-scored on the same 700,517 quadruples. TASTE −
 
 | DD contrast | Mean | 95% CI |
 |---|---|---|
-| Pure personal slope, rolling (SCALE_ROLL) − T0 | +0.0471 | [+0.0155, +0.0814] |
+| Personal slope, rolling, includes slope drift (SCALE_ROLL) − T0 | +0.0471 | [+0.0155, +0.0814] |
 | Pure personal slope, support only (SCALE_SUP) − T0 | +0.0345 | [+0.0023, +0.0651] |
 | TASTE − SCALE_ROLL | +0.0296 | [+0.0019, +0.0582] |
 | SCALE_ROLL − DRIFT | −0.0029 | [−0.0306, +0.0276] |
@@ -104,7 +105,7 @@ The exact E23C DD design was re-scored on the same 700,517 quadruples. TASTE −
    (CI ±0.03).
 3. **What remains:** TASTE − SCALE_ROLL stays above zero on DD. On the scale-invariant ordering target, theme
    history adds +0.0071 accuracy over REF (+0.0078 over B0), beyond lag-matched drift and not reproduced by another
-   person's history. That residue is real at the CI level but below the predeclared margin.
+   person's history. That residue is non-zero at the CI level (conditional CI, exposed population) but below the predeclared margin.
 4. **E23C's records:** these stay unchanged. Their conclusions should be read with this forward pointer.
 
 ## Information consumption (E23C limitation 7.1)
@@ -119,7 +120,7 @@ for clip b. Otherwise taste is shrunk to 0.
 six rating features of the affected held participant's pairs (c ≤ c0) identical within 1e-12.
 
 - **Not covered by the test:** training pairs, the donor control and physiology scores. For those, the boundary rests
-  on code inspection, which the independent audit confirmed.
+  on code inspection, judged sound by an independent read-only inspection (not execution).
 
 ## Other E23C limitations addressed
 

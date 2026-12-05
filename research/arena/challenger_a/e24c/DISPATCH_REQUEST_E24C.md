@@ -37,7 +37,7 @@ primary is PH1 − T.
 **Runtime and device:**
 
 - **Expected device:** CPU. The analysis is ridge plus logistic models, and no GPU is required. Workflow success is not
-  proof of GPU use, so the actual device recorded in the receipt will be reported.
+  proof of GPU use, and the receipt declares "cpu": no device measurement is available.
 - **Expected runtime:**
   - **Total job:** about 6–8 min, compared with about 6 min for E23C.
   - **Analysis stage:** estimated 2–5 min. For reference, the Part L labels analysis (382k pairs, 1,000 bootstrap
@@ -78,6 +78,8 @@ confirmation that no other challenger job is queued or running.
 
 ## Procedure, if authorized
 
+0. Record that `git diff --stat cc69bd8 <route-commit> -- physiotrust/` is empty, and that
+   `campaign_e24c.code_manifest()` equals `6259d09d…` at the route commit.
 1. Fast-forward `main` to the candidate, or merge the candidate into main without rewriting history.
 2. Apply `dispatch/route_e24c.patch` in one route commit and push it.
 3. Run `gh workflow run submit.yml --ref main` once.
