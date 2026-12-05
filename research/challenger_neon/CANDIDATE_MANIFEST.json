@@ -1,0 +1,27 @@
+{
+  "challenger_id": "CHALLENGER_B",
+  "codename": "Neon",
+  "campaign": "E22",
+  "title": "Tail-Equalized Lagrangian & Policy-Calibrated Adaptive Session-Fraction Assurance",
+  "branch": "research/arena-neon-20261205",
+  "base_commit": "4b5306ddb1d23f747b119d7cf948e44d2c6a6996",
+  "code_sha": "b874ece40ffb7f041b9fe840fb45ca8b8f080b7b",
+  "canonical_fallback_commit": "a03e78d179fd71641495a6a1e814087e0bbce32e",
+  "process_py_blob_sha1": "99297dc090678a7376b8bf4d65a500e08d6db8e7",
+  "code_manifest_sha256": "8f973c9a636a9b210658f4988eea63fe96c1d85d576344931ee323c6b375188d",
+  "protocol_lf_sha256": "e1a02ae0c47ce2858fdc744021a699731a69d2d5c39f4ed6fda442016875055e",
+  "route_patch_lf_sha256": "4393543a9092bde4540d2d25ef254764037a42830f37b58580b045a80b6c84dc",
+  "entrypoint": "physiotrust.campaign_e22:process",
+  "scorer": "physiotrust.score_e22:score",
+  "scorer_revision": "score_e22/1",
+  "phase1_verification_status": "GO_TECHNICAL_PHASE1",
+  "mounted_dispatch_status": "NOT_DISPATCHED_BY_CHALLENGER",
+  "code_files_immutable_since_code_sha": [
+    "physiotrust/FREEZE_E22.md",
+    "physiotrust/campaign_e22.py",
+    "physiotrust/score_e22.py",
+    "physiotrust/tests/test_campaign_e22.py",
+    "dispatch/route_e22.patch",
+    "dispatch/DISPATCH_E22.json"
+  ]
+}
