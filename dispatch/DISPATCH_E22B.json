@@ -1,0 +1,61 @@
+{
+  "campaign": "E22-B",
+  "candidate_branch": "research/arena-neon-20261205",
+  "candidate_base_commit": "81bbb85a1df9e6756caf16dd696a391802b5d657",
+  "overlay_target_commit": "307d058c7e13d9d67c88c76e9a5c4671388ed210",
+  "contract_version": "physiotrust.receipt_contract/1",
+  "provenance_version": "physiotrust.trusted_provenance/1",
+  "scorer_revision": "score_e22b/1",
+  "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d179fd71641495a6a1e814087e0bbce32e hand-in fallback intact)",
+  "route_patch_file": "dispatch/route_e22b.patch",
+  "route_patch_lf_sha256": "a46313b32f6ec4c58385e659c40d11a5c89a350ff90240b3400cb14bd8efe2bb",
+  "entrypoint": "physiotrust.campaign_e22b:process",
+  "scorer": "physiotrust.score_e22b:score",
+  "protocol_file": "physiotrust/FREEZE_E22B.md",
+  "protocol_lf_sha256": "d9dbec3f2a6ad8acf6f6e7020e499cadd58a8ea179fc51922f1723e10a271632",
+  "code_manifest_sha256": "fd78e93a03c0f0efb5fd481ce4c131eb9b412c5d503018266db29688057ad411",
+  "device": "cpu",
+  "requirements_file": "requirements.txt",
+  "requirements_summary": [
+    "numpy==2.4.6",
+    "pandas==3.0.1",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "threadpoolctl==3.8.0",
+    "joblib==1.6.0",
+    "cloudpickle==3.1.2",
+    "narwhals==2.28.0",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6",
+    "pyedflib==0.1.42",
+    "mne==1.13.2"
+  ],
+  "candidate_arms": [
+    "E19_INCUMBENT",
+    "C1_LAGRANGIAN_TAIL_BOX",
+    "C2_ADAPTIVE_TAIL_ASSURED"
+  ],
+  "diagnostic_comparators": [
+    "B_SIMPLE_QUANTILE_BOX"
+  ],
+  "negative_controls": [
+    "NC_INVERTED_TAIL_WEIGHTS",
+    "NC_CAUSAL_PERTURBATION",
+    "NC_SMALL_M8_ABSTENTION"
+  ],
+  "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Cohort 1 excluded before outcome access; eye streams blocked by raw/guard.py",
+  "acceptance_rule": "Exact Day-2 query-key parity with E16/E19 (109 sessions, 4195 queries, 85c7cded...) + exact E19 Stage-D parity + Findings 3.1-3.6 audits + all 3 negative controls pass + Holm-Bonferroni (2 arms C1/C2, BOOT=1000, seed=20261205) with CI LB >= 0.85, finite_availability >= 0.70, min_m_eff >= 9, worst_modality_cov >= E19 - 0.02, and paired width or ISC ratio <= 0.85",
+  "wall_budget_seconds": 3300,
+  "expected_artifacts": [
+    "physiotrust_e22b_study.json",
+    "PHYSIOTRUST_E22B_COVERAGE.json",
+    "SHA256SUMS.txt"
+  ],
+  "rollback_plan": "git apply -R dispatch/route_e22b.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py (verified clean on origin/main 307d058c7e13d9d67c88c76e9a5c4671388ed210)",
+  "independent_review_status": "PENDING_E22_VERIFIER_SIGN_OFF",
+  "dispatch_authorized": false,
+  "blockers": [
+    "Requires @e22-verifier Phase 1 GO_E22B_TECHNICAL sign-off",
+    "Requires @coordinator Phase 2 dispatch authorization"
+  ]
+}
