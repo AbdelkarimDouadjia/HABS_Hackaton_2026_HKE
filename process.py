@@ -38,7 +38,7 @@ def process(data_dir:Path,out_dir:Path)->None:
         # Hand-in route: the frozen eye-free study E3-E5 behind the headline claims (physiotrust/FREEZE_E3_E5.md, scored by
         # physiotrust/score_cloud.py). The completed E6-E7, E8 and E10 campaigns stay in their modules and are rescored
         # only at their dispatched commits (6d3db43, e9d6239, b670df3).
-        from physiotrust.cloud import process as run_mounted_study
+        from physiotrust.campaign_e24c import process as run_mounted_study
         return run_mounted_study(data_dir, out_dir)
     out_dir.mkdir(parents=True,exist_ok=True)
     if (out_dir/'predictions.csv').exists():raise FileExistsError('Use a fresh output directory')
