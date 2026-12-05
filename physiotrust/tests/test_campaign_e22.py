@@ -32,7 +32,7 @@ class EndToEndE22(unittest.TestCase):
         self.assertEqual(r["job_status"], "completed", r.get("job_status"))
         self.assertEqual(r["extraction"]["eye_access_violations"], 0)
         a = r["E22"]["analysis"]
-        self.assertIn("T1C_minus_CAL5", a["primary_person_disjoint_5fold"]["contrasts"])
+        self.assertIn("T1C_minus_T0C", a["primary_person_disjoint_5fold"]["contrasts"])
         self.assertNotIn("participant_id", (self.out / C22.REPORT).read_text(encoding="utf-8"))
         self.assertEqual(S22.score(r, allow_fixture=True)["status"], "scored")
         self.assertEqual(S22.score(r)["status"], "refused")
@@ -69,7 +69,7 @@ class InformationTime(unittest.TestCase):
     def test_calibration_recovers_person_offsets_and_wrong_person_does_not(self):
         r = E22.evaluate_e22(self._trials(seed=3, people=60), n_boot=50)
         cal = r["primary_person_disjoint_5fold"]["arm_mean_concordance"]["CAL5"]
-        wrong = r["negative_control_wrong_person"]["arm_mean_concordance"]["CAL5"]
+        wrong = r["negative_control_wrong_person"]["wrong_person_cal5_mean_over_shifts"]
         self.assertGreater(cal, 0.6)
         self.assertLess(abs(wrong - 0.5), 0.05)
 

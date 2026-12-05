@@ -9,7 +9,7 @@ from . import campaign_e22 as C22
 from . import e22_calibration as E22
 from . import score_e20 as S20
 
-PINNED_PROTOCOL_LF_SHA256 = "814b2b6346ef115dc4e71a4542267f83b60608418ec0c21564b52b7cabd1ca3b"
+PINNED_PROTOCOL_LF_SHA256 = "1445199c86876ce0e716e86e457d4cacabe06c94f1053f5e7150b503129070e4"
 
 
 def score(receipt: dict, *, allow_fixture: bool = False) -> dict:
@@ -29,13 +29,20 @@ def score(receipt: dict, *, allow_fixture: bool = False) -> dict:
         problems.append("mounted_exclusion_proof_invalid")
     e22 = receipt.get("E22") or {}
     analysis = e22.get("analysis") or {}
+    if e22.get("status") != "computed":
+        problems.append(f"e22_status:{e22.get('status')}")
+    st0 = receipt.get("stage0") or {}
+    if analysis.get("stage0") != st0 or not st0.get("stage0_passed"):
+        problems.append("stage0_mismatch_or_not_passed")
+    if analysis.get("support_k") != E22.SUPPORT_K or analysis.get("query_from_position") != E22.QUERY_FROM:
+        problems.append("design_constants_changed")
     derived = E22.decide(analysis)
     stored = (e22.get("decisions") or {}).get("primary_e22_status")
     if stored != derived["primary_e22_status"]:
         problems.append("primary_e22_status:stored_label_mismatch")
     prim = analysis.get("primary_person_disjoint_5fold") or {}
     return {"status": "scored" if not problems else "problems", "problems": problems, "decision": derived,
-            "primary": (prim.get("contrasts") or {}).get("T1C_minus_CAL5"), "arms": prim.get("arm_mean_concordance"),
+            "primary": (prim.get("contrasts") or {}).get("T1C_minus_T0C"), "arms": prim.get("arm_mean_concordance"),
             "pairs": prim.get("untied_fold_matched_pairs"), "participants": prim.get("n_participants"),
             "videos": prim.get("n_videos")}
 

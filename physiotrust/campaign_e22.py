@@ -44,7 +44,7 @@ PRACTICAL_MARGIN = E20T.PRACTICAL_MARGIN
 
 
 def code_manifest() -> dict:
-    """Platform-independent (POSIX-sorted) LF SHA-256 manifest for E20."""
+    """Platform-independent (POSIX-sorted) LF SHA-256 manifest (E22 run)."""
     files = [
         *HERE.glob("*.py"),
         *HERE.glob("method/*"),
@@ -135,7 +135,7 @@ def decide(a: dict[str, Any]) -> dict[str, Any]:
 
 
 def stage_analysis_e20(payload: tuple[Any, int, dict[str, Any]], path: str) -> None:
-    """Top-level multiprocessing worker running bounded E20 temporal analysis."""
+    """Top-level multiprocessing worker running the bounded E22 calibration analysis."""
     trials_extracted, n_surrogates, stage0_report = payload
     with threadpool_limits(limits=1), warnings.catch_warnings():
         warnings.simplefilter("ignore")
