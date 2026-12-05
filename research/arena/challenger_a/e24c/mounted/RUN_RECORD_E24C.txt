@@ -1,0 +1,15 @@
+E24C Part M organizer execution record (captured 2026-12-05T16:12:09Z)
+
+gh run view 47539671324:
+{"conclusion":"success","createdAt":"2026-12-05T16:02:36Z","event":"workflow_dispatch","headBranch":"main","headSha":"82b8c49958431dd6eae731c77facd6dc1201f456","id":47539671324,"jobs":[{"completedAt":"2026-12-05T16:03:35Z","conclusion":"success","databaseId":145734867980,"name":"build your image","startedAt":"2026-12-05T16:02:39Z","status":"completed"},{"completedAt":"2026-12-05T16:09:35Z","conclusion":"success","databaseId":145735165161,"name":"run on a GPU","startedAt":"2026-12-05T16:03:37Z","status":"completed"}],"name":"HABS","status":"completed","updatedAt":"2026-12-05T16:09:36Z"}
+
+main history:
+c879e9a Revert "Temporary mounted route: dispatch E24C Part M (physiotrust/ tree identical to frozen candidate cc69bd8; revert immediately after build)"
+82b8c49 Temporary mounted route: dispatch E24C Part M (physiotrust/ tree identical to frozen candidate cc69bd8; revert immediately after build)
+8d4fc69 Revert "Temporary mounted route: dispatch E23C (revert immediately after build)"
+tree(c879e9a)=031bd2a707a62ce0d0242a4e9a1edcfed274efc5  tree(8d4fc69)=031bd2a707a62ce0d0242a4e9a1edcfed274efc5
+X:physiotrust=f1422fcfeb492de26df1e624c3df2d7c5f819ceb  cc69bd8:physiotrust=f1422fcfeb492de26df1e624c3df2d7c5f819ceb
+
+habs status (newest job line): da8d0280-636f-43ef-a776-53857c6d7941--20261205T160322-745d60  ok  0:05:44 ; team total 2.0 of 40 GPU-hours
+habs get -> 3 files; sha256sum -c SHA256SUMS.txt: physiotrust_e24c_study.json OK, PHYSIOTRUST_E24C_COVERAGE.json OK (exit 0)
+verify_bundle_e24c.py: status verified, problems []
