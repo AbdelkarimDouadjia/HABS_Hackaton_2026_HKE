@@ -1,0 +1,13 @@
+rev a4513d5a65501ef09d069834b7e2299149611c23 (verifier uncommitted edits under test)
+2026-12-05T15:51:35Z
+test_genuine_bundle_verified (__main__.VerifyBundle.test_genuine_bundle_verified) ... ok
+test_mean_outside_ci_is_disclosure_not_refusal (__main__.VerifyBundle.test_mean_outside_ci_is_disclosure_not_refusal) ... ok
+test_modified_coverage_refused (__main__.VerifyBundle.test_modified_coverage_refused) ... ok
+test_reversed_ci_and_draws_refused (__main__.VerifyBundle.test_reversed_ci_and_draws_refused) ... ok
+test_unlisted_mandatory_refused (__main__.VerifyBundle.test_unlisted_mandatory_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 41.820s
+
+OK
+EXIT 0

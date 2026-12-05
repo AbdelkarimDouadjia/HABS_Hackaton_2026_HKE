@@ -108,6 +108,12 @@
    "T": 0.70416731606825
   },
   "tie_inclusive_T_minus_REF_exact": 0.0070802806616181435,
+  "surrogate_info": {
+   "untied_pairs": 376741,
+   "adjacent_pairs_share": 0.03539301536068546,
+   "b_previous_retained_row_same_theme_share": 0.10666213658720447,
+   "consecutive_retained_rows_same_theme_share": 0.08281943092069674
+  },
   "w51_inner_boundary_real_design_placeholder_phys": {
    "frozen": {
     "val_rows": 2953,

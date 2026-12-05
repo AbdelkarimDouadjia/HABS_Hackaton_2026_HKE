@@ -209,6 +209,25 @@ def real(labels: Path, participants: Path) -> dict:
         corr[arm] = tie_inclusive_accuracy(acc, P.pid[~tie].to_numpy(), P.pid[tie].to_numpy())
     out["tie_inclusive_accuracy_exact"] = corr
     out["tie_inclusive_T_minus_REF_exact"] = corr["T"] - corr["REF"]
+    # 5.5 surrogate information: adjacency / theme blocking on the untied pair design (positions = retained rows)
+    th = {t_: i for i, t_ in enumerate(sorted(f.theme.astype(str).unique()))}
+    tot = adj = prev_same = 0
+    for fold in sorted(f.fold.unique()):
+        _, te = O.fold_norms(f, fold)
+        te = te.sort_values(["pid", "day", "pos"]).reset_index(drop=True)
+        S = O.Sessions(te.assign(theme=te.theme.astype(str)), th)
+        Pq = O.pairs(S)
+        Pq = Pq[np.abs(Pq.dr) > O.TIE_TOL]
+        ia, ib = Pq.ia.to_numpy(), Pq.ib.to_numpy()
+        tot += len(Pq)
+        adj += int((S.d.pos.to_numpy()[ib] - S.d.pos.to_numpy()[ia] == 1).sum())
+        prev_same += int((S.th[ib - 1] == S.th[ib]).sum())
+    d_ = f.sort_values(["pid", "day", "pos"])
+    prev = d_.groupby(["pid", "day"]).theme.shift(1)
+    out["surrogate_info"] = {"untied_pairs": tot, "adjacent_pairs_share": adj / tot,
+                             "b_previous_retained_row_same_theme_share": prev_same / tot,
+                             "consecutive_retained_rows_same_theme_share":
+                                 float((d_.theme == prev).sum() / prev.notna().sum())}
     fp = placeholder_phys(f)
     ph = [f"ph{j}" for j in range(4)]
     out["w51_inner_boundary_real_design_placeholder_phys"] = w51_inner_boundary(fp, ph)

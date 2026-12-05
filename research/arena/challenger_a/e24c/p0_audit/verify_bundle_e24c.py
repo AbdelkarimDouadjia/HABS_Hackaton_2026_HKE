@@ -3,7 +3,8 @@
 Complements (does not replace) the frozen strict scorer `score_e24c/1`, which binds only the receipt line of
 SHA256SUMS and checks lo <= hi. This verifier fails closed on:
   - every mandatory artifact present and listed; every SHA256SUMS entry verified (no unlisted mandatory file);
-  - every contrast: lo <= mean <= hi, ci within [-1, 1], valid_draws == 1000;
+  - every contrast: lo <= hi within [-1, 1], valid_draws == 1000 (a mean outside its percentile CI is a
+    disclosure only, never a refusal);
   - design arithmetic (total - ties == untied) and reports the ACTUAL scored population against the Stage-0
     metadata thresholds (150 participants / 200 videos) as a disclosure flag only. Per the frozen protocol this
     flag never changes the decision label (no outcome-dependent promotion threshold is introduced).
@@ -51,17 +52,23 @@ def verify(out: Path) -> dict:
         dz = a["design"]
         if dz["pairs_total"] - dz["rating_ties_excluded"] != dz["untied_pairs"]:
             P.append("design_arithmetic")
+        mean_outside = []
         for k, c in a["contrasts"].items():
             m, (lo, hi) = c["mean"], c["ci95"]
-            if not (-1 <= lo <= m <= hi <= 1):
-                P.append(f"ci_order:{k}")
+            if not (-1 <= lo <= hi <= 1 and -1 <= m <= 1):
+                P.append(f"ci_malformed:{k}")
+            elif not (lo <= m <= hi):
+                # percentile CI of a weighted-ratio bootstrap may legitimately exclude the point estimate:
+                # disclosed, never a refusal (no outcome-shape-dependent readiness)
+                mean_outside.append(k)
             if c.get("valid_draws") != N_BOOT:
                 P.append(f"valid_draws:{k}={c.get('valid_draws')}")
         rep = {"n_participants": dz["n_participants"], "n_videos": dz["n_videos"], "n_themes": dz["n_themes"],
                "n_sessions": dz.get("n_sessions"), "pairs_total": dz["pairs_total"],
                "untied_pairs": dz["untied_pairs"], "ties": dz["rating_ties_excluded"],
                "below_stage0_metadata_thresholds_disclosure":
-                   bool(dz["n_participants"] < 150 or dz["n_videos"] < 200)}
+                   bool(dz["n_participants"] < 150 or dz["n_videos"] < 200),
+               "contrasts_with_mean_outside_percentile_ci_disclosure": mean_outside}
     except (OSError, KeyError, TypeError, ValueError) as err:
         P.append(f"receipt_unreadable:{type(err).__name__}")
     return {"status": "verified" if not P else "problems", "problems": P, "sha256_checked": checked,

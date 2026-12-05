@@ -75,35 +75,54 @@ primary is PH1 − T.
   de45dc9→cc69bd8 diff, and 40 tests passing with exit 0 in a clean worktree.
 - **Next step:** re-audit for GO_TECHNICAL. See `AUDIT_E24C.md`.
 
-**Authorization required (not present):** an explicit owner "yes" for **this exact revision**, `cc69bd8`, and a
-confirmation that no other challenger job is queued or running.
+**Owner authorization (recorded 2026-12-05):** the owner's mission message names the frozen Part M candidate
+`cc69bd8` (protocol `6042691a…`, manifest `6259d09d…`) and directs "Dispatch the accepted authorized experiment
+once". The owner's own chat instruction in that message is "do dispatches as possible".
 
-## Procedure, if authorized
+- **What is covered:** only a dispatch commit whose `physiotrust/` tree object is identical to `cc69bd8`'s, after
+  independent GO_TECHNICAL.
+- **What is not covered:** any changed revision.
 
-0. Record that `git diff --stat cc69bd8 <route-commit> -- physiotrust/` is empty, and that
-   `campaign_e24c.code_manifest()` equals `6259d09d…` at the route commit.
-1. Fast-forward `main` to the candidate, or merge the candidate into main without rewriting history.
-2. Apply the route patch **from the committed blob**, not from a checked-out file:
-   `git show <candidate>:dispatch/route_e24c.patch | git apply --index -`. Make that one route commit and push it.
-   - **Why:** with `core.autocrlf=true` (this Windows host), checkout rewrites the `.patch` file to CRLF, and it then
-     fails with "patch failed: process.py:38".
-   - **Verified 2026-12-05:** in a clean detached worktree at `5656f7b`, the blob form applies, changes exactly one
-     line (`physiotrust.campaign_e24c`), and its reverse restores the HEAD tree exactly.
-3. Run `gh workflow run submit.yml --ref main` once.
-4. After the build step, revert the route commit so `process.py` is byte-identical to `a03e78d`
-   (blob sha256 `e519b229…`), and push the revert.
-5. Retrieve the outputs with `habs get` (credential used in-process only, never printed).
-6. Run `sha256sum -c SHA256SUMS.txt`.
-7. Write the provenance envelope `TRUSTED_PROVENANCE_E24C.json` (run id, job id, execution revision = route commit,
-   habs status) and obtain an independent GO_TECHNICAL on it.
-8. Run:
+**Organizer status (unverified, disclosed):**
 
-   ```
-   python -B -m physiotrust.verify.score_e24c <out>/physiotrust_e24c_study.json --sums <out>/SHA256SUMS.txt \
-       --revision <route-commit-40-hex> --provenance <out>/TRUSTED_PROVENANCE_E24C.json
-   ```
+- **Execution:** the `@HABS Bot` key binding to the canonical repository is recorded in
+  `DISPATCH_AUTHORIZATION_AUDIT.md`. `habs status` at 2026-12-05T15:2xZ showed 2.0 of 40 GPU-hours used and no
+  queued or running jobs.
+- **Judging:** no written organizer statement that post-30-Nov runs count for judging was found. The result is
+  therefore reported as research evidence whose judging eligibility is unverified.
 
-9. Report the actual device, the workflow id and the job id.
+**Overlap check:** performed immediately before dispatch (procedure step 3).
+
+## Procedure (revised 2026-12-05 after P0 audit round 1; supersedes the earlier fast-forward procedure)
+
+**Approach:** main is not fast-forwarded to the research branch, so the hand-in tree outside the dispatch window
+is unchanged. Main to `cc69bd8` differs in `physiotrust/` only by the 7 added E24C files, and `process.py` is the
+same blob (`99297dc`) at `a03e78d`, main and `cc69bd8`.
+
+**Steps:**
+
+1. **Dispatch commit `X`** on `origin/main` (`8d4fc69`): check out `physiotrust/` from `cc69bd8`, byte-exact from
+   Git objects. Apply the route line from the committed blob:
+   `git show cc69bd8:dispatch/route_e24c.patch | git apply --index -`. With `core.autocrlf=true`, a checked-out
+   `.patch` file fails with "patch failed: process.py:38".
+2. **Binding record** (must all hold before push):
+   - `git rev-parse X:physiotrust` equals `git rev-parse cc69bd8:physiotrust` (identical tree object);
+   - `campaign_e24c.code_manifest()` at `X` equals `6259d09d…`;
+   - the FREEZE_E24C LF sha256 at `X` equals `6042691a…`;
+   - `git diff --stat 8d4fc69 X` is exactly the 7 E24C files plus `process.py` (one line).
+3. **Pre-flight:**
+   - no organizer run is queued or running: `gh run list` and `habs status`;
+   - `origin/main` is still `8d4fc69`.
+4. **Push and dispatch:** push `X` to main, then run `gh workflow run submit.yml --ref main` **once**.
+5. **Revert after the build:** once the build step completes, revert `X` with a normal revert commit, without
+   force-push. Main's tree is then identical to `8d4fc69`'s, and `process.py` is the `a03e78d` blob again.
+6. **Retrieve:** `habs get`, with the credential in-process only and never printed.
+7. **Verify:** `sha256sum -c SHA256SUMS.txt`, **and** `python -B research/arena/challenger_a/e24c/p0_audit/verify_bundle_e24c.py <out>`.
+8. **Provenance:** write `TRUSTED_PROVENANCE_E24C.json` with the run id, job id, execution revision `X` and
+   `habs status`, and obtain an independent GO_TECHNICAL on it.
+9. **Score:**
+   `python -B -m physiotrust.verify.score_e24c <out>/physiotrust_e24c_study.json --sums <out>/SHA256SUMS.txt --revision <X> --provenance <out>/TRUSTED_PROVENANCE_E24C.json`.
+10. **Report:** the actual device (declared, not measured), the workflow id, the job id and all hashes.
 
 ## Expected artifacts and rollback
 
