@@ -125,7 +125,7 @@ P4 shows that it does not extend to scale.
 **E24C focused tests:** 14 tests (10 ordinal, 4 campaign). At `cc69bd8`, in a clean detached worktree, 40 tests
 (E23C plus E24C) ran with **exit 0** (`VERIFICATION_RECORD_cc69bd8.txt`).
 
-**Full historical suite:** **not yet passing in one clean run** (`SUITE_RECORD_E24C.md`).
+**Full historical suite:** **315 tests, OK (skipped=1), exit 0**, in one clean byte-exact run at `6e06a1a` (`physiotrust/` identical to `cc69bd8`). The earlier runs are kept in `SUITE_RECORD_E24C.md`:
 
 | Run | Conditions | Result |
 |---|---|---|
@@ -135,7 +135,7 @@ P4 shows that it does not extend to scale.
 
 **Test L cause:** CRLF checkout of `route_*.patch` files. It predates E24C and involves no code.
 
-**Pending:** a single clean full run (run 3).
+| 3 | full suite, clean byte-exact worktree at `6e06a1a` | **315 tests, OK (skipped=1), exit 0** |
 
 ## 10. Matched populations
 
@@ -351,7 +351,7 @@ python -B -m unittest physiotrust.tests.test_e24c_ordinal physiotrust.tests.test
 2. **Owner approval:** an exact-revision "yes" for `cc69bd8` (or for a route commit whose `physiotrust/` is
    byte-identical), from the single neutral dispatch owner.
 3. **No overlapping jobs:** confirmation that no other challenger's organizer job is queued or running.
-4. **Historical suite:** no single clean pass yet (item 9, run 3 pending).
+4. **Windows test environment:** the historical suite passes (315 tests, exit 0) only in a byte-exact checkout; on an `autocrlf` checkout, test L fails for line-ending reasons (item 9).
 5. **Route patch line endings:** on a Windows checkout, the route patch must be applied from the git blob (procedure
    step 2).
 

@@ -51,10 +51,22 @@ endings. `git apply --cached` against the LF `process.py` blob then fails with "
 **Same hazard for E24C:** `route_e24c.patch` fails the same way from a Windows checkout. The blob form applies,
 changes one line, and reverses to the exact HEAD tree. `DISPATCH_REQUEST_E24C.md` step 2 now uses the blob form.
 
+## Run 3: single clean full run, `core.autocrlf=false`, byte-exact detached worktree at `6e06a1a`
+
+**Revision:** `6e06a1a1d117dc8d711f03690e978115de8b88ee`.
+
+**Timing:** started 2026-12-05T12:41:17Z; ended 14:11:42Z.
+
+**Result:** **Ran 315 tests in 5,413 s: OK (skipped=1), EXIT 0.** The worktree was unchanged afterwards
+(`git status` printed 0 lines).
+
+**Count reconciliation:** run 1 discovered tests at `2e4b17e`, before the 14 E24C tests were committed. 301 + 14 = 315.
+
 ## Status
 
-**Not yet shown:** a single clean pass of all 301 tests. Run 3 is a full suite run in a byte-exact
-(`core.autocrlf=false`) detached worktree; its result is appended below when it completes.
+**The full historical suite passes at `6e06a1a` in a byte-exact checkout.** On a Windows `core.autocrlf=true`
+checkout, test L fails because of patch-file line endings (see above). That is an environment condition, not a code
+defect.
 
-**Earlier focused evidence:** 40 tests passed with exit 0 at `cc69bd8` in a clean worktree
-(`VERIFICATION_RECORD_cc69bd8.txt`).
+**Physiotrust code at this revision:** `6e06a1a` contains the same `physiotrust/` tree as `cc69bd8`, the Part M
+candidate (`git diff --stat cc69bd8 6e06a1a -- physiotrust/` is empty).
