@@ -43,7 +43,8 @@ ax[1].set_ylim(-0.3, len(right) + 0.7)
 fig.text(0.01, -0.08, "E24C Part L, labels (211 IDs, 252 videos); exposed population, explanatory. Dotted line (lower panel): "
          "0.01 practical margin. Personal-slope predictors without stimulus-specific personal information reach 45-61% of "
          "E23C's taste DD gain (point ratios, no CI). On the scale-invariant ordering target, theme history adds +0.007 "
-         "(frozen label: inconclusive, below margin). Control interval = 2.5-97.5% range of 100 donor draws, not a CI.",
+         "(frozen label: inconclusive; point estimate below the margin, CI crosses it). "
+         "Control interval = 2.5-97.5% range of 100 donor draws, not a CI.",
          fontsize=7.5, color="#444", wrap=True)
 fig.savefig(H / "E24C_figure.png", dpi=150, bbox_inches="tight")
 print("ok")

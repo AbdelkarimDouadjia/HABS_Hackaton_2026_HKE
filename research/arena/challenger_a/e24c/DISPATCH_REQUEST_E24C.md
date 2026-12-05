@@ -63,6 +63,8 @@ primary is PH1 − T.
   `E24C.analysis.design`.
 - **Tie-inclusive accuracy:** `tie_inclusive_accuracy` counts ties as 0, not the frozen 0.5 (see the Part L erratum).
   Not decision-bearing.
+- **Route patch line endings:** on a Windows checkout with `core.autocrlf=true`, `dispatch/route_*.patch` files do not
+  apply. Use the blob form in procedure step 2. The same cause fails historical test L (see `SUITE_RECORD_E24C.md`).
 
 ## Acceptance and authorization
 
@@ -81,7 +83,12 @@ confirmation that no other challenger job is queued or running.
 0. Record that `git diff --stat cc69bd8 <route-commit> -- physiotrust/` is empty, and that
    `campaign_e24c.code_manifest()` equals `6259d09d…` at the route commit.
 1. Fast-forward `main` to the candidate, or merge the candidate into main without rewriting history.
-2. Apply `dispatch/route_e24c.patch` in one route commit and push it.
+2. Apply the route patch **from the committed blob**, not from a checked-out file:
+   `git show <candidate>:dispatch/route_e24c.patch | git apply --index -`. Make that one route commit and push it.
+   - **Why:** with `core.autocrlf=true` (this Windows host), checkout rewrites the `.patch` file to CRLF, and it then
+     fails with "patch failed: process.py:38".
+   - **Verified 2026-12-05:** in a clean detached worktree at `5656f7b`, the blob form applies, changes exactly one
+     line (`physiotrust.campaign_e24c`), and its reverse restores the HEAD tree exactly.
 3. Run `gh workflow run submit.yml --ref main` once.
 4. After the build step, revert the route commit so `process.py` is byte-identical to `a03e78d`
    (blob sha256 `e519b229…`), and push the revert.
