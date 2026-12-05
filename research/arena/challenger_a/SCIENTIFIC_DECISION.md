@@ -24,8 +24,8 @@ video bootstrap (1,000 draws).
 | Dose-response, CAL-1 / 3 / 5 / 10 (descriptive) | 0.5285 / 0.5414 / 0.5439 / 0.5616 |
 | CAL-10 − context | +0.0599 [+0.0268, +0.0964] (descriptive, not decision-bearing) |
 
-**Against the incumbent (E20, mounted; not matched):** T3 − T2 = +0.000148. CAL-5's gain over its own matched context
-model is about 280 times larger.
+**Against the incumbent (E20, mounted; not matched):** T3 − T2 = +0.000148. No ratio is given: the two
+estimates come from unmatched populations and are not comparable.
 
 - **Why not matched:** E20 used a different population (203 IDs, all valid-T3 trials), so no paired claim is made.
 
@@ -45,13 +45,15 @@ and 61,256 pairs.
 **Secondary results:**
 
 - **Calibration vs context:** +0.031 [−0.012, +0.068], with the same direction as the labels-only result.
-- **Wrong-person control:** 0.5066 on average, which passes.
+- **Wrong-person control:** 0.5066 on average. It passes only under a 5-shift implementation, which deviates from
+  the frozen all-shift rule, and one shift reached 0.5317. See `E22_DECISION.md`.
 
 Full details are in `E22_DECISION.md` and `E22_RESULTS.json`.
 
 **Overall challenger verdict:**
 
-- **What holds:** personal calibration is the larger signal, in both rounds.
+- **Direction only:** the calibration contrast was positive in both rounds, but neither round reached its frozen
+  inferential bar.
 - **What is not shown:** physiology does not show added within-video information once calibration is known.
 - **What cannot be claimed:** neither claim reaches the frozen inferential bar, so the challenger makes no superiority
   claim.

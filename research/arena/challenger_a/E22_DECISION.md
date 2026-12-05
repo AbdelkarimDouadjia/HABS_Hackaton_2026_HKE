@@ -44,17 +44,27 @@
   - **What it agrees with:** the labels-only result, where CAL-5 − context = +0.042 [+0.008, +0.075] on 211 IDs with
     116,041 pairs.
   - **Why the intervals are wider:** the mounted population has about half the pairs.
-- **Negative control: passes the frozen rule, with a caveat.**
-  - **Passes:** the wrong-person CAL5, averaged over shifts, is 0.5066. That is within ±0.01 of 0.5.
+- **Negative control: the average passes, but the implementation deviates from the freeze. Disclosed.**
+  - **The value:** the wrong-person CAL5 averaged over shifts is 0.5066, which is within ±0.01 of 0.5.
+  - **The deviation:** Amendment A1.3 froze an average over *all* non-self cyclic shifts within fold × day groups.
+    The dispatched code averages shifts 1–5 only (`e22_calibration.py:148`). The day-1 groups have about 38 sessions,
+    so the average covers a small subset of the frozen shifts. The control therefore "passes under the 5-shift
+    implementation". It was not re-run, and the primary label does not depend on it.
   - **Per-shift values:** 0.4997, 0.4982, 0.4981, **0.5317**, 0.5054.
-  - **Caveat:** shift 4 is above 0.5 by 0.03. This suggests that offsets share some fold × day structure, for example
-    sessions with similar scale use. The frozen rule used the average, so the label stands. The heterogeneity is
-    disclosed, and it weakens any reading of CAL5 as purely person-specific.
+  - **Why shift 4 cannot be interpreted:** the per-shift values are point estimates without uncertainty. Shift 4's
+    excess, 0.032, is about 70% of CAL5's own excess over 0.5 (0.045). That is too large to dismiss and too uncertain
+    to interpret. Possible explanations include a shared fold × day rating structure, a participant-code alias, or a
+    recording batch. None of them is tested here. Because of it, CAL5 should not be read as a purely
+    person-specific signal.
+- **Post-hoc scorer gap (disclosed):** Amendment A1.4 asked the scorer to cross-check the Stage-0 thresholds (150 IDs,
+  200 videos). The dispatched scorer checks `stage0_passed` but not those numbers.
+  - **Checked by hand from the receipt:** 203 ≥ 150 and 252 ≥ 200.
+  - **The scorer was not modified:** changing it would break the receipt's code-manifest provenance check.
 
 ## What this licenses
 
 - **What it does not license:** any claim that static physiology adds within-video individual-response information
   beyond calibration, and any claim that it is excluded.
-- **What it does license:** in the strongest available design, the physiology increment over calibration is
-  estimated at −0.009, and an increment larger than +0.018 is outside the 95% CI.
+- **What it does license (descriptive only):** the physiology increment over calibration is estimated at −0.009, with
+  a 95% CI of [−0.033, +0.018]. This is not an equivalence or exclusion claim.
 - **No biological or emotion-decoding claim.**
