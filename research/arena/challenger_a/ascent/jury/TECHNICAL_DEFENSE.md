@@ -95,7 +95,10 @@ new selection on them (`AGENTS.md`).
 **E25C** removes this by using only per-session dense ranks. It is bit-identical under any per-session monotone map
 (`e25c/test_e25c.py`).
 
-**The cost:** invariance also discards magnitude information, and E25C is weaker than numeric T.
+**A caution, not a cost estimate:** the rank-native RT is weaker than numeric T (log loss −0.0070 [−0.0124,
+−0.0014]). However, the two use different model families (Bradley–Terry on dense ranks vs ridge on numeric
+deviations). The difference is therefore **not** a causal cost of invariance. Discarding magnitudes is one plausible
+contributor among several.
 
 ## 8. Why is confidence different from ordering?
 
@@ -108,8 +111,13 @@ higher. It changes ordering only through competing terms.
 - B2 − B1 log loss +0.0128, accuracy −0.0002.
 
 **A precision caveat:** our RC arm rescales only the stimulus term, while the position term is refit. It is therefore
-not strictly direction-preserving. It reorders rarely, not never. A strictly direction-preserving arm multiplies the
-whole reference logit; that correction is documented separately in `ascent/math/`.
+not strictly direction-preserving, and it reorders rarely, not never. A fold-0 witness reverses R0's decision.
+
+The strictly direction-preserving arm is e^a·η_ref, since sign(e^a·η) = sign(η), with proof and tests in
+`ascent/math/`.
+
+**Individual information is not only ordering:** confidence and personal magnitudes are individual information too.
+They answer different questions from ordering.
 
 ## 9. What information arrives after viewing?
 
@@ -122,8 +130,12 @@ whole reference logit; that correction is documented separately in `ascent/math/
 
 **Physiology windows:** they end 0.05 s before the clip end. Target ratings never enter features.
 
+**Wording:** pair predictions that use physiology from both clips are *retrospective conditional predictions* made
+after clip b. They are not pre-viewing forecasts.
+
 **Extraction:** it is trial-window-local. Zeroing every sample from the first query onwards left all 190 calibration
-rows bit-identical (E17, `physiotrust/evidence.json`).
+rows bit-identical (E17, `physiotrust/evidence.json`). This is a trial-window test, **not** a proof of
+sample-by-sample streaming causality. ECG and respiration filtering is zero-phase within each clip crop.
 
 **Disclosed risk:** the EDA pre-onset baseline (2 s before onset) can overlap the previous rating period.
 
@@ -171,3 +183,77 @@ We make no claim about HABS's proprietary indicators.
 - ideally, an organizer-run evaluation with the strict scorer and an independent replication team.
 
 Until then, every result here remains explanatory.
+
+## 14. Why did you not run your temporal-physiology experiment (E26C)?
+
+**The problem:** E26C required windows of at least 12 s, but HABS clips last about 10 s.
+
+**The evidence:** an outcome-blind audit read annotation times only and no ratings, on 4,941 aligned non-C1 trials.
+
+- Every trial is declared at 10.0 s.
+- The physical median is 10.25 s and the maximum 11.60 s.
+- Zero trials qualify (`final/feasibility/DURATION_AUDIT_E26.json`).
+
+Running E26C would have produced "no support", which is not evidence that temporal information is useless.
+
+**What we did instead:** we preserved E26C unexecuted and designed a same-horizon successor (E27C). That successor has
+no result yet.
+
+**How it was caught:** an independent referee spotted that our tests used 30 s synthetic clips, and the audit
+confirmed it before any dispatch.
+
+## 15. What is your strongest positive result?
+
+**E19 session-fraction assurance**, on the organizer mount (run 47458157945, scored).
+
+- **The problem it solves:** per-coordinate intervals are well calibrated (0.912) but cover a whole query only 52% of
+  the time (E16).
+- **The result:** with a frozen session-level rule, 0.908 [0.853, 0.954] of sessions have at least 80% of their
+  queries jointly covered.
+- **The price:** about 2.3× the width.
+- **Scope:** it concerns physiological coordinates and does not transfer to arousal ordering
+  (`EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19`).
+
+## 16. Is your value-of-information rule new?
+
+**No.** V = r(p) − E[r(p′)] is the classical expected value of sample information (Raiffa & Schlaifer 1961;
+Howard 1966).
+
+**What we add:**
+
+- its application with a validity gate and explicit abstention and acquisition costs;
+- a proof that V = 0 whenever evidence cannot change the action;
+- a working offline demonstrator (`final/jury/voi/VOI_MATH.md`; `final/jury/demo/index.html`).
+
+**What has not been done:** it has not been evaluated as an acquisition policy on HABS data. That would need
+calibrated pre-posterior predictions and declared costs.
+
+## 17. Why did guided acquisition fail, and why is VoI different?
+
+**A1** gave extra calibration clips to the sessions with the highest *uncertainty*. It failed on C2 and H100.
+
+**Why VoI differs:** uncertainty r(p) is only an **upper bound** on the value of evidence. Value depends on whether
+the evidence can move the decision across a boundary. Example: a query at p = 0.5 with weak evidence is worth almost
+nothing (2.6·10⁻⁵), while one at p = 0.8 with strong evidence is worth 0.153.
+
+**What we do not claim:** that VoI would have succeeded where A1 failed. The endpoints differ (MAE of coordinates vs
+risk of an ordinal decision).
+
+## 18. How exactly were folds assigned?
+
+**Mounted frames** (`physiotrust/e22_calibration.py:frame`, seed 20261204): participant codes are sorted by the hex
+digest of sha256("20261204:" + pid), then dealt round-robin into 5 folds (rank mod 5).
+
+**Labels frames** (`calibration_boundary.py:54`): fold = int(sha256(pid)) mod 5.
+
+**Fold-seed sensitivity (Part S):** fold = int(sha256(f"{s}:{pid}")) mod 5 over 10 or 20 seeds. The SD of the full
+pipeline is about 0.0003.
+
+## CHANGELOG (OMEGA Final Ascension, 2026-12-05)
+
+- **§7:** the rank-native vs numeric difference is a model-family difference, not a causal cost of invariance.
+- **§8:** added the fold-0 witness and the strictly direction-preserving arm. Individual information includes magnitude
+  and confidence.
+- **§9:** added retrospective-conditional wording, and stated that the checks are trial-window, not streaming.
+- **§14–§18 added:** E26C infeasibility; E19 as the principal positive result; VoI novelty limits; A1 vs VoI; exact
+  fold assignment.

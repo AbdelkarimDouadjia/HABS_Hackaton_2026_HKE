@@ -14,8 +14,12 @@ learn how we got there:
 
 Slide 10 and backup slide B1 cover these.
 
-**Timing:** about 60–75 s per slide, 10–12 minutes in total. Adjust to the actual time limit once it is confirmed (it
-was not found in the repository).
+**Timing:**
+
+- The kick-off deck states the 14 Dec Grand Final format: "Pitches: 10 min + 5 min of questions" (local kick-off PDF,
+  sha256 prefix `31df06721247bc7d`).
+- At 60 s per slide, the 10 main slides fit 10 minutes.
+- The length of the *recorded* PowerPoint for the written submission is not stated in the guide (UNVERIFIED).
 
 ---
 
@@ -48,7 +52,7 @@ was not found in the repository).
   The finest level we can identify is theme-level individual ordering.
 - Every population was exposed, so the results are explanatory.
 
-## 3. Measurement and personalization
+## 3. Measurement and personalization (the problem)
 
 **On the slide:** demo panel 1.
 
@@ -62,15 +66,20 @@ was not found in the repository).
 - Gain changes 6 of 10 targets, so we declare a gain range.
 - Source: E13, E14, E16 and REL-H100-B5.
 
-## 4. Predictive uncertainty and joint assurance
+## 4. The positive result: joint assurance holds (E19)
 
-**On the slide:** demo panel 5, with the "Do not transfer" box.
+**On the slide:** a big number, 90.8%, with its interval and the "Do not transfer" box.
 
 **Speaker notes:**
 
-- For measured coordinates, the session-fraction assurance met its frozen acceptance rule: at least 80% of a
-  session's queries are jointly covered in 0.908 [0.853, 0.954] of sessions.
-- It was reported from organizer run 47458157945.
+- Slide 3 showed the problem: marginal intervals cover a whole query only about half the time.
+- E19 fixes it with a frozen session-level rule. In 0.908 [0.853, 0.954] of sessions, at least 80% of the queries
+  are jointly covered. The frozen acceptance rule needed a lower bound of at least 0.85, and every query had a finite
+  interval.
+- **The price:** intervals are 2.3× wider.
+- **Exploratory:** adaptive stopping used 7.44 instead of 9.52 calibration slots (K10). This is a point estimate,
+  not established at equal quality.
+- **Source:** organizer run 47458157945, scored (acceptance ledger `EMPIRICAL_SUPREMACY_ACCEPTANCE.json`).
 - We do not transfer this guarantee to arousal ordering. It has not been calibrated or evaluated there.
 
 ## 5. The scale-confounding challenge
@@ -92,6 +101,8 @@ on unchanged pairs.
 
 **Speaker notes:**
 
+- Individual information is not only ordering. Personal magnitude and confidence are individual too; they answer
+  different questions.
 - A personal-consistency model improves log loss by about 0.008 and accuracy by about 0.
 - The personal history model changes 6.1% of decisions. Accuracy gain = corrected − newly wrong =
   3.314 − 2.675 = 0.639 points.
@@ -105,32 +116,44 @@ on unchanged pairs.
 **Speaker notes:**
 
 - The comparison ran on the organizer mount: 203 participants, 200,423 pairs.
+- Physiology from both clips is a retrospective conditional prediction made after clip b, not a forecast.
 - Physiology from both clips, compared with the strongest personal history: −0.00003 [−0.0021, +0.0018].
 - History itself adds +0.0081.
 - This is a precise negative for our frozen static pipeline, not for physiology in general.
 - The verification chain: checksums verified, strict scorer `scored`, trusted provenance, and the main route
   restored.
 
-## 8. Temporal physiology (E26C)
+## 8. Temporal physiology: a feasibility finding (E26C → E27C)
 
-**On the slide:** "E26C pending". **No numbers.** Show the design only if it was frozen and accepted before
-recording.
-
-**Speaker notes:**
-
-- Placeholder. Present an actual result only if E26C completed with a frozen protocol, independent acceptance and a
-  verified receipt.
-- Otherwise say: "untested; this is the next question".
-
-## 9. Evidence-supported operational demonstration
-
-**On the slide:** a screen recording of `ascent/jury/DEMO/index.html`, about 45 s.
+**On the slide:** "Clips last 10 s". Show the duration histogram summary: declared 10.0 s for 4,941 of 4,941; physical
+median 10.25 s, maximum 11.60 s; 0 trials ≥ 12 s.
 
 **Speaker notes:**
 
-- Each panel names its population, comparator, evidence class and source file.
-- Opening "Provenance" shows the source key.
-- It works offline and holds no participant data.
+- Our planned temporal test (E26C) needed windows of at least 12 s.
+- An independent referee flagged the risk. Our outcome-blind audit of annotation times, which read no ratings,
+  confirmed that no trial qualifies. We therefore did not run E26C.
+- It also showed that six cardiac bins would leave 95.7% of ECG windows with a bin of fewer than 2 beats, and that a
+  window holds about 2 breaths.
+- The successor E27C asks whether *time order within the same 10 s* adds anything beyond matched static and
+  order-insensitive summaries.
+- Present an E27C number **only** if it completed with a frozen protocol, independent acceptance and a verified
+  receipt. Otherwise say: "frozen, not yet run".
+
+## 9. Should we measure more? (working demonstrator)
+
+**On the slide:** a screen recording of `final/jury/demo/index.html`, about 45 s.
+
+**Speaker notes:**
+
+- Move the prior probability, the evidence strength and the costs. The page shows when extra evidence can change the
+  decision, its expected value V, and the upper bound r(p).
+- Set the signal quality to "invalid" and the measurement is rejected.
+- The decision panel is labelled "Mathematical demonstration". The real-data panel shows only measured aggregates,
+  each with its source file and sha256.
+- The page re-computes 144 reference vectors from `voi.py` on load.
+- It works offline and holds no participant data. The older evidence demo, `ascent/jury/DEMO/index.html`, remains
+  available as backup.
 
 ## 10. Recommendations for HABS research, and what we learned
 
@@ -163,7 +186,9 @@ recording.
 - **Where they could not be relied on:** independent auditors caught real errors:
   - a vacuous permutation control (fixed before E25C ran);
   - a wrong-formula tie field (disclosed);
-  - an overclaim that "consistency never reorders" (corrected).
+  - an overclaim that "consistency never reorders" (corrected with a fold-0 witness);
+  - a temporal design (E26C) whose tests used 30 s synthetic clips while real clips last 10 s. The referee caught it,
+    and an outcome-blind audit confirmed it before any dispatch.
 - **Every claim was re-checked against committed files.**
 
 ### B2. Strongest baseline and controls
@@ -181,15 +206,33 @@ recording.
 **Content:**
 
 - T uses only history before clip a;
-- PH arms use physiology recorded during both clips, a post-clip-b horizon, which is disclosed;
-- E17 prefix test: 0 of 190 calibration rows changed.
+- PH arms use physiology recorded during both clips. They are retrospective conditional predictions after clip b,
+  not forecasts;
+- E17 prefix test: 0 of 190 calibration rows changed. This is a trial-window test, not proof of sample-by-sample
+  streaming causality.
 
 ### B4. Preserved failures
 
 **Content:**
 
-- the rank-native pipeline is weaker than numeric T (log loss −0.0070 [−0.0124, −0.0014]);
+- the rank-native pipeline is weaker than numeric T (log loss −0.0070 [−0.0124, −0.0014]). The model families
+  differ, so this is not a causal cost of invariance;
+- E26C was infeasible as frozen, because clips last about 10 s;
 - E22 is `inconclusive`;
 - guided acquisition failed;
 - the E22 shift-4 control anomaly;
 - the E24C inner-stacking role-boundary disclosure.
+
+---
+
+## CHANGELOG (OMEGA Final Ascension, 2026-12-05)
+
+- **Timing:** added the verified Grand Final format (10 min plus 5 min of questions, kick-off deck). The recorded
+  PowerPoint length remains unverified.
+- **Slide 4:** rewritten as the principal positive result (E19), following the slide 3 problem.
+- **Slide 8:** now reports the E26C outcome-blind infeasibility audit. E27C is pending, with no numbers.
+- **Slide 9:** points to the working value-of-evidence demonstrator `final/jury/demo/index.html`.
+- **Wording:** added retrospective-conditional wording for physiology pairs, trial-window (not streaming)
+  information time, the model-family caveat for rank-native vs numeric, and the note that magnitude and confidence are
+  individual information too.
+- **B1:** added the E26C duration mistake and how it was detected.
