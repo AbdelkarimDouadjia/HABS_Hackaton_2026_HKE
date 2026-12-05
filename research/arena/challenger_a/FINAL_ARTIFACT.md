@@ -1,5 +1,24 @@
 # CHALLENGER_A final artifact
 
+> **Update (OMEGA: E24C Part M mounted and E25C, 2026-12-05). This supersedes the E24C note below.**
+>
+> - **Physiology on the ordinal target (mounted, organizer run 47539671324):** the frozen label is
+>   `physiology_ordering_meaningful_gain_excluded`.
+>   - PH1 − T accuracy −0.00003 [−0.00207, +0.00179]; log loss −0.00005 [−0.00088, +0.00063].
+>   - Static clip physiology adds no measurable individual ordering beyond rating history. This is a precise
+>     negative: gains of ≥ 0.002 are excluded. See `e24c/mounted/PART_M_DECISION.md`.
+> - **Fully rank-native pipeline (E25C, labels, exposed):** the frozen label is `inconclusive`.
+>   - Personal ordinal theme history beyond a consistency-only (Kaplan-Damary) model: +0.0064 [+0.0029, +0.0105].
+>   - Consistency improves log loss (+0.0081) but never reorders.
+>   - **Preserved failure:** the invariant pipeline is weaker than the numeric reference T: log loss −0.0070
+>     [−0.0124, −0.0014].
+>   - See `e25c/PART_L_DECISION_E25C.md`.
+>
+> **Current one sentence:** in HABS ratings, population stimulus ordering dominates. Personal *confidence* is
+> predictable but does not reorder. Personal theme history reorders by under one point, in both numeric and
+> rank-native form. Static clip physiology adds nothing measurable to individual ordering on the organizer-mounted
+> population. Figure: `omega/OMEGA_figure.png`.
+
 > **Update (E24C, 2026-12-05):** the E23C sentence below must be read with E24C.
 >
 > - **Scale share:** personal-slope predictors with no stimulus-specific personal information reach 45–61% of the
