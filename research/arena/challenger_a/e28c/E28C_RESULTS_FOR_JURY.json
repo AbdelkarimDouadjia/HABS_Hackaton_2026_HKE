@@ -5,7 +5,7 @@
  "label": "value_use_gain_excluded",
  "label_safety": "value_use_noninferior_to_T",
  "label_acquire": "value_acquire_gain_excluded",
- "headline": "a nested policy that learns when to use same-horizon physiology instead of the history reference did not lower decision loss: reduction -0.0005 [-0.0020, +0.0009] (margin 0.005; the unattainable oracle bound was +0.0079, so the margin was reachable); it was non-inferior to history alone",
+ "headline": "a frozen nested policy that learns when to use same-horizon physiology instead of the history reference did not lower decision loss: reduction -0.0005 [-0.0020, +0.0009] (margin 0.005); an outcome-aware oracle choosing between the same two predictions reached +0.0079, so the margin was not excluded by construction (the oracle reads outcomes: this is reachability within that action family, not power or a learnable policy); the lower bound lies inside the -0.005 non-inferiority margin, a population-average statement and not an individual safety guarantee",
  "population": "full operational population: 203 participants, 200,423 untied pairs, 6,733 with differing T/P decisions",
  "decision_loss": {
   "T_ONLY": 0.2647225340448286,
@@ -118,5 +118,6 @@
   "no distribution-free risk guarantee; bootstrap intervals conditional on fitted policies",
   "organiser permission owner-asserted; judging eligibility of December runs unverified",
   "computed on CPU; no CUDA use claimed"
- ]
+ ],
+ "wording_revision": "2026-12-06: oracle and non-inferiority wording narrowed after referee audit (e28c_closure/E28C_CLOSURE.md); numbers unchanged"
 }

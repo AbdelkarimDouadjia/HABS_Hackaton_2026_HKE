@@ -499,7 +499,7 @@ Established decision theory (Chow 1970; Howard 1966; Raiffa and Schlaifer 1961),
         text(s, 0.6, 6.3, 12.2, 0.5, [[("Measured (E28C, nested, organiser mount): ", {"bold": True}),
                                        f"a learned policy for when to use physiology changed decision loss by "
                                        f"{bp.s(v['mean'], 4)} [{bp.s(v['ci95'][0], 4)}, {bp.s(v['ci95'][1], 4)}] "
-                                       f"(margin 0.005; oracle bound {bp.s(o['mean'], 4)}): {e28['label']}."]],
+                                       f"(margin 0.005; outcome-aware oracle {bp.s(o['mean'], 4)}, not a power bound): {e28['label']}."]],
              size=12, space=2)
 
     # 10 ------------------------------------------------------------------------------------------ limitations
@@ -531,8 +531,8 @@ Aligned with final/jury/TEAM_BRIEFING.md section 6. None of these has been run.
 Week 1: {'longer-horizon physiology needs longer stimuli: E27C excluded within-window time order at 10 s, so a new protocol with clips of 30 s or more would be needed (organiser data collection, not reanalysis).' if state == 'result' else 'run E27C only if its freeze is independently accepted, scored with the strict scorer, and with fresh owner approval; report it whatever the sign.'}
 Week 2: test the VoI acquisition rule on a held-out cohort with predeclared costs, calibrated pre-posterior
 predictions and a matched comparison against random acquisition. An earlier guided-acquisition test (A1) failed and
-the nested E28C evidence-use policy excluded a 0.005 decision-loss gain on the exposed mount, so any benefit must
-come from new, longer-horizon evidence and be shown on a held-out cohort, not assumed.
+the nested E28C evidence-use policy excluded a 0.005 decision-loss gain on the exposed mount, so a future benefit would need new
+evidence or a better-specified policy, shown on a held-out cohort, not assumed.
 Week 3: a confirmatory E19 run on a population never touched in development, same frozen rule.
 Week 4: write up design recommendations with HABS and check them against an operational cost.
 The protected cohort-1 reserve is not used for any of this.""")

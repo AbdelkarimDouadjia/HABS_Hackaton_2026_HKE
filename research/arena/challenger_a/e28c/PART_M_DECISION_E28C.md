@@ -13,17 +13,22 @@
 **What this means.** For each query pair, a policy was learned only from participants outside the evaluated fold.
 It decided whether to use the same-horizon physiology prediction (P) or the personal-history prediction (T). This
 policy did not lower the frozen decision loss by the predeclared 0.005. The whole 95% interval lies below the margin.
-It also did no harm beyond the margin: the lower bound is above −0.005.
+Its lower bound is above −0.005, so on average over participants it was non-inferior to T within that margin. This is
+a population-average statement, not a guarantee for any individual participant or query.
 
-The test could have detected a gain of that size. The unattainable oracle bound (use P exactly when it helps) was
-+0.0079 [+0.0063, +0.0101], above the margin, so the reachability rule did not apply.
+An outcome-aware oracle (use P exactly when it helps) reached +0.0079 [+0.0063, +0.0101], above the margin, so the
+reachability rule did not apply. The oracle reads outcomes. It shows that the margin was reachable within this
+outcome-aware action family on these predictions; it is not a power calculation and does not show that any
+deployable policy could learn such a gain. The bootstrap is conditional on the fitted predictions and policies.
 
 The acquisition variant also excluded a gain. It decides before seeing physiology, using T's confidence and session
 history only.
 
-Together with E27C, this closes the decision-level question at this horizon. Physiology neither improves the
-average ordering, nor helps when used selectively by a learned rule. Its helpful and harmful reversals are about
-equally frequent and, as far as these four frozen features go, not predictable in advance.
+Together with E27C, this answers the frozen decision-level question at this horizon for this population. Physiology
+did not improve the average ordering, and this frozen linear value policy did not turn it into a selective gain.
+That is not a claim that no policy could: helpful and harmful reversals were about equally frequent and, as far as
+these four frozen features go, not predicted in advance. The regret decomposition is in
+[../e28c_closure/E28C_CLOSURE.md](../e28c_closure/E28C_CLOSURE.md).
 
 ## Matched comparison
 

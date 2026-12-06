@@ -1,0 +1,85 @@
+{
+  "schema": "physiotrust.e28c_regret_decomposition/1",
+  "source": "organizer receipt aggregates only; participant-balanced weights; no per-query reconstruction",
+  "receipt_protocol_lf_sha256": "874d05295b6b7aa162e40848fa7ca8bebb8fa49427cfc032c13bc9261d45bbe8",
+  "receipt_contract": {
+    "V_oracle": 0.007891607411089074,
+    "V_policy": -0.0004759686447221542
+  },
+  "V_oracle": 0.007891607411089074,
+  "V_policy": -0.00047596864472215783,
+  "regret": 0.008367576055811232,
+  "margin": 0.005,
+  "regret_compatible_with_margin": 0.0028916074110890743,
+  "required_share_of_oracle": 0.6335844827980336,
+  "required_regret_reduction": 0.6544271134433406,
+  "population_case_masses": {
+    "A_case2_T_wrong_gain_+0.65": 0.005920393474176597,
+    "B_case2_T_right_gain_-0.35": 0.011210624895449703,
+    "C_case3_P_right_gain_+0.35": 0.011552433293926509,
+    "D_case3_P_wrong_gain_-0.65": 0.007616251086758494,
+    "flip_mass_identity_residual": -9.71445146547012e-17,
+    "helpful_mass_total": 0.017472826768103106,
+    "harmful_mass_total": 0.018826875982208197,
+    "oracle_value_from_masses": 0.007891607411089066,
+    "case2_mass": 0.0171310183696263,
+    "case3_mass": 0.019168684380685003
+  },
+  "case_conditional_mean_gain": {
+    "case2_T_acts_P_abstains": -0.004405047824033968,
+    "case3_T_abstains_P_acts": -0.04732779441206095,
+    "case2_T_accuracy": 0.654405047824034,
+    "case3_P_accuracy": 0.6026722055879391,
+    "break_even_accuracy": 0.65
+  },
+  "base_rate_helpful_among_differing": 0.48134903165159426,
+  "value_use_precision_helpful_among_used": 0.4373234533118754,
+  "value_use_split": {
+    "helpful_mass": 0.0061215864059961465,
+    "harmful_mass": 0.007876259718278746,
+    "case2_mass_used": 0.008336816433534615,
+    "case3_mass_used": 0.005661029690740277,
+    "identity_check_d_minus_a": -1.3877787807814457e-17,
+    "free_parameter_range": [
+      0.0004605567152558693,
+      0.005920393474176597
+    ],
+    "V_policy_receipt": -0.00047596864472215783,
+    "at_lo": {
+      "a": 0.0004605567152558693,
+      "b": 0.007876259718278746,
+      "c": 0.005661029690740277,
+      "d": 0.0,
+      "E_AGplus": 0.002280722256675412,
+      "E_AGminus": 0.0027566909013975608,
+      "E_AG": -0.0004759686447221487
+    },
+    "at_hi": {
+      "a": 0.005920393474176597,
+      "b": 0.002416422959358018,
+      "c": 0.00020119293181954968,
+      "d": 0.0054598367589207275,
+      "E_AGplus": 0.00391867328435163,
+      "E_AGminus": 0.004394641929073779,
+      "E_AG": -0.00047596864472214916
+    }
+  },
+  "regret_terms_bounds": {
+    "missed_beneficial_E[(1-A)G+]": [
+      0.003972934126737444,
+      0.005610885154413662
+    ],
+    "harmful_accepted_E[A G-]": [
+      0.0027566909013975608,
+      0.004394641929073779
+    ],
+    "missed_share_of_regret": [
+      0.4748010774253154,
+      0.6705508401703664
+    ],
+    "harmful_share_of_regret": [
+      0.3294491598296325,
+      0.5251989225746836
+    ]
+  }
+}

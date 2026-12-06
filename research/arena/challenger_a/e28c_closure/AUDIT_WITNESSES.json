@@ -1,0 +1,51 @@
+{
+  "schema": "physiotrust.e28c_audit_witnesses/1",
+  "A_budget_witness": {
+    "rows": 10,
+    "participant_weights": {
+      "a": 0.5,
+      "b_per_row": 0.05555555555555555
+    },
+    "value_use_rows": 1,
+    "uncertainty_use_rows": 1,
+    "count_rate_value": 0.1,
+    "count_rate_uncertainty": 0.1,
+    "weighted_rate_value": 0.05555555555555555,
+    "weighted_rate_uncertainty": 0.5
+  },
+  "A_receipt_gap": {
+    "use_rate_value": 0.38561875342504864,
+    "use_rate_uncertainty": 0.39771938931300055,
+    "use_rate_random_expected": 0.3856438416604966,
+    "use_gap_points": 1.2100635887951905,
+    "use_gap_relative": 0.03137979099946409,
+    "acquire_rate_value": 0.22381903427565691,
+    "acquire_rate_uncertainty": 0.24308679399693756,
+    "acquire_gap_points": 1.9267759721280642,
+    "max_loss_shift_uncertainty_use_from_gap": 0.00028551216578456297,
+    "max_loss_shift_uncertainty_acq_from_gap": 0.012524043818832417
+  },
+  "B_subset_weight_witness": {
+    "pred_gain_subset_weights": 0.14999264741924395,
+    "pred_gain_operational_weights": -0.3303759619626486,
+    "subset_policy_uses_P": true,
+    "operational_policy_uses_P": false,
+    "population_value_of_using_P_in_cell": -0.08425000000000002
+  },
+  "C_acquisition_units": {
+    "untied_pairs": 200423,
+    "rows_all_positions": 14557,
+    "pair_ends_per_row_lower_bound": 27.536305557463763,
+    "pair_acquire_rate": 0.22381903427565691,
+    "clip_touch_share_if_independent": 0.999066773152664,
+    "note": "the receipt does not report which clips the acquired pairs touch; the physical saving is unknown"
+  },
+  "D_key_parity_witness": {
+    "aggregate_loss_1": 0.175,
+    "aggregate_loss_2": 0.175,
+    "aggregates_equal": true,
+    "digest_1": "6f8791d1c7b58f4260c551a6624a0ea69edbfeb35fcbd161659daef715248612",
+    "digest_2": "e62eeef24f710fbc6fad49ed287993194b820464f11ac176f99e44d15bf78051"
+  },
+  "D_receipt_has_prediction_key_digest": false
+}

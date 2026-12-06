@@ -64,8 +64,11 @@ missing it cannot read the PDFs, and the release fails).
 - **E28C (evidence-use policy):** executed once on the organiser mount (run 47589365513, 6 December 2026) and
   strict-scored (`e28c/SCORE_E28C.json`: scored, scientific). Label `value_use_gain_excluded`: a nested learned
   policy for when to use physiology changed decision loss by −0.0005 [−0.0020, +0.0009] against history alone
-  (margin 0.005; the unattainable oracle bound was +0.0079, so the margin was reachable); safety label
-  `value_use_noninferior_to_T`; acquire label `value_acquire_gain_excluded`. Decision record
+  (margin 0.005). An outcome-aware oracle choosing between the same two predictions reached +0.0079, so the margin
+  was not excluded by construction; the oracle reads outcomes, so this is not power or a learnable policy. Safety
+  label `value_use_noninferior_to_T` (population average within −0.005, not an individual safety guarantee);
+  acquire label `value_acquire_gain_excluded`. Regret decomposition and referee witnesses:
+  [E28C_CLOSURE.md](../e28c_closure/E28C_CLOSURE.md). Decision record
   [PART_M_DECISION_E28C.md](../e28c/PART_M_DECISION_E28C.md). Same exposed population and owner-asserted permission
   as E27C; CPU only.
 - **E29C (reference-integrity witnesses):** synthetic interventions only, committed; 2 of 28 frozen predictions
