@@ -1,0 +1,321 @@
+{
+  "status": "final",
+  "inventory": {
+    "all_label_rows": 29514,
+    "invalid_labels_or_day_marker": 2,
+    "prospective_rows_without_valid_ratings": 17,
+    "excluded_mixed_masked_id_rows": 0,
+    "masked_recorded_ids": 29,
+    "eligible_label_rows": 18893,
+    "eligible_label_ids": 211,
+    "eligible_label_sessions": 365,
+    "eligible_videos": 252,
+    "eligible_themes": 84,
+    "eligible_cohorts": 4,
+    "labeled_sessions_by_day": {
+      "1": 207,
+      "2": 130,
+      "3": 28
+    },
+    "labeled_rows_by_cohort": {
+      "2": 11032,
+      "3": 2742,
+      "4": 4811,
+      "5": 308
+    },
+    "available_recordings_by_day": {
+      "1": 190,
+      "2": 109,
+      "3": 25
+    },
+    "missing_preprocessed_triplet_sessions": 41,
+    "available_recordings": 324,
+    "available_ids": 205,
+    "available_bytes": 84318834576,
+    "available_sessions_by_cohort": {
+      "2": 188,
+      "3": 73,
+      "4": 49,
+      "5": 14
+    },
+    "preprocessed_folders": 354,
+    "mounted_emotion_video_recorded_ids": 354,
+    "mounted_emotion_video_sessions": 596,
+    "mounted_session_keys_by_day": {
+      "1": 292,
+      "2": 276,
+      "3": 28
+    },
+    "duplicate_mounted_session_keys": 0,
+    "metadata_excluded_label_rows_excluded": 10619,
+    "metadata_excluded_codes_expected": 172,
+    "metadata_excluded_codes_present_in_labels": 132,
+    "metadata_excluded_sessions_present_in_labels": 244,
+    "metadata_excluded_mounted_triplets_excluded": 135
+  },
+  "extraction": {
+    "counts": {
+      "aligned_windows": 14600,
+      "missing_marker_or_metadata_event": 2409,
+      "valid_EEG_windows": 14543,
+      "valid_ECG_windows": 14349,
+      "valid_EDA_windows": 10447,
+      "valid_Respiration_windows": 14600,
+      "rest_usable_sessions": 320,
+      "rest_multimodal_resp_usable_sessions": 320,
+      "rest_multimodal_ecg_usable_sessions": 311,
+      "rest_multimodal_eeg_usable_sessions": 320,
+      "rest_multimodal_eda_usable_sessions": 243,
+      "successful_recordings": 322,
+      "zero_aligned_recordings": 2,
+      "eye_access_violations": 0,
+      "rest_missing_pair_sessions": 4,
+      "rest_multimodal_missing_pair_sessions": 4,
+      "short_or_outside_recording": 1,
+      "timed_out_recordings": 0,
+      "attempted_recordings": 324,
+      "unattempted_recordings": 0
+    },
+    "recordings_planned": 324,
+    "workers": 8,
+    "wall_seconds": 127.296,
+    "median_recording_seconds": 2.953603806497995,
+    "unresolved_recording_manifest_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "eye_access_violations": 0,
+    "recordings_without_violation_report": 0,
+    "complete": true
+  },
+  "population": {
+    "rows": 14600,
+    "recorded_ids": 203,
+    "sessions_by_day": {
+      "1": 188,
+      "2": 109,
+      "3": 25
+    },
+    "day2_ids_by_cohort": {
+      "2": 88,
+      "3": 21
+    },
+    "finite_target_share": {
+      "clean_0_1_relative": 0.9960958904109589,
+      "clean_2_2_relative": 0.9960958904109589,
+      "clean_1_3_relative": 0.9960958904109589,
+      "clean_2_2_change": 0.9954109589041096,
+      "heart_rate_change": 0.9828082191780821,
+      "rr_mad": 0.9828082191780821,
+      "eda_rise": 0.7155479452054795,
+      "eda_late_change": 0.7155479452054795,
+      "resp_log_amplitude": 1.0,
+      "resp_late_amp_ratio": 1.0
+    },
+    "rest_feature_share": {
+      "rest_clean_0_1_relative": 0.9905479452054795,
+      "rest_clean_1_3_relative": 0.9905479452054795,
+      "rest_clean_2_2_relative": 0.9905479452054795,
+      "rest_eda_std": 0.7655479452054794,
+      "rest_resp_log_amplitude": 0.9905479452054795,
+      "rest_rr_mad": 0.963013698630137
+    }
+  },
+  "coverage_audit": {
+    "by_day": {
+      "1": {
+        "rows": 8493,
+        "recorded_ids": 188,
+        "extracted_sessions": 188,
+        "evaluable_sessions": 188,
+        "evaluable_late_queries": 6709,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "cohorts": [
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "finite_target_share_by_modality": {
+          "EEG": 0.9940539267632168,
+          "ECG": 0.9826916283998587,
+          "EDA": 0.8156128576474744,
+          "Respiration": 1.0
+        },
+        "rest_feature_share": {
+          "rest_clean_0_1_relative": 0.9877546214529612,
+          "rest_clean_1_3_relative": 0.9877546214529612,
+          "rest_clean_2_2_relative": 0.9877546214529612,
+          "rest_eda_std": 0.8621217473213234,
+          "rest_resp_log_amplitude": 0.9877546214529612,
+          "rest_rr_mad": 0.9619686800894854
+        }
+      },
+      "2": {
+        "rows": 5239,
+        "recorded_ids": 109,
+        "extracted_sessions": 109,
+        "evaluable_sessions": 109,
+        "evaluable_late_queries": 4195,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "cohorts": [
+          "2",
+          "3"
+        ],
+        "finite_target_share_by_modality": {
+          "EEG": 0.9986638671502195,
+          "ECG": 0.9818667684672647,
+          "EDA": 0.6312273334605841,
+          "Respiration": 1.0
+        },
+        "rest_feature_share": {
+          "rest_clean_0_1_relative": 1.0,
+          "rest_clean_1_3_relative": 1.0,
+          "rest_clean_2_2_relative": 1.0,
+          "rest_eda_std": 0.7026150028631418,
+          "rest_resp_log_amplitude": 1.0,
+          "rest_rr_mad": 0.96506966978431
+        }
+      },
+      "3": {
+        "rows": 868,
+        "recorded_ids": 25,
+        "extracted_sessions": 25,
+        "evaluable_sessions": 25,
+        "evaluable_late_queries": 628,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "cohorts": [
+          "3"
+        ],
+        "finite_target_share_by_modality": {
+          "EEG": 0.9976958525345622,
+          "ECG": 0.9896313364055299,
+          "EDA": 0.24539170506912442,
+          "Respiration": 1.0
+        },
+        "rest_feature_share": {
+          "rest_clean_0_1_relative": 0.9608294930875576,
+          "rest_clean_1_3_relative": 0.9608294930875576,
+          "rest_clean_2_2_relative": 0.9608294930875576,
+          "rest_eda_std": 0.20046082949308755,
+          "rest_resp_log_amplitude": 0.9608294930875576,
+          "rest_rr_mad": 0.9608294930875576
+        }
+      }
+    },
+    "by_cohort_day": {
+      "cohort_2_day_1": {
+        "cohort": "2",
+        "day": 1,
+        "rows": 5156,
+        "recorded_ids": 100,
+        "evaluable_sessions": 100,
+        "evaluable_late_queries": 4200,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9996605896043445,
+          "ECG": 0.9823506594259116,
+          "EDA": 0.7666795965865012,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_3_day_1": {
+        "cohort": "3",
+        "day": 1,
+        "rows": 918,
+        "recorded_ids": 27,
+        "evaluable_sessions": 27,
+        "evaluable_late_queries": 658,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 1.0,
+          "ECG": 0.9433551198257081,
+          "EDA": 0.6699346405228758,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_4_day_1": {
+        "cohort": "4",
+        "day": 1,
+        "rows": 2111,
+        "recorded_ids": 47,
+        "evaluable_sessions": 47,
+        "evaluable_late_queries": 1672,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9769066792989104,
+          "ECG": 0.9981051634296542,
+          "EDA": 0.9796305068687826,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_5_day_1": {
+        "cohort": "5",
+        "day": 1,
+        "rows": 308,
+        "recorded_ids": 14,
+        "evaluable_sessions": 14,
+        "evaluable_late_queries": 179,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 1.0,
+          "ECG": 1.0,
+          "EDA": 0.9448051948051948,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_2_day_2": {
+        "cohort": "2",
+        "day": 2,
+        "rows": 4523,
+        "recorded_ids": 88,
+        "evaluable_sessions": 88,
+        "evaluable_late_queries": 3680,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9985076276807429,
+          "ECG": 0.9803227946053504,
+          "EDA": 0.6803006853858059,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_3_day_2": {
+        "cohort": "3",
+        "day": 2,
+        "rows": 716,
+        "recorded_ids": 21,
+        "evaluable_sessions": 21,
+        "evaluable_late_queries": 515,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9996508379888268,
+          "ECG": 0.9916201117318436,
+          "EDA": 0.32122905027932963,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_3_day_3": {
+        "cohort": "3",
+        "day": 3,
+        "rows": 868,
+        "recorded_ids": 25,
+        "evaluable_sessions": 25,
+        "evaluable_late_queries": 628,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9976958525345622,
+          "ECG": 0.9896313364055299,
+          "EDA": 0.24539170506912442,
+          "Respiration": 1.0
+        }
+      }
+    }
+  }
+}
