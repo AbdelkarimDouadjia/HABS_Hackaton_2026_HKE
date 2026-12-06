@@ -26,7 +26,7 @@ from typing import Any
 from .. import receipt_contract as RC
 from .score_e23c import _SHA40, _git
 
-SCORER_REVISION = "score_e31c/1"
+SCORER_REVISION = "score_e31c/2"  # /2: acceptance C1 and C2 checks added before any run; no outcome exists
 PINNED_PROTOCOL_LF_SHA256 = "fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223"
 FREEZES = ("FREEZE_E19.md", "FREEZE_E31C.md")
 REPORT, COVERAGE, SUMS = "physiotrust_e31c_study.json", "PHYSIOTRUST_E31C_COVERAGE.json", "SHA256SUMS.txt"
@@ -225,16 +225,28 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
             P.append("shrink_t_uses_trim")
         if f.get("selected_arm") not in A0:
             P.append("selected_arm_not_in_a0")
+    n = RC.exact_int(a.get("sessions"))
+    if n is None or n < FROZEN["min_sessions"]:
+        P.append("sessions_below_minimum_or_not_int")  # acceptance C1: the full path requires >= 30 sessions
+    held = [RC.exact_int(f.get("held_sessions")) if isinstance(f, dict) else None for f in folds.values()]
+    if folds and (None in held or sum(held) != n):
+        P.append("fold_held_sessions_do_not_sum")
     s = a.get("slot_accounting")
     keys = ("sessions", "nominal_clips", "valid_clips", "physically_perturbed_slots", "affected_coordinate_sessions",
             "unavailable_on_slot_but_observed_elsewhere", "coordinate_sessions_with_support")
-    if not isinstance(s, dict) or any(RC.exact_int(s.get(k)) is None or s[k] < 0 for k in keys):
+    rows = s.get("slot_row_counts") if isinstance(s, dict) else None
+    row_keys = {str(k) for k in range(-1, FROZEN["K"])}
+    if not isinstance(s, dict) or any(RC.exact_int(s.get(k)) is None or s[k] < 0 for k in keys) \
+            or not isinstance(rows, dict) or set(rows) != row_keys \
+            or any(RC.exact_int(rows[k]) is None or rows[k] < 0 for k in row_keys):
         P.append("slot_accounting_malformed")
-    else:
-        n = RC.exact_int(a.get("sessions"))
-        if s["sessions"] != n or s["nominal_clips"] != FROZEN["K"] * n or s["valid_clips"] > s["nominal_clips"] \
-                or s["physically_perturbed_slots"] > n \
-                or s["affected_coordinate_sessions"] > s["coordinate_sessions_with_support"]:
+    else:  # acceptance C2: every identity that holds by construction in slot_accounting is enforced
+        pert, nn = s["physically_perturbed_slots"], (n or 0)
+        if s["sessions"] != n or s["nominal_clips"] != FROZEN["K"] * nn or s["valid_clips"] > s["nominal_clips"] \
+                or pert > nn or pert > s["valid_clips"] \
+                or s["affected_coordinate_sessions"] + s["unavailable_on_slot_but_observed_elsewhere"] \
+                != s["coordinate_sessions_with_support"] \
+                or sum(rows.values()) != nn or rows["-1"] != nn - pert:
             P.append("slot_accounting_inconsistent")
     if len(P) > n0 or len(T) != len(CONTRASTS) or not folds:
         return T, {}
@@ -316,7 +328,8 @@ def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_pat
         derived = {"status": "decided", "label": s, "label_clean": s, "label_shrink": s, "label_fixed_clean": s,
                    "label_negative_control": s, "predictions": {}}
         decision_class = "structural_insufficient_support"
-        if (RC.exact_int(a.get("sessions")) or 0) >= FROZEN["min_sessions"]:
+        n_ins = RC.exact_int(a.get("sessions"))
+        if n_ins is None or n_ins < 0 or n_ins >= FROZEN["min_sessions"]:  # acceptance C1: exact int below 30
             P.append("insufficient_sessions_not_rederived")
     else:
         T, derived = _content(a, P, mounted)

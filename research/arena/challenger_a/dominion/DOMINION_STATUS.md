@@ -61,12 +61,16 @@ headline in `../e30c/E30C_RESULTS_FOR_JURY.json` was reworded with numbers uncha
 
 - **Frozen** at `42ab32d`: `physiotrust/FREEZE_E31C.md` (LF SHA-256 `fdf8e123…`), `physiotrust/e31c_ambiguity.py`,
   `physiotrust/campaign_e31c.py` and the strict scorer `physiotrust/verify/score_e31c.py`.
-- **Tests:** 21 tests; the route patch is `dispatch/route_e31c.patch`.
+- **Tests:** 23 tests after acceptance fixes; the route patch is `dispatch/route_e31c.patch`.
 - **Primary contrast:** max regret of training-tuned shrinkage (SHRINK_T, the strongest simple reference) minus that
   of the training-tuned simplex mixture (MIX_T), with a clean-cost safeguard and a 20% practical margin.
 - **Weights:** fitted only on training participants (cross-fitted halves).
-- **Independent acceptance:** a separate agent ran on a detached worktree at `42ab32d`. Its report is
-  `ACCEPTANCE_E31C.md` (this folder) once complete.
+- **Independent acceptance:** a separate agent reviewed `42ab32d` read-only and returned **GO_WITH_FIXES**: no FAIL in
+  the analysis, runner, protocol or route patch, but fail-open gaps in the strict scorer. The scorer gaps (C1, C2) and a
+  vacuous test (C3) were fixed before any run; the other findings are documented. The run-code hash
+  `38f0a3a1…51e2de` and the protocol pin are unchanged; the scorer now reports `score_e31c/2`; 23 E31C tests pass.
+  See `acceptance_e31c/ACCEPTANCE_E31C.md` (verbatim) and `acceptance_e31c/ACCEPTANCE_DISPOSITION.md`. Any future run
+  uses the commit containing these files, not `42ab32d`.
 - **Dispatch is suspended.** The team key is exposed in committed files
   (`../final/omega/SECURITY_INCIDENT_SUMMARY.md`), and the repository transfer needs a replacement key anyway.
 - **Preconditions for a run:**

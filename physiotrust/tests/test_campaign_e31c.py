@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import inspect
 import json
 import shutil
 import tempfile
@@ -120,11 +121,24 @@ class TrainingSolver(unittest.TestCase):
         for w in A.simplex_grid(0.05):
             self.assertLessEqual(r, A.risk(self.ts, "CLEAN", w) + 1e-4)
 
-    def test_training_never_sees_held_data(self):
-        """fit_fold_weights is a function of the TrainingSet alone; altering unrelated sessions changes nothing."""
+    def test_weights_deterministic_and_training_sensitive(self):
+        """Replaces a vacuous test (acceptance C3). Weights are a deterministic function of the training set, and a
+        different training set can move them (so equality under held-data changes is not trivially true). The
+        full-pipeline held/training separation witness (fold 0: held targets changed -> fold weights, cap, selected
+        arm and training max regret identical; training targets changed -> all weights moved) is recorded in
+        research/arena/challenger_a/dominion/ACCEPTANCE_E31C.md; it takes about 8 minutes per pipeline run."""
         again = A.fit_fold_weights(_toy_training())
         for k in ("SHRINK_T", "MIX_T", "CLEAN_FIT"):
             np.testing.assert_array_equal(again[k], self.fw[k])
+        other = A.fit_fold_weights(_toy_training(seed=7, shift=2.0))
+        self.assertTrue(any(not np.array_equal(other[k], self.fw[k]) for k in ("SHRINK_T", "MIX_T", "CLEAN_FIT")))
+
+    def test_session_records_fits_on_training_rows_only(self):
+        """Source-level guard: the only fit call in session_records receives the rows outside the held fold."""
+        src = inspect.getsource(A.session_records)
+        self.assertIn("train, held = frame[outer != f], frame[outer == f]", src)
+        self.assertEqual(src.count("fit_fold_weights("), 1)
+        self.assertIn("fit_fold_weights(training_set(train, cfg))", src)
 
 
 def _analysis(mr_shrink=0.03, mr_mix=0.02, lo=0.002, hi=0.015, clean_up=0.003, trim=0.2):
@@ -247,6 +261,22 @@ class EndToEnd(unittest.TestCase):
                         "fold_weights_not_simplex:MIX_T"),
             "slot": (lambda r: self._a(r)["slot_accounting"].__setitem__("nominal_clips", 3),
                      "slot_accounting_inconsistent"),
+            # acceptance C1 / C2 reproducers (independent review of 42ab32d)
+            "sessions below 30": (lambda r: self._a(r).__setitem__("sessions", 5),
+                                  "sessions_below_minimum_or_not_int"),
+            "sessions not int": (lambda r: self._a(r).__setitem__("sessions", float(self._a(r)["sessions"])),
+                                 "sessions_below_minimum_or_not_int"),
+            "fold held sessions": (lambda r: self._a(r)["meta"]["folds"]["0"].__setitem__(
+                "held_sessions", self._a(r)["meta"]["folds"]["0"]["held_sessions"] + 1),
+                "fold_held_sessions_do_not_sum"),
+            "slot rows sum": (lambda r: self._a(r)["slot_accounting"]["slot_row_counts"].__setitem__(
+                "0", self._a(r)["slot_accounting"]["slot_row_counts"]["0"] + 3), "slot_accounting_inconsistent"),
+            "perturbed above valid clips": (lambda r: self._a(r)["slot_accounting"].__setitem__("valid_clips", 0),
+                                            "slot_accounting_inconsistent"),
+            "unavailable inflated": (lambda r: self._a(r)["slot_accounting"].__setitem__(
+                "unavailable_on_slot_but_observed_elsewhere", 10 ** 6), "slot_accounting_inconsistent"),
+            "slot rows missing": (lambda r: self._a(r)["slot_accounting"].pop("slot_row_counts"),
+                                  "slot_accounting_malformed"),
         }
         for name, (mut, problem) in cases.items():
             with self.subTest(name):
@@ -259,6 +289,19 @@ class EndToEnd(unittest.TestCase):
                                      "frozen": dict(a["frozen"], margin=0.01), "meta": a["meta"]}
             r["E31C"]["decisions"] = A.labels(r["E31C"]["analysis"])
         self.assertIn("frozen_constants_differ", self._tampered(m))
+
+    def test_insufficient_path_session_count_checked(self):
+        """Acceptance C1: on the insufficient path, sessions must be an exact int below 30."""
+        for bad in (True, 30.0, 45, None):
+            def m(r, bad=bad):
+                a = self._a(r)
+                r["E31C"]["analysis"] = {"status": "computed", "insufficient_sessions": True, "frozen": a["frozen"],
+                                         "meta": a["meta"]}
+                if bad is not None:
+                    r["E31C"]["analysis"]["sessions"] = bad
+                r["E31C"]["decisions"] = A.labels(r["E31C"]["analysis"])
+            with self.subTest(sessions=bad):
+                self.assertIn("insufficient_sessions_not_rederived", self._tampered(m))
 
     def test_bundle_hash_mismatch_detected(self):
         d = Path(self.tmp.name) / "hm"

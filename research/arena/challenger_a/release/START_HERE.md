@@ -107,7 +107,9 @@ missing it cannot read the PDFs, and the release fails).
     gate 0.1819). It overtakes the operational rule only above a hypothetical 3.6% share of coherent shifts or 25.9%
     of spikes. [E30C_REGRET_ANALYSIS.json](../dominion/E30C_REGRET_ANALYSIS.json), [regret_analysis.py](../dominion/regret_analysis.py).
 - **E31C (ambiguity-aware calibration successor):** frozen at `42ab32d` (protocol `physiotrust/FREEZE_E31C.md`,
-  strict scorer `physiotrust/verify/score_e31c.py`, 21 tests) and **not dispatched**. Dispatch is suspended while the
+  strict scorer `physiotrust/verify/score_e31c.py`) and **not dispatched**. Independent acceptance: GO_WITH_FIXES; the
+  scorer gaps were fixed before any run (`score_e31c/2`, run-code hash unchanged, 23 tests); see
+  [acceptance_e31c/](../dominion/acceptance_e31c/ACCEPTANCE_DISPOSITION.md). Dispatch is suspended while the
   team key is exposed in committed files; see [SECURITY_INCIDENT_SUMMARY.md](../final/omega/SECURITY_INCIDENT_SUMMARY.md).
   No E31C result exists.
 - **Eligibility:** the competition hand-in candidate is `main` at `ac3a79a` (release A). Everything on this branch is
