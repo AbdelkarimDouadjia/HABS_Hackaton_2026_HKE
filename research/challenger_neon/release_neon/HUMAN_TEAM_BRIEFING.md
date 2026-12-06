@@ -1,39 +1,29 @@
-# Human Team Briefing — 10-Minute Live Pitch & 5-Minute Jury Q&A (PhysioTrust Neon E24-B)
+# Human Team Briefing — 10-Minute Pitch & 5-Minute Jury Q&A (PhysioTrust Neon E25-B)
 
-**Format:** `10 min` pitch (Slides 1–10) + `5 min` Jury Q&A (Backup Slides 11–14 + `DEMO/index.html`) — Université Paris-Saclay Grand Final (`14 December 2026`).
+**Format:** `10 min` pitch (Slides 1–10) + `5 min` Jury Q&A (Backup Slides 11–14 + `DEMO/index.html`) — Grand Final **14 December 2026** (Université Paris-Saclay, Orsay).  
+**Eligibility Notice:** Official submission deadline was **30 November 2026**; written organizer permission is required before claiming official eligibility for **4–6 December 2026** post-deadline work (`ELIGIBLE_SUBMISSION_MANIFEST.md`).
 
 ---
 
-## 1. Minute-by-Minute 10-Minute Presentation Script
+## 1. Minute-by-Minute 10-Minute Presentation Walkthrough (`Slides 1–10`)
 
-| Time | Slide(s) | Core Message & Exact Numbers to Cite | Key Pitfall to Avoid |
+| Time | Slide | Key Message & Exact Verified Numbers | Watch-Out |
 |---|---|---|---|
-| **0:00–0:50** | **Slide 1** | Introduce **PhysioTrust Neon (E24-B)**: a causal, eye-free conformal assurance wrapper for multimodal biosignals. State provenance upfront: Mounted `E19` (`109` sessions, `ge80 = 0.9083`) & `E20` (`203` PIDs) are empirically validated; `E24-B` cuts local 60-BDF width `97.66%` (`0.02344x`) and awaits the designated dispatch owner for mounted execution. | **Never** imply local 60-BDF metrics came from the mounted HABS dataset. |
-| **0:50–1:45** | **Slide 2** | Frame the **Research Question**: Why point decoding fails across participants, days, and themes (Team 36 `LOPO-LOTO = 0.50` & `59%` re-ID; Team 19 `-16..-18 pp` cross-day drop; E20 `+0.00015` null). State strict `non-C1`, eye-free (`0` violations) scope. | Do **not** claim to validate proprietary HABS commercial scores. |
-| **1:45–2:50** | **Slide 3** | **Hackathon Guide Reflection (Journey & AI Failures):** Walk candidly through `B_SIMPLE` `0.145x` confusion, `E23-B` honest `NEGATIVE_RESULT` (`75%` `w_max` infeasibility, `CI LB 0.8167 < 0.85`), and the 7 bugs caught in our P0 audit (`6.1` unit mismatch, `6.4` future mask peeking, `6.5` inner-FIT `+inf`, `6.3` fail-closed scorer). | Do **not** hide `E23-B`; judges reward well-documented failures (`25%` Insight weight). |
-| **2:50–3:55** | **Slide 4** | Explain **E24-B Architecture**: FIT freezes weights `w_j^*` and caps `b_j`, leaving CAL to calibrate 1 scalar `q` in `h_j(q, x) = min(q*s_j*u_j, b_j)` (VC-dim 1). Walk briefly through the P0 `6.1`–`6.7` table. | Keep equation explanation intuitive; save individual witnesses for Backup B1. |
-| **3:55–4:55** | **Slide 5** | **Theoretical Breakthrough (Figure 2):** Show why width caps break CRC monotonicity (`U(+inf) = 0`) and how saturating at `C_max` (`1 <= F < k`) proves `1 - delta - P(T_new = +inf)` and **`min(k, F)/(m + 1)`** (`Uniform[0, L]` MC: `0.8590 >= 0.8200` vs Discard `0.4360`). | Emphasize unconditional useful coverage vs conditional FCR (InfoSP/InfoSCOP). |
-| **4:55–5:55** | **Slide 6** | **Results (Figure 1):** Contrast Mounted `E19/E20` vs Local `60+6` BDF `E24-B`: `E24B_CAPPED_NESTED` (`3,522.17`, `0.02344x`, `p_holm = 0.0020`, `useful_ge80 = 0.9167`, `finite_avail = 1.0000`) & `E24B_FIT_SELECTOR_CAPPED` (`0.02347x`), while `E24B_DISCARD_CAP` exposes selective refusal (`0.4500`). | Point out the distinct `pop_s` normalization scale on Mounted E19 (`wid = 10.08`). |
-| **5:55–6:55** | **Slide 7** | **Frontier & 9-Regime Robustness (Figure 3):** Explain `B_SIMPLE`'s ECG near-zero scale artifact (`rr_mad c_5 = 8.07e-5`, `54/75` CAL dominance -> `1.9547x` blowup on tail cliffs), `m >= 9` vs LTT `22/29/36`, and the **MNAR boundary (`0.814–0.843`)**. | Own the MNAR failure explicitly—it proves we stress-tested exchangeability limits. |
-| **6:55–7:50** | **Slide 8** | **8-State Minimum Sufficient Evidence Engine:** Show the 8 states (`evidence_engine_neon.py`) and how rank (`m >= 9`), PAC RCPS (`m >= 22`), and bootstrap CIs are kept strictly separate. (Optionally show `DEMO/index.html` briefly if live demo allowed.) | Stress that `+inf` abstention is a first-class safety state, not a bug. |
-| **7:50–8:50** | **Slide 9** | **Prior Art & HABS Ecosystem:** Position against InfoSP/InfoSCOP, Gao et al. (ICML 2025), Janisch et al. (ML 2024), and public HABS teams (Team 11, Team 19, Team 24, Team 36 + Gerster/Guarino). | Stay factual on verified public SHAs; note `Team 04` as `NOT_LOCATED`. |
-| **8:50–10:00** | **Slide 10** | **Honest Limitations & Next 4 Weeks:** Summarize pending mounted dispatch (`0` collisions, `0` GPUh), MNAR propensity weighting (Week 2), causal `sosfilt` streaming (Week 3), and stimulus-disjoint external validation (Week 4). | End cleanly on time, leaving Backup B1–B4 ready for Q&A. |
+| **0:00–0:55** | **Slide 1** | Introduce **PhysioTrust Neon (E25-B)**: Mounted `E19` (`109` sessions, `ge80 = 0.9083`) & `E20` (`203` PIDs) are real organizer anchors; `E25-B` cuts synthetic 60-BDF width `97.59%` (`0.02411x`) with `E25B_SIMPLE_QUANTILE_CAPPED`; mounted `E22-B`/`E25-B` await dispatch owner. | Never conflate local 60-BDF metrics with mounted HABS runs. |
+| **0:55–1:50** | **Slide 2** | Frame **Research Question & Public Ecosystem**: Cross-day drift (`T19` `-16..-18pp`, `T07` `91–99.5% -> 6.9–38.4%`), stimulus confound (`T36` `0.50`, Gerster), Team 24 (`6bcfe884` causal `sosfilt`), Team 04 (`firdaouseloua` corrected), eye-free (`0` violations), zero re-ID. | Do not claim to validate proprietary HABS Insights scores. |
+| **1:50–2:55** | **Slide 3** | **Hackathon Guide Reflection (Journey & AI Failures):** Walk candidly through `E23-B` (`75%` refusal negative), `P0-A..H` audit catches (`6.0799` outer-CAL drift in `E24-B`), and why our own HiGHS `MILP` overfit EEG (`0.7667 < 0.85`). | Negative findings directly earn `25%` Insight points. |
+| **2:55–4:00** | **Slide 4** | **E25-B Architecture & `P0-A..H`:** FIT-only normalization (`op_units=ones(J)`, `0.0` drift), fixed declared denominator (`omega_j=1/10`), `obs_subset` vs `strict_req`, fail-closed `score_e25b/1` gating on `useful_ge80 CI LB >= 0.85`. | Keep `B1` (`Slide 11`) for individual witnesses. |
+| **4:00–4:55** | **Slide 5** | **Mounted Benchmark (`Figure 1`):** Pure `E19` (`47458157945`, `wid=10.08`, `[29,27,30,26]`) & `E20` (`+0.00015` null) vs unachieved mounted stretch targets (`8.57 / 7.56 / 6.05 / 5.04`). | State `pac_certified = False` on cross-fitted folds. |
+| **4:55–5:55** | **Slide 6** | **Synthetic 60-BDF Frontier (`Figure 2`):** Contrast FIT inverse MILP frontier `W*(B)` (`18/18` FIT bags) with held-out 60-BDF reality: `E25B_SIMPLE_QUANTILE_CAPPED` wins (`0.9167 [0.850, 0.983]`, `0.02411x`, `p_holm=0.0020`) while `MILP` fails (`0.7667 < 0.85`). | Emphasize why fair 2-arm Holm testing protects generalization. |
+| **5:55–6:55** | **Slide 7** | **Exact Combinatorics, PAC & Latency (`Figure 3`):** Show `[min(k,F_all)-1{F_all=1}]/(m+1)` across `4,096` LOO splits (`F_all=1 -> 0/144`), marginal `m>=9` vs PAC `22/29/36`, and `0.447 ms` conformal stack (`343.29 ms` 8-comp, `167.93 ms` MILP). | Separate `10s` signal window & BDF decoding from compute latency. |
+| **6:55–7:50** | **Slide 8** | **10-State Fail-Closed Engine (`evidence_engine_e25b.py`):** Show `10` states separating privacy, measurement, rank, useful coverage, and PAC certification (plus `DEMO/index.html` offline explorer). | Highlight state #7 for Mounted E19. |
+| **7:50–8:50** | **Slide 9** | **`E22-B` Fallback Audit & Prior Art:** `E22-B` (`840b5b6f`) verified `P0-F = 0.0` & non-vacuous `P0-D` as safe `JOB A`; contrast `InfoSP`/`InfoSCOP` FCR vs `E25-B` unconditional `useful_ge80` & `Gao et al.` VC-dim `1`. | Keep competitor SHAs accurate (`f047cdfd`, `6bcfe884`, `9a6cd68b`). |
+| **8:50–10:00** | **Slide 10** | **Eligibility, Limitations & Next 4 Weeks:** `2.3 / 40.0` GPUh (`27` workflows), Nov 30 deadline permission notice, Week 1 mounted dispatch -> Week 2 regularized/equal-mod tight budgets -> Week 3 MNAR propensity -> Week 4 `n>=22` PAC holdout. | Finish cleanly at 10:00. |
 
 ---
 
-## 2. Anticipated 5-Minute Jury Q&A & Exact Pointers
+## 2. Open Human Review Checks Before Final Delivery
 
-1. **Q: *"Did you actually beat the HABS baseline on the real 355-participant dataset?"***
-   - **A:** "Mounted E19 (`109` sessions) and E20 (`203` PIDs) ran and validated on the organizer runner. Our `E22-B` fallback and `E24-B` constructive successor have `0` collisions on `origin/main` (`327ff800`) and pass all local `60+6` BDF and unit/adversarial checks, and their mounted execution awaits the designated dispatch owner (`NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER`)."
-2. **Q: *"If `B_SIMPLE` already achieved `0.145x` / `0.065x`, why add capped nesting and Lagrangian water-filling?"***
-   - **A:** Point to **Slide 7 & Backup B3**: `B_SIMPLE` looked good on the BDF fixture only because `rr_mad` (`c_5 = 8.07e-5`) dominated `54/75` E19 draws, yet `B_SIMPLE` exploded to **`1.9547x`** on tail discontinuities, whereas `E24B_CAPPED_NESTED` cuts width a further **`64.11%`** below `B_SIMPLE` (`0.3589x`, `p = 0.000999`).
-3. **Q: *"How do we know your scorer doesn't allow cherry-picking or post-hoc filtering?"***
-   - **A:** Point to **Backup B1 (`P0 6.3, 6.4, 6.6, 6.7`)**: `score_e24b.py` recomputes all metrics from raw receipt arrays, blocks post-prediction `err` mask peeking (`NC_FUTURE_MASK_INVARIANCE = 0.0`), audits query-level availability deltas, and locks `width_ratio` as the sole `M = 2` Holm endpoint.
-
----
-
-## 3. Honest Limitations & Open Human Review Checks Before Final Submission
-
-- **Open Check 1 (Designated Dispatch Owner):** Run mounted `E24-B` (`dispatch/route_e24b.patch`) and `E22-B` fallback (`dispatch/route_e22b.patch`) on `origin/main` (`327ff800`) to transition `mounted_e24b_status` from `NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER` to `scored` (`PROMOTE_TO_CHAMPION` requires `mode == "organizer_mount"` + verified `trusted_provenance`).
-- **Open Check 2 (Visual & PPTX Spot-Check):** Open `PAPER_PHYSIOTRUST_NEON.pdf` (`5` pages), `PRESENTATION_PHYSIOTRUST_NEON.pptx` (`14` slides + speaker notes), and `DEMO/index.html` in native viewers to confirm rendering before the Dec 14 pitch.
-- **Open Check 3 (Rehearsal):** Time the 10-minute walkthrough against Slides 1–10 using the speaker notes in `PRESENTATION_PHYSIOTRUST_NEON.pptx`.
+1. **Written Organizer Permission:** Confirm written organizer permission for Dec 4–6 post-Nov-30 sprint deliverables before submitting for official competition scoring (`ELIGIBLE_SUBMISSION_MANIFEST.md`).
+2. **Designated Dispatch Owner Run:** Execute mounted `E25-B` (`dispatch/route_e25b.patch`) and fallback `E22-B` (`dispatch/route_e22b.patch`) on `origin/main` (`da196ccc`) to transition `mounted_e25b_status` from `NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER`.
+3. **Native Viewer Check:** Open `PAPER_PHYSIOTRUST_NEON.pdf`, `PAPER_PHYSIOTRUST_NEON_v1_E24B.pdf`, `PRESENTATION_PHYSIOTRUST_NEON.pptx` (14 slides + notes), and `DEMO/index.html` locally.

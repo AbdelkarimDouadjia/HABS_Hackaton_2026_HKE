@@ -1,6 +1,7 @@
-"""Generate 3 source-bound publication figures for PhysioTrust Neon E24-B release.
+"""Generate 3 source-bound publication figures (300 DPI) for PhysioTrust Neon E25-B SINGULARITY release.
 
-Reads all empirical numbers strictly from research/challenger_neon/RESULTS.json.
+Reads all empirical numbers strictly from research/challenger_neon/RESULTS.json and
+research/challenger_neon/LATENCY_BENCHMARK.json with explicit MOUNTED vs SYNTHETIC banners.
 """
 from __future__ import annotations
 
@@ -13,13 +14,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-
-REPO_ROOT = Path(__file__).resolve().parents[4]
-RESULTS_PATH = Path(__file__).resolve().parents[2] / "RESULTS.json"
+CHALLENGER_DIR = Path(__file__).resolve().parents[2]
+RESULTS_PATH = CHALLENGER_DIR / "RESULTS.json"
+LATENCY_PATH = CHALLENGER_DIR / "LATENCY_BENCHMARK.json"
 OUT_DIR = Path(__file__).resolve().parents[1] / "figures"
 
 C_NAVY = "#0F2942"
-C_BLUE = "#1F6FEB"
+C_BLUE = "#1D4ED8"
 C_TEAL = "#0D9488"
 C_AMBER = "#D97706"
 C_RED = "#DC2626"
@@ -27,6 +28,7 @@ C_SLATE = "#64748B"
 C_PURPLE = "#7C3AED"
 C_BG = "#FFFFFF"
 C_PANEL = "#F8FAFC"
+C_BORDER = "#CBD5E1"
 
 
 def _setup_style() -> None:
@@ -36,9 +38,9 @@ def _setup_style() -> None:
         "axes.titlesize": 10.0,
         "axes.titleweight": "bold",
         "axes.labelsize": 9.0,
-        "xtick.labelsize": 8.2,
-        "ytick.labelsize": 8.2,
-        "legend.fontsize": 7.8,
+        "xtick.labelsize": 8.0,
+        "ytick.labelsize": 8.0,
+        "legend.fontsize": 7.6,
         "figure.facecolor": C_BG,
         "axes.facecolor": C_PANEL,
         "axes.edgecolor": "#CBD5E1",
@@ -50,355 +52,325 @@ def _setup_style() -> None:
 
 
 def build_fig1(r: dict, out_path: Path) -> None:
-    """Fig 1: Mounted E19 vs Local E22-B/E24-B Tradeoff & Modality/Coordinate Breakdown."""
-    fig = plt.figure(figsize=(13.6, 6.4), dpi=300)
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.08, 1.05, 1.25], wspace=0.33,
-                          left=0.055, right=0.975, top=0.83, bottom=0.14)
+    """Fig 1: Mounted E19/E20 Historical Benchmark & Unachieved Mounted Stretch Targets."""
+    fig = plt.figure(figsize=(13.8, 6.4), dpi=300)
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.08, 1.0], wspace=0.30,
+                          left=0.055, right=0.975, top=0.80, bottom=0.14)
 
-    e19_mounted = r["mounted_e19_e20_baseline_reference"]["E19"]
-    e22b_arms = r["local_e22b_bdf_e2e"]["E22B"]["analysis"]["arms"]
-    e24b_arms = r["local_e24b_bdf_e2e"]["E24B"]["analysis"]["arms"]
-    e24b_cmp = r["local_e24b_bdf_e2e"]["E24B"]["analysis"]["comparisons_vs_e19"]
+    e19 = r["mounted_e19_e20_baseline_reference"]["E19"]
+    e19_ref = r["incumbent_e19_mounted_reference"]
+    e20 = r["mounted_e19_e20_baseline_reference"]["E20"]
 
-    # Panel A: Useful Coverage (Session ge80) vs Mean Interval Width (log10)
+    # Explicit MOUNTED banner
+    fig.text(0.5, 0.905,
+             "EVIDENCE CLASS: MOUNTED HABS RUNNER ONLY (E19 Run 47458157945 & E20 Run 47460183328)  |  E22-B & E25-B MOUNTED RUNS: PENDING DISPATCH OWNER",
+             ha="center", va="center", fontsize=8.4, fontweight="bold", color="#1E3A8A",
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="#DBEAFE", edgecolor="#3B82F6", lw=1.0))
+
+    # Panel A: Mounted E19 Width & Stretch Targets
     ax1 = fig.add_subplot(gs[0, 0])
-    pts_local = [
-        ("E19 (Local)", e24b_arms["E19_INCUMBENT"]["wid"], e24b_arms["E19_INCUMBENT"]["session_fraction_useful_ge80"], C_SLATE, "o", (-28, 16)),
-        ("C1 (E22-B)", e22b_arms["C1_LAGRANGIAN_TAIL_BOX"]["wid"], e22b_arms["C1_LAGRANGIAN_TAIL_BOX"]["session_fraction_ge80_rate"], C_BLUE, "s", (-96, -30)),
-        ("C2 (E22-B)", e22b_arms["C2_ADAPTIVE_TAIL_ASSURED"]["wid"], e22b_arms["C2_ADAPTIVE_TAIL_ASSURED"]["session_fraction_ge80_rate"], C_PURPLE, "D", (-32, -32)),
-        ("B_SIMPLE", e24b_arms["B_SIMPLE_QUANTILE_BOX"]["wid"], e24b_arms["B_SIMPLE_QUANTILE_BOX"]["session_fraction_useful_ge80"], C_AMBER, "^", (-45, 16)),
-        ("E24B_DISCARD", e24b_arms["E24B_DISCARD_CAP"]["wid"], e24b_arms["E24B_DISCARD_CAP"]["session_fraction_useful_ge80"], C_RED, "X", (10, -4)),
-        ("E24B_CAPPED\n(Selected)", e24b_arms["E24B_CAPPED_NESTED"]["wid"], e24b_arms["E24B_CAPPED_NESTED"]["session_fraction_useful_ge80"], C_TEAL, "*", (-8, -58)),
+    wid_e19 = float(e19_ref["wid"])
+    targets = [
+        ("E19 Mounted\n(Achieved)", wid_e19, C_NAVY, "109 sess\n0.9083"),
+        ("-15% Gate\n(Unachieved)", wid_e19 * 0.85, C_TEAL, "Pending\nE22B/E25B"),
+        ("-25% Stretch\n(Unachieved)", wid_e19 * 0.75, C_BLUE, "Pending\nMount"),
+        ("-40% Stretch\n(Unachieved)", wid_e19 * 0.60, C_PURPLE, "Pending\nMount"),
+        ("-50% Stretch\n(Unachieved)", wid_e19 * 0.50, C_AMBER, "Pending\nMount"),
     ]
-    ax1.axhspan(0.85, 1.03, color="#DCFCE7", alpha=0.55, zorder=0, label="Gate: ge80 >= 0.85")
-    ax1.axhline(0.85, color=C_TEAL, linestyle=":", linewidth=1.1, zorder=1)
-    ax1.legend(loc="center left", bbox_to_anchor=(0.02, 0.56), frameon=True, facecolor="white", fontsize=7.2)
+    x1 = np.arange(len(targets))
+    vals1 = [t[1] for t in targets]
+    cols1 = [t[2] for t in targets]
+    bars1 = ax1.bar(x1, vals1, width=0.58, color=cols1, alpha=0.90, edgecolor="white")
+    for idx, bar in enumerate(bars1):
+        if idx > 0:
+            bar.set_hatch("//")
+            bar.set_alpha(0.62)
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width()/2, h + 0.25, f"{h:.2f}",
+                 ha="center", va="bottom", fontsize=8.4, fontweight="bold", color=cols1[idx])
+        ax1.text(bar.get_x() + bar.get_width()/2, h * 0.45, targets[idx][3],
+                 ha="center", va="center", fontsize=6.9, color="white" if idx == 0 else C_NAVY, fontweight="bold")
 
-    for lbl, wid, ge80, col, mk, offset in pts_local:
-        sz = 175 if mk == "*" else 75
-        ax1.scatter(wid, ge80, color=col, marker=mk, s=sz, edgecolors="white", linewidth=0.9, zorder=4)
-        ax1.annotate(f"{lbl}\n({wid:,.0f}, {ge80:.3f})", (wid, ge80),
-                     textcoords="offset points", xytext=offset, fontsize=7.2, color=col, fontweight="bold",
-                     arrowprops=dict(arrowstyle="-", color=col, lw=0.7, alpha=0.6))
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels([t[0] for t in targets], fontsize=7.5)
+    ax1.set_ylim(0, 12.2)
+    ax1.set_ylabel("Mean Interval Width (pop_s Normalized Units)")
+    ax1.set_title("A. Mounted E19 Baseline vs. Unachieved Stretch Targets")
+    ax1.grid(True, axis="y", alpha=0.5)
 
-    m_ge80 = e19_mounted["session_fraction_ge80_rate"]
-    m_ci = e19_mounted["session_fraction_ci95"]
-    m_wid = r["incumbent_e19_mounted_reference"]["wid"]
-    ax1.text(0.03, 0.035,
-             f"Mounted E19 Reference (Run {e19_mounted['workflow_run_id']})\n"
-             f"N={e19_mounted['sessions']} sessions, {e19_mounted['queries']} queries (pop_s units)\n"
-             f"ge80 = {m_ge80:.4f} [{m_ci[0]:.3f}, {m_ci[1]:.3f}], wid = {m_wid:.2f}\n"
-             f"worst_mod = {e19_mounted['worst_modality_cov']:.4f}",
-             transform=ax1.transAxes, fontsize=7.0,
-             bbox=dict(boxstyle="round,pad=0.35", facecolor="#EFF6FF", edgecolor="#93C5FD", linewidth=0.9))
-
-    ax1.set_xscale("log")
-    ax1.set_xlim(1100, 420000)
-    ax1.set_ylim(0.32, 1.03)
-    ax1.set_xlabel("Mean Issued Width (Local BDF Units, log scale)")
-    ax1.set_ylabel("Useful Session Fraction (ge80)")
-    ax1.set_title("A. Local 60-BDF Tradeoff vs. Mounted E19")
-    ax1.grid(True, which="both", alpha=0.5)
-
-    # Panel B: Modality Width Breakdown
+    # Panel B: Mounted E20 Concordance Null
     ax2 = fig.add_subplot(gs[0, 1])
-    mods = ["EEG", "ECG", "EDA", "Respiration"]
-    x = np.arange(len(mods))
-    bw = 0.25
-    e19_m = [e24b_arms["E19_INCUMBENT"]["wid_by_modality"][m] for m in mods]
-    bs_m = [e24b_arms["B_SIMPLE_QUANTILE_BOX"]["wid_by_modality"][m] for m in mods]
-    e24_m = [e24b_arms["E24B_CAPPED_NESTED"]["wid_by_modality"][m] for m in mods]
+    arms_e20 = ["T0", "T1", "T2", "T3", "T3_SURR"]
+    means_e20 = [e20["arm_mean_concordance"][k] for k in arms_e20]
+    cols_e20 = [C_SLATE, C_SLATE, C_BLUE, C_TEAL, C_AMBER]
+    x2 = np.arange(len(arms_e20))
+    bars2 = ax2.bar(x2, means_e20, width=0.56, color=cols_e20, alpha=0.9)
+    for bar, v in zip(bars2, means_e20):
+        ax2.text(bar.get_x() + bar.get_width()/2, v + 0.0005, f"{v:.5f}",
+                 ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=C_NAVY)
+    d32 = e20["t3_minus_t2"]
+    ax2.text(0.04, 0.80,
+             f"Mounted E20 (N={e20['n_participants']} PIDs, {e20['n_videos']} videos)\n"
+             f"T3 - T2 = {d32['mean']:+.5f} [{d32['ci95'][0]:+.5f}, {d32['ci95'][1]:+.5f}]\n"
+             f"Crossed PID x Theme = {e20['crossed_participant_x_theme_t3_minus_t2']['mean']:+.5f}\n"
+             f"Status: {e20['primary_e20_status']}",
+             transform=ax2.transAxes, fontsize=7.3,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="#FEF3C7", edgecolor=C_AMBER, lw=0.9))
+    ax2.set_ylim(0.495, 0.532)
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(arms_e20, fontweight="bold")
+    ax2.set_ylabel("Mean Concordance")
+    ax2.set_title("B. Mounted E20 Neural Concordance Null (203 PIDs)")
+    ax2.grid(True, axis="y", alpha=0.5)
 
-    b1 = ax2.bar(x - bw, e19_m, bw, label="E19_INCUMBENT", color=C_SLATE, alpha=0.88)
-    b2 = ax2.bar(x, bs_m, bw, label="B_SIMPLE", color=C_AMBER, alpha=0.9)
-    b3 = ax2.bar(x + bw, e24_m, bw, label="E24B_CAPPED_NESTED", color=C_TEAL, alpha=0.95)
-
-    for bars, col in [(b1, C_SLATE), (b2, C_AMBER), (b3, C_TEAL)]:
-        for bar in bars:
-            h = bar.get_height()
-            txt = f"{h/1000:.1f}k" if h >= 1000 else f"{h:.1f}"
-            ax2.text(bar.get_x() + bar.get_width()/2, h * 1.13, txt,
-                     ha="center", va="bottom", fontsize=6.6, color=col, fontweight="bold")
-
-    ax2.set_yscale("log")
-    ax2.set_ylim(1.5, 1.2e6)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(mods)
-    ax2.set_ylabel("Mean Modality Width (log scale)")
-    ax2.set_title("B. Modality Width Breakdown (60 BDFs)")
-    ax2.legend(loc="upper right", frameon=True, facecolor="white", fontsize=7.3)
-    ax2.grid(True, axis="y", which="both", alpha=0.5)
-
-    # Panel C: 10-Coordinate Width Compression Ratio
+    # Panel C: Mounted E19 Fold Sizes & Support/Coverage Diagnostics
     ax3 = fig.add_subplot(gs[0, 2])
-    coords = [
-        ("clean_0_1_relative", "EEG 0-1 rel"),
-        ("clean_2_2_relative", "EEG 2-2 rel"),
-        ("clean_1_3_relative", "EEG 1-3 rel"),
-        ("clean_2_2_change", "EEG 2-2 chg"),
-        ("heart_rate_change", "ECG HR chg"),
-        ("rr_mad", "ECG RR MAD"),
-        ("eda_rise", "EDA rise"),
-        ("eda_late_change", "EDA late"),
-        ("resp_log_amplitude", "Resp log-amp"),
-        ("resp_late_amp_ratio", "Resp late"),
-    ]
-    y_pos = np.arange(len(coords))
-    w_e19 = np.array([e24b_arms["E19_INCUMBENT"]["width_by_coordinate"][c[0]] for c in coords])
-    w_bs = np.array([e24b_arms["B_SIMPLE_QUANTILE_BOX"]["width_by_coordinate"][c[0]] for c in coords])
-    w_e24 = np.array([e24b_arms["E24B_CAPPED_NESTED"]["width_by_coordinate"][c[0]] for c in coords])
+    folds = e19_ref["cal_effective_participants_by_fold"]
+    f_labels = [f"Fold {i}" for i in range(4)]
+    xf = np.arange(4)
+    ax3.bar(xf, folds, width=0.52, color=C_TEAL, alpha=0.9, label="E19 CAL effective PIDs")
+    ax3.axhline(9, color=C_BLUE, linestyle="--", lw=1.3, label="Marginal rank min (m >= 9)")
+    ax3.axhline(22, color=C_RED, linestyle=":", lw=1.5, label="PAC 0-failure min (m >= 22)")
+    for i, fv in enumerate(folds):
+        ax3.text(i, fv + 0.7, str(fv), ha="center", fontweight="bold", color=C_NAVY, fontsize=8.5)
+    ax3.text(0.04, 0.05,
+             f"E19 Session ge80 = {e19['session_fraction_ge80_rate']:.4f} [{e19['session_fraction_ci95'][0]:.3f}, {e19['session_fraction_ci95'][1]:.3f}]\n"
+             f"Worst modality cov = {e19['worst_modality_cov']:.4f}\n"
+             f"Adaptive support = {e19['stage_c_adaptive_usable_support']:.2f} vs k10 = {e19['stage_c_fixed_k10_usable_support']:.2f}\n"
+             f"Cross-fitted folds => pac_certified = False (P0-H)",
+             transform=ax3.transAxes, fontsize=7.2,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor=C_BORDER, lw=0.9))
+    ax3.set_xticks(xf)
+    ax3.set_xticklabels(f_labels, fontweight="bold")
+    ax3.set_ylim(0, 36)
+    ax3.set_ylabel("Calibration Participants per Fold")
+    ax3.set_title("C. Mounted E19 Fold Counts & Diagnostics")
+    ax3.legend(loc="upper right", fontsize=7.2, frameon=True, facecolor="white")
+    ax3.grid(True, axis="y", alpha=0.5)
 
-    ratio_e24_e19 = w_e24 / w_e19
-    ratio_e24_bs = w_e24 / w_bs
-
-    h_bar = 0.36
-    ax3.barh(y_pos + h_bar/2, ratio_e24_e19, height=h_bar, color=C_TEAL, label="E24B / E19 ratio")
-    ax3.barh(y_pos - h_bar/2, ratio_e24_bs, height=h_bar, color=C_BLUE, alpha=0.85, label="E24B / B_SIMPLE ratio")
-    ax3.axvline(0.85, color=C_SLATE, linestyle=":", linewidth=1.0, label="Margin Gate = 0.85")
-
-    for i, (r1, r2) in enumerate(zip(ratio_e24_e19, ratio_e24_bs)):
-        ax3.text(max(r1, r2) + 0.018, i, f"{r1:.3f}x / {r2:.3f}x", va="center", fontsize=7.0, color=C_NAVY)
-
-    ax3.set_yticks(y_pos)
-    ax3.set_yticklabels([c[1] for c in coords])
-    ax3.invert_yaxis()
-    ax3.set_xlim(0, 0.90)
-    ax3.set_xlabel("Width Ratio (< 1.0 = Tighter Intervals)")
-    ax3.set_title("C. Coordinate Compression (E24B Ratios)")
-    ax3.legend(loc="center right", bbox_to_anchor=(0.98, 0.49), frameon=True, facecolor="white", fontsize=7.3)
-    ax3.grid(True, axis="x", alpha=0.5)
-
-    overall_ratio = e24b_cmp["E24B_CAPPED_NESTED"]["width_ratio"]["ratio"]
     fig.suptitle(
-        f"PhysioTrust Neon E24-B: Assurance-Width Tradeoff & Modality/Coordinate Breakdown\n"
-        f"(Local 60-BDF E24B_CAPPED_NESTED width_ratio = {overall_ratio:.5f}, p_holm = 0.0020)",
-        fontsize=11.0, fontweight="bold", color=C_NAVY, y=0.96
+        "Mounted HABS Historical Benchmark (E19 & E20) and Unachieved Mounted Stretch Targets",
+        fontsize=12.0, fontweight="bold", color=C_NAVY, y=0.965
     )
     fig.text(0.055, 0.025,
-             "Source: research/challenger_neon/RESULTS.json (local_e24b_bdf_e2e, local_e22b_bdf_e2e, mounted_e19_e20_baseline_reference). "
-             "Local synthetic BDF fixtures verify code/math contracts; mounted E24-B pending dispatch owner.",
-             fontsize=7.3, color=C_SLATE)
+             "Source: research/challenger_neon/RESULTS.json (mounted_e19_e20_baseline_reference, incumbent_e19_mounted_reference). "
+             "Shared arena ledger: 2.3 / 40.0 GPU-hours across 27 verified workflows.",
+             fontsize=7.5, color=C_SLATE)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
 def build_fig2(r: dict, out_path: Path) -> None:
-    """Fig 2: Capped Nested Recovery vs Discard vs C_max Sweep + Formal vs Useful Non-Monotonicity."""
-    fig = plt.figure(figsize=(13.6, 6.2), dpi=300)
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.16, 1.0], wspace=0.27,
-                          left=0.055, right=0.975, top=0.83, bottom=0.14)
+    """Fig 2: Synthetic 60-BDF MILP Minimum Feasible Uncertainty Frontier & Mechanism Decomposition."""
+    fig = plt.figure(figsize=(14.0, 6.5), dpi=300)
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.15, 1.05], wspace=0.31,
+                          left=0.055, right=0.975, top=0.80, bottom=0.14)
 
-    # Panel A: w_max Sweep
+    fig.text(0.5, 0.905,
+             "EVIDENCE CLASS: SYNTHETIC 60-BDF FIXTURE & FIT MILP FRONTIER (E25-B, Zero Empirical HABS Weight)",
+             ha="center", va="center", fontsize=8.4, fontweight="bold", color="#92400E",
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="#FEF3C7", edgecolor="#D97706", lw=1.0))
+
+    # Panel A: Minimum Feasible Uncertainty Frontier W*(B) across 6 matched-budget allocators
     ax1 = fig.add_subplot(gs[0, 0])
-    sweep = r["wmax_capped_vs_discard_sweep"]["sweep"]
-    wmax_vals = [row["w_max"] for row in sweep]
-    cov_discard = [row["discard"]["useful_cov"] for row in sweep]
-    cov_capped = [row["capped_nested"]["useful_cov"] for row in sweep]
-    cov_cmax = [row["saturation_cmax"]["useful_cov"] for row in sweep]
-    ge80_discard = [row["discard"]["useful_ge80"] for row in sweep]
-    ge80_capped = [row["capped_nested"]["useful_ge80"] for row in sweep]
-    f_counts = [row["cal_feasible_F"] for row in sweep]
-
-    ax1.plot(wmax_vals, cov_cmax, color=C_SLATE, linestyle="--", marker="^", markersize=6,
-             linewidth=1.7, label="E24B_SATURATION_CMAX (useful_cov ceiling)")
-    ax1.plot(wmax_vals, cov_capped, color=C_TEAL, marker="o", markersize=7.5,
-             linewidth=2.4, label="E24B_CAPPED_NESTED (useful_cov)")
-    ax1.plot(wmax_vals, cov_discard, color=C_RED, marker="s", markersize=6.5,
-             linewidth=2.0, linestyle="-.", label="E24B_DISCARD_CAP (useful_cov)")
-    ax1.plot(wmax_vals, ge80_capped, color=C_BLUE, marker="D", markersize=5.5,
-             linewidth=1.6, linestyle=":", label="E24B_CAPPED_NESTED (useful_ge80)")
-    ax1.plot(wmax_vals, ge80_discard, color=C_AMBER, marker="x", markersize=6,
-             linewidth=1.4, linestyle=":", label="E24B_DISCARD_CAP (useful_ge80)")
-
-    ax1.axvspan(4.4, 6.6, color="#CCFBF1", alpha=0.45, zorder=0)
-    ax1.annotate(
-        "Saturation Recovery (1 <= F < k_rank)\nDiscard collapses to 0.0\nCapped recovers 0.713–0.833",
-        xy=(5.4, 0.76), xytext=(2.45, 0.56),
-        fontsize=7.3, color="#0F766E", fontweight="bold",
-        bbox=dict(boxstyle="round,pad=0.32", facecolor="white", edgecolor=C_TEAL, alpha=0.95),
-        arrowprops=dict(arrowstyle="->", color=C_TEAL, lw=1.2)
-    )
-
-    for wv, fc, cc in zip(wmax_vals, f_counts, cov_capped):
-        if wv >= 4.8:
-            ax1.annotate(f"F={fc}/45", (wv, cc), textcoords="offset points", xytext=(-14, 9),
-                         fontsize=7.2, color=C_NAVY, fontweight="bold")
-
-    ax1.set_xlim(2.3, 8.3)
-    ax1.set_ylim(-0.04, 1.06)
-    ax1.set_xlabel("Prespecified Width Budget w_max")
-    ax1.set_ylabel("Unconditional Useful Rate / Session ge80")
-    ax1.set_title("A. w_max Budget Sweep (n_cal=45, n_held=120, q_uncapped=3.59)")
-    ax1.legend(loc="upper left", frameon=True, facecolor="white", fontsize=7.2)
+    fr = r["milp_frontier_sweep"]["frontier"]
+    ws = [row["min_budget_W"] for row in fr]
+    allocs = [
+        ("MILP_OPT (FIT)", [row["feasible_bags_milp"] for row in fr], C_PURPLE, "o", "-"),
+        ("SIMPLE_QUANTILE", [row["matched_budget_feasible_bags"]["SIMPLE_QUANTILE"]["feasible_bags"] for row in fr], C_TEAL, "^", "-"),
+        ("LAGRANGIAN", [row["matched_budget_feasible_bags"]["LAGRANGIAN"]["feasible_bags"] for row in fr], C_BLUE, "s", "--"),
+        ("EQUAL_COORD", [row["matched_budget_feasible_bags"]["EQUAL_COORD"]["feasible_bags"] for row in fr], C_AMBER, "D", "-."),
+        ("EQUAL_MOD", [row["matched_budget_feasible_bags"]["EQUAL_MOD"]["feasible_bags"] for row in fr], C_SLATE, "v", ":"),
+        ("INVERTED_WEIGHT", [row["matched_budget_feasible_bags"]["INVERTED_WEIGHT"]["feasible_bags"] for row in fr], C_RED, "X", ":"),
+    ]
+    for lbl, ys, col, mk, ls in allocs:
+        ax1.plot(ws, ys, color=col, marker=mk, linestyle=ls, linewidth=1.9, markersize=6, label=lbl)
+    ax1.set_xlabel("Declared Budget W*(B) on FIT (n_bags = 18)")
+    ax1.set_ylabel("Feasible FIT Bags Covered (/ 18)")
+    ax1.set_ylim(-0.6, 19.2)
+    ax1.set_title("A. FIT Minimum Feasible Frontier W*(B)")
+    ax1.legend(loc="lower right", fontsize=7.0, frameon=True, facecolor="white")
     ax1.grid(True, alpha=0.5)
 
-    # Panel B: Non-Monotonicity Counterexample + Local 60-BDF Formal vs Useful Bars
+    # Panel B: Out-of-sample 60+6 BDF Useful Coverage (with 95% CI) vs Width Ratio
     ax2 = fig.add_subplot(gs[0, 1])
-    q_grid = np.linspace(0.4, 2.9, 250)
-    errs = np.array([0.8, 1.4, 2.4])
-    w_max_ex = 3.0
-    formal_curve = [np.mean(errs <= q) for q in q_grid]
-    useful_curve = [np.mean((errs <= q) & (2.0 * q <= w_max_ex)) for q in q_grid]
+    a25 = r["local_e25b_60bdf"]["E25B"]["analysis"]["arms"]
+    arm_specs = [
+        ("E19", "E19_INCUMBENT", C_SLATE, "o", (-24, -90)),
+        ("B_SIMPLE_UNC", "B_SIMPLE_UNCAPPED", C_AMBER, "^", (-12, 16)),
+        ("E25B_SIMPLE_CAP\n(WINNER)", "E25B_SIMPLE_QUANTILE_CAPPED", C_TEAL, "*", (16, -34)),
+        ("LAGR_CAP", "LAGRANGIAN_CAPPED", C_BLUE, "s", (-82, 22)),
+        ("E25B_MILP_CAP\n(REJECTED)", "E25B_MILP_CAPPED_NESTED", C_PURPLE, "D", (-88, -42)),
+        ("EQ_COORD", "EQUAL_COORD_CAPPED", "#0284C7", "P", (8, -10)),
+        ("EQ_MOD", "EQUAL_MOD_CAPPED", "#059669", "p", (8, 6)),
+        ("NC_INV_CAP", "NC_INVERTED_CAPPED", C_RED, "X", (-46, 14)),
+    ]
+    e19_w = a25["E19_INCUMBENT"]["wid"]
+    ax2.axhspan(0.85, 1.03, color="#DCFCE7", alpha=0.50, zorder=0)
+    ax2.axhline(0.85, color=C_TEAL, linestyle=":", lw=1.2, zorder=1)
+    ax2.text(3.2e-5, 0.858, "Gate: useful CI LB >= 0.85", fontsize=6.5, color="#0F766E", fontweight="bold")
 
-    ax2.step(q_grid, formal_curve, where="post", color=C_BLUE, linewidth=2.2, label="Formal Coverage F(q)")
-    ax2.step(q_grid, useful_curve, where="post", color=C_RED, linewidth=2.2, label="Width-Capped Useful U(q), w_max=3.0")
+    for lbl, ak, col, mk, offset in arm_specs:
+        d = a25[ak]
+        xr = d["wid"] / e19_w
+        yv = d["session_fraction_useful_ge80"]
+        ci = d.get("session_fraction_useful_ge80_ci95")
+        if ci:
+            ax2.errorbar(xr, yv, yerr=[[yv - ci[0]], [ci[1] - yv]], fmt="none", ecolor=col, elinewidth=1.3, capsize=3, alpha=0.75, zorder=3)
+        sz = 175 if mk == "*" else 68
+        ax2.scatter([xr], [yv], color=col, marker=mk, s=sz, edgecolors="white", lw=0.8, zorder=4)
+        arrow = dict(arrowstyle="-", color=col, lw=0.7, alpha=0.55) if ak in ("E25B_SIMPLE_QUANTILE_CAPPED", "E25B_MILP_CAPPED_NESTED", "E19_INCUMBENT") else None
+        ax2.annotate(f"{lbl}\n({xr:.4f}x, {yv:.3f})", (xr, yv), textcoords="offset points",
+                     xytext=offset, fontsize=6.6, color=col, fontweight="bold", arrowprops=arrow)
 
-    ax2.scatter([1.0, 1.45, 2.5], [1/3, 2/3, 0.0], color=C_RED, s=46, zorder=5)
-    ax2.scatter([1.0, 1.45, 2.5], [1/3, 2/3, 1.0], color=C_BLUE, s=36, zorder=5)
-    ax2.annotate("q=1.0: F=U=1/3", (1.0, 1/3), textcoords="offset points", xytext=(8, -14), fontsize=7.3, color=C_NAVY)
-    ax2.annotate("q=1.45: F=U=2/3", (1.45, 2/3), textcoords="offset points", xytext=(14, 8), fontsize=7.3, color=C_NAVY,
-                 arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.7))
-    ax2.annotate("q=2.5: F=1.0, U=0.0\n(INFEASIBLE_EXCEEDS_WMAX)", (2.5, 0.0),
-                 textcoords="offset points", xytext=(-118, 14), fontsize=7.2, color=C_RED, fontweight="bold",
-                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.9))
+    ax2.set_xscale("log")
+    ax2.set_xlim(2.5e-5, 3.8)
+    ax2.set_ylim(0.42, 1.03)
+    ax2.set_xlabel("Held Width Ratio vs. E19 (log scale, 60 BDFs)")
+    ax2.set_ylabel("Useful Session ge80 (95% CI)")
+    ax2.set_title("B. Held 60-BDF Tradeoff: Winner vs. MILP Overfit")
+    ax2.grid(True, which="both", alpha=0.5)
 
-    ax2.axvline(1.5, color=C_AMBER, linestyle="--", linewidth=1.2)
-    ax2.text(1.54, 0.44, "Cap cliff: 2q > 3.0\nU(q) collapses to 0", fontsize=7.4, color=C_AMBER, fontweight="bold")
+    # Panel C: Modality Width Share & Overfitting Mechanism
+    ax3 = fig.add_subplot(gs[0, 2])
+    mods = ["EEG", "ECG", "EDA", "Respiration"]
+    x3 = np.arange(len(mods))
+    bw = 0.27
+    w_simp = [a25["E25B_SIMPLE_QUANTILE_CAPPED"]["wid_by_modality"][m] for m in mods]
+    w_lagr = [a25["LAGRANGIAN_CAPPED"]["wid_by_modality"][m] for m in mods]
+    w_milp = [a25["E25B_MILP_CAPPED_NESTED"]["wid_by_modality"][m] for m in mods]
 
-    e23_uc = r["local_e23b_bdf_e2e"]["E23B"]["analysis"]["arms"]["E23B_USEFUL_CERT"]
-    e24_dc = r["local_e24b_bdf_e2e"]["E24B"]["analysis"]["arms"]["E24B_DISCARD_CAP"]
-    e24_cn = r["local_e24b_bdf_e2e"]["E24B"]["analysis"]["arms"]["E24B_CAPPED_NESTED"]
-    inset = ax2.inset_axes([0.07, 0.62, 0.38, 0.32])
-    names_in = ["E23B\nUSEFUL", "E24B\nDISCARD", "E24B\nCAPPED"]
-    f_in = [e23_uc["formal_coverage"], e24_dc["formal_coverage"], e24_cn["formal_coverage"]]
-    u_in = [e23_uc["useful_coverage"], e24_dc["useful_coverage"], e24_cn["useful_coverage"]]
-    xi = np.arange(3)
-    inset.bar(xi - 0.18, f_in, 0.36, color=C_BLUE, label="Formal")
-    inset.bar(xi + 0.18, u_in, 0.36, color=C_TEAL, label="Useful")
-    for k_i, (fv, uv) in enumerate(zip(f_in, u_in)):
-        inset.text(k_i - 0.18, fv + 0.03, f"{fv:.2f}", ha="center", fontsize=6.3, color=C_BLUE)
-        inset.text(k_i + 0.18, uv + 0.03, f"{uv:.2f}", ha="center", fontsize=6.3, color=C_TEAL, fontweight="bold")
-    inset.set_xticks(xi)
-    inset.set_xticklabels(names_in, fontsize=6.5)
-    inset.set_ylim(0, 1.18)
-    inset.set_title("60-BDF Formal vs Useful", fontsize=7.3, fontweight="bold")
-    inset.tick_params(axis="y", labelsize=6.3)
+    b1 = ax3.bar(x3 - bw, w_simp, bw, color=C_TEAL, label="SIMPLE_QUANTILE_CAPPED (Winner)")
+    b2 = ax3.bar(x3, w_lagr, bw, color=C_BLUE, label="LAGRANGIAN_CAPPED")
+    b3 = ax3.bar(x3 + bw, w_milp, bw, color=C_PURPLE, label="MILP_CAPPED (99.9% EEG overfit)")
+    for bars, col in [(b1, C_TEAL), (b2, C_BLUE), (b3, C_PURPLE)]:
+        for bar in bars:
+            h = bar.get_height()
+            txt = f"{h/1000:.1f}k" if h >= 1000 else f"{h:.1f}"
+            ax3.text(bar.get_x() + bar.get_width()/2, h * 1.15, txt,
+                     ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=col)
+    ax3.set_yscale("log")
+    ax3.set_ylim(1.5, 25000)
+    ax3.set_xticks(x3)
+    ax3.set_xticklabels(mods)
+    ax3.set_ylabel("Mean Modality Width (log scale)")
+    ax3.set_title("C. Modality Shares & MILP Overfitting")
+    ax3.legend(loc="upper right", fontsize=6.9, frameon=True, facecolor="white")
+    ax3.grid(True, axis="y", which="both", alpha=0.5)
 
-    ax2.set_xlim(0.4, 2.9)
-    ax2.set_ylim(-0.06, 1.12)
-    ax2.set_xlabel("Calibration Multiplier q (Theorem 1: e = [0.8, 1.4, 2.4])")
-    ax2.set_ylabel("Coverage Rate")
-    ax2.set_title("B. Non-Monotonicity of Useful Coverage Under Width Caps")
-    ax2.legend(loc="center right", bbox_to_anchor=(0.98, 0.28), frameon=True, facecolor="white", fontsize=7.3)
-    ax2.grid(True, alpha=0.5)
-
-    mc = r["min_k_F_over_m1_9cases"]["uniform_0_L_witness"]
     fig.suptitle(
-        f"Width-Capped Useful Assurance: Capped Nested Recovery vs. Discard Collapse\n"
-        f"(Uniform[0,L] MC: Capped = {mc['capped_nested_useful_prob']:.3f} >= Bound {mc['one_minus_delta_minus_pinf']:.2f} vs. Discard = {mc['discard_useful_prob']:.3f})",
-        fontsize=10.8, fontweight="bold", color=C_NAVY, y=0.96
+        "Minimum Feasible Uncertainty Frontier & Matched-Budget Mechanism Decomposition (E25-B)",
+        fontsize=11.8, fontweight="bold", color=C_NAVY, y=0.965
     )
     fig.text(0.055, 0.025,
-             "Source: research/challenger_neon/RESULTS.json (wmax_capped_vs_discard_sweep, min_k_F_over_m1_9cases, local_e23b_bdf_e2e, local_e24b_bdf_e2e).",
+             "Source: RESULTS.json (milp_frontier_sweep, local_e25b_60bdf). E25B_MILP_CAPPED_NESTED (0.0170x) squeezed EDA/Resp (4.63/3.85) "
+             "and failed useful CI LB (0.7667 < 0.85); E25B_SIMPLE_QUANTILE_CAPPED won (0.0241x, p_holm=0.0020).",
              fontsize=7.3, color=C_SLATE)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
 
 
-def build_fig3(r: dict, out_path: Path) -> None:
-    """Fig 3: Calibration-Informativeness-Acquisition Frontier & 9-Regime Neutral Robustness."""
-    fig = plt.figure(figsize=(13.8, 6.6), dpi=300)
-    gs = fig.add_gridspec(2, 2, width_ratios=[0.98, 1.28], height_ratios=[0.95, 1.15],
-                          wspace=0.31, hspace=0.36, left=0.055, right=0.945, top=0.84, bottom=0.11)
+def build_fig3(r: dict, lb: dict, out_path: Path) -> None:
+    """Fig 3: Exact Theorem Correction (P0-C), PAC Sample Frontier (P0-H) & Local Compute Latency."""
+    fig = plt.figure(figsize=(14.0, 6.5), dpi=300)
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.0, 1.10], wspace=0.32,
+                          left=0.055, right=0.975, top=0.80, bottom=0.14)
 
-    # Panel A1 (top-left): HABS Fold Feasibility (Rank 9/19/29 vs LTT 22/29/36)
-    ax1a = fig.add_subplot(gs[0, 0])
-    folds_any = r["incumbent_e19_mounted_reference"]["cal_effective_participants_by_fold"]  # [29, 27, 30, 26]
-    folds_comp = [19, 21, 23, 17]
-    methods_m = ["Rank 1-pol\n(m>=9)", "Rank 2-pol\n(m>=19)", "Rank 3-pol\n(m>=29)",
-                 "LTT a=.10\n(m>=22)", "LTT a=.05\n(m>=29)", "LTT a=.025\n(m>=36)"]
-    mins_m = [9, 19, 29, 22, 29, 36]
-    pass_any = [sum(v >= mm for v in folds_any) / 4.0 for mm in mins_m]
-    pass_comp = [sum(v >= mm for v in folds_comp) / 4.0 for mm in mins_m]
-    xm = np.arange(len(methods_m))
+    fig.text(0.5, 0.905,
+             "THEORY & COMPUTE VERIFICATION: LOO COMBINATORIAL PROOF (4,096 SPLITS) | MARGINAL vs. PAC | LOCAL CPU LATENCY (EXCL. BDF EXTRACTION)",
+             ha="center", va="center", fontsize=8.0, fontweight="bold", color="#0F766E",
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="#CCFBF1", edgecolor="#0D9488", lw=1.0))
 
-    ax1a.bar(xm - 0.18, pass_any, 0.36, color=C_TEAL, label=f"Any-finite {folds_any}")
-    ax1a.bar(xm + 0.18, pass_comp, 0.36, color=C_AMBER, label=f"Complete-req {folds_comp}")
-    for i, (pa, pc) in enumerate(zip(pass_any, pass_comp)):
-        ax1a.text(i - 0.18, pa + 0.04, f"{int(pa*4)}/4", ha="center", fontsize=7.0, color=C_TEAL, fontweight="bold")
-        ax1a.text(i + 0.18, pc + 0.04, f"{int(pc*4)}/4", ha="center", fontsize=7.0, color=C_AMBER, fontweight="bold")
-    ax1a.set_xticks(xm)
-    ax1a.set_xticklabels(methods_m, fontsize=7.2)
-    ax1a.set_ylim(0, 1.28)
-    ax1a.set_ylabel("Fold Pass Fraction")
-    ax1a.set_title("A1. HABS 4-Fold Sample-Size Frontier (Rank vs. LTT)")
-    ax1a.legend(loc="upper right", fontsize=7.2, frameon=True, facecolor="white")
-    ax1a.grid(True, axis="y", alpha=0.5)
+    # Panel A: Exact LOO Combinatorial Theorem (m=11, k=11)
+    ax1 = fig.add_subplot(gs[0, 0])
+    loo_rows = r["p0_a_to_h_witnesses"]["p0_abc"]["exhaustive_loo_m11"]["rows"]
+    f_all = np.array([row["F_all"] for row in loo_rows])
+    emp_p = np.array([row["empirical_prob"] for row in loo_rows])
+    theo_p = np.array([row["theoretical_bound"] for row in loo_rows])
+    naive_e24 = np.minimum(11, f_all) / 12.0
 
-    # Panel A2 (bottom-left): min(k, F)/(m+1) Conditional Saturation Law
-    ax1b = fig.add_subplot(gs[1, 0])
-    for m_val, col, ls in [(9, C_AMBER, "--"), (19, C_BLUE, "-"), (26, C_TEAL, "-.")]:
-        k_val = math.ceil((m_val + 1) * 0.90)
-        f_grid = np.arange(0, m_val + 1)
-        x_frac = f_grid / m_val
-        y_bound = np.minimum(k_val, f_grid) / (m_val + 1)
-        ax1b.plot(x_frac, y_bound, color=col, linestyle=ls, linewidth=2.1,
-                  label=f"min(k,F)/(m+1): m={m_val}, k={k_val}")
+    ax1.plot(f_all, naive_e24, color=C_RED, linestyle="--", marker="x", markersize=5.5, lw=1.5,
+             label="Naive E24-B min(k,F)/(m+1)")
+    ax1.plot(f_all, theo_p, color=C_BLUE, linestyle="-", lw=2.3,
+             label="Exact E25-B [min(k,F_all)-1{F_all=1}]/(m+1)")
+    ax1.scatter(f_all, emp_p, color=C_TEAL, s=46, zorder=5, edgecolors="white", lw=0.8,
+                label="Empirical 4,096 LOO Splits")
+    ax1.annotate("F_all = 1 (144 splits):\nExact = 0.0000 (vs naive 1/12)",
+                 xy=(1, 0.0), xytext=(2.2, 0.08),
+                 fontsize=7.2, color=C_RED, fontweight="bold",
+                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.0),
+                 bbox=dict(boxstyle="round,pad=0.25", facecolor="#FEF2F2", edgecolor=C_RED))
+    ax1.set_xticks(f_all)
+    ax1.set_ylim(-0.05, 1.02)
+    ax1.set_xlabel("Combined Finite Bag Count F_all (m=11, k=11)")
+    ax1.set_ylabel("Conditional Useful Probability")
+    ax1.set_title("A. P0-C Exact LOO Boundary Correction")
+    ax1.legend(loc="upper left", fontsize=6.9, frameon=True, facecolor="white")
+    ax1.grid(True, alpha=0.5)
 
-    cases = r["min_k_F_over_m1_9cases"]
-    for cid in ["m9_k9_F0_infeasible", "m19_k18_F10_saturated", "m19_k18_F18_boundary", "m19_k18_F19_all_fin", "m9_k9_F9"]:
-        c = cases[cid]
-        xf = c["feasible_bags_F"] / max(1, c["m_eff"])
-        yb = c["min_k_F_over_m1"]
-        ax1b.scatter([xf], [yb], color=C_NAVY, s=44, zorder=5)
+    # Panel B: Marginal Rank vs Independent Zero-Failure PAC Sample Frontier
+    ax2 = fig.add_subplot(gs[0, 1])
+    n_grid = np.arange(1, 41)
+    p0_curve = 0.90 ** n_grid
+    ax2.plot(n_grid, p0_curve, color=C_NAVY, lw=2.2, label="0.90^m (0-Failure Binomial)")
+    for alp, req_m, col in [(0.10, 22, C_TEAL), (0.05, 29, C_BLUE), (0.025, 36, C_PURPLE)]:
+        ax2.axhline(alp, color=col, linestyle="--", lw=1.0, alpha=0.8)
+        ax2.scatter([req_m], [0.90 ** req_m], color=col, s=55, zorder=5)
+        ax2.annotate(f"a={alp}: m>={req_m}", (req_m, 0.90 ** req_m), textcoords="offset points",
+                     xytext=(-14, 10), fontsize=7.2, color=col, fontweight="bold")
+    ax2.axvspan(9, 21.5, color="#FEF3C7", alpha=0.5, zorder=0)
+    ax2.axvline(9, color=C_AMBER, linestyle=":", lw=1.5)
+    ax2.text(10.0, 0.56, "Marginal Rank Zone\nm >= 9 (1-pol)\nm >= 19 (2-pol)\n(Not PAC Certified!)",
+             fontsize=7.2, color="#92400E", fontweight="bold")
+    ax2.set_xlim(1, 40)
+    ax2.set_ylim(0.0, 0.95)
+    ax2.set_xlabel("Independent Calibration Participants m")
+    ax2.set_ylabel("Zero-Failure Type-I Error 0.90^m")
+    ax2.set_title("B. Marginal Rank vs. PAC Zero-Failure Frontier")
+    ax2.legend(loc="upper right", fontsize=7.2, frameon=True, facecolor="white")
+    ax2.grid(True, alpha=0.5)
 
-    ax1b.annotate("m=19, F=10\nSATURATED_AT_CMAX (0.500)", (10/19, 0.5),
-                  textcoords="offset points", xytext=(10, -20), fontsize=7.2, color=C_NAVY, fontweight="bold",
-                  arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.8))
-    ax1b.annotate("m=19, F=18\nFINITE_CERTIFIED (0.900)", (18/19, 0.9),
-                  textcoords="offset points", xytext=(-132, -8), fontsize=7.2, color=C_NAVY,
-                  arrowprops=dict(arrowstyle="->", color=C_NAVY, lw=0.8))
+    # Panel C: Local CPU Compute Latency & Causal C2 Replay
+    ax3 = fig.add_subplot(gs[0, 2])
+    c2_rep = lb["c2_causal_replay_k_1_to_10"]
+    ks = [row["k_step"] for row in c2_rep]
+    c2_med = [row["median_ms"] for row in c2_rep]
+    c2_p95 = [row["p95_ms"] for row in c2_rep]
 
-    ax1b.set_xlim(-0.04, 1.05)
-    ax1b.set_ylim(-0.05, 1.05)
-    ax1b.set_xlabel("Feasible Calibration Bag Fraction (F / m_eff)")
-    ax1b.set_ylabel("Conditional Bound min(k,F)/(m+1)")
-    ax1b.set_title("A2. Exact Conditional Saturation Law (9 Edge Cases)")
-    ax1b.legend(loc="lower right", frameon=True, facecolor="white", fontsize=7.3)
-    ax1b.grid(True, alpha=0.5)
+    ax3.plot(ks, c2_med, color=C_TEAL, marker="o", lw=2.1, label="C2 Causal Replay Median (ms)")
+    ax3.plot(ks, c2_p95, color=C_BLUE, marker="^", linestyle="--", lw=1.6, label="C2 Causal Replay p95 (ms)")
 
-    # Panel B (right, spanning both rows): 9-Regime Neutral Simulation Heatmap
-    ax2 = fig.add_subplot(gs[:, 1])
-    regimes = r["simulation_9regime"]["regimes"]
-    reg_keys = list(regimes.keys())
-    reg_labels = [k.replace("_", " ") for k in reg_keys]
-    arm_keys = ["E19_INCUMBENT", "B_SIMPLE_QUANTILE_BOX", "C1_LAGRANGIAN_TAIL_BOX", "C2_ADAPTIVE_TAIL_ASSURED", "E23B_FIT_SELECTOR"]
-    arm_labels = ["E19", "B_SIMPLE", "C1_LAGR", "C2_ADAPT", "FIT_SEL"]
+    comp = lb["online_8_components"]
+    conformal_sum = sum(comp[k]["median_ms"] for k in [
+        "3_sigma_prior_scale_compute", "4_causal_prefix_stopping_policy",
+        "5_capped_interval_construction_1q", "6_declared_budget_and_eligibility_gate",
+        "7_feasibility_nonconformity_R_1q", "8_evidence_state_classification_1q"
+    ])
+    ax3.text(0.04, 0.62,
+             f"Per-Query Online Stack (J=10, 8 CPUs):\n"
+             f"• Conformal + Gating (3..8): {conformal_sum:.3f} ms\n"
+             f"• EB Rest Baseline (1): {comp['1_eb_support_rest_baseline']['median_ms']:.2f} ms\n"
+             f"• M18 Pop Predict (2): {comp['2_m18_population_baseline_predict_1q']['median_ms']:.1f} ms\n"
+             f"• Offline FIT MILP: {lb['offline_fit_milp_j10']['median_ms']:.1f} ms\n"
+             f"(Excludes raw BDF decode & 10s window)",
+             transform=ax3.transAxes, fontsize=7.0,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor=C_BORDER, lw=0.9))
 
-    mat_wr = np.zeros((len(reg_keys), len(arm_keys)))
-    mat_ge = np.zeros((len(reg_keys), len(arm_keys)))
-    for i, rk in enumerate(reg_keys):
-        for j, ak in enumerate(arm_keys):
-            mat_wr[i, j] = regimes[rk]["arms"][ak]["width_ratio_vs_e19"]
-            mat_ge[i, j] = regimes[rk]["arms"][ak]["ge80"]
-
-    im = ax2.imshow(np.clip(mat_wr, 0.4, 1.35), cmap="RdYlGn_r", aspect="auto", vmin=0.4, vmax=1.35)
-    cbar = fig.colorbar(im, ax=ax2, fraction=0.042, pad=0.03)
-    cbar.set_label("Width Ratio vs. E19 (< 1.0 better)", fontsize=8.5)
-
-    for i in range(len(reg_keys)):
-        for j in range(len(arm_keys)):
-            wr = mat_wr[i, j]
-            ge = mat_ge[i, j]
-            txt_col = "white" if (wr >= 1.25 or wr <= 0.50) else C_NAVY
-            fw = "bold" if (wr >= 1.15 or wr <= 0.95 or ge < 0.85) else "normal"
-            warn = " !" if ge < 0.85 else ""
-            ax2.text(j, i, f"{wr:.3f}x\n({ge:.2f}){warn}", ha="center", va="center",
-                     fontsize=7.2, color=txt_col, fontweight=fw)
-
-    ax2.set_xticks(np.arange(len(arm_keys)))
-    ax2.set_xticklabels(arm_labels, fontweight="bold")
-    ax2.set_yticks(np.arange(len(reg_keys)))
-    ax2.set_yticklabels(reg_labels, fontsize=8.0)
-    ax2.set_title("B. 9-Regime Neutral Benchmark: Width Ratio (Session ge80)")
+    ax3.set_xticks(ks)
+    ax3.set_ylim(0, 108)
+    ax3.set_xlabel("Causal Prefix Horizon k (10s window / step)")
+    ax3.set_ylabel("Compute Latency (ms)")
+    ax3.set_title("C. Causal C2 Replay & Sub-ms Conformal Stack")
+    ax3.legend(loc="lower right", fontsize=7.2, frameon=True, facecolor="white")
+    ax3.grid(True, alpha=0.5)
 
     fig.suptitle(
-        "PhysioTrust Neon: Calibration-Informativeness-Acquisition Frontier & 9-Regime Neutral Robustness",
-        fontsize=11.4, fontweight="bold", color=C_NAVY, y=0.96
+        "Feasibility Bounds, Sample-Size Acquisition Requirements & Local Compute Latency (E25-B)",
+        fontsize=11.8, fontweight="bold", color=C_NAVY, y=0.965
     )
-    fig.text(0.055, 0.02,
-             "Source: RESULTS.json (min_k_F_over_m1_9cases, incumbent_e19_mounted_reference, simulation_9regime). "
-             "'!' marks ge80 < 0.85 (notably MNAR dropout boundary across all 5 arms).",
+    fig.text(0.055, 0.025,
+             "Source: RESULTS.json (p0_a_to_h_witnesses, evidence_engine_e25b) & LATENCY_BENCHMARK.json. "
+             "PAC_RISK_CERTIFIED strictly refused on cross-fitted folds and bootstrap CIs.",
              fontsize=7.3, color=C_SLATE)
     fig.savefig(out_path, dpi=300)
     plt.close(fig)
@@ -409,10 +381,12 @@ def main() -> None:
     _setup_style()
     with RESULTS_PATH.open("r", encoding="utf-8") as f:
         r = json.load(f)
-    build_fig1(r, OUT_DIR / "fig1_assurance_tradeoff.png")
-    build_fig2(r, OUT_DIR / "fig2_capped_vs_discard.png")
-    build_fig3(r, OUT_DIR / "fig3_evidence_frontier.png")
-    print("FIGURES_OK", [str(p) for p in sorted(OUT_DIR.glob("*.png"))])
+    with LATENCY_PATH.open("r", encoding="utf-8") as f:
+        lb = json.load(f)
+    build_fig1(r, OUT_DIR / "fig1_historical_benchmark_e19_e20.png")
+    build_fig2(r, OUT_DIR / "fig2_useful_coverage_vs_budget_frontier.png")
+    build_fig3(r, lb, OUT_DIR / "fig3_feasibility_and_acquisition_requirements.png")
+    print("SINGULARITY_FIGURES_OK", [p.name for p in sorted(OUT_DIR.glob("*.png"))])
 
 
 if __name__ == "__main__":

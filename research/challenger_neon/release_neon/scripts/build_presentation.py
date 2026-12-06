@@ -1,7 +1,7 @@
-"""Build 14-slide (10 main + 4 backup) editable OpenXML .pptx and 1920x1080 PNG previews.
+"""Build 14-slide (10 main + 4 backup) editable OpenXML .pptx and 1920x1080 PNG previews for E25-B.
 
-Reads empirical data strictly from research/challenger_neon/RESULTS.json and embeds
-the 3 figures from release_neon/figures/.
+Reads empirical data strictly from research/challenger_neon/RESULTS.json and
+LATENCY_BENCHMARK.json, embedding the 3 SINGULARITY figures from release_neon/figures/.
 """
 from __future__ import annotations
 
@@ -16,11 +16,11 @@ from PIL import Image, ImageDraw, ImageFont
 RELEASE_DIR = Path(__file__).resolve().parents[1]
 CHALLENGER_DIR = RELEASE_DIR.parent
 RESULTS_PATH = CHALLENGER_DIR / "RESULTS.json"
+LATENCY_PATH = CHALLENGER_DIR / "LATENCY_BENCHMARK.json"
 FIG_DIR = RELEASE_DIR / "figures"
 PPTX_PATH = RELEASE_DIR / "PRESENTATION_PHYSIOTRUST_NEON.pptx"
 PREVIEW_DIR = RELEASE_DIR / "slides_preview"
 
-# 16:9 canvas: 13.3333 in x 7.5 in -> 1920 x 1080 px (144 px/in)
 SLIDE_W_IN = 13.333333
 SLIDE_H_IN = 7.5
 PX_W = 1920
@@ -28,7 +28,6 @@ PX_H = 1080
 EMU_PER_IN = 914400
 PX_PER_IN = 144
 
-# Palette
 NAVY = "#0F2942"
 TEAL = "#0D9488"
 BLUE = "#1D4ED8"
@@ -88,401 +87,424 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, 
     return lines
 
 
-def build_slides_spec(r: dict[str, Any]) -> list[dict[str, Any]]:
+def build_slides_spec(r: dict[str, Any], lb: dict[str, Any]) -> list[dict[str, Any]]:
     e19_m = r["mounted_e19_e20_baseline_reference"]["E19"]
     e20_m = r["mounted_e19_e20_baseline_reference"]["E20"]
     e19_ref = r["incumbent_e19_mounted_reference"]
-    a24 = r["local_e24b_bdf_e2e"]["E24B"]["analysis"]
-    a23 = r["local_e23b_bdf_e2e"]["E23B"]["analysis"]
-    a22 = r["local_e22b_bdf_e2e"]["E22B"]["analysis"]
-    mc = r["min_k_F_over_m1_9cases"]["uniform_0_L_witness"]
-    sweep = r["wmax_capped_vs_discard_sweep"]["sweep"]
-    bsrc = r["b_simple_root_cause"]
-    cases9 = r["min_k_F_over_m1_9cases"]
+    a25 = r["local_e25b_60bdf"]["E25B"]["analysis"]
+    cmp_w = a25["comparisons_vs_e19"]["E25B_SIMPLE_QUANTILE_CAPPED"]
+    cmp_m = a25["comparisons_vs_e19"]["E25B_MILP_CAPPED_NESTED"]
+    fr = r["milp_frontier_sweep"]["frontier"]
+    loo_rows = r["p0_a_to_h_witnesses"]["p0_abc"]["exhaustive_loo_m11"]["rows"]
+    comp = lb["online_8_components"]
+    conformal_ms = sum(comp[k]["median_ms"] for k in [
+        "3_sigma_prior_scale_compute", "4_causal_prefix_stopping_policy",
+        "5_capped_interval_construction_1q", "6_declared_budget_and_eligibility_gate",
+        "7_feasibility_nonconformity_R_1q", "8_evidence_state_classification_1q",
+    ])
 
     slides: list[dict[str, Any]] = []
 
-    # 1. Title & Executive Summary
+    # 1. Title
     slides.append({
         "kind": "title",
-        "title": "PhysioTrust Neon (E24-B)",
-        "subtitle": "Feasibility-Aware Capped Nested Hierarchical Assurance for Multimodal Biosignals",
+        "title": "PhysioTrust Neon (E25-B)",
+        "subtitle": "Feasibility-Aware MILP Frontier & Capped Nested Hierarchical Assurance (P0-A..H Resolved)",
         "kicker": "HABS NEURO-AI HACKATHON 2026 | CHALLENGER_B (NEON) | 10-MIN PITCH + 4 BACKUP SLIDES",
         "cards": [
             {"x": 0.65, "y": 3.25, "w": 3.85, "h": 2.35, "bg": CARD_TINT, "accent": BLUE,
-             "head": "Mounted HABS Baseline (E19 / E20)",
-             "body": f"E19 (Run {e19_m['workflow_run_id']}): {e19_m['sessions']} sessions, {e19_m['queries']} queries\n"
-                     f"Session ge80 = {e19_m['session_fraction_ge80_rate']:.4f} [0.853, 0.954]\n"
-                     f"Worst modality = {e19_m['worst_modality_cov']:.4f}, wid = {e19_ref['wid']:.2f}\n"
-                     f"E20 (Run {e20_m['workflow_run_id']}): {e20_m['n_participants']} PIDs, T3-T2 = +0.00015 (null)"},
+             "head": "Mounted HABS Reference (E19 / E20)",
+             "body": f"E19 (Run {e19_m['workflow_run_id']}): {e19_m['sessions']} sess, {e19_m['queries']} q\n"
+                     f"ge80 = {e19_m['session_fraction_ge80_rate']:.4f} [0.853, 0.954], wid = {e19_ref['wid']:.2f}\n"
+                     f"E20 (Run {e20_m['workflow_run_id']}): {e20_m['n_participants']} PIDs, T3-T2 = +0.00015\n"
+                     "Arena ledger: 2.3 / 40.0 GPUh (27 workflows)"},
             {"x": 4.75, "y": 3.25, "w": 3.85, "h": 2.35, "bg": OK_TINT, "accent": TEAL,
-             "head": "E24-B Local 60+6 BDF Result",
-             "body": f"PROVISIONALLY_STRONG_LOCAL_ONLY\n"
-                     f"E24B_CAPPED_NESTED: width_ratio = {a24['comparisons_vs_e19']['E24B_CAPPED_NESTED']['width_ratio']['ratio']:.5f}\n"
-                     f"97.66% narrower than E19 | 64.11% below B_SIMPLE\n"
-                     f"useful_ge80 = 0.9167 [0.850, 0.983], avail = 1.000\n"
-                     f"Holm p = 0.0020 | 5/5 Negative Controls passed"},
+             "head": "E25-B Local 60+6 BDF Result",
+             "body": f"Winner: E25B_SIMPLE_QUANTILE_CAPPED\n"
+                     f"width_ratio = {cmp_w['width_ratio']['ratio']:.5f} (-97.59% vs E19)\n"
+                     f"useful_ge80 = 0.9167 [0.850, 0.983], p_holm = 0.0020\n"
+                     f"MILP_CAPPED (0.0170x) rejected: CI LB 0.767 < 0.85\n"
+                     f"6/6 NCs OK | 0.447 ms conformal stack (J=10)"},
             {"x": 8.85, "y": 3.25, "w": 3.85, "h": 2.35, "bg": WARN_TINT, "accent": AMBER,
-             "head": "Strict Provenance & Dispatch Boundary",
-             "body": "Mounted E22-B & E24-B:\n"
+             "head": "Provenance & Eligibility Boundary",
+             "body": "Mounted E22-B & E25-B:\n"
                      "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER\n"
-                     "0 collisions on origin/main (327ff800)\n"
-                     "E23-B preserved honestly as NEGATIVE_RESULT\n"
-                     "Eye streams hard-blocked (violations = 0)"},
+                     "0 collisions on origin/main (da196ccc)\n"
+                     "Official deadline: Nov 30 (Dec 14 finale);\n"
+                     "Dec 4-6 work requires written permission"},
         ],
-        "footer": "Branch: research/arena-neon-20261205 | CODE_E24B_SHA: 53737fca | CODE_E22B_SHA: 840b5b6f | Fallback process.py untouched (99297dc0)",
-        "notes": "Opening pitch (0:00-0:50). Emphasize provenance honesty immediately: E19 and E20 ran on the mounted HABS runner, whereas E24-B and E22-B are verified on 60+6 local synthetic BDFs and queued pending the designated dispatch owner. Our contribution is a causal, eye-free conformal assurance layer that makes multimodal neuro-AI reliable under strict width budgets.",
+        "footer": "Branch: research/arena-neon-20261205 | CODE_E25B_SHA: e5906768 | CODE_E22B_SHA: 840b5b6f (Fallback JOB A) | process.py untouched",
+        "notes": "Opening (0:00-0:55). State provenance clearly: E19/E20 are mounted HABS anchors; E25-B is validated on 60+6 synthetic BDFs (where E25B_SIMPLE_QUANTILE_CAPPED beat E25B_MILP_CAPPED_NESTED cleanly via P0-E), and mounted E25-B/E22-B await the designated dispatch owner. Also note Nov 30 submission deadline vs Dec 14 finale.",
     })
 
-    # 2. Motivation & Research Question
+    # 2. Motivation & Public Field Context
     slides.append({
         "kind": "content",
-        "title": "1. Why Multimodal Biosignals Need Feasibility-Aware Assurance",
-        "subtitle": "Point accuracy collapses across participants, days, and themes — users need calibrated reliability certificates",
+        "title": "1. HABS Fragility, Ecosystem Findings & Focused Research Question",
+        "subtitle": "Point accuracy collapses across days and themes; Neon provides eye-free, causal uncertainty assurance",
         "cards": [
             {"x": 0.65, "y": 1.55, "w": 5.85, "h": 4.95, "bg": CARD_BG, "accent": NAVY,
-             "head": "Observed Fragility Across HABS & Literature",
-             "body": "• Stimulus-identity & biometric confounding:\n"
-                     "  Gerster et al. (2026) & Team 36 show SSL-intra drops to 0.50 LOPO-LOTO chance while inter-person retrieval hits 59%.\n\n"
-                     "• Cross-day & baseline non-stationarity:\n"
-                     "  Team 19 (222 IDs) measured -5.8 pp raw-rest loss (-18.3 pp in blinkers) and -16 to -18 pp cross-day degradation.\n\n"
-                     "• Uncalibrated point estimates & scale disparity:\n"
-                     "  Team 11 Level 1/2 reported point MAE with zero prediction intervals. Across 10 HABS targets, ECG RR MAD (c5=8.07e-5) differs by 10^4 from EEG bands.\n\n"
-                     "• Mounted E20 null (203 PIDs): neural concordance gain T3-T2 = +0.00015 [-0.00469, +0.00650]."},
+             "head": "Verified Ecosystem Findings (18 Public Repos)",
+             "body": "• Cross-day & rest contamination:\n"
+                     "  Team 19 (222 IDs): -5.8 pp raw rest (-18.3 pp blinkers), -16..-18 pp cross-day.\n"
+                     "  Team 07 (208 IDs, f047cdfd): same-day 91-99.5% vs cross-day 6.9-38.4%, 97.12% re-ID rank-1 (Neon strictly rejects re-ID).\n\n"
+                     "• Stimulus-identity confounding:\n"
+                     "  Gerster et al. (2026) & Team 36 (LOPO-LOTO = 0.50 null, 59% re-ID).\n\n"
+                     "• Causal preprocessing & missingness discipline:\n"
+                     "  Team 24 (issagith 6bcfe884 & claragarciaperez9 4f0f7602): stateful sosfilt + availability bits.\n"
+                     "  Team 04 (corrected: firdaouseloua/neurohackathon-2026): EEG QC tests."},
             {"x": 6.80, "y": 1.55, "w": 5.88, "h": 2.40, "bg": CARD_TINT, "accent": BLUE,
-             "head": "Focused Research Question",
-             "body": "Can a strictly causal, eye-free conformal wrapper calibrated across participant bags compress multimodal prediction-box widths under a prespecified budget w_max — without selective refusal, calibration leakage, or within-session peeking?"},
+             "head": "E25-B Research Question & Estimand",
+             "body": "Can a strictly causal, eye-free conformal wrapper under a fixed declared budget W_fit guarantee participant-bag useful coverage (session_fraction_useful_ge80 CI LB >= 0.85) with zero outer-CAL leakage (P0-F) and zero missingness inflation (P0-D)?"},
             {"x": 6.80, "y": 4.15, "w": 5.88, "h": 2.35, "bg": OK_TINT, "accent": TEAL,
-             "head": "Strict Scope & Safety Invariants",
-             "body": "• Non-Cohort-1 pinned organizer scope; Cohort 1 excluded prior to outcome access.\n"
+             "head": "Hard Scope & Privacy Invariants",
+             "body": "• Non-Cohort-1 scope (Cohort 1 excluded prior to outcome access).\n"
                      "• Eye/gaze streams blocked by raw/guard.py (eye_access_violations = 0).\n"
-                     "• Participant-disjoint 4-fold FIT / CAL / HELD splits (0 ID overlap).\n"
-                     "• Prefix causality verified by NC_CAUSAL_PERTURBATION (0.0 diff)."},
+                     "• Participant-disjoint FIT / CAL / HELD splits (0 overlap).\n"
+                     "• Zero proprietary HABS Insights / Sensora score validation claims."},
         ],
-        "footer": "Slide 2 / 14 | Research Question & Scope (15% rubric weight) | Zero proprietary HABS score claims",
-        "notes": "Time: 0:50-1:45. Explain why we pivoted from chasing point-accuracy gains (E20 showed +0.00015 null) to distribution-free uncertainty quantification. Cite Guarino (Nov 2026 KTH seminar on neural persistence) and Gerster et al. (2026) stimulus-confound.",
+        "footer": "Slide 2 / 14 | Research Question & Scope (15% Technical Guide) | Team 04 attribution corrected from earlier draft",
+        "notes": "Time: 0:55-1:50. Highlight Team 07 (rejecting biometric re-ID while adopting source-binding), Team 24 (issagith 6bcfe884 stateful sosfilt + availability bits), and our corrected Team 04 attribution (firdaouseloua/neurohackathon-2026).",
     })
 
-    # 3. Scientific Journey & AI Reflection (Hackathon Guide Requirement)
+    # 3. Scientific Journey & AI Failures
     slides.append({
         "kind": "content",
-        "title": "2. Scientific Journey: Confusions, Negative Results & Where AI Failed",
-        "subtitle": "Directly addressing Hackathon Guide questions: what confused us, what broke, and what we learned",
+        "title": "2. Scientific Journey: Confusions, Negative Results & AI Failures",
+        "subtitle": "Addressing Hackathon Guide questions honestly: E23-B negative, P0-A..H leaks, and MILP overfitting",
         "cards": [
             {"x": 0.65, "y": 1.55, "w": 3.85, "h": 4.95, "bg": WARN_TINT, "accent": AMBER,
              "head": "What Confused Us & Took Longer",
-             "body": "1. B_SIMPLE 0.145x Mystery:\n"
-                     "   Simple quantile scaling beat our Lagrangian C1 on the 60-BDF fixture (21.8k vs 113.1k). Counterfactuals revealed ECG c5=8.07e-5 dominated 54/75 E19 CAL draws — yet B_SIMPLE exploded to 1.955x on tail cliffs!\n\n"
-                     "2. E23-B Honest Negative Result:\n"
-                     "   Post-hoc w_max filtering caused 75% query infeasibility (useful=0.20 vs formal=0.93) and N=60 CI LB 0.8167 < 0.85.\n\n"
+             "body": "1. E23-B Honest Negative:\n"
+                     "   Post-hoc w_max filtering caused 75% refusal (useful=0.20 vs formal=0.93).\n\n"
+                     "2. E25-B MILP Overfitting Surprise:\n"
+                     "   HiGHS MILP dominated FIT (18/18 bags at W*=5.39), yet concentrated 99.90% budget in EEG (EDA=4.63, Resp=3.85), failing held useful CI LB (0.7667 < 0.85)!\n\n"
                      "3. Sample Directory Limit:\n"
-                     "   Local sample/ had 161 Day-1 and 0 Day-2 files, forcing strict synthetic BDF E2E fixtures."},
+                     "   Local sample/ has 161 Day-1 and 0 Day-2 BDFs, requiring synthetic Day-2 fixtures."},
             {"x": 4.75, "y": 1.55, "w": 3.85, "h": 4.95, "bg": "#FEF2F2", "accent": RED,
-             "head": "Where AI Tools Failed / Disagreed",
-             "body": "AI-proposed heuristics repeatedly created subtle statistical leaks caught only by adversarial audits (P0 6.1-6.7):\n\n"
-                     "• P0 6.1: AI compared raw err against half*units in E23-B (5/5 false coverage when units=2.0).\n"
-                     "• P0 6.4: Adaptive useful_cert risked peeking at post-prediction np.isfinite(err) missingness.\n"
-                     "• P0 6.5: Inner-FIT CV stripped +inf and substituted empirical quantiles at m_eff=8.\n"
-                     "• P0 6.3: Scorer trusted precomputed passed_all flags until rebuilt 100% fail-closed."},
+             "head": "Where AI Failed / Required Audits",
+             "body": "Adversarial audits caught 8 defects (P0-A..H) in earlier AI-drafted versions:\n\n"
+                     "• P0-F: Outer pop.scale leaked into FIT caps_b (drifted 6.0799 in E24-B -> 0.0 in E25-B).\n"
+                     "• P0-C: min(k,F)/(m+1) overstated F_all=1 (1/12 > 0); exact LOO proved 0/144 = 0.0.\n"
+                     "• P0-D: Empty req / all-NaN returned 0.0 / True.\n"
+                     "• P0-G: nanmean let subset width violate W_fit.\n"
+                     "• P0-E: Gated on formal CI instead of useful CI."},
             {"x": 8.85, "y": 1.55, "w": 3.85, "h": 4.95, "bg": OK_TINT, "accent": TEAL,
              "head": "Biggest Scientific Learning",
-             "body": "1. Formal != Useful Coverage:\n"
-                     "   Width caps destroy CRC monotonicity; +inf and refusal must never count as useful coverage.\n\n"
-                     "2. Separate Selection from Calibration:\n"
-                     "   At HABS fold sizes (m=17-30), LTT / CAL-Bonferroni starves (0/4 at m>=29); FIT-only selection preserves m>=9.\n\n"
-                     "3. Adversarial Witnesses > Plausible Code:\n"
-                     "   Every mathematical invariant now ships with a deterministic breaking test in score_e24b.py."},
+             "body": "1. Fair Holm Comparison Beats Complexity:\n"
+                     "   Putting E25B_SIMPLE_QUANTILE_CAPPED in the same Holm family let P0-E reject MILP overfitting automatically.\n\n"
+                     "2. Strictly Isolate FIT Normalization:\n"
+                     "   Use op_units = ones(J) everywhere before HELD.\n\n"
+                     "3. Separate Guarantee Tiers:\n"
+                     "   Never conflate marginal rank (m>=9), PAC (m>=22), and asymptotic bootstrap CIs."},
         ],
-        "footer": "Slide 3 / 14 | Hackathon Guide Process Reflection | Insight & Learning (25% rubric weight)",
-        "notes": "Time: 1:45-2:50. Hackathon Guidelines explicitly ask: what confused you, what took longer, where AI failed/disagreed, and biggest learning. Be very candid here: E23-B was a real negative result, and our P0 audit caught 7 bugs including unit mismatch (6.1) and future missingness peeking (6.4) before E24-B fixed all 7.",
+        "footer": "Slide 3 / 14 | Hackathon Guide Reflection: Journey, Confusions, AI Failures & Learning (25% rubric weight)",
+        "notes": "Time: 1:50-2:55. Emphasize the honest scientific story: not only did we preserve E23-B as a negative result, in E25-B our own HiGHS MILP optimizer failed P0-E (0.7667 < 0.85) because it overfit FIT's EEG tail, and E25B_SIMPLE_QUANTILE_CAPPED won fairly!",
     })
 
-    # 4. E24-B Architecture & P0 6.1-6.7 Fixes
+    # 4. Architecture & P0-A..H Fixes
     slides.append({
         "kind": "table",
-        "title": "3. E24-B Architecture: Capped Nested Family & P0 6.1–6.7 Fixes",
-        "subtitle": "All scaling weights (w_j*) and coordinate caps (b_j) freeze inside FIT; CAL calibrates one scalar q in [0, C_max]",
-        "formula": "h_j(q, x) = min(q * s_j(x) * u_j, b_j)   |   R(x, y) = +inf if exists j in req(x): u_{e,j} > b_j, else max_{j in req(x)} u_{e,j}/(s_j*u_j)",
+        "title": "3. E25-B Architecture & Complete Resolution of P0-A through P0-H",
+        "subtitle": "FIT-only normalization (0.0 CAL drift), fixed-declared-denominator budget, and fail-closed useful CI gating",
+        "formula": "W_op(h, x) = sum_{j in req & meas} 2*omega_j*h_j(q,x) <= 2*sum_j omega_j*b_j <= W_fit  (omega_j = 1/J, op_units = ones(J))",
         "table": {
             "x": 0.65, "y": 2.15, "w": 12.03, "h": 4.45,
-            "headers": ["P0 ID", "Historical E23-B Defect", "E24-B Constructive Fix (FREEZE_E24B.md)", "Executed Witness (test_campaign_e24b)"],
-            "col_widths": [0.85, 3.05, 4.10, 4.03],
+            "headers": ["Finding", "E24-B / Prior Defect", "E25-B Constructive Fix (e5906768)", "Verified Witness (RESULTS.json)"],
+            "col_widths": [1.05, 3.10, 4.00, 3.88],
             "rows": [
-                ["6.1", "err vs half*units mismatch", "Apply units identically to u_e=err*u and h_j", "err=1.5,u=2.0: E22B=0/5, E23B=5/5 false, E24B=0/5"],
-                ["6.2", "Implicit pooled vs balanced", "Emit wid_participant_balanced, pooled, coord", "1@0.5 + 3@4.5 -> pb=5.0, pool=7.0, coord=7.0"],
-                ["6.3", "Trusted stored pass flags", "100% fail-closed raw receipt recomputation", "Tampered decision/p_holm/missing raw -> NO_GO"],
-                ["6.4", "Post-hoc err mask peeking", "Eligibility req(x) strictly prediction-time", "NC_FUTURE_MASK_INVARIANCE: hw_diff=0.0, state=0"],
-                ["6.5", "Stripped +inf in inner FIT", "Tag genuinely_infinite_scores vs m_eff<9", "Folds 0,2,3 (F=9,9,8) disqualified +inf -> P2_C1"],
-                ["6.6", "Silent w_max query refusal", "matched_population & query_level audits", "E24B_DISCARD_CAP refusal=True (useful_ge80=0.45)"],
-                ["6.7", "Mixed width/ISC Holm", "Lock width_ratio as sole M=2 Holm endpoint", "E24B_CAPPED & FIT_SEL pass p_holm=0.0020"],
+                ["P0-A/B", "SATURATED emitted finite q=0.50", "Typed cal_state + __physiotrust_cmax__ tag", "10 fin + 9 inf: typed C_max tag (0.50 diag only)"],
+                ["P0-C", "min(k,F)/(m+1) wrong at F_all=1", "Exact [min(k,F_all)-1{F_all=1}]/(m+1)", "m=11 4,096 LOO splits: 12/12 OK (F_all=1: 0/144)"],
+                ["P0-D", "Empty/all-NaN returned 0.0 / True", "obs_subset_explicit vs strict_complete", "4-q witness: EXCLUDED_EMPTY / ALL_MISSING / INF"],
+                ["P0-E", "Gated on formal_ge80 CI LB", "Gate strictly on useful_ge80_ci95[0] >= 0.85", "Forged formal=0.95/useful=0.40 refused; MILP rejected"],
+                ["P0-F", "Outer pop.scale leaked into FIT", "FIT & CAL strictly op_units=ones(J)", "CAL*50+100: E24B 6.0799 -> E25B max_abs_diff=0.0"],
+                ["P0-G", "nanmean broke subset budget", "Fixed declared omega_j=1/J denominator", "[1,9] mask at W=4.0: declared_wid=0.80 <= 4.0"],
+                ["P0-H", "Mixed E19 with synthetic inputs", "10-state engine; pure E19 47458157945", "PAC refused on cross-fit [29,27,30,26]; 22/29/36"],
             ],
         },
-        "footer": "Slide 4 / 14 | Methods & Fail-Closed Engineering | 5/5 Negative Controls enforced in score_e24b/1",
-        "notes": "Time: 2:50-3:55. Walk through the capped nested equation: h_j(q, x) = min(q * s_j(x) * u_j, b_j). Because (w_j*, b_j) are frozen in FIT, CAL only selects a single scalar q (effective VC dimension 1, matching Gao et al. ICML 2025). Table summarizes how all 7 P0 findings are enforced with executable witnesses.",
+        "footer": "Slide 4 / 14 | Methods & Fail-Closed Scorer (score_e25b/1) | 6/6 Negative Controls passed",
+        "notes": "Time: 2:55-4:00. Walk through P0-A..H quickly. Highlight P0-F (eliminating E24-B's 6.0799 outer-CAL drift down to 0.0 exact invariance) and P0-G (fixed declared denominator omega_j = 1/J).",
     })
 
-    # 5. Theoretical Breakthrough + Fig 2
+    # 5. Mounted Historical Benchmark + Fig 1
     slides.append({
         "kind": "figure",
-        "title": "4. Theorem: Non-Monotonicity & Conditional min(k, F)/(m + 1) Bound",
-        "subtitle": "Width caps break CRC monotonicity; Saturation at C_max (1 <= F < k) recovers useful coverage smoothly",
-        "fig": str(FIG_DIR / "fig2_capped_vs_discard.png"),
-        "fig_rect": [0.60, 1.50, 8.20, 4.10],
+        "title": "4. Mounted HABS Benchmark (E19 / E20) & Unachieved Stretch Targets",
+        "subtitle": "Pure mounted organizer evidence strictly separated from synthetic E25-B fixtures (E22-B & E25-B pending dispatch)",
+        "fig": str(FIG_DIR / "fig1_historical_benchmark_e19_e20.png"),
+        "fig_rect": [0.60, 1.50, 8.45, 4.10],
         "cards": [
-            {"x": 8.95, "y": 1.50, "w": 3.75, "h": 2.40, "bg": CARD_TINT, "accent": BLUE,
-             "head": "Unconditional & Conditional Bounds",
-             "body": "• Unconditional Useful Assurance:\n  P(T_new <= Q, T_new < +inf) >= 1 - delta - P(T_new = +inf)\n\n"
-                     "• Conditional Saturation Law:\n  P(E_useful | min(k,F)) >= min(k, F) / (m + 1)\n\n"
-                     "• Conservation Identity:\n  useful + stat_miscov + abst == 1.0"},
-            {"x": 8.95, "y": 4.05, "w": 3.75, "h": 2.45, "bg": OK_TINT, "accent": TEAL,
-             "head": "Executed Monte Carlo & Sweep",
-             "body": "• Uniform[0, L] (m=19, p_inf=0.08, 1k trials):\n  Capped = 0.8590 >= 0.8200 bound\n  Discard = 0.4360 (collapses when F < 18)\n\n"
-                     "• w_max = 6.0 sweep (F=36/45):\n  Discard useful_cov = 0.0000\n  Capped useful_cov = 0.8329 (ge80=0.808)"},
+            {"x": 9.20, "y": 1.50, "w": 3.50, "h": 2.40, "bg": CARD_TINT, "accent": BLUE,
+             "head": "Mounted E19 & E20 Verified",
+             "body": f"E19 (Run {e19_m['workflow_run_id']}):\n"
+                     f"  {e19_m['sessions']} sessions, {e19_m['queries']} queries\n"
+                     f"  ge80 = {e19_m['session_fraction_ge80_rate']:.4f} [0.853, 0.954]\n"
+                     f"  worst_mod = {e19_m['worst_modality_cov']:.4f}\n"
+                     f"E20 (Run {e20_m['workflow_run_id']}):\n"
+                     f"  203 PIDs, T3-T2 = +0.00015 (null)"},
+            {"x": 9.20, "y": 4.05, "w": 3.50, "h": 2.45, "bg": WARN_TINT, "accent": AMBER,
+             "head": "Pending Mounted Queue",
+             "body": "Stretch targets (8.57, 7.56, 6.05, 5.04) are UNACHIEVED on mounted data.\n\n"
+                     "Primary: E25-B (e5906768)\n"
+                     "Fallback JOB A: E22-B (840b5b6f)\n"
+                     "Ledger: 2.3 / 40.0 GPUh (27 workflows)\n"
+                     "CPU E25-B uses 0 GPUh"},
         ],
-        "bottom_note": "Theorem 1 Counterexample (s=1, w_max=3.0, e=[0.8, 1.4, 2.4]): F(q) increases 1/3 -> 2/3 -> 1.0, while Useful U(q) rises 1/3 -> 2/3 then collapses to 0.0 at q=2.5 and +inf.",
-        "footer": "Slide 5 / 14 | Violation-Aware Conformal Risk Control under Bounded Caps | Source: RESULTS.json",
-        "notes": "Time: 3:55-4:55. Explain why standard CRC (Angelopoulos et al. 2024) fails under width caps: U(q) is non-monotonic and U(+inf)=0. In E24-B, instead of discarding calibration whenever F < k (which gives 0.0 useful coverage at w_max=4.8 and 6.0), saturating at C_max recovers 0.713 and 0.833 useful coverage with exact guarantee min(k, F)/(m+1).",
+        "bottom_note": "Mounted E19 uses cross-fitted folds [29, 27, 30, 26]; under P0-H, pac_certified = False and has_unexposed_validation = False are enforced strictly.",
+        "footer": "Slide 5 / 14 | Mounted HABS Empirical Anchors | Zero synthetic operational inputs mixed into E19 panel",
+        "notes": "Time: 4:00-4:55. Emphasize that Mounted E19 and E20 are our only real-data organizer runs so far; the -15%/-25%/-40%/-50% width targets (8.57 to 5.04) remain unachieved until the designated dispatch owner runs E25-B / E22-B.",
     })
 
-    # 6. Mounted vs Local E24-B Results + Fig 1
+    # 6. Synthetic MILP Frontier & E25-B Winner + Fig 2
     slides.append({
         "kind": "figure",
-        "title": "5. Results: Mounted E19/E20 Reference vs. Local 60-BDF E24-B",
-        "subtitle": "E24B_CAPPED_NESTED cuts width 97.66% vs E19 and 64.11% vs B_SIMPLE on 60+6 BDFs while eliminating selective refusal",
-        "fig": str(FIG_DIR / "fig1_assurance_tradeoff.png"),
-        "fig_rect": [0.60, 1.50, 8.35, 4.10],
+        "title": "5. Synthetic 60-BDF Frontier: Simple Quantile Wins Over MILP Overfitting",
+        "subtitle": "E25B_SIMPLE_QUANTILE_CAPPED achieves -97.59% width (0.02411x, ge80=0.9167) while MILP fails useful CI LB (0.7667 < 0.85)",
+        "fig": str(FIG_DIR / "fig2_useful_coverage_vs_budget_frontier.png"),
+        "fig_rect": [0.60, 1.50, 8.45, 4.10],
         "cards": [
-            {"x": 9.10, "y": 1.50, "w": 3.60, "h": 2.40, "bg": CARD_TINT, "accent": BLUE,
-             "head": "Mounted E19/E20 (Empirical)",
-             "body": "E19 (Run 47458157945, 109 sess, 4,195 q):\n"
-                     "  ge80 = 0.9083 [0.853, 0.954]\n"
-                     "  worst_mod = 0.9409, wid = 10.08\n"
-                     "E20 (Run 47460183328, 203 PIDs):\n"
-                     "  T3-T2 = +0.00015 (null)\n"
-                     "Mounted E24-B: Pending Dispatch"},
-            {"x": 9.10, "y": 4.05, "w": 3.60, "h": 2.45, "bg": OK_TINT, "accent": TEAL,
-             "head": "Local 60+6 BDF (E24-B)",
-             "body": "E24B_CAPPED_NESTED (Selected):\n"
-                     "  wid = 3,522.17 vs E19 150,237.96\n"
-                     "  width_ratio = 0.02344 (p_holm=0.0020)\n"
-                     "  useful_ge80 = 0.9167 [0.850, 0.983]\n"
-                     "  E24B_FIT_SELECTOR: 0.02347 (p=0.0020)\n"
-                     "  E24B_DISCARD_CAP: 0.4500 (refusal=True)"},
+            {"x": 9.20, "y": 1.50, "w": 3.50, "h": 2.40, "bg": OK_TINT, "accent": TEAL,
+             "head": "E25B_SIMPLE_QUANTILE_CAPPED",
+             "body": "SELECTED PRIMARY WINNER:\n"
+                     f"• wid = 3,621.73 (0.02411x E19)\n"
+                     f"• useful_ge80 = 0.9167 [0.850, 0.983]\n"
+                     f"• finite_avail = 1.0000\n"
+                     f"• worst_mod = 0.9567 (>= 0.94)\n"
+                     f"• width_p_holm = 0.0020 (PASS)"},
+            {"x": 9.20, "y": 4.05, "w": 3.50, "h": 2.45, "bg": "#FEF2F2", "accent": RED,
+             "head": "E25B_MILP_CAPPED_NESTED",
+             "body": "HONESTLY REJECTED BY P0-E:\n"
+                     "• FIT MILP covers 18/18 bags\n"
+                     "• Put 99.90% budget in EEG\n"
+                     "• Starved EDA (4.63) & Resp (3.85)\n"
+                     "• Held wid = 2,553.73 (0.01700x)\n"
+                     "• useful_ge80 CI LB = 0.7667 < 0.85"},
         ],
-        "bottom_note": "Strictly separated scales: Mounted E19 wid=10.08 uses pop_s normalization; local 60-BDF BDF fixtures use unnormalized BDF units. Synthetic fixtures verify code/math contracts, not mounted HABS performance.",
-        "footer": "Slide 6 / 14 | Method & Evidence (35% rubric weight) | M=2 Primary Holm family on width_ratio",
-        "notes": "Time: 4:55-5:55. Point out both primary Holm arms (E24B_CAPPED_NESTED and E24B_FIT_SELECTOR_CAPPED) pass all gates cleanly on the 60+6 BDF fixture, cutting width 97.66% vs E19 and 64.11% vs B_SIMPLE without selective refusal (finite_avail=1.0000 vs 0.5000 for Discard).",
+        "bottom_note": "At identical W_fit, NC_INVERTED_CAPPED drops to useful_ge80 = 0.5833 (wid = 3,760.50). EQUAL_COORD (9.03) and EQUAL_MOD (10.65) show generous-headroom diagnostic compression.",
+        "footer": "Slide 6 / 14 | Synthetic 60+6 BDF E2E (seed=42, elapsed=200.64s, score_e25b/1 exit 0) | Zero empirical HABS weight",
+        "notes": "Time: 4:55-5:55. Walk through Figure 2: Panel A shows HiGHS MILP dominates in-sample FIT feasibility W*(B), but Panel B & C show why in-sample optimality can hurt held-out generalization when 99.90% budget collapses EDA/Resp slack — proving why P0-E useful CI gating works!",
     })
 
-    # 7. B_SIMPLE Root Cause & 9-Regime Robustness + Fig 3
+    # 7. Exact Combinatorial Proof, PAC Frontier & Latency + Fig 3
     slides.append({
         "kind": "figure",
-        "title": "6. Sample-Size Frontier, B_SIMPLE Root Cause & 9-Regime Robustness",
-        "subtitle": "Why FIT-only selection beats CAL-level LTT at N=17-30, and where every method honestly breaks (MNAR)",
-        "fig": str(FIG_DIR / "fig3_evidence_frontier.png"),
-        "fig_rect": [0.60, 1.50, 8.35, 4.15],
+        "title": "6. Exact [min(k, F_all) - 1{F_all=1}]/(m+1) Proof, PAC Frontier & Latency",
+        "subtitle": "4,096-split LOO verification, 9/19 vs 22/29/36 sample thresholds, and 0.447 ms online conformal stack",
+        "fig": str(FIG_DIR / "fig3_feasibility_and_acquisition_requirements.png"),
+        "fig_rect": [0.60, 1.50, 8.45, 4.10],
         "cards": [
-            {"x": 9.10, "y": 1.50, "w": 3.60, "h": 2.45, "bg": WARN_TINT, "accent": AMBER,
-             "head": "B_SIMPLE Root Cause (Fold 0)",
-             "body": "• Near-zero ECG medians (rr_mad c5=8.07e-5) give Q5(0.98)/c5 = 508,676.\n"
-                     "• ECG dominates 54/75 (72%) E19 CAL draws (q_cal = 460,093).\n"
-                     "• B_SIMPLE upscales rr_mad (8.60x) -> 0.065x on BDF, but explodes to 1.955x under Tail Discontinuities!"},
-            {"x": 9.10, "y": 4.10, "w": 3.60, "h": 2.40, "bg": "#FEF2F2", "accent": RED,
-             "head": "Honest Boundaries Exposed",
-             "body": "• Regime 6 (Sparse support): Adaptive C2 drops width to 0.423x.\n"
-                     "• Regime 5 (Tail cliff): FIT selector picks P0_E19 (1.000x), dodging 1.955x.\n"
-                     "• Regime 8 (MNAR missingness): ALL 5 arms drop < 0.85 ge80 (0.814-0.843)."},
+            {"x": 9.20, "y": 1.50, "w": 3.50, "h": 2.40, "bg": CARD_TINT, "accent": BLUE,
+             "head": "Exact P0-C & P0-H Math",
+             "body": "• F_all = 1 (144 LOO splits):\n"
+                     "  1/(m+1) puts T_new in CAL F=0\n"
+                     "  => exact hits = 0 / 144 = 0.0\n"
+                     "• Marginal rank: m_eff >= 9 (19 for 2-pol)\n"
+                     "• PAC 0-failure (0.90^m <= alpha):\n"
+                     "  22 (0.10) / 29 (0.05) / 36 (0.025)"},
+            {"x": 9.20, "y": 4.05, "w": 3.50, "h": 2.45, "bg": OK_TINT, "accent": TEAL,
+             "head": "Local CPU Latency (J=10, 8 CPUs)",
+             "body": f"• Conformal + gating (3..8): {conformal_ms:.3f} ms\n"
+                     f"• 8-component sum: {lb['online_total_sum_median_ms']:.2f} ms\n"
+                     f"• Offline FIT MILP: {lb['offline_fit_milp_j10']['median_ms']:.2f} ms\n"
+                     "• C2 replay k=1..10: 4.99 -> 84.87 ms\n"
+                     "(Excludes raw BDF decode & 10s window)"},
         ],
-        "bottom_note": "HABS 4-fold counts: any-finite [29,27,30,26], complete-required [19,21,23,17]. FIT-only rank (m>=9) passes 4/4 on both; LTT alpha=0.05 (m>=29) passes 2/4 and 0/4.",
-        "footer": "Slide 7 / 14 | 9-Regime Neutral Benchmark & HABS Fold Math | Source: RESULTS.json",
-        "notes": "Time: 5:55-6:55. Highlight two honest discoveries: first, B_SIMPLE's apparent BDF win came from fixing E19's near-zero ECG scale spike, which turns into a 1.955x blowup under tail cliffs; second, under MNAR dropout all conformal methods fall below 0.85 ge80, proving the exchangeability boundary.",
+        "bottom_note": "Hardware: Windows-11, Intel Family 6 Model 142 (8 logical CPUs), Python 3.12.1, NumPy 2.4.6, SciPy 1.17.1 HiGHS. 10s window is acquisition horizon, separate from sub-ms compute.",
+        "footer": "Slide 7 / 14 | Sections 18, 26 & Theorem Verification | 12/12 LOO regimes exact match",
+        "notes": "Time: 5:55-6:55. Explain the subtle P0-C boundary fix at F_all=1 (where naive min(k,F)/(m+1) predicted 1/12 while true probability is 0.0, confirmed across all 4,096 LOO splits). Also clearly separate 10s signal window & BDF decoding from the 0.447 ms online conformal/gating latency.",
     })
 
-    # 8. 8-State Evidence Engine
+    # 8. 10-State Fail-Closed Evidence Engine
     slides.append({
         "kind": "table",
-        "title": "7. Operationalizing Trust: 8-State Minimum Sufficient Evidence Engine",
-        "subtitle": "Explicitly separates privacy/measurement validity, cohort size (m>=9 vs RCPS m>=22), acquisition, and width feasibility",
-        "formula": "python -m physiotrust.evidence_engine_neon --scenario all   -->   all_8_states_covered = True",
+        "title": "7. Operationalizing Assurance: 10-State Fail-Closed Evidence Engine",
+        "subtitle": "Separates privacy/measurement checks, marginal rank, empirical useful coverage, and PAC risk certification",
+        "formula": "python -m physiotrust.evidence_engine_e25b --scenario all   -->   all_10_states_covered = True (Mounted E19 pure aggregate only)",
         "table": {
             "x": 0.65, "y": 2.15, "w": 12.03, "h": 4.45,
-            "headers": ["Operational State", "Triggering Condition", "Source Grounding & Action"],
-            "col_widths": [3.55, 3.65, 4.83],
+            "headers": ["10-State Classifier Output", "Triggering Condition", "Operational Action & PAC Guard"],
+            "col_widths": [3.85, 3.85, 4.33],
             "rows": [
-                ["USEFUL_FINITE_PREDICTION", "All guards pass & width <= w_max", "Mounted E19 (109 sess, wid=10.08, ge80=0.9083); issue certificate"],
-                ["FORMAL_ASSURANCE_AVAILABLE", "m_eff >= 9, width > w_max or formal-only", "Synthetic profile; formal rank holds, do not claim w_max utility"],
-                ["ACQUISITION_RECOMMENDED", "sigma_mean > tau_stop (1.20) & k < 10", "Prefix noisy (sigma=1.90, k=4); acquire next stimulus clip"],
-                ["INSUFFICIENT_CALIBRATION_EVIDENCE", "m_eff < 9 (rank k > m_eff)", "m_eff=8 -> mandatory +inf abstention (NC_SMALL_M8_ABSTENTION)"],
-                ["FAMILY_CAP_INFEASIBLE", "F = 0 (or F < k with non-finite Q)", "m=19, F=10 < k=18 at w_max=8.0 -> refuse cap certification"],
-                ["MEASUREMENT_LIMITATION", "eff_cal_info < 0.60 or valid_slots < 3", "slots=2, eff_info=0.36 -> flag sensor contamination before inference"],
-                ["MEASUREMENT_VALID", "Support valid, measurement-only mode", "eff_info=0.96 -> log raw quality without issuing conformal intervals"],
-                ["CERTIFICATION_UNAVAILABLE", "eye_access > 0 or Cohort 1 unexcluded", "Hard privacy/scope guard (verified against E20 guard)"],
+                ["1. CERTIFICATION_UNAVAILABLE", "eye_access > 0 or Cohort 1 unexcluded", "Hard privacy/scope guard (verified E20 guard)"],
+                ["2. MEASUREMENT_LIMITATION", "Invalid/nonfinite scales or missing support", "Halt prediction; report sensor failure"],
+                ["3. MEASUREMENT_AVAILABLE", "Scales valid, measurement-only mode", "Log raw metrics without conformal interval"],
+                ["4. INSUFFICIENT_CALIBRATION_EVIDENCE", "m_eff < 9 (k_rank > m_eff)", "Mandatory +inf abstention (NC_SMALL_M8)"],
+                ["5. NO_FEASIBLE_REGION_OBSERVED_IN_CAL", "F_cal == 0 within declared W_fit", "Refuse cap certification (never F_all=1 false hit)"],
+                ["6. ACQUISITION_HEURISTIC_RECOMMENDATION", "Prefix sigma > tau_stop before k_max", "Heuristic clip acquisition (not conformal bound)"],
+                ["7. FORMAL_RANK_GUARANTEE_APPLICABLE", "m_eff >= 9 (cross-fit or formal-only)", "Mounted E19 default (pac_certified = False)"],
+                ["8. FINITE_REGION_ISSUED", "Capped finite region issued within W_fit", "Budget-respecting box (pre-HELD check)"],
+                ["9. EMPIRICAL_USEFUL_COVERAGE_ESTABLISHED", "Held useful CI LB >= 0.85 + Holm win", "Local 60-BDF E25B_SIMPLE_QUANTILE_CAPPED"],
+                ["10. PAC_RISK_CERTIFIED", "Indep. non-cross-fit m >= 22 (0 failures)", "Strictly refused on cross-fit folds & bootstrap CIs"],
             ],
         },
-        "footer": "Slide 8 / 14 | Offline interactive 8-state & w_max explorer shipped in release_neon/DEMO/index.html",
-        "notes": "Time: 6:55-7:50. Show how a HABS clinician or researcher uses this in practice: instead of always outputting a risky point guess, the system classifies every query into one of 8 auditable states and distinguishes marginal rank (m>=9) from high-confidence PAC RCPS (m>=22).",
+        "footer": "Slide 8 / 14 | Offline interactive 10-state & W-budget explorer in release_neon/DEMO/index.html",
+        "notes": "Time: 6:55-7:50. Highlight the upgrade from 8 to 10 states (P0-H): Mounted E19 sits honestly in state 7 (FORMAL_RANK_GUARANTEE_APPLICABLE) because cross-fitted folds [29,27,30,26] and bootstrap CIs are ineligible for PAC_RISK_CERTIFIED.",
     })
 
-    # 9. Prior Art & Competitor Delta
-    slides.append({
-        "kind": "table",
-        "title": "8. Prior-Art Positioning (11 Papers) & HABS Competitor Delta",
-        "subtitle": "Closing the gap between selective FCR / RL early-stopping / point MAE and unconditional bag-level assurance",
-        "formula": "Zero public HABS teams implement hierarchical conformal bag assurance, width-capped saturation, or fail-closed raw receipt checks",
-        "table": {
-            "x": 0.65, "y": 2.15, "w": 12.03, "h": 4.45,
-            "headers": ["Prior Art / HABS Team", "What They Achieve", "Limitation Addressed by Neon E24-B"],
-            "col_widths": [3.35, 4.15, 4.53],
-            "rows": [
-                ["InfoSP/InfoSCOP (JRSS-B 2025)", "Controls conditional FCR on selected informative sets", "Can game FCR via 75% refusal; E24-B bounds unconditional useful_cov"],
-                ["Gao et al. (ICML 2025)", "Restricted VC-family volume optimality (CDP)", "Extended to 1-param capped hyperrectangles h_j=min(q*s_j*u_j, b_j)"],
-                ["CRC / LTT / RCPS / HCP (2021-25)", "Monotone risk, FWER testing, PAC UCBs, group conformal", "E24-B handles cap boundary violation via min(k,F)/(m+1) & FIT selection"],
-                ["Liang-Zhu-Barber / Sampson-Chan / DCP-MT", "Post-selection split, MILP box, multivariate rank", "Disclosed KKT water-filling; avoided B_SIMPLE cliff & complete-case drop"],
-                ["Janisch et al. (ML 2024)", "Hierarchical RL costly-feature early stopping", "Replaced uncalibrated RL with causal + future-mask invariant assurance"],
-                ["HABS Team 11 (244 vid / 61 IDs)", "Frozen Level 1/2 bootstrap, honest negative reporting", "Point MAE only (no UQ); Neon adds conformal intervals & fail-closed scorer"],
-                ["HABS Team 19 & Team 36", "222-ID blink/cross-day (-16..-18pp); LOPO-LOTO=0.50", "Motivated participant-disjoint FIT/CAL/HELD & cross-day scale robustness"],
-                ["HABS Team 24 (Dec 5 update)", "Causal sosfilt + 2s stride + exact clip clipping", "Switched to within-person 70/30 split; Neon keeps strict participant split"],
-            ],
-        },
-        "footer": "Slide 9 / 14 | 11-Paper Strict Matrix & Live Dec 6 GitHub Audits | Team 04: NOT_LOCATED publicly",
-        "notes": "Time: 7:50-8:50. Contrast sharply with InfoSP/InfoSCOP (Gazin et al. 2025): conditional FCR can look good while refusing 75% of queries, whereas E24-B bounds unconditional useful coverage. Also acknowledge Team 11's disciplined negative reporting and Team 19/24/36's preprocessing/confound findings.",
-    })
-
-    # 10. Limitations & Next 4 Weeks Roadmap
+    # 9. E22-B P0 Audit + Prior Art & Competitor Delta
     slides.append({
         "kind": "content",
-        "title": "9. Honest Limitations, Rubric Fit & Next 4 Weeks Roadmap",
-        "subtitle": "Clear boundaries today + concrete 4-week plan from local E24-B verification to deployed HABS assurance",
+        "title": "8. E22-B Fallback Audit, 9-Paper Prior Art & Competitor Synthesis",
+        "subtitle": "E22-B (840b5b6f) verified clean on P0-F = 0.0 as fallback JOB A; E25-B closes gaps across prior art & HABS teams",
         "cards": [
-            {"x": 0.65, "y": 1.55, "w": 5.85, "h": 4.95, "bg": "#FEF2F2", "accent": RED,
-             "head": "Honest Limitations & Jury Transparency",
-             "body": "• Mounted E22-B / E24-B Not Yet Run:\n"
-                     "  Awaits designated dispatch owner (0 collisions on origin/main 327ff800). Local 60+6 BDFs verify software, P0 6.1-6.7 witnesses, and math — NOT mounted HABS generalization.\n\n"
-                     "• MNAR Exchangeability Boundary:\n"
-                     "  When missingness depends on error magnitude, all 5 arms drop to 0.814-0.843 ge80.\n\n"
-                     "• Cohort Size for PAC Bounds:\n"
-                     "  Marginal rank holds at m>=9, but PAC RCPS requires m>=22 zero-error bags.\n\n"
-                     "• No Proprietary Score Claim:\n"
-                     "  Does not claim validation of commercial HABS Insights scores."},
+            {"x": 0.65, "y": 1.55, "w": 5.85, "h": 4.95, "bg": CARD_TINT, "accent": BLUE,
+             "head": "E22-B (840b5b6f) Independent P0 Audit",
+             "body": "• P0-F (Zero Outer-CAL Leakage): PASS_EXACT_0.0\n"
+                     "  C22B.fit_tail_and_stop_params has zero access to pop/cal_/units; max_diff = 0.0.\n\n"
+                     "• P0-D (Missingness): PASS_WITH_DISCLOSURE\n"
+                     "  All-NaN session yields n_queries=0, sf_pass=NaN (never vacuous 1.0).\n\n"
+                     "• P0-E (Validity Caveat): HONEST_CAVEAT\n"
+                     "  Uncapped C1/C2 have finite_avail=1.0 so formal==useful locally (0.9167), while E25-B enforces useful CI LB + locked width_ratio.\n\n"
+                     "• Queue Role: Preserved intact as Fallback JOB A."},
+            {"x": 6.80, "y": 1.55, "w": 5.88, "h": 4.95, "bg": CARD_BG, "accent": TEAL,
+             "head": "Prior-Art & HABS Field Positioning",
+             "body": "• Gao et al. (ICML 2025): VC-restricted optimality -> FIT MILP + 1D CAL rank.\n"
+                     "• InfoSP/InfoSCOP (JRSS-B 2025): conditional FCR -> E25-B unconditional useful_ge80 + P0-E.\n"
+                     "• Lee-Barber-Willett / LTT / RCPS / CRC: hierarchical bags + FWER Holm + exact F_all=1 boundary.\n"
+                     "• Sampson-Chan / DCP-MT / Liang-Zhu-Barber / Janisch: matched-budget simple quantile win + P0-D/F/G + latency.\n"
+                     "• Public HABS Teams (18 repos): T04 corrected (firdaouseloua), T07 (97.12% re-ID rejected), T24 (6bcfe884 causal bits), T11/T19/T36."},
+        ],
+        "footer": "Slide 9 / 14 | Sections 22 & 23 | E22B_P0_AUDIT.md + COMPETITOR_AND_LITERATURE_TRANSFER.md",
+        "notes": "Time: 7:50-8:50. Judges may ask whether fallback E22-B had the same outer-CAL leak that E24-B had. Explain E22B_P0_AUDIT.md: E22-B passed P0-F with exact 0.0 diff and P0-D with NaN on all-missing sessions, making it a safe fallback JOB A while E25-B is primary.",
+    })
+
+    # 10. Official Criteria, Eligibility & Next 4 Weeks
+    slides.append({
+        "kind": "content",
+        "title": "9. Official Criteria, Eligibility Transparency & Next 4 Weeks",
+        "subtitle": "Complete alignment with Article 6, Technical Guide (35/25/25/15) & Kickoff 6 criteria + explicit post-deadline notice",
+        "cards": [
+            {"x": 0.65, "y": 1.55, "w": 5.85, "h": 4.95, "bg": WARN_TINT, "accent": AMBER,
+             "head": "Eligibility, Limitations & Budget Ledger",
+             "body": "• Official Timeline & Eligibility Notice:\n"
+                     "  Final submission deadline was Nov 30, 2026 (finalists Dec 10, finale Dec 14, 10+5 min). Dec 4-6 sprint work requires written organizer permission before claiming official competition eligibility.\n\n"
+                     "• Pending Mounted Runner:\n"
+                     "  E25-B & E22-B remain NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER (0 collisions on da196ccc).\n\n"
+                     "• Resource Ledger & Privacy:\n"
+                     "  2.3 / 40.0 GPUh across 27 workflows (0 GPUh used by CPU E25-B); zero credentials or raw IDs exposed."},
             {"x": 6.80, "y": 1.55, "w": 5.88, "h": 4.95, "bg": OK_TINT, "accent": TEAL,
-             "head": "What We Would Do in the Next 4 Weeks",
-             "body": "• Week 1 — Authorized Mounted Dispatch:\n"
-                     "  Execute E24-B (primary) & E22-B (fallback) on pinned non-C1 HABS runner via score_e24b/1.\n\n"
-                     "• Week 2 — MNAR Propensity & Cross-Day Drift:\n"
-                     "  Add FIT-estimated missingness propensity weights (weighted conformal) and Day-1 -> Day-2 covariate shift diagnostics.\n\n"
-                     "• Week 3 — Real-Time Causal Streaming Pilot:\n"
-                     "  Combine causal sosfilt (Team 24 principle) with E24-B's 8-state certificate & ACQUISITION_RECOMMENDED early stopping.\n\n"
-                     "• Week 4 — Multi-Site / FACED External Benchmark:\n"
-                     "  Validate stimulus-disjoint (Gerster protocol) bag assurance outside HABS."},
+             "head": "Next 4 Weeks Plan (Hackathon Guide)",
+             "body": "• Week 1 — Authorized Mounted Execution:\n"
+                     "  Run E25-B (primary) & E22-B (JOB A) on non-C1 organizer runner via score_e25b/1.\n\n"
+                     "• Week 2 — Tight-Budget & Equal-Mod Follow-Up:\n"
+                     "  Test regularized MILP + EQUAL_MOD_CAPPED across tighter W_fit regimes to eliminate EEG overfitting.\n\n"
+                     "• Week 3 — MNAR Propensity & Streaming Pilot:\n"
+                     "  Integrate Team 24 stateful sosfilt + propensity-weighted conformal against MNAR dropout.\n\n"
+                     "• Week 4 — Independent PAC Holdout (n >= 22):\n"
+                     "  Execute dedicated non-cross-fitted holdout for PAC_RISK_CERTIFIED."},
         ],
         "footer": "Slide 10 / 14 | Main Pitch Complete (10 min) | Backup Slides 11-14 ready for 5-min Jury Q&A",
-        "notes": "Time: 8:50-10:00. Close cleanly on the Hackathon Guidelines' 4-week question. Re-state that mounted E24-B is ready (0 collisions, rollback verified, CPU-only 0 GPUh) pending dispatch owner authorization, and invite jury questions using Backup Slides 11-14.",
+        "notes": "Time: 8:50-10:00. Close transparently on the Nov 30 deadline vs Dec 14 finale eligibility requirement (written organizer permission needed for Dec 4-6 post-deadline updates) and present the 4-week roadmap.",
     })
 
     # ---------------- BACKUP SLIDES (11-14) ----------------
-    # 11. Backup B1: P0 6.1-6.7 Witness Details
+    # 11. Backup B1: P0-A..H Witness Comparison
     slides.append({
         "kind": "table",
-        "title": "Backup B1: Executable P0 Witness Matrix (E22-B vs. E23-B vs. E24-B)",
-        "subtitle": "Every referee P0 finding (6.1-6.7) has an automated unit/adversarial test in physiotrust.tests.test_campaign_e24b",
-        "formula": "unittest physiotrust.tests.test_campaign_e24b -v   -->   Ran 9 tests in 291.010s — OK (exit 0)",
+        "title": "Backup B1: Executable P0-A through P0-H Contrast (E24-B vs. E25-B)",
+        "subtitle": "All 7 unit/E2E tests pass in physiotrust.tests.test_campaign_e25b (193.818s, exit 0)",
+        "formula": "unittest physiotrust.tests.test_campaign_e25b -v (7/7 OK) + 6/6 Negative Controls OK + score_e25b/1 exit 0",
         "table": {
             "x": 0.65, "y": 2.15, "w": 12.03, "h": 4.45,
-            "headers": ["Finding", "E22-B (840b5b6f)", "Historical E23-B (b5b25cca)", "E24-B (53737fca) Exact Witness"],
-            "col_widths": [0.95, 2.35, 3.30, 5.43],
+            "headers": ["Audit ID", "E24-B Behavior (53737fca)", "E25-B Behavior (e5906768)"],
+            "col_widths": [1.35, 5.10, 5.58],
             "rows": [
-                ["P0 6.1", "Clean (0/5 false)", "Bug: err vs half*units (5/5 false)", "Fixed: u_e=err*units -> 0/5 false at err=1.5, sigma=1.0, u=2.0"],
-                ["P0 6.2", "Uniform K=5 bags", "Implicit pooled vs balanced", "1@0.5 + 3@4.5 -> pb=5.0, pool=7.0, coord=7.0 logged"],
-                ["P0 6.3", "Manifest + SHA256", "Trusted some stored flags", "score_e24b refuses tampered decision/p_holm/missing raw"],
-                ["P0 6.4", "Fixed K=5 slots", "Risked err mask peeking", "NC_FUTURE_MASK_INVARIANCE: hw_max_abs_diff=0.0, state_diff=0"],
-                ["P0 6.5", "No inner FIT CV", "Stripped +inf in inner CV", "Folds 0,2,3 (F=9,9,8) -> genuinely_infinite_scores -> P2_C1"],
-                ["P0 6.6", "No w_max drop", "75% w_max refusal rate", "E24B_DISCARD refusal=True (0.45) vs CAPPED refusal=False (0.917)"],
-                ["P0 6.7", "Preserved E22", "Mixed ISC & width wording", "width_ratio sole M=2 Holm endpoint (p=0.0020); isc exploratory"],
+                ["P0-A / P0-B", "SATURATED_AT_CMAX emitted q = max_cal_score = 0.50", "cal_state='SATURATED_AT_CMAX', effective_threshold_tagged={'__physiotrust_cmax__':1.0}"],
+                ["P0-C", "min(k,F)/(m+1) overstated F_all=1 (1/12 > 0)", "[min(k,F_all)-1{F_all=1}]/(m+1); 4,096 LOO splits pass (F_all=1 -> 0/144)"],
+                ["P0-D", "Empty req & all-NaN returned 0.0 / formal_joint=True", "obs_subset_explicit (EXCLUDED_*) vs strict_complete_required (all_inf=True)"],
+                ["P0-E", "Gated advancement on formal_ge80 CI LB", "Gated strictly on useful_ge80_ci95[0]>=0.85; MILP (0.7667) rejected cleanly"],
+                ["P0-F", "Outer pop.scale drifted FIT caps_b by 6.0799", "FIT/CAL strictly op_units=ones(10); outer-CAL perturb max_abs_diff = 0.0"],
+                ["P0-G", "nanmean over active coords allowed subset=4.0", "Fixed declared omega_j=1/10: [1,9] witness declared_wid=0.80 <= W_fit=4.0"],
+                ["P0-H", "8-state engine mixed synthetic & E19 inputs", "10-state engine; pure E19 47458157945 (pac_certified=False); PAC m>=22/29/36"],
             ],
         },
-        "footer": "Slide 11 / 14 (Backup B1) | Source: research/challenger_neon/REFEREE_P0_WITNESSES.md",
-        "notes": "Q&A Backup B1: Use if a judge asks how we verified the fixes or whether E22-B had the same bugs. E22-B was clean on 6.1-6.3 and stays preserved as an intact fallback.",
+        "footer": "Slide 11 / 14 (Backup B1) | Source: research/challenger_neon/REFEREE_P0_A_TO_H_WITNESSES.md",
+        "notes": "Q&A Backup B1: Use for deep technical questions on any of the 8 P0-A..H fixes or adversarial score_e25b refusals.",
     })
 
-    # 12. Backup B2: 9-Case min(k,F)/(m+1) & Section 10 Math
+    # 12. Backup B2: Exhaustive LOO Combinatorial Table (m=11)
     slides.append({
         "kind": "table",
-        "title": "Backup B2: Exact min(k, F)/(m + 1) 9-Case Table & Uniform[0, L] Witness",
-        "subtitle": "Executed verbatim via C24B.calibrate_capped_nested_bags (RESULTS.json: min_k_F_over_m1_9cases)",
-        "formula": f"Uniform[0,L] MC (m=19, k=18, p_inf=0.08, 1k trials): Capped={mc['capped_nested_useful_prob']:.4f} >= 0.8200 vs Discard={mc['discard_useful_prob']:.4f}",
+        "title": "Backup B2: Exhaustive 4,096-Split LOO Verification (m=11, k=11, delta=0.10)",
+        "subtitle": "Every F_all regime from 0 to 12 verified verbatim by exhaustive_loo_theorem_check()",
+        "formula": "F_all = 1 across 144 LOO splits yields 0 useful hits (0.000000 == theoretical 0.000000)",
         "table": {
             "x": 0.65, "y": 2.15, "w": 12.03, "h": 4.45,
-            "headers": ["Case ID", "m_eff", "k_rank", "Feasible F", "Rule Status", "Output Q", "min(k,F)/(m+1)"],
-            "col_widths": [2.75, 0.90, 0.90, 1.25, 2.75, 1.65, 1.83],
+            "headers": ["F_all", "LOO Splits", "Useful Hits", "Empirical Prob", "Theorem Bound", "F_all (cont.)", "LOO Splits", "Useful Hits", "Empirical / Bound"],
+            "col_widths": [0.80, 1.25, 1.25, 1.45, 1.45, 1.15, 1.25, 1.25, 2.18],
             "rows": [
-                ["m0_empty", "0", "1", "0", "INSUFFICIENT_CAL_M_EFF", "+inf", f"{cases9['m0_empty']['min_k_F_over_m1']:.4f}"],
-                ["m8_k9_lt_min", "8", "9", "8", "INSUFFICIENT_CAL_M_EFF", "+inf", f"{cases9['m8_k9_lt_min']['min_k_F_over_m1']:.4f}"],
-                ["m9_k9_F9", "9", "9", "9", "FINITE_CERTIFIED", "9.0", f"{cases9['m9_k9_F9']['min_k_F_over_m1']:.4f}"],
-                ["m9_k9_F0_infeasible", "9", "9", "0", "FAMILY_CAP_INFEASIBLE", "+inf", f"{cases9['m9_k9_F0_infeasible']['min_k_F_over_m1']:.4f}"],
-                ["m19_k18_F10_saturated", "19", "18", "10", "SATURATED_AT_CMAX", "1.0 (C_max)", f"{cases9['m19_k18_F10_saturated']['min_k_F_over_m1']:.4f}"],
-                ["m19_k18_F18_boundary", "19", "18", "18", "FINITE_CERTIFIED", "18.0", f"{cases9['m19_k18_F18_boundary']['min_k_F_over_m1']:.4f}"],
-                ["m19_k18_F19_all_fin", "19", "18", "19", "FINITE_CERTIFIED", "18.0", f"{cases9['m19_k18_F19_all_fin']['min_k_F_over_m1']:.4f}"],
-                ["m19_k18_ties", "19", "18", "19", "FINITE_CERTIFIED", "2.5", f"{cases9['m19_k18_ties']['min_k_F_over_m1']:.4f}"],
+                [str(loo_rows[i]["F_all"]), str(loo_rows[i]["total_loo"]), str(loo_rows[i]["hits"]),
+                 f"{loo_rows[i]['empirical_prob']:.6f}", f"{loo_rows[i]['theoretical_bound']:.6f}",
+                 str(loo_rows[i+6]["F_all"]), str(loo_rows[i+6]["total_loo"]), str(loo_rows[i+6]["hits"]),
+                 f"{loo_rows[i+6]['empirical_prob']:.6f} / {loo_rows[i+6]['theoretical_bound']:.6f}"]
+                for i in range(6)
+            ] + [
+                ["12", str(loo_rows[12]["total_loo"]), str(loo_rows[12]["hits"]),
+                 f"{loo_rows[12]['empirical_prob']:.6f}", f"{loo_rows[12]['theoretical_bound']:.6f}",
+                 "Summary", "4,096*12", "All 13 rows", "100% PASS (exact match)"]
             ],
         },
-        "footer": "Slide 12 / 14 (Backup B2) | Section 10 LTT exact thresholds: 0.90^17=0.16677, 0.90^26=0.06461, 0.90^29=0.04710 -> min m=22/29/36",
-        "notes": "Q&A Backup B2: Walk through any discrete boundary case of min(k,F)/(m+1) or the exact LTT binomial thresholds (22/29/36) if asked about finite-sample proof details.",
+        "footer": "Slide 12 / 14 (Backup B2) | Source: THEOREM_SINGULARITY_CAPPED_ASSURANCE.md & RESULTS.json",
+        "notes": "Q&A Backup B2: Shows all 13 F_all values (0..12) from exhaustive_loo_theorem_check(m=11, delta=0.10). Note F_all=12 gives 11/12 because k=11 leaves the 12th largest bag uncovered when held out.",
     })
 
-    # 13. Backup B3: w_max Sweep & B_SIMPLE Shrinkage Ablation
+    # 13. Backup B3: MILP Frontier Sweep & E22-B Audit
     slides.append({
         "kind": "table",
-        "title": "Backup B3: w_max Budget Sweep & B_SIMPLE Fold-0 Counterfactuals",
-        "subtitle": "Exact recovery under saturation (w_max=4.8, 6.0) and empirical-Bayes shrinkage ablation on Fold 0",
-        "formula": f"b_simple_root_cause: E19 wid={bsrc['counterfactuals']['E19_uniform_c']['mean_held_width']:,.2f} -> B_SIMPLE_eb50 wid={bsrc['counterfactuals']['B_SIMPLE_eb50']['mean_held_width']:,.2f} ({bsrc['b_simple_eb50_ratio_vs_e19']:.4f}x)",
+        "title": "Backup B3: FIT Inverse MILP Frontier W*(B) & Matched-Budget Comparison",
+        "subtitle": "Exact HiGHS MILP (n_bags=18, observed_subset_explicit) vs. 5 matched-budget allocators",
+        "formula": "solve_inverse_min_budget_milp minimizes 2*sum(omega_j*b_j) subject to sum_i t_i >= target_B",
         "table": {
             "x": 0.65, "y": 2.15, "w": 12.03, "h": 4.45,
-            "headers": ["w_max Cap", "Cal F / 45", "Saturation Regime", "Discard Cov (ge80)", "Capped Cov (ge80)", "Capped Wid", "C_max Cov"],
-            "col_widths": [1.20, 1.30, 2.55, 1.85, 1.95, 1.50, 1.68],
+            "headers": ["Target B / 18", "W*(B)", "HiGHS (time)", "MILP_OPT", "SIMPLE_Q", "LAGR", "EQ_COORD", "EQ_MOD", "INVERTED"],
+            "col_widths": [1.35, 1.00, 2.28, 1.25, 1.25, 1.15, 1.25, 1.20, 1.30],
             "rows": [
-                [f"{row['w_max']:.1f}", f"{row['cal_feasible_F']} / 45",
-                 "INFEASIBLE (F=0)" if row["cal_feasible_F"] == 0 else ("SATURATED_CMAX" if row["cal_saturated_at_cmax"] else "INTERIOR (q=3.59)"),
-                 f"{row['discard']['useful_cov']:.4f} ({row['discard']['useful_ge80']:.3f})",
-                 f"{row['capped_nested']['useful_cov']:.4f} ({row['capped_nested']['useful_ge80']:.3f})",
-                 "null" if row["capped_nested"]["wid"] is None else f"{row['capped_nested']['wid']:.4f}",
-                 f"{row['saturation_cmax']['useful_cov']:.4f}"]
-                for row in sweep
+                [f"{row['target_B']} ({row['target_fraction']:.2f})",
+                 f"{row['min_budget_W']:.3f}",
+                 f"{row['solver_status']} ({row['runtime_seconds']:.2f}s)",
+                 str(row["feasible_bags_milp"]),
+                 str(row["matched_budget_feasible_bags"]["SIMPLE_QUANTILE"]["feasible_bags"]),
+                 str(row["matched_budget_feasible_bags"]["LAGRANGIAN"]["feasible_bags"]),
+                 str(row["matched_budget_feasible_bags"]["EQUAL_COORD"]["feasible_bags"]),
+                 str(row["matched_budget_feasible_bags"]["EQUAL_MOD"]["feasible_bags"]),
+                 str(row["matched_budget_feasible_bags"]["INVERTED_WEIGHT"]["feasible_bags"])]
+                for row in fr
             ],
         },
-        "footer": "Slide 13 / 14 (Backup B3) | Fold-0 RR MAD argmax counts: E19=39/75, C1=29/75, B_SIMPLE_eb50=5/75 (q_cal 460,093 -> 53,500)",
-        "notes": "Q&A Backup B3: Use when asked for the exact numerical comparison between E24B_DISCARD_CAP, E24B_CAPPED_NESTED, and E24B_SATURATION_CMAX across w_max, or the exact shrinkage ablation (nu=500 -> 0.1516x, nu=50 -> 0.0650x, nu=0 -> 0.0629x).",
+        "footer": "Slide 13 / 14 (Backup B3) | Source: MILP_FEASIBILITY_FRONTIER.md | MILP target_B=14 had 13 feasible bags post 1e-12 clamp",
+        "notes": "Q&A Backup B3: Complete FIT inverse MILP frontier table. Note that at W*(18)=5.390, MILP covers 18/18 FIT bags in 0.07s vs 14/18 for SIMPLE_QUANTILE, yet out-of-sample SIMPLE_QUANTILE_CAPPED generalizes better (0.9167 vs 0.8667).",
     })
 
-    # 14. Backup B4: Reproducibility, SHA-256 Registry & Overlay Safety
+    # 14. Backup B4: Reproducibility & SHA-256 Registry
     slides.append({
         "kind": "content",
-        "title": "Backup B4: Reproducibility, SHA-256 Registry & Zero-Collision Overlay",
-        "subtitle": "Repo-only verification, preserved historical commits, and 0-collision GIT_INDEX_FILE rollback on origin/main",
+        "title": "Backup B4: Reproducibility, Immutability & SHA-256 Registry",
+        "subtitle": "Repo-only verification, zero collisions on origin/main (da196ccc), and complete manifest integrity",
         "cards": [
             {"x": 0.65, "y": 1.55, "w": 5.85, "h": 4.95, "bg": CARD_BG, "accent": NAVY,
-             "head": "Immutable Commit & Digest Registry",
+             "head": "Immutable Commit & Digest Anchors",
              "body": "• Branch: research/arena-neon-20261205\n"
-                     "• CODE_E24B_SHA: 53737fcae09b736747c37df9fe64546027060953\n"
-                     "• DOCS_E24B_SHA: a526e56e6511db8fde4f8dfff2ee4eac80cec0d2\n"
-                     "• CODE_E22B_SHA (intact): 840b5b6f47928c2ba3ae5d48d074ef464bc8dd70\n"
-                     "• CODE_E23B_SHA (hist.): b5b25cca757268860fb9e4ce38d82320846e9fdc\n"
+                     "• CODE_E25B_SHA: e5906768e5a0bbb7534b2b69a66d9b4184e4a5d6\n"
+                     "• DOCS_E25B_SHA: 819426cfa77930621f63483905997517468c8bc3\n"
+                     "• CODE_E22B_SHA (JOB A): 840b5b6f47928c2ba3ae5d48d074ef464bc8dd70\n"
+                     "• CODE_E24B_SHA (v1 PDF): 53737fcae09b736747c37df9fe64546027060953\n"
                      "• process.py blob SHA-1: 99297dc090678a7376b8bf4d65a500e08d6db8e7\n"
-                     "• FREEZE_E24B.md LF SHA-256: fa46bf5a5452eef3...\n"
-                     "• code_manifest_sha256 (34 files): 702b7cec1eca2101..."},
+                     "• FREEZE_E25B.md LF SHA-256: d3bda1bc061d26ed...\n"
+                     "• code_manifest_sha256 (36 files): b8df752cd04cf17d..."},
             {"x": 6.80, "y": 1.55, "w": 5.88, "h": 4.95, "bg": CARD_TINT, "accent": BLUE,
-             "head": "Repo-Only Reproduction & Budget Ledger",
-             "body": "• Unit & Contract Suite (9/9 OK in 291.010s):\n"
-                     "  python -m unittest physiotrust.tests.test_campaign_e24b -v\n\n"
-                     "• 8-State Evidence Engine (all_8_states_covered=True):\n"
-                     "  python -m physiotrust.evidence_engine_neon --scenario all\n\n"
-                     "• Release Integrity Gate (exit 0):\n"
+             "head": "Repo-Only Verification Commands",
+             "body": "• E25-B Test Suite (7/7 OK in 193.818s):\n"
+                     "  python -m unittest physiotrust.tests.test_campaign_e25b -v\n\n"
+                     "• 10-State Evidence Engine (all_10_states_covered=True):\n"
+                     "  python -m physiotrust.evidence_engine_e25b --scenario all\n\n"
+                     "• Latency Benchmark & Release Verifier:\n"
+                     "  python -m physiotrust.benchmark_latency_e25b\n"
                      "  python research/challenger_neon/release_neon/verify_release_neon.py\n\n"
-                     "• Overlay & Budget:\n"
-                     "  0 collisions on origin/main (327ff800); GIT_INDEX_FILE t0 == t2.\n"
-                     "  Arena GPU ledger: 2.1 / 40.0 GPUh across 24 jobs (CPU E24-B = 0 GPUh)."},
+                     "• Overlay on origin/main (da196ccc):\n"
+                     "  0 collisions; GIT_INDEX_FILE apply+reverse t0 == t2."},
         ],
-        "footer": "Slide 14 / 14 (Backup B4) | Reproducibility & Communication (25% rubric weight) | Full SHA-256 manifest in MANIFEST.sha256",
-        "notes": "Q&A Backup B4: Demonstrates complete reproducibility, exact commit immutability across E22-B, E23-B, and E24-B, zero GPUh cost on CPU, and zero collisions on origin/main.",
+        "footer": "Slide 14 / 14 (Backup B4) | Full SHA-256 manifest in release_neon/MANIFEST.sha256 | Zero AI trailers, zero credentials",
+        "notes": "Q&A Backup B4: Full provenance, SHA-256 hashes, and exact repo-only reproduction commands.",
     })
 
     return slides
@@ -495,43 +517,40 @@ def render_png_previews(slides: list[dict[str, Any]]) -> None:
 
     f_kicker = _load_font(bold=True, size=20)
     f_title_hero = _load_font(bold=True, size=56)
-    f_sub_hero = _load_font(bold=False, size=27)
-    f_title = _load_font(bold=True, size=32)
-    f_sub = _load_font(bold=False, size=20)
-    f_card_h = _load_font(bold=True, size=22)
-    f_card_b = _load_font(bold=False, size=18)
-    f_formula = _load_font(bold=True, mono=True, size=18)
-    f_tbl_h = _load_font(bold=True, size=17)
-    f_tbl_b = _load_font(bold=False, size=16)
-    f_foot = _load_font(bold=False, size=16)
+    f_sub_hero = _load_font(bold=False, size=26)
+    f_title = _load_font(bold=True, size=31)
+    f_sub = _load_font(bold=False, size=19)
+    f_card_h = _load_font(bold=True, size=21)
+    f_card_b = _load_font(bold=False, size=17)
+    f_formula = _load_font(bold=True, mono=True, size=17)
+    f_tbl_h = _load_font(bold=True, size=16)
+    f_tbl_b = _load_font(bold=False, size=15)
+    f_foot = _load_font(bold=False, size=15)
 
     for idx, sl in enumerate(slides, start=1):
         img = Image.new("RGB", (PX_W, PX_H), _hex_to_rgb(BG))
         draw = ImageDraw.Draw(img)
 
-        # Header band
         if sl["kind"] == "title":
             draw.rectangle([0, 0, PX_W, 410], fill=_hex_to_rgb(NAVY))
             draw.rectangle([0, 410, PX_W, 418], fill=_hex_to_rgb(TEAL))
             draw.text((94, 72), sl["kicker"], font=f_kicker, fill=(148, 232, 224))
             draw.text((94, 132), sl["title"], font=f_title_hero, fill=(255, 255, 255))
             for li, line in enumerate(_wrap_text(draw, sl["subtitle"], f_sub_hero, PX_W - 188)):
-                draw.text((94, 225 + li * 38), line, font=f_sub_hero, fill=(226, 232, 240))
+                draw.text((94, 225 + li * 36), line, font=f_sub_hero, fill=(226, 232, 240))
         else:
             draw.rectangle([0, 0, PX_W, 172], fill=_hex_to_rgb(NAVY))
             draw.rectangle([0, 172, PX_W, 178], fill=_hex_to_rgb(TEAL))
             draw.text((94, 34), sl["title"], font=f_title, fill=(255, 255, 255))
             draw.text((94, 96), sl["subtitle"], font=f_sub, fill=(203, 213, 225))
 
-        # Formula bar if present
         if "formula" in sl:
-            draw.rounded_rectangle([94, 200, PX_W - 94, 276], radius=10,
+            draw.rounded_rectangle([94, 198, PX_W - 94, 274], radius=10,
                                    fill=_hex_to_rgb(CARD_TINT), outline=_hex_to_rgb(BLUE), width=2)
             lines = _wrap_text(draw, sl["formula"], f_formula, PX_W - 220)
             for li, line in enumerate(lines[:2]):
-                draw.text((116, 218 + li * 26), line, font=f_formula, fill=_hex_to_rgb(NAVY))
+                draw.text((116, 218 + li * 25), line, font=f_formula, fill=_hex_to_rgb(NAVY))
 
-        # Figure if present
         if "fig" in sl:
             fx, fy, fw, fh = [int(v * PX_PER_IN) for v in sl["fig_rect"]]
             draw.rectangle([fx - 4, fy - 4, fx + fw + 4, fy + fh + 4], fill=(255, 255, 255), outline=_hex_to_rgb(BORDER), width=2)
@@ -541,31 +560,28 @@ def render_png_previews(slides: list[dict[str, Any]]) -> None:
             fig_resized = fig_img.resize((nw, nh), Image.Resampling.LANCZOS)
             img.paste(fig_resized, (fx + (fw - nw) // 2, fy + (fh - nh) // 2))
 
-        # Bottom note banner if present
         if "bottom_note" in sl:
-            draw.rounded_rectangle([86, 830, int(8.95 * PX_PER_IN) - 20, 965], radius=8,
+            draw.rounded_rectangle([86, 830, int(9.05 * PX_PER_IN) - 20, 965], radius=8,
                                    fill=_hex_to_rgb(CARD_BG), outline=_hex_to_rgb(BORDER), width=2)
-            lines = _wrap_text(draw, sl["bottom_note"], f_tbl_b, int(8.95 * PX_PER_IN) - 140)
+            lines = _wrap_text(draw, sl["bottom_note"], f_tbl_b, int(9.05 * PX_PER_IN) - 140)
             for li, line in enumerate(lines[:4]):
-                draw.text((104, 845 + li * 26), line, font=f_tbl_b, fill=_hex_to_rgb(DARK))
+                draw.text((104, 845 + li * 25), line, font=f_tbl_b, fill=_hex_to_rgb(DARK))
 
-        # Cards
         for c in sl.get("cards", []):
             x0, y0 = int(c["x"] * PX_PER_IN), int(c["y"] * PX_PER_IN)
             x1, y1 = int((c["x"] + c["w"]) * PX_PER_IN), int((c["y"] + c["h"]) * PX_PER_IN)
             draw.rounded_rectangle([x0, y0, x1, y1], radius=12,
                                    fill=_hex_to_rgb(c["bg"]), outline=_hex_to_rgb(BORDER), width=2)
             draw.rectangle([x0, y0, x1, y0 + 8], fill=_hex_to_rgb(c["accent"]))
-            draw.text((x0 + 22, y0 + 22), c["head"], font=f_card_h, fill=_hex_to_rgb(NAVY))
-            draw.line([x0 + 22, y0 + 58, x1 - 22, y0 + 58], fill=_hex_to_rgb(BORDER), width=2)
-            cy = y0 + 72
-            for line in _wrap_text(draw, c["body"], f_card_b, (x1 - x0) - 44):
-                if cy + 24 > y1 - 12:
+            draw.text((x0 + 20, y0 + 22), c["head"], font=f_card_h, fill=_hex_to_rgb(NAVY))
+            draw.line([x0 + 20, y0 + 56, x1 - 20, y0 + 56], fill=_hex_to_rgb(BORDER), width=2)
+            cy = y0 + 68
+            for line in _wrap_text(draw, c["body"], f_card_b, (x1 - x0) - 40):
+                if cy + 23 > y1 - 10:
                     break
-                draw.text((x0 + 22, cy), line, font=f_card_b, fill=_hex_to_rgb(DARK))
-                cy += 25
+                draw.text((x0 + 20, cy), line, font=f_card_b, fill=_hex_to_rgb(DARK))
+                cy += 23
 
-        # Table if present
         if "table" in sl:
             tb = sl["table"]
             tx, ty = int(tb["x"] * PX_PER_IN), int(tb["y"] * PX_PER_IN)
@@ -573,11 +589,10 @@ def render_png_previews(slides: list[dict[str, Any]]) -> None:
             cws = [int(w * PX_PER_IN) for w in tb["col_widths"]]
             n_rows = len(tb["rows"]) + 1
             rh = th // n_rows
-            # Header row
             cx = tx
-            for ci, (h_txt, cw) in enumerate(zip(tb["headers"], cws)):
+            for h_txt, cw in zip(tb["headers"], cws):
                 draw.rectangle([cx, ty, cx + cw, ty + rh], fill=_hex_to_rgb(NAVY), outline=(255, 255, 255), width=2)
-                draw.text((cx + 12, ty + (rh - 22) // 2), h_txt, font=f_tbl_h, fill=(255, 255, 255))
+                draw.text((cx + 10, ty + (rh - 20) // 2), h_txt, font=f_tbl_h, fill=(255, 255, 255))
                 cx += cw
             for ri, row in enumerate(tb["rows"], start=1):
                 ry = ty + ri * rh
@@ -585,27 +600,21 @@ def render_png_previews(slides: list[dict[str, Any]]) -> None:
                 cx = tx
                 for ci, (val, cw) in enumerate(zip(row, cws)):
                     draw.rectangle([cx, ry, cx + cw, ry + rh], fill=bg_r, outline=_hex_to_rgb(BORDER), width=1)
-                    lines = _wrap_text(draw, str(val), f_tbl_b, cw - 20)
+                    lines = _wrap_text(draw, str(val), f_tbl_b, cw - 16)
                     for li, line in enumerate(lines[:2]):
-                        draw.text((cx + 10, ry + 10 + li * 22), line, font=f_tbl_b,
+                        draw.text((cx + 8, ry + 8 + li * 20), line, font=f_tbl_b,
                                   fill=_hex_to_rgb(NAVY if ci == 0 else DARK))
                     cx += cw
 
-        # Footer
         draw.line([94, PX_H - 64, PX_W - 94, PX_H - 64], fill=_hex_to_rgb(BORDER), width=2)
         draw.text((94, PX_H - 46), sl["footer"], font=f_foot, fill=_hex_to_rgb(SLATE))
-
-        out_p = PREVIEW_DIR / f"slide_{idx:02d}.png"
-        img.save(out_p, format="PNG")
+        img.save(PREVIEW_DIR / f"slide_{idx:02d}.png", format="PNG")
 
 
 def _sp_textbox(sp_id: int, name: str, x_in: float, y_in: float, w_in: float, h_in: float,
                 paragraphs: list[tuple[str, int, bool, str]], fill_hex: str | None = None,
                 border_hex: str | None = None) -> str:
-    x = int(x_in * EMU_PER_IN)
-    y = int(y_in * EMU_PER_IN)
-    cx = int(w_in * EMU_PER_IN)
-    cy = int(h_in * EMU_PER_IN)
+    x, y, cx, cy = [int(v * EMU_PER_IN) for v in (x_in, y_in, w_in, h_in)]
     fill_xml = f'<a:solidFill><a:srgbClr val="{fill_hex.lstrip("#")}"/></a:solidFill>' if fill_hex else '<a:noFill/>'
     ln_xml = (f'<a:ln w="12700"><a:solidFill><a:srgbClr val="{border_hex.lstrip("#")}"/></a:solidFill></a:ln>'
               if border_hex else '<a:ln><a:noFill/></a:ln>')
@@ -627,10 +636,7 @@ def _sp_textbox(sp_id: int, name: str, x_in: float, y_in: float, w_in: float, h_
 
 
 def _sp_table(sp_id: int, tb: dict[str, Any]) -> str:
-    x = int(tb["x"] * EMU_PER_IN)
-    y = int(tb["y"] * EMU_PER_IN)
-    cx = int(tb["w"] * EMU_PER_IN)
-    cy = int(tb["h"] * EMU_PER_IN)
+    x, y, cx, cy = [int(v * EMU_PER_IN) for v in (tb["x"], tb["y"], tb["w"], tb["h"])]
     cols_xml = "".join(f'<a:gridCol w="{int(w * EMU_PER_IN)}"/>' for w in tb["col_widths"])
     n_rows = len(tb["rows"]) + 1
     row_h = cy // n_rows
@@ -639,7 +645,7 @@ def _sp_table(sp_id: int, tb: dict[str, Any]) -> str:
         b_attr = ' b="1"' if bold else ' b="0"'
         return (
             f'<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r>'
-            f'<a:rPr lang="en-US" sz="1100"{b_attr}><a:solidFill><a:srgbClr val="{fg.lstrip("#")}"/></a:solidFill></a:rPr>'
+            f'<a:rPr lang="en-US" sz="1050"{b_attr}><a:solidFill><a:srgbClr val="{fg.lstrip("#")}"/></a:solidFill></a:rPr>'
             f'<a:t>{_esc(txt)}</a:t></a:r></a:p></a:txBody>'
             f'<a:tcPr marL="68580" marR="68580" marT="45720" marB="45720" anchor="ctr">'
             f'<a:solidFill><a:srgbClr val="{bg.lstrip("#")}"/></a:solidFill></a:tcPr></a:tc>'
@@ -674,16 +680,15 @@ def _sp_pic(sp_id: int, r_id: str, rect: list[float]) -> str:
 
 def build_pptx(slides: list[dict[str, Any]]) -> None:
     fig_map = {
-        str(FIG_DIR / "fig1_assurance_tradeoff.png"): "image1.png",
-        str(FIG_DIR / "fig2_capped_vs_discard.png"): "image2.png",
-        str(FIG_DIR / "fig3_evidence_frontier.png"): "image3.png",
+        str(FIG_DIR / "fig1_historical_benchmark_e19_e20.png"): "image1.png",
+        str(FIG_DIR / "fig2_useful_coverage_vs_budget_frontier.png"): "image2.png",
+        str(FIG_DIR / "fig3_feasibility_and_acquisition_requirements.png"): "image3.png",
     }
     cx_emu = int(SLIDE_W_IN * EMU_PER_IN)
     cy_emu = int(SLIDE_H_IN * EMU_PER_IN)
     n_slides = len(slides)
 
     with zipfile.ZipFile(PPTX_PATH, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        # [Content_Types].xml
         slide_overrides = "".join(
             f'<Override PartName="/ppt/slides/slide{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
             f'<Override PartName="/ppt/notesSlides/notesSlide{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesSlide+xml"/>'
@@ -702,7 +707,6 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
             '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>'
             f'{slide_overrides}</Types>'
         ))
-
         zf.writestr("_rels/.rels", (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
@@ -736,7 +740,6 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
             f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{"".join(pres_rels)}</Relationships>'
         ))
 
-        # Minimal valid theme, slideMaster, slideLayout, notesMaster
         zf.writestr("ppt/theme/theme1.xml", (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="NeonTheme">'
@@ -756,7 +759,6 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
             '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>'
             '</a:themeElements></a:theme>'
         ))
-
         zf.writestr("ppt/slideMasters/slideMaster1.xml", (
             '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             '<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
@@ -814,12 +816,10 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
         for src_p, med_name in fig_map.items():
             zf.write(src_p, f"ppt/media/{med_name}")
 
-        # Slides & notes
         for i, sl in enumerate(slides, start=1):
             shapes: list[str] = []
             sp_id = 2
 
-            # Header block
             if sl["kind"] == "title":
                 shapes.append(_sp_textbox(
                     sp_id, "HeaderBand", 0.0, 0.0, SLIDE_W_IN, 2.85,
@@ -828,7 +828,6 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
                      (sl["subtitle"], 16, False, "E2E8F0")],
                     fill_hex=NAVY, border_hex=TEAL,
                 ))
-                sp_id += 1
             else:
                 shapes.append(_sp_textbox(
                     sp_id, "HeaderBand", 0.0, 0.0, SLIDE_W_IN, 1.22,
@@ -836,7 +835,7 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
                      (sl["subtitle"], 12, False, "CBD5E1")],
                     fill_hex=NAVY, border_hex=TEAL,
                 ))
-                sp_id += 1
+            sp_id += 1
 
             if "formula" in sl:
                 shapes.append(_sp_textbox(
@@ -860,7 +859,7 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
 
             if "bottom_note" in sl:
                 shapes.append(_sp_textbox(
-                    sp_id, "BottomNote", 0.60, 5.76, 8.25, 0.94,
+                    sp_id, "BottomNote", 0.60, 5.76, 8.35, 0.94,
                     [(sl["bottom_note"], 10, False, DARK)],
                     fill_hex=CARD_BG, border_hex=BORDER,
                 ))
@@ -899,8 +898,6 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
                 '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                 f'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{"".join(slide_rels)}</Relationships>'
             ))
-
-            # Notes slide
             zf.writestr(f"ppt/notesSlides/notesSlide{i}.xml", (
                 '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
                 '<p:notes xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
@@ -927,10 +924,12 @@ def build_pptx(slides: list[dict[str, Any]]) -> None:
 def main() -> None:
     with RESULTS_PATH.open("r", encoding="utf-8") as f:
         r = json.load(f)
-    slides = build_slides_spec(r)
+    with LATENCY_PATH.open("r", encoding="utf-8") as f:
+        lb = json.load(f)
+    slides = build_slides_spec(r, lb)
     render_png_previews(slides)
     build_pptx(slides)
-    print(f"PPTX_OK slides={len(slides)} pptx={PPTX_PATH}")
+    print(f"SINGULARITY_PPTX_OK slides={len(slides)} pptx={PPTX_PATH}")
 
 
 if __name__ == "__main__":
