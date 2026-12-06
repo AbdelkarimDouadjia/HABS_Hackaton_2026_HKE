@@ -290,8 +290,27 @@ class ReferenceStabilityPanel(unittest.TestCase):
             if self.laplace_ok:
                 self.assertEnvClose(lap, self.module(c, "laplace"), f"node laplace vs module case {i}")
 
-    def test_coherent_shift_leaves_width(self):
-        """The page's claim: a common shift moves the estimate by n/(n+lam) but leaves each per-d width unchanged."""
+    def test_coherent_shift_counterexample_changes_total_width(self):
+        """Corrected claim (6 Dec 2026): with a fixed prior the total width is NOT shift-invariant in general."""
+        import numpy as np
+        e0 = self.rs.envelope(np.zeros(5), 1, prior=0.0, lam=5.0)
+        e1 = self.rs.envelope(np.ones(5), 1, prior=0.0, lam=5.0)
+        self.assertEqual(e0.width, 0.0)
+        self.assertAlmostEqual(e1.width, 1 / 18, places=12)
+        self.assertIn("1/18", self.html)
+        self.assertNotIn("stays as narrow as before", self.html)
+        self.assertNotIn("only if the deletion count attaining", self.html)
+
+    def test_ambiguity_panel_uses_receipt_aggregates(self):
+        import json as _j
+        rg = _j.loads((build_demo.A / "dominion/E30C_REGRET_ANALYSIS.json").read_text(encoding="utf-8"))
+        for s in ('id="amb"', "HYPOTHETICAL", "selects no method", "not an estimate of how often real HABS support",
+                  "Sensitivity is not identification"):
+            self.assertIn(s, self.html)
+        self.assertIn(f'"ranking":{_j.dumps(rg["max_regret_ranking"], separators=(",", ":"))}', self.html)
+
+    def test_coherent_shift_leaves_per_d_width(self):
+        """A common shift moves the estimate by n/(n+lam) and leaves each per-d width unchanged (normal rule)."""
         import numpy as np
         d = build_demo.RS_DEFAULT
         v, n = np.array(d["values"], float), len(d["values"])
@@ -301,9 +320,6 @@ class ReferenceStabilityPanel(unittest.TestCase):
             self.assertAlmostEqual(e1.estimate - e0.estimate, n / (n + d["lam"]), places=12)
             for k in range(len(e0.lower_by_d)):
                 self.assertAlmostEqual(e1.upper_by_d[k] - e1.lower_by_d[k], e0.upper_by_d[k] - e0.lower_by_d[k], places=12)
-        e0 = self.rs.envelope(v, d["b"], prior=d["prior"], lam=d["lam"])
-        e1 = self.rs.envelope(v + 1, d["b"], prior=d["prior"], lam=d["lam"])
-        self.assertAlmostEqual(e1.width, e0.width, places=12)
 
     def test_default_example_shows_both_rule_outcomes(self):
         rows = {r["b"]: r for r in self.rsd["python"]}
@@ -315,7 +331,7 @@ class ReferenceStabilityPanel(unittest.TestCase):
         h = self.html
         for s in ("Synthetic illustration", "SYNTHETIC EXAMPLE", "invented numbers",
                   "bounds deletions only, not replaced or corrupted values",
-                  "does not identify the true reference", "does not detect coherent shifts",
+                  "does not identify the true reference", "cannot identify the cause of a coherent shift",
                   "minimises the worst-case distance to any reachable estimate, not prediction error",
                   "not a confidence interval", "not the frozen operational rule", "Fallback to the population prior",
                   'id="rs-shift"', 'label for="rs-b"', 'label for="rs-prior"', 'label for="rs-lam"', 'tabindex="0"',

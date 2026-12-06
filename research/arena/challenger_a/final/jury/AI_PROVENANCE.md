@@ -40,18 +40,32 @@ The mistakes these checks caught are listed in `TEAM_BRIEFING.md` §5, with how 
 overclaims in wording, a hash mismatch caused by line endings, a temporal design built on unrealistic synthetic
 clip durations, and a filter bug.
 
+**DOMINION work, 6 December 2026 (Claude, challenger A).** AI helped: regret and break-even analysis of the E30C
+receipt, proofs and executable witnesses (`dominion/MATHEMATICS.md`), the frozen E31C candidate with a strict scorer,
+the latency benchmark and the demo panel. AI failed, and checks caught it: (1) an agent-written theorem summary said
+the deletion envelope "cannot see" a coherent shift; a referee counterexample (width 0 → 1/18) refuted it, and the
+docstring, a misnamed test, the decision record and every jury file were corrected; (2) an exact linear program for
+E31C weights would not finish (> 600 s) and was replaced by a deterministic grid; (3) a tie tolerance made the E31C
+mixture's training objective worse than its own nested sub-model until a nesting test caught it; (4) an edit
+converted a file's line endings and produced a 1,951-line diff, reverted before commit; (5) a status command twice
+showed the team identifier unmasked inside the agent session (not written anywhere).
+
 **Confidentiality incident:** a template identifier was masked. No further detail is recorded here, by design.
 
 ## 3. Git authorship and trailers
 
 - Commits on this branch are authored under team members' Git accounts. The author field records who made the
   commit, not who or what wrote the content. Git authorship was not altered.
-- **35 commits** carry a `Co-Authored-By: Claude Opus 5.5` trailer: 4 dated 2026-11-23, 2 dated 2026-11-24 and 29
-  dated 2026-12-05 (`git log --format='%(trailers:key=Co-Authored-By,valueonly)'`).
+- **52 commits** carry a `Co-Authored-By: Claude Opus 5.5` trailer: 4 dated 2026-11-23, 2 dated 2026-11-24, 33 dated
+  2026-12-05 and 13 dated 2026-12-06 (`git log --format='%(trailers:key=Co-Authored-By,valueonly)'`, counted
+  6 December 2026 at `42ab32d`; an earlier count of 35 was made before later commits).
 - Other commits were also made with AI assistance and carry no trailer. **The absence of a trailer does not mean a
   commit was written without AI.** This file is the disclosure for those commits.
 - Later instructions asked agents not to add optional automated trailers or promotional footers. Existing trailers
   were kept: history was not rewritten and nothing was force-pushed.
+- From `42ab32d` (6 December 2026) the owner asked for no optional automated trailer. Project-local, git-ignored
+  settings (`.claude/settings.local.json`: `"attribution": {"commit": "", "pr": ""}`) implement this. Commits from
+  then on are still AI-assisted; this file remains the disclosure.
 
 ## 4. Decisions reserved for humans
 

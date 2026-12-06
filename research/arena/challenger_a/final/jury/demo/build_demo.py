@@ -139,6 +139,7 @@ def build(out: Path | None = None) -> Path:
         "voimath": A / "final/jury/voi/VOI_MATH.md",
         "vectors": A / "final/jury/voi/voi_test_vectors.json",
         "refstab": RS_MODULE,
+        "regret": A / "dominion/E30C_REGRET_ANALYSIS.json",
     }
     opt = {k: A / v for k, v in OPTIONAL.items() if (A / v).is_file()}
     led, ev, s24, r25, d26, j27, rc27, dm, vec = (load(src[k]) for k in (
@@ -156,6 +157,12 @@ def build(out: Path | None = None) -> Path:
     srcinfo = {k: {"path": REL(v), "sha256": sha_lf(v)} for k, v in {**src, **opt}.items()}
     red19 = 1 - e19["stage_c_adaptive_usable_support"] / e19["stage_c_fixed_k10_usable_support"]
     refstab = refstab_data()
+    rg = load(src["regret"])
+    amb = {"arms": rg["arms"], "conditions": rg["conditions"],
+           "mae": {x: rg["table"][x]["mae"] for x in rg["arms"]},
+           "max_regret": {x: rg["table"][x]["max_regret"] for x in rg["arms"]},
+           "worst_mae": {x: rg["table"][x]["worst_mae"] for x in rg["arms"]},
+           "ranking": rg["max_regret_ranking"], "receipt_sha256": rg["source"]["receipt_sha256"]}
 
     def pt(c):
         return f"{100 * c['mean']:+.2f} pt [{100 * c['ci95'][0]:+.2f}, {100 * c['ci95'][1]:+.2f}]"
@@ -260,9 +267,17 @@ def build(out: Path | None = None) -> Path:
                    "physiotrust/reference_stability.py gives for the default example (prior 0, lambda 5, b = 0.."
                    f"{len(refstab['values'])}; self-check in the panel)."),
          "scope": ("Illustration of an exact bound on deletions of support values: it does not bound replaced values, "
-                   "does not identify the true reference and does not detect coherent shifts; no HABS data"),
+                   "does not identify the true reference and cannot identify the cause of a coherent shift; no HABS data"),
          "source": "refstab", "key": refstab["function"]},
     ]
+    rows.append({"id": "E30C regret", "status": "measured",
+                 "title": "Worst-condition regret and break-even prevalence (panel below)",
+                 "value": (f"From the E30C receipt aggregates: lowest max regret {amb['ranking'][0]} "
+                           f"{amb['max_regret'][amb['ranking'][0]]:.4f}; lowest worst-condition MAE POP "
+                           f"{amb['worst_mae']['POP']:.4f}. The prevalence slider is hypothetical."),
+                 "scope": ("Descriptive post hoc arithmetic on an exposed population (109 sessions); no interval; selects "
+                           "no method; not an estimate of real corruption rates"),
+                 "source": "regret", "key": "table, max_regret_ranking"})
     if "e29c" in later:
         rows.append({"id": "E29C", "status": "synthetic", "title": "Reference-integrity witnesses (synthetic interventions)",
                      "value": "As given in its summary file: " + later_status(later["e29c"]) + ".",
@@ -292,7 +307,7 @@ def build(out: Path | None = None) -> Path:
     data = {"voi": {"n_grid": vec["n_grid"], "half_width_sd": vec["half_width_sd"],
                     "degraded_factor": vec["degraded_factor"]},
             "vectors": vec["vectors"], "rows": rows, "sources": srcinfo, "classes": CLASSES, "class_order": list(CLASSES), "acct": acct,
-            "refstab": refstab}
+            "refstab": refstab, "amb": amb}
     html = TEMPLATE.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), sort_keys=True))
     out = out or HERE / "index.html"
     out.write_text(html, encoding="utf-8", newline="\n")
@@ -399,6 +414,8 @@ button.rs-rm{border-color:var(--rule);color:var(--muted);padding:.15rem .5rem;fo
 .rs-tbl td,.rs-tbl th{padding:.25rem .4rem;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:40rem){#ev thead{display:none} #ev tr,#ev th,#ev td{display:block;width:auto!important} #ev td{border-top:0;padding-top:0} .bar{grid-template-columns:6.5rem 1fr 3.2rem}}
+#amb-tbl tr.best th, #amb-tbl tr.best td { font-weight: 700; background: var(--hl, rgba(0,0,0,.06)); }
+#amb select, #amb button { display: block; margin: .4rem 0 .8rem; max-width: 100%; }
 </style>
 </head>
 <body>
@@ -556,8 +573,9 @@ button.rs-rm{border-color:var(--rule);color:var(--muted);padding:.15rem .5rem;fo
       <ul class="rs-limits">
         <li>It bounds deletions only, not replaced or corrupted values that stay in the support.</li>
         <li>It does not identify the true reference and does not say which value is wrong.</li>
-        <li>It does not detect coherent shifts: when every value moves together the envelope stays as narrow as before
-        (try the coherent-shift button).</li>
+        <li>It cannot identify the cause of a coherent shift: moving every value together looks exactly like a genuine
+        change of level. With the prior held fixed the width can still change (try the coherent-shift button and the
+        counterexample in the next panel); a change of width does not reveal the cause.</li>
         <li>The midpoint (L + U)/2 minimises the worst-case distance to any reachable estimate, not prediction error.</li>
       </ul>
       <details style="margin-top:.8rem">
@@ -571,6 +589,36 @@ button.rs-rm{border-color:var(--rule);color:var(--muted);padding:.15rem .5rem;fo
       <p id="rs-chk" class="check" aria-live="polite">Running&hellip;</p>
     </div>
   </div>
+<section id="amb" aria-labelledby="h-amb">
+  <h2 id="h-amb">When the measurement condition is ambiguous</h2>
+  <p class="why">MEASURED E30C AGGREGATES (109 held sessions of an exposed population; equal-modality normalised MAE,
+  lower is better). The prevalence is a HYPOTHETICAL mixture weight, not an estimate of how often real HABS support is
+  corrupted. Descriptive post hoc arithmetic: it selects no method.</p>
+  <div class="rs-grid">
+    <div>
+      <label for="amb-cond">Corruption type</label>
+      <select id="amb-cond"><option value="SPIKE">SPIKE: one value per coordinate +-4</option>
+        <option value="SHIFT">SHIFT: every support value +-1</option>
+        <option value="SCALE3">SCALE3: support residuals x 3</option></select>
+      <label for="amb-p">Hypothetical share of corrupted support <output class="v num" id="amb-pv" for="amb-p"></output></label>
+      <input id="amb-p" type="range" min="0" max="1" step="0.01" value="0.1">
+      <p id="amb-best" class="rs-rule" aria-live="polite"></p>
+      <button type="button" id="amb-cx">Counterexample: shift [0,0,0,0,0] to [1,1,1,1,1] (prior 0, lambda 5, b = 1)</button>
+      <p id="amb-cxmsg" class="why" aria-live="polite"></p>
+    </div>
+    <div style="overflow-x:auto"><table class="rs-tbl num" id="amb-tbl"><caption>Risk of each arm under the
+      hypothetical mixture, and its worst case over the four measured conditions</caption>
+      <thead><tr><th scope="col">Arm</th><th scope="col">CLEAN</th><th scope="col">Corrupted</th>
+      <th scope="col">Mixture risk</th><th scope="col">Regret at this mix</th><th scope="col">Max regret (4 conditions)</th>
+      <th scope="col">Worst MAE</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <ul class="rs-limits">
+    <li>Two objectives, two winners: POP never moves, so it has the lowest worst-case MAE; fixed half shrinkage keeps most
+    of the personal gain and has the lowest worst-case regret.</li>
+    <li>A cautious estimate that loses little in every condition can be safer than a confident corruption label that is
+    wrong when the corruption is coherent.</li>
+    <li>Break-even: a robust arm wins once the hypothetical share exceeds c/(c+g), its clean cost over its corrupted gain.</li>
+  </ul>
 </section>
 </main>
 <footer>
@@ -859,8 +907,9 @@ function rsInit(){
     const after = rsCompute(), wb = before.env.upper - before.env.lower, wa = after.env.upper - after.env.lower;
     rs.shiftMsg = `Coherent shift +1 applied to all ${after.n} values. The estimate moved by ${rsF(after.env.estimate - before.env.estimate)} `
       + `(n/(n + lambda) = ${(after.n/(after.n + after.P.lam)).toFixed(4)}), but the envelope width at b = ${after.b} went from ${wb.toFixed(4)} to `
-      + `${wa.toFixed(4)} (change ${rsF(wa - wb)}). For each deletion count the width is unchanged by a common shift; the total width changes `
-      + `only if the deletion count attaining L or U changes. A deletion certificate cannot see a fault that moves every value together.`;
+      + `${wa.toFixed(4)} (change ${rsF(wa - wb)}). For each deletion count d the width U_d - L_d is unchanged, but the lower and upper ends `
+      + `can sit at different deletion counts, which move by different amounts (n'/(n' + lambda)), so the total width can change. `
+      + `Either way, a support-only statistic cannot tell a sensor offset from a genuine change of level.`;
     rsSyncInputs(); rsRender(); });
   $("rs-reset").addEventListener("click", () => { rs.values = RS.values.slice(); rs.sel = RS.selected; rs.shiftMsg = "";
     $("rs-prior").value = String(RS.prior); $("rs-lam").value = String(RS.lam); $("rs-b").max = String(RS.values.length); $("rs-b").value = String(RS.b);
@@ -904,7 +953,32 @@ function rsSelfCheck(){
 }
 
 for (const id of ["p", "s", "c", "k", "q", "src"]) $(id).addEventListener("input", render);
-renderAccounting(); renderEvidence(); render(); selfCheck(); rsInit();
+
+// ---------------------------------------------------------------- ambiguity panel (measured E30C aggregates)
+const AMB = DATA.amb;
+function ambRender(){
+  const e = $("amb-cond").value, p = +$("amb-p").value;
+  $("amb-pv").textContent = (100 * p).toFixed(0) + "%";
+  const risk = a => (1 - p) * AMB.mae[a].CLEAN + p * AMB.mae[a][e];
+  const best = Math.min(...AMB.arms.map(risk));
+  const order = AMB.arms.slice().sort((a, b) => risk(a) - risk(b));
+  $("amb-tbl").querySelector("tbody").innerHTML = order.map(a => `<tr${risk(a) === best ? ' class="best"' : ""}><th scope="row">${a}</th>`
+    + `<td>${AMB.mae[a].CLEAN.toFixed(4)}</td><td>${AMB.mae[a][e].toFixed(4)}</td><td>${risk(a).toFixed(4)}</td>`
+    + `<td>${(risk(a) - best).toFixed(4)}</td><td>${AMB.max_regret[a].toFixed(4)}</td><td>${AMB.worst_mae[a].toFixed(4)}</td></tr>`).join("");
+  const P = AMB.mae.PERSONAL, F = AMB.mae.FIXED_SHRINK, c = F.CLEAN - P.CLEAN, g = P[e] - F[e];
+  $("amb-best").textContent = `Lowest mixture risk at ${(100 * p).toFixed(0)}% ${e}: ${order[0]}. `
+    + (c > 0 && g > 0 ? `Fixed shrinkage beats the operational rule above ${(100 * c / (c + g)).toFixed(1)}% ${e} (break-even c/(c+g)).` : "");
+}
+function ambCounterexample(){
+  const est = (n, lam, a) => n > 0 ? n * a / (n + lam) : 0;       // normal rule, prior 0, constant support a
+  const w = a => Math.max(est(5, 5, a), est(4, 5, a)) - Math.min(est(5, 5, a), est(4, 5, a));
+  $("amb-cxmsg").textContent = `Width before ${w(0).toFixed(4)}, after ${w(1).toFixed(4)} (= 1/18): full estimate ${est(5, 5, 1).toFixed(4)}, `
+    + `one deletion ${est(4, 5, 1).toFixed(4)}. The support is perfectly consistent, yet the fixed-prior envelope widened; `
+    + `and the same data would arise from a genuine level change of +1. Sensitivity is not identification.`;
+}
+function ambInit(){ $("amb-cond").addEventListener("change", ambRender); $("amb-p").addEventListener("input", ambRender);
+  $("amb-cx").addEventListener("click", ambCounterexample); ambRender(); }
+renderAccounting(); renderEvidence(); render(); selfCheck(); rsInit(); ambInit();
 </script>
 </body>
 </html>

@@ -250,7 +250,7 @@ Opening (about 1 minute). PhysioTrust asks one question: when is individual phys
 change a prediction, and when should we stop collecting it?
 Every population we analysed had been seen by the team before, so all results are explanatory, not independent
 confirmation. Say this early.
-Slide count: 12 content slides and 6 backup slides. This number is our choice; it is not an official requirement.
+Slide count: 12 content slides and 7 backup slides. This number is our choice; it is not an official requirement.
 Check the organiser's time limit before presenting and cut slides 10-11 first if time is short.
 Numbers in this deck are parsed from committed JSON by figures/make_figures.py (backup B4).""")
     s.shapes.title.top = Inches(1.7)
@@ -735,19 +735,22 @@ final/jury/AI_PROVENANCE.md; the team writes its own contribution statement.""")
                 m, lo, hi = -m, -hi, -lo
             return f"{bp.s(m, 4)} [{bp.s(lo, 4)}, {bp.s(hi, 4)}]"
         spike_flag = round(100 * e30["flag_rate_pooled"]["SPIKE"])
-        s = d.slide("One bad support clip: what an exact stability gate does (E30C)", kicker="Backup", backup=True,
+        s = d.slide("One spiked support value: what an exact stability gate does (E30C)", kicker="Backup", backup=True,
                     notes=f"""
 E30C reused exactly the E19 held sessions ({e30['population']['sessions']} sessions, {e30['population']['queries']:,} queries;
 query-key parity with E19 confirmed). Real support residuals were perturbed synthetically; query clips and targets
 were untouched. Endpoint: equal-modality normalised MAE; positive = the second arm is better; participant bootstrap.
-The gate uses the exact deletion envelope (physiotrust/reference_stability.py): if deleting one support clip can move
-the personal correction more than a training-only threshold, the most outlying clip is dropped.
+The gate uses the exact deletion envelope (physiotrust/reference_stability.py): if deleting one support value can move
+the personal correction more than a training-only threshold, the most outlying value is dropped.
 Frozen labels: {e30['label']}, {e30['label_clean']}, {e30['label_robust']}.
-Always trimming one clip did better under the spike; the gate is a middle option, not a dominant one.
-The gate flagged only {spike_flag}% of spiked coordinates (prediction F1 not met), and is blind to a coherent shift.
+Always trimming one value did better under the spike; the gate is a middle option, not a dominant one.
+The gate flagged only {spike_flag}% of spiked coordinates (prediction F1 not met). The spike hit the earliest observed
+value of each coordinate, which can be different physical clips on different modalities. A coherent shift was rarely
+flagged: with a fixed prior the envelope width is not invariant, but it changes little (low power, not blindness).
+SCALE3 multiplies normalised support residuals by 3; it is not a verified amplifier gain change.
 Exposed population, explanatory; post-deadline research, not a hand-in result; CPU only.""")
         for i, (head, items, col) in enumerate([
-                ("What it does", [f"Spike on 1 of 5 support clips: harm reduced by {ci('SPIKE_PERSONAL_minus_GATE_TRIM')} "
+                ("What it does", [f"Spike on one support value per coordinate: harm reduced by {ci('SPIKE_PERSONAL_minus_GATE_TRIM')} "
                                   "against the operational personal rule.",
                                   f"Clean support: cost {ci('CLEAN_PERSONAL_minus_GATE_TRIM', neg=True)}, inside the "
                                   "0.005 margin.",
@@ -756,8 +759,8 @@ Exposed population, explanatory; post-deadline research, not a hand-in result; C
                 ("What it does not do", [f"Always trimming one clip did better under the spike: "
                                          f"{ci('SPIKE_BESTROBUST_minus_GATE_TRIM', neg=True)}.",
                                          f"It flagged only {spike_flag}% of spiked coordinates (prediction not met).",
-                                         "Blind to a coherent shift, as the theorem predicts; harmful under a ×3 gain "
-                                         f"change ({ci('SCALE3_PERSONAL_minus_GATE_TRIM')})."], MUTED)]):
+                                         "Rarely flags a coherent shift (the width changes little); harmful when support "
+                                         f"residuals are scaled ×3 ({ci('SCALE3_PERSONAL_minus_GATE_TRIM')})."], MUTED)]):
             x = 0.6 + i * 6.2
             box(s, x, 1.8, 5.95, 4.2, name=f"{head} card")
             text(s, x + 0.3, 2.0, 5.3, 0.5, [[(head, {"bold": True})]], size=20, font=HEAD, color=INK)
@@ -765,6 +768,24 @@ Exposed population, explanatory; post-deadline research, not a hand-in result; C
         text(s, 0.6, 6.15, 12.2, 0.5, [[(f"Exactly the E19 sessions ({e30['population']['sessions']}); synthetic perturbations "
                                          "of real support; exposed population, explanatory; CPU only.",
                                          {"color": MUTED})]], size=12)
+
+    # B7 ------------------------------------------------------------------------------------------ robustness trade-off
+    f5 = FIG / "fig5_robustness_tradeoff.png"
+    if f5.is_file() and "regret_max_POP" in V:
+        mr = {x: float(V[f"regret_max_{x}"]) for x in ("FIXED_SHRINK", "POP", "PERSONAL", "GATE_TRIM")}
+        s = d.slide("Unknown corruption: no rule wins everywhere (E30C)", kicker="Backup", backup=True,
+                    notes=f"""
+Descriptive arithmetic on the E30C receipt aggregates (dominion/regret_analysis.py); nothing here was selected in
+advance, and there is no interval. Panel a and b: mixture MAE when a hypothetical share of support is corrupted.
+The operational rule is best on clean support; fixed half shrinkage overtakes it above about 3.6% coherent shift but
+only above about 26% spikes. Panel c: two objectives. POP has the lowest worst-case MAE because it ignores the support;
+fixed shrinkage has the lowest worst-case regret ({mr['FIXED_SHRINK']:.4f} vs {mr['POP']:.4f} for POP,
+{mr['PERSONAL']:.4f} for the operational rule, {mr['GATE_TRIM']:.4f} for the gate) while keeping most of the personal gain.
+Prevalences are hypothetical, not estimates of real corruption. Successor E31C (training-tuned shrinkage vs a
+shrink-plus-trim mixture at matched clean cost) is frozen and tested on synthetic data but NOT run: dispatch is
+suspended until the exposed team key is rotated.""")
+        picture(s, f5, 1.0, 1.55, w=11.0)
+        text(s, 0.6, 6.45, 12.2, 0.4, [[("Successor E31C is frozen and tested locally but not run.", {"color": MUTED})]], size=12)
     return d
 
 

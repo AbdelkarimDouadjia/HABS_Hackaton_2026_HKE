@@ -96,8 +96,14 @@
   "e30c": {
    "path": "research/arena/challenger_a/e30c/E30C_RESULTS_FOR_JURY.json",
    "present": true,
-   "sha256": "41139d91edc8d0b31a22b81954916dbd32705491daedd2d35ccb4ee25a971ed5",
-   "tracked_at_HEAD": false
+   "sha256": "f30ef9ed6d84c88ccf818d4fc4433f0ef502ebdbc6d33a8e57e2cd7d72c25f04",
+   "tracked_at_HEAD": true
+  },
+  "regret": {
+   "path": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json",
+   "present": true,
+   "sha256": "15686090f6705f239e86d961ff7344e7b2c82a2b02515b27c195e8869ba6ab11",
+   "tracked_at_HEAD": true
   }
  }
 }

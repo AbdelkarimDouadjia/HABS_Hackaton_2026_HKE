@@ -9,7 +9,7 @@ Where any older file disagrees with the files listed below, the files below and 
 | What | File | Built by |
 |---|---|---|
 | Paper (5 pages, 4 figures) | [PhysioTrust_paper_draft.pdf](../final/jury/paper/PhysioTrust_paper_draft.pdf) | [build_paper.py](../final/jury/paper/build_paper.py) |
-| Slide deck (12 content + 6 backup slides) | [PhysioTrust_jury_deck.pptx](../final/jury/slides/PhysioTrust_jury_deck.pptx) ([PDF](../final/jury/slides/PhysioTrust_jury_deck.pdf)) | [build_deck.py](../final/jury/slides/build_deck.py) |
+| Slide deck (12 content + 7 backup slides) | [PhysioTrust_jury_deck.pptx](../final/jury/slides/PhysioTrust_jury_deck.pptx) ([PDF](../final/jury/slides/PhysioTrust_jury_deck.pdf)) | [build_deck.py](../final/jury/slides/build_deck.py) |
 | Offline demo (single HTML file) | [index.html](../final/jury/demo/index.html) | [build_demo.py](../final/jury/demo/build_demo.py), tests [test_demo.py](../final/jury/demo/test_demo.py) |
 | Narration (10 min + 5 min Q&A) and live-demo sequence | [NARRATION_AND_DEMO.md](../final/jury/NARRATION_AND_DEMO.md) | hand-written |
 | Every number, with its source key | [FIGURE_VALUES.json](../final/jury/figures/FIGURE_VALUES.json), inputs and hashes [SOURCES.json](../final/jury/figures/SOURCES.json) | [make_figures.py](../final/jury/figures/make_figures.py) |
@@ -20,6 +20,9 @@ Where any older file disagrees with the files listed below, the files below and 
 | Evidence index (narrative, per experiment) | [EVIDENCE_INDEX.md](../ascent/jury/EVIDENCE_INDEX.md) | — |
 | Criteria matrix, team briefing, AI provenance | [CRITERIA_MATRIX.md](../final/jury/CRITERIA_MATRIX.md), [TEAM_BRIEFING.md](../final/jury/TEAM_BRIEFING.md), [AI_PROVENANCE.md](../final/jury/AI_PROVENANCE.md) | — |
 | Value-of-information mathematics | [VOI_MATH.md](../final/jury/voi/VOI_MATH.md), [voi.py](../final/jury/voi/voi.py), tests [test_voi.py](../final/jury/voi/test_voi.py) | — |
+| Hand-in vs post-deadline releases (A vs B), rubric | [ELIGIBILITY.md](ELIGIBILITY.md), [MANIFEST_A_HANDIN_CANDIDATE.txt](MANIFEST_A_HANDIN_CANDIDATE.txt) | [make_eligibility_manifests.py](make_eligibility_manifests.py) |
+| DOMINION analyses (regret, mathematics, latency, source recovery, E31C status) | [DOMINION_STATUS.md](../dominion/DOMINION_STATUS.md) | — |
+| Credential incident summary (no secret values) | [SECURITY_INCIDENT_SUMMARY.md](../final/omega/SECURITY_INCIDENT_SUMMARY.md) | — |
 
 ## How to verify the release
 
@@ -76,22 +79,38 @@ missing it cannot read the PDFs, and the release fails).
   mismatches and a non-identifiability witness: [E29C_FAILURE_ANALYSIS.md](../e29c/E29C_FAILURE_ANALYSIS.md).
 - **Reference-stability envelope (theorem):** for the zero, normal, huber and laplace EB rules, the exact range of
   the personal correction when up to b support clips are deleted, attained by specific deletions
-  (`physiotrust/reference_stability.py`, 16 tests). It bounds deletions, not replacements, and cannot see a coherent
-  shift.
+  (`physiotrust/reference_stability.py`, 16 tests). It bounds deletions, not replacements. **Corrected 6 December:**
+  an earlier statement that it "cannot see a coherent shift" was too broad. With a fixed prior the total width can
+  change under a coherent shift (it changes by at most |δ|·(c(n) − c(n−D)) for the normal rule; worked counterexample
+  0 → 1/18); it is exactly invariant only when support and prior shift together. Low sensitivity is not
+  identification. Proofs and executable witnesses: [MATHEMATICS.md](../dominion/MATHEMATICS.md).
 - **E30C (reference-stability gate on real held sessions):** executed once on the organiser mount (run 47598211449,
   6 December 2026) on exactly the E19 held sessions (109 sessions, 4,195 queries; query-key parity confirmed) and
   strict-scored (`e30c/SCORE_E30C.json`: scored, scientific). Real support residuals were perturbed synthetically.
-  - **Spike:** under a 4-unit spike on one support clip, the envelope gate reduced the harm against the operational
+  - **Spike:** under a ±4 spike on the earliest observed support value of each coordinate, the envelope gate reduced
+    the harm against the operational
     rule by 0.0113 [0.0096, 0.0133] (label `gate_reduces_spike_harm`).
   - **Clean support:** it cost 0.0017 [0.0006, 0.0028], inside the 0.005 margin (`gate_clean_noninferior`).
-  - **Always trimming one clip did better under the spike**, by 0.0064 [0.0044, 0.0084]
+  - **Always trimming one value (the farthest from the support median) did better under the spike**, by 0.0064
+    [0.0044, 0.0084]
     (`gate_noninferiority_to_robust_not_shown`).
   - **Detection:** the gate flagged only 23% of spiked coordinates (falsification prediction F1 not met).
-  - **Coherent changes:** it was blind to a coherent shift, as the theorem predicts, and harmful under a ×3 gain
-    change.
+  - **Coherent changes:** it rarely flagged a coherent ±1 shift (flag rate 0.062 vs 0.078 clean; low power, not
+    invariance) and was harmful when normalised support residuals were scaled ×3 (−0.0141 [−0.0222, −0.0059]; this
+    is a residual scaling, not a verified amplifier-gain change).
   - **Personal calibration on clean support:** it beat the population prior by 0.0338 [0.0247, 0.0434]
     equal-modality normalised MAE (1.0117 → 0.9780).
   - Same exposed population and owner-asserted permission as E27C; CPU only; post-deadline research, not a hand-in
     result. Decision record: [PART_M_DECISION_E30C.md](../e30c/PART_M_DECISION_E30C.md).
+  - **Regret analysis (descriptive, from the receipt aggregates):** no rule wins under every condition. Fixed half
+    shrinkage has the smallest worst-condition regret (0.0202; population prior 0.0338, operational rule 0.1678,
+    gate 0.1819). It overtakes the operational rule only above a hypothetical 3.6% share of coherent shifts or 25.9%
+    of spikes. [E30C_REGRET_ANALYSIS.json](../dominion/E30C_REGRET_ANALYSIS.json), [regret_analysis.py](../dominion/regret_analysis.py).
+- **E31C (ambiguity-aware calibration successor):** frozen at `42ab32d` (protocol `physiotrust/FREEZE_E31C.md`,
+  strict scorer `physiotrust/verify/score_e31c.py`, 21 tests) and **not dispatched**. Dispatch is suspended while the
+  team key is exposed in committed files; see [SECURITY_INCIDENT_SUMMARY.md](../final/omega/SECURITY_INCIDENT_SUMMARY.md).
+  No E31C result exists.
+- **Eligibility:** the competition hand-in candidate is `main` at `ac3a79a` (release A). Everything on this branch is
+  post-deadline research (release B) and is never combined with A; see [ELIGIBILITY.md](ELIGIBILITY.md).
 - All populations are exposed: results are explanatory, not independent confirmations. No ranking against other
   teams is claimed.

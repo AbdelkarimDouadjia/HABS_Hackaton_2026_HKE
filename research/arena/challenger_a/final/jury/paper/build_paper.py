@@ -112,12 +112,34 @@ def text(V):
     for key, name in (("e28c", "evidence-use policy (E28C)"), ("e29c", "reference-integrity witnesses (E29C)"),
                       ("e30c", "reference-stability gate on real held sessions (E30C)")):
         j = V.get(key)
-        if isinstance(j, dict):
+        if isinstance(j, dict) and key == "e30c" and "regret_max_POP" in V:
+            later.append(f"{name}: label {html.escape(str(j.get('label')))}, summarised in §7")
+        elif isinstance(j, dict):
             later.append(f"{name}: " + html.escape(later_status(j)) + f" (file <span class='mono'>{key}/…</span>)")
         else:
             later.append(f"{name}: not yet run, nothing reported")
     e27_txt += "<p><i>Later analyses at build time.</i> " + "; ".join(later) + ".</p>"
+    rob = ""
+    if "regret_max_POP" in V:
+        M = lambda arm, c: V[f"regret_mae_{arm}_{c}"]
+
+        def be(a, b, c):  # share of condition c at which b overtakes a (a better on CLEAN, b better under c)
+            cost, gain = M(b, "CLEAN") - M(a, "CLEAN"), M(a, c) - M(b, c)
+            return cost / (cost + gain)
+        mr = {x: V[f"regret_max_{x}"] for x in ("FIXED_SHRINK", "POP", "PERSONAL", "GATE_TRIM")}
+        K30 = V["e30c"]["contrasts_worse_minus_better"]
+        ci = lambda k: f"{s(K30[k]['mean'], 4)} [{s(K30[k]['ci95'][0], 4)}, {s(K30[k]['ci95'][1], 4)}]"
+        cost = K30["CLEAN_PERSONAL_minus_GATE_TRIM"]
+        rob = ("<p><i>Robustness (E30C, 109 E19 sessions).</i> A stability gate cut the harm of a +4 spike on one "
+               f"support value per coordinate by {ci('SPIKE_PERSONAL_minus_GATE_TRIM')} at a clean cost of "
+               f"{-cost['mean']:.4f} [{-cost['ci95'][1]:.4f}, {-cost['ci95'][0]:.4f}]; always trimming one value did better. "
+               "No rule wins everywhere: fixed half shrinkage has the smallest worst-condition regret "
+               f"({mr['FIXED_SHRINK']:.3f} vs {mr['PERSONAL']:.3f} for the personal rule) but wins only above "
+               f"{100 * be('PERSONAL', 'FIXED_SHRINK', 'SHIFT'):.1f}% coherent shifts or "
+               f"{100 * be('PERSONAL', 'FIXED_SHRINK', 'SPIKE'):.1f}% spikes (hypothetical shares). Contrary to our earlier "
+               "claim, the gate width can react to a coherent shift (0 → 1/18).</p>")
     return dict(
+        rob=rob,
         cf_cov=f"{cf['cov']:.3f}", cf_cov_ci=f"[{cf['cov_ci95'][0]:.3f}, {cf['cov_ci95'][1]:.3f}]",
         cf_joint=f"{cf['joint']:.3f}", cf_joint_ci=f"[{cf['joint_ci95'][0]:.3f}, {cf['joint_ci95'][1]:.3f}]",
         mx_joint=f"{mx['joint']:.3f}", mx_joint_ci=f"[{mx['joint_ci95'][0]:.3f}, {mx['joint_ci95'][1]:.3f}]",
@@ -407,15 +429,11 @@ loss against the share of pairs decided for R0, RC and RT on E25C (exposed label
 </figure>
 
 <h2>7  Discussion and limitations</h2>
-<p>Taken together, the evidence supports an ordered policy for a HABS-style system:</p>
-<ul>
-<li>Validate the measurement first (Part I).</li>
-<li>Use a shared prediction plus personal history for ordering. History carries a small, scale-invariant residue;
-static physiology adds none detectable (Parts II–III).</li>
-<li>Report confidence and ordering separately.</li>
-<li>Request more evidence only while the current decision risk exceeds its cost.</li>
-<li>Guarantee sufficiency at the session level, not per coordinate (Part IV).</li>
-</ul>
+<p>Taken together, the evidence supports an ordered policy for a HABS-style system: (1) validate the measurement
+first (Part I); (2) use a shared prediction plus personal history for ordering, since history carries a small,
+scale-invariant residue and static physiology adds none detectable (Parts II–III); (3) report confidence and ordering
+separately; (4) request more evidence only while the current decision risk exceeds its cost; (5) guarantee
+sufficiency at the session level, not per coordinate (Part IV).</p>
 <p><i>Limitations.</i>
 All populations are exposed, so results are explanatory. Ordering effects are small (≤ 1 pt), and several are
 labelled <span class="mono">inconclusive</span>, not supported. E19 covers physiological coordinates, not arousal
@@ -423,9 +441,9 @@ ordering. The physiology negatives are bounded by their frozen feature sets and 
 are conditional on fitted predictions. No result validates proprietary attention, engagement or purchase metrics, and
 no ranking against other teams is implied. Stimulus identity can masquerade as affect in EEG [10], which is why every
 interval resamples videos as well as participants.</p>
-<p><i>Data use.</i> No cohort-1 reserve or masked organiser target was used. Eye streams are excluded from current
-campaigns. Only aggregates leave the approved environment; no raw signal, participant-level row or stimulus file is
-redistributed.</p>
+{t['rob']}
+<p><i>Data use.</i> No cohort-1 reserve or masked organiser target was used; eye streams are excluded; only
+aggregates leave the approved environment (no raw signal, participant row or stimulus file).</p>
 <p><i>AI assistance and verification.</i> AI coding agents (mainly Claude Code; earlier branches used Cursor and Codex; see
 <span class="mono">final/jury/AI_PROVENANCE.md</span>) drafted protocols, code, analyses, figures and this text under written research rules. Team members set the question and approved every external action. Independent agent
 auditors reviewed each candidate before organiser execution and caught real errors. (i) The claim that a
@@ -436,10 +454,9 @@ hash mismatch was traced to line-ending conversion, not a code change. Passing t
 independent checks did. The team must verify every claim before submission.</p>
 <p><i>Reproducibility.</i> Private repository <span class="mono">AbdelkarimDouadjia/HABS_Hackaton_2026_HKE</span>, branch
 <span class="mono">research/arena-claude-20261205</span>. Frozen protocols are in
-<span class="mono">physiotrust/FREEZE_E*.md</span>, with strict scorers and SHA-256-pinned receipts. The figures and
-this draft are rebuilt by <span class="mono">final/jury/figures/make_figures.py</span> and
-<span class="mono">final/jury/paper/build_paper.py</span>. Every number is parsed from a committed JSON source listed
-in <span class="mono">FIGURE_VALUES.json</span>.</p>
+<span class="mono">physiotrust/FREEZE_E*.md</span>, with strict scorers and SHA-256-pinned receipts. Figures and text are
+rebuilt by <span class="mono">final/jury/figures/make_figures.py</span> and <span class="mono">paper/build_paper.py</span>
+from committed JSON sources listed in <span class="mono">FIGURE_VALUES.json</span>.</p>
 
 <h2>References</h2>
 <div class="refs">
@@ -460,8 +477,7 @@ arXiv:1909.02564.</p>
 <i>Mach Learn</i> 113(7):4487–4522. doi:10.1007/s10994-024-06565-4</p>
 <p>[10] Gerster M, Sirotina E, Orlovskii A, Hertz A, Champaud J, Guarino D, Tulli S (2026) Stimulus identity rather than
 emotion drives EEG classification on the FACED dataset. openRxiv preprint. doi:10.64898/2026.06.12.731889</p>
-<p class="small"><i>Verification status of each reference: <span class="mono">final/competitors/LITERATURE_VERIFIED.md</span>
-([1], [3] and [4] are standard references cited from knowledge and were not checked online).</i></p>
+<p class="small"><i>Reference checks: <span class="mono">final/competitors/LITERATURE_VERIFIED.md</span>; [1], [3], [4] not checked online.</i></p>
 </div>
 </div>
 """

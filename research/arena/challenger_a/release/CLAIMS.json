@@ -858,7 +858,7 @@
    "limits": [
     "bounds deletions, not replacements",
     "does not identify the true reference",
-    "cannot see a coherent shift of all support values"
+    "with a fixed prior a coherent shift changes the width by at most |delta| kappa (not invariant: corrected 6 Dec 2026, witness research/arena/challenger_a/dominion/math_witnesses.py); no support-only statistic identifies the cause of a coherent shift"
    ],
    "checks": [
     {
@@ -895,7 +895,8 @@
     "always trimming one clip (TRIM1) beats the gate under the spike by 0.0064 [0.0044, 0.0084]",
     "the gate costs 0.0017 [0.0006, 0.0028] on clean support (inside the 0.005 margin)",
     "detection prediction F1 not met: 23% of spiked coordinates flagged; F5 not met",
-    "blind to a coherent shift (as predicted) and harmful under a x3 gain change (-0.0141 [-0.0222, -0.0059])",
+    "rarely flagged a coherent shift (flag rate 0.062 vs 0.078 clean; low power, not invariance) and harmful under a x3 scaling of normalised support residuals (-0.0141 [-0.0222, -0.0059]); SCALE3 is not a verified amplifier gain change",
+    "SPIKE perturbs the earliest observed support value of each coordinate, which can be different physical clips on different coordinates",
     "organiser permission owner-asserted; judging eligibility of December runs unverified",
     "computed on CPU; no CUDA use claimed"
    ],
@@ -968,6 +969,109 @@
       "query_key_sha256_matches"
      ],
      "expected": true
+    }
+   ]
+  },
+  {
+   "id": "E30C-REGRET",
+   "campaign": "E30C (descriptive re-analysis)",
+   "evidence_class": "measured",
+   "population": "E30C receipt aggregates: E19 Day-2 held sessions, 109 sessions, 4,195 queries (exposed)",
+   "endpoint": "worst-condition regret max_e [R_e(a) - min_b R_e(b)] over CLEAN, SPIKE, SHIFT, SCALE3; equal-modality normalised MAE",
+   "comparator": "the seven E30C arms; break-even p* = c/(c+g) against PERSONAL under a hypothetical two-point mixture",
+   "value": 0.020247133901925896,
+   "uncertainty": null,
+   "revisions": [
+    "fbf531fb7b141c0561310bd0c4ffb72cb84053dc"
+   ],
+   "receipt": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json",
+   "scorer": "research/arena/challenger_a/dominion/regret_analysis.py (receipt sha256 pinned) + test_dominion.py",
+   "horizon": "same-session support (5 clips) to later clips of the session",
+   "limits": [
+    "post hoc descriptive arithmetic on an exposed population: selects no method and has no interval",
+    "FIXED_SHRINK has the lowest max regret (0.0202) but POP has the lowest worst-condition MAE (1.0117): different objectives",
+    "FIXED_SHRINK's clean penalty 0.0042 is inside 0.005 by point estimate only",
+    "break-even prevalences are properties of a hypothetical mixture, not estimates of real corruption rates",
+    "two recovery estimands differ: TRIM1 recovers 88.7% of degradation but 73.7% of spike loss; GATE_TRIM 54.2% / 47.2%"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "table",
+      "FIXED_SHRINK",
+      "max_regret"
+     ],
+     "expected": 0.020247133901925896,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "table",
+      "POP",
+      "worst_mae"
+     ],
+     "expected": 1.0117451607377173,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "break_even",
+      "PERSONAL_vs_FIXED_SHRINK_SHIFT",
+      "p_star"
+     ],
+     "expected": 0.03553027840750628,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "recovery_under_spike",
+      "TRIM1",
+      "recovery_of_spike_loss"
+     ],
+     "expected": 0.7365783486355197,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "source",
+      "receipt_sha256"
+     ],
+     "expected": "db9e12e5d1c6015426e1be4818359920b1594b25982fee472aec569d845c2ea9"
+    }
+   ]
+  },
+  {
+   "id": "COHERENT-SHIFT-CORRECTION",
+   "campaign": "Reference stability",
+   "evidence_class": "classical-math",
+   "population": "none (theorem)",
+   "endpoint": "behaviour of the deletion-envelope width under a coherent support shift",
+   "comparator": "executable witnesses against physiotrust/reference_stability.py",
+   "value": "with a fixed prior the width is not shift-invariant (pi=0, lam=5, [0]*5 -> [1]*5, b=1: 0 -> 1/18); |change| <= |delta|(c(n)-c(n-D)) for the normal rule, <= |delta| for huber/laplace; exactly invariant when support and prior shift together; no support-only statistic identifies the cause",
+   "uncertainty": null,
+   "revisions": [
+    "87bea58"
+   ],
+   "receipt": "research/arena/challenger_a/dominion/MATHEMATICS.md",
+   "scorer": "research/arena/challenger_a/dominion/test_dominion.py (15 tests)",
+   "horizon": "one coordinate, one session's support",
+   "limits": [
+    "corrects the overbroad scope note frozen in 87bea58 (E30C); the frozen text is kept as history",
+    "sensitivity of a statistic is not identification of a cause"
+   ],
+   "checks": [
+    {
+     "type": "text_contains",
+     "text": "Counterexample [tested, W1]"
+    },
+    {
+     "type": "text_contains",
+     "text": "Sensitivity is not identification"
     }
    ]
   }

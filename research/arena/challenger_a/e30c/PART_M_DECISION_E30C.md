@@ -36,6 +36,13 @@ Two further findings agree with the theorem's limits:
 - **Coherent shift:** a unit shift of all 5 clips is invisible to the gate (F3), as the deletion envelope predicts.
 - **Gain change:** under a ×3 gain change the gate fires often and trimming makes things worse (−0.0141).
 
+> **Correction, 6 December 2026 (numbers unchanged).** The two bullets above overstate. (i) The gate rarely flagged
+> the coherent shift (flag rate 0.062 vs 0.078 clean), but the deletion envelope does not make a shift invisible: with
+> a fixed prior the normal-rule width changes by at most |δ|·(c(n) − c(n−b)), not zero (counterexample 0 → 1/18;
+> `../dominion/MATHEMATICS.md`). Low sensitivity is not invariance. (ii) SCALE3 multiplies normalised support
+> residuals by 3; it is not a verified amplifier-gain change. (iii) SPIKE perturbs the earliest observed support value
+> of each coordinate, not one whole clip.
+
 Personal calibration itself remains the positive physiology result on clean support: PERSONAL beats the population
 prior by 0.0338 (interval 0.0247 to 0.0434), that is 1.0117 → 0.9780, a 3.3% relative reduction.
 

@@ -6,7 +6,8 @@
  "label_clean": "gate_clean_noninferior",
  "label_robust": "gate_noninferiority_to_robust_not_shown",
  "label_robust_clean": "gate_noninferior_to_strongest_robust",
- "headline": "on exactly the E19 held sessions, an exact deletion-envelope gate reduced the harm of a 4-unit spike on one support clip by +0.0113 [+0.0096, +0.0133] against the operational personal rule, at a clean-support cost of +0.0017 [+0.0006, +0.0028] (inside the 0.005 margin); always trimming one clip did better under the spike (+0.0064 [+0.0044, +0.0084]), the gate flagged only 23% of spiked coordinates (prediction F1 not met), was blind to a coherent shift as predicted, and was harmful under a x3 gain change; personal calibration beat the population prior on clean support by +0.0338 [+0.0247, +0.0434]",
+ "headline": "on exactly the E19 held sessions, an exact deletion-envelope gate reduced the harm of a +4 spike on the earliest observed support value of each coordinate by +0.0113 [+0.0096, +0.0133] against the operational personal rule, at a clean-support cost of +0.0017 [+0.0006, +0.0028] (inside the 0.005 margin); always trimming one value did better under the spike (+0.0064 [+0.0044, +0.0084]); the gate flagged only 23% of spiked coordinates (prediction F1 not met), rarely flagged a coherent +-1 shift, and was harmful when support residuals were scaled x3 (not an amplifier-gain change); personal calibration beat the population prior on clean support by +0.0338 [+0.0247, +0.0434]",
+ "headline_wording_note": "6 Dec 2026: wording corrected (spike is per coordinate, not per clip; the gate is not provably blind to a coherent shift; SCALE3 scales normalised residuals, not amplifier gain). Numbers unchanged; the earlier text is in git history at 42ab32d.",
  "population": {
   "sessions": 109,
   "queries": 4195,

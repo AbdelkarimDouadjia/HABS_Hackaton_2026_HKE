@@ -1,0 +1,121 @@
+{
+ "what": "computational latency of the calibration layer on synthetic extracted features",
+ "not_measured": [
+  "raw BDF preprocessing and feature extraction",
+  "physiological observation time"
+ ],
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "logical_cpus": 8,
+  "python": "3.12.1",
+  "numpy": "2.4.6"
+ },
+ "shape": {
+  "support_clips": 5,
+  "coordinates": 10,
+  "modalities": 4,
+  "missing_fraction": 0.1,
+  "rules": "normal/huber/laplace/zero cycled"
+ },
+ "threading": "single process, default BLAS threads",
+ "seed": 20261206,
+ "results": [
+  {
+   "batch_sessions": 1,
+   "repeats": 300,
+   "ms": {
+    "parse": {
+     "median": 0.16989999130601063,
+     "p95": 0.23481001117033887
+    },
+    "estimate": {
+     "median": 6.923249995452352,
+     "p95": 9.855489998153644
+    },
+    "envelope": {
+     "median": 15.124449993891176,
+     "p95": 20.90975500905188
+    },
+    "mixture": {
+     "median": 0.025599991204217076,
+     "p95": 0.05336499816621657
+    },
+    "decision": {
+     "median": 0.024950000806711614,
+     "p95": 0.04100999140064235
+    },
+    "end_to_end": {
+     "median": 22.39680000639055,
+     "p95": 31.514434990094742
+    }
+   },
+   "end_to_end_ms_per_session_median": 22.39680000639055,
+   "peak_python_heap_mib": 0.008030891418457031
+  },
+  {
+   "batch_sessions": 16,
+   "repeats": 300,
+   "ms": {
+    "parse": {
+     "median": 1.7438499999116175,
+     "p95": 2.4375399865675718
+    },
+    "estimate": {
+     "median": 82.84670000284677,
+     "p95": 119.64306500885868
+    },
+    "envelope": {
+     "median": 175.5775999990874,
+     "p95": 254.8415650075185
+    },
+    "mixture": {
+     "median": 0.10135000775335357,
+     "p95": 0.17369499691994866
+    },
+    "decision": {
+     "median": 0.13785000192001462,
+     "p95": 0.23377998950309123
+    },
+    "end_to_end": {
+     "median": 261.75214999966556,
+     "p95": 379.51897999228095
+    }
+   },
+   "end_to_end_ms_per_session_median": 16.359509374979098,
+   "peak_python_heap_mib": 0.07287311553955078
+  },
+  {
+   "batch_sessions": 64,
+   "repeats": 300,
+   "ms": {
+    "parse": {
+     "median": 4.469250001420733,
+     "p95": 9.083484998700442
+    },
+    "estimate": {
+     "median": 256.38125000114087,
+     "p95": 490.93307999864925
+    },
+    "envelope": {
+     "median": 535.9402500034776,
+     "p95": 1036.1950049955342
+    },
+    "mixture": {
+     "median": 0.21164999634493142,
+     "p95": 0.4912150056043177
+    },
+    "decision": {
+     "median": 0.28169999859528616,
+     "p95": 0.8089200047834315
+    },
+    "end_to_end": {
+     "median": 804.1727999952855,
+     "p95": 1496.9144199996663
+    }
+   },
+   "end_to_end_ms_per_session_median": 12.565199999926335,
+   "peak_python_heap_mib": 0.3026609420776367
+  }
+ ]
+}

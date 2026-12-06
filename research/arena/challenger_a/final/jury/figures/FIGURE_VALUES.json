@@ -1386,7 +1386,8 @@
    "label_clean": "gate_clean_noninferior",
    "label_robust": "gate_noninferiority_to_robust_not_shown",
    "label_robust_clean": "gate_noninferior_to_strongest_robust",
-   "headline": "on exactly the E19 held sessions, an exact deletion-envelope gate reduced the harm of a 4-unit spike on one support clip by +0.0113 [+0.0096, +0.0133] against the operational personal rule, at a clean-support cost of +0.0017 [+0.0006, +0.0028] (inside the 0.005 margin); always trimming one clip did better under the spike (+0.0064 [+0.0044, +0.0084]), the gate flagged only 23% of spiked coordinates (prediction F1 not met), was blind to a coherent shift as predicted, and was harmful under a x3 gain change; personal calibration beat the population prior on clean support by +0.0338 [+0.0247, +0.0434]",
+   "headline": "on exactly the E19 held sessions, an exact deletion-envelope gate reduced the harm of a +4 spike on the earliest observed support value of each coordinate by +0.0113 [+0.0096, +0.0133] against the operational personal rule, at a clean-support cost of +0.0017 [+0.0006, +0.0028] (inside the 0.005 margin); always trimming one value did better under the spike (+0.0064 [+0.0044, +0.0084]); the gate flagged only 23% of spiked coordinates (prediction F1 not met), rarely flagged a coherent +-1 shift, and was harmful when support residuals were scaled x3 (not an amplifier-gain change); personal calibration beat the population prior on clean support by +0.0338 [+0.0247, +0.0434]",
+   "headline_wording_note": "6 Dec 2026: wording corrected (spike is per coordinate, not per clip; the gate is not provably blind to a coherent shift; SCALE3 scales normalised residuals, not amplifier gain). Numbers unchanged; the earlier text is in git history at 42ab32d.",
    "population": {
     "sessions": 109,
     "queries": 4195,
@@ -1546,6 +1547,174 @@
    ]
   },
   "source": "research/arena/challenger_a/e30c/E30C_RESULTS_FOR_JURY.json"
+ },
+ "regret_mae_POP_CLEAN": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.CLEAN"
+ },
+ "regret_mae_POP_SPIKE": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.SPIKE"
+ },
+ "regret_mae_POP_SHIFT": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.SHIFT"
+ },
+ "regret_mae_POP_SCALE3": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.SCALE3"
+ },
+ "regret_max_POP": {
+  "value": 0.03375127915044307,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.max_regret"
+ },
+ "regret_worst_mae_POP": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.worst_mae"
+ },
+ "regret_mae_PERSONAL_CLEAN": {
+  "value": 0.9779938815872742,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.CLEAN"
+ },
+ "regret_mae_PERSONAL_SPIKE": {
+  "value": 1.0020571219663028,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.SPIKE"
+ },
+ "regret_mae_PERSONAL_SHIFT": {
+  "value": 1.1463031775262518,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.SHIFT"
+ },
+ "regret_mae_PERSONAL_SCALE3": {
+  "value": 1.1795327489954774,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.SCALE3"
+ },
+ "regret_max_PERSONAL": {
+  "value": 0.1677875882577602,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.max_regret"
+ },
+ "regret_worst_mae_PERSONAL": {
+  "value": 1.1795327489954774,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.worst_mae"
+ },
+ "regret_mae_FIXED_SHRINK_CLEAN": {
+  "value": 0.9822050013384084,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.CLEAN"
+ },
+ "regret_mae_FIXED_SHRINK_SPIKE": {
+  "value": 0.989979177551809,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.SPIKE"
+ },
+ "regret_mae_FIXED_SHRINK_SHIFT": {
+  "value": 1.0319922946396431,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.SHIFT"
+ },
+ "regret_mae_FIXED_SHRINK_SCALE3": {
+  "value": 1.0294691619877225,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.SCALE3"
+ },
+ "regret_max_FIXED_SHRINK": {
+  "value": 0.020247133901925896,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.max_regret"
+ },
+ "regret_worst_mae_FIXED_SHRINK": {
+  "value": 1.0319922946396431,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.worst_mae"
+ },
+ "regret_mae_MEDIAN_CLEAN": {
+  "value": 0.9905096221457916,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.CLEAN"
+ },
+ "regret_mae_MEDIAN_SPIKE": {
+  "value": 1.0082553849121094,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.SPIKE"
+ },
+ "regret_mae_MEDIAN_SHIFT": {
+  "value": 1.1926286788469496,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.SHIFT"
+ },
+ "regret_mae_MEDIAN_SCALE3": {
+  "value": 1.3000529114527553,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.SCALE3"
+ },
+ "regret_max_MEDIAN": {
+  "value": 0.288307750715038,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.max_regret"
+ },
+ "regret_worst_mae_MEDIAN": {
+  "value": 1.3000529114527553,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.worst_mae"
+ },
+ "regret_mae_TRIM1_CLEAN": {
+  "value": 0.981624809530063,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.CLEAN"
+ },
+ "regret_mae_TRIM1_SPIKE": {
+  "value": 0.9843326601050983,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.SPIKE"
+ },
+ "regret_mae_TRIM1_SHIFT": {
+  "value": 1.144881289408542,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.SHIFT"
+ },
+ "regret_mae_TRIM1_SCALE3": {
+  "value": 1.1874856189351368,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.SCALE3"
+ },
+ "regret_max_TRIM1": {
+  "value": 0.17574045819741957,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.max_regret"
+ },
+ "regret_worst_mae_TRIM1": {
+  "value": 1.1874856189351368,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.worst_mae"
+ },
+ "regret_mae_GATE_TRIM_CLEAN": {
+  "value": 0.9796989102943257,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.CLEAN"
+ },
+ "regret_mae_GATE_TRIM_SPIKE": {
+  "value": 0.9907116411705046,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.SPIKE"
+ },
+ "regret_mae_GATE_TRIM_SHIFT": {
+  "value": 1.1498134493715593,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.SHIFT"
+ },
+ "regret_mae_GATE_TRIM_SCALE3": {
+  "value": 1.1936668425245132,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.SCALE3"
+ },
+ "regret_max_GATE_TRIM": {
+  "value": 0.1819216817867959,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.max_regret"
+ },
+ "regret_worst_mae_GATE_TRIM": {
+  "value": 1.1936668425245132,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.worst_mae"
+ },
+ "regret_mae_GATE_SHRINK_CLEAN": {
+  "value": 0.9796531843958813,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.CLEAN"
+ },
+ "regret_mae_GATE_SHRINK_SPIKE": {
+  "value": 0.9933993315782935,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.SPIKE"
+ },
+ "regret_mae_GATE_SHRINK_SHIFT": {
+  "value": 1.1431073469569382,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.SHIFT"
+ },
+ "regret_mae_GATE_SHRINK_SCALE3": {
+  "value": 1.135730383951493,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.SCALE3"
+ },
+ "regret_max_GATE_SHRINK": {
+  "value": 0.1313621862192209,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.max_regret"
+ },
+ "regret_worst_mae_GATE_SHRINK": {
+  "value": 1.1431073469569382,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.worst_mae"
  },
  "e27c_freeze": {
   "value": {

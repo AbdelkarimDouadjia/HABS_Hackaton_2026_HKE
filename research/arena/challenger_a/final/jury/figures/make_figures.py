@@ -48,7 +48,8 @@ OPTIONAL = {"e27c": f"{CA}/e27c/E27C_RESULTS_FOR_JURY.json",
             "e27c_receipt": f"{CA}/e27c/mounted/physiotrust_e27c_study.json",   # aggregates only (decision accounting)
             "e28c": f"{CA}/e28c/E28C_RESULTS_FOR_JURY.json",                    # optional: shown as "not yet run" if absent
             "e29c": f"{CA}/e29c/E29C_SUMMARY.json",                             # optional: shown as "not yet run" if absent
-            "e30c": f"{CA}/e30c/E30C_RESULTS_FOR_JURY.json"}                    # optional: shown as "not yet run" if absent
+            "e30c": f"{CA}/e30c/E30C_RESULTS_FOR_JURY.json",                    # optional: shown as "not yet run" if absent
+            "regret": f"{CA}/dominion/E30C_REGRET_ANALYSIS.json"}               # descriptive, from the E30C receipt
 
 # Okabe-Ito colour-blind-safe palette
 OI = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
@@ -235,6 +236,13 @@ def collect(D):
     for k in ("e28c", "e29c", "e30c"):
         # Optional later campaigns: their files are passed through as given; nothing is computed or invented here.
         put(k, D.get(k), OPTIONAL[k] if k in D else f"{OPTIONAL[k]} (absent: not yet run)")
+    if "regret" in D:
+        rg = D["regret"]
+        for x in rg["arms"]:
+            for e in rg["conditions"]:
+                put(f"regret_mae_{x}_{e}", rg["table"][x]["mae"][e], f"{OPTIONAL['regret']}:table.{x}.mae.{e}")
+            put(f"regret_max_{x}", rg["table"][x]["max_regret"], f"{OPTIONAL['regret']}:table.{x}.max_regret")
+            put(f"regret_worst_mae_{x}", rg["table"][x]["worst_mae"], f"{OPTIONAL['regret']}:table.{x}.worst_mae")
     fz = REPO / "physiotrust/FREEZE_E27C.md"
     put("e27c_freeze", {"present": fz.exists(),
                         "lf_sha256": hashlib.sha256(fz.read_bytes().replace(b"\r\n", b"\n")).hexdigest() if fz.exists() else None,
@@ -537,6 +545,46 @@ def fig4(V, out):
     _save(fig, out, "fig4_evidence_sufficiency")
 
 
+def fig5(V, out):
+    """Robustness trade-off from the E30C receipt aggregates (descriptive; hypothetical prevalence)."""
+    if "regret_max_POP" not in V:
+        return
+    arms = ["POP", "PERSONAL", "FIXED_SHRINK", "TRIM1", "GATE_TRIM"]
+    col = {"POP": OI["grey"], "PERSONAL": OI["blue"], "FIXED_SHRINK": OI["green"], "TRIM1": OI["orange"],
+           "GATE_TRIM": OI["verm"]}
+    lab = {"POP": "POP (prior only)", "PERSONAL": "PERSONAL (M18)", "FIXED_SHRINK": "fixed ½ shrink",
+           "TRIM1": "always trim 1", "GATE_TRIM": "stability gate"}
+    m = lambda x, e: V[f"regret_mae_{x}_{e}"]["value"]  # noqa: E731
+    fig, axs = plt.subplots(1, 3, figsize=(7.0, 2.45), gridspec_kw={"width_ratios": [1, 1, 1.05], "wspace": 0.5})
+    p = np.linspace(0, 1, 201)
+    for ax, e, title in ((axs[0], "SHIFT", "coherent shift ±1"), (axs[1], "SPIKE", "one value per coordinate ±4")):
+        for x in arms:
+            ax.plot(p, (1 - p) * m(x, "CLEAN") + p * m(x, e), color=col[x], lw=1.4, label=lab[x])
+        ax.set_xlabel(f"hypothetical share of {e}")
+        ax.set_title(title, loc="left")
+        ax.set_xlim(0, 1 if e == "SPIKE" else 0.3)
+        ax.set_ylim(0.97, 1.03 if e == "SPIKE" else 1.06)
+    axs[0].set_ylabel("mixture MAE (lower is better)")
+    _panel(axs[0], "a")
+    _panel(axs[1], "b")
+    ax = axs[2]
+    allarms = ["POP", "PERSONAL", "FIXED_SHRINK", "MEDIAN", "TRIM1", "GATE_TRIM", "GATE_SHRINK"]
+    for x in allarms:
+        ax.scatter(V[f"regret_worst_mae_{x}"]["value"], V[f"regret_max_{x}"]["value"], s=18,
+                   color=col.get(x, OI["purple"]), zorder=3)
+        off = {"PERSONAL": (-34, -9), "TRIM1": (-30, 3), "GATE_TRIM": (4, 4), "MEDIAN": (-26, -10)}.get(x, (4, 2))
+        ax.annotate(x.replace("_", " ").lower(), (V[f"regret_worst_mae_{x}"]["value"], V[f"regret_max_{x}"]["value"]),
+                    fontsize=6, xytext=off, textcoords="offset points")
+    ax.set_xlabel("worst-condition MAE")
+    ax.set_ylabel("worst-condition regret")
+    ax.set_title("two objectives", loc="left")
+    _panel(ax, "c")
+    axs[1].legend(fontsize=6, frameon=False, loc="upper left")
+    fig.text(0.0, -0.08, "E30C receipt aggregates, 109 held sessions (exposed). Prevalence is hypothetical; descriptive, "
+             "selects no method.", fontsize=6.5)
+    _save(fig, out, "fig5_robustness_tradeoff")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(HERE))
@@ -549,6 +597,7 @@ def main():
     fig2(V, out)
     fig3(V, out)
     fig4(V, out)
+    fig5(V, out)
     (out / "FIGURE_VALUES.json").write_text(json.dumps(V, indent=1, default=float), encoding="utf-8")
     (out / "SOURCES.json").write_text(json.dumps({"font": fam, "matplotlib": matplotlib.__version__,
                                                   "numpy": np.__version__, "inputs": meta}, indent=1), encoding="utf-8")

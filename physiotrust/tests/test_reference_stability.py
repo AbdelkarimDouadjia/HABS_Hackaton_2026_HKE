@@ -115,12 +115,16 @@ class EdgeCases(unittest.TestCase):
         self.assertAlmostEqual(e.lower - base, 3 / 8, places=6)
         self.assertAlmostEqual(e.upper - base, 6 / 8, places=6)
 
-    def test_coherent_shift_is_invisible(self):
-        """A shift moving every support value by +2 keeps the envelope width: the certificate cannot see it."""
+    def test_coherent_shift_width_change_is_bounded_not_zero(self):
+        """Corrected 6 Dec 2026 (was test_coherent_shift_is_invisible, tolerance 0.5): with a fixed prior a coherent
+        shift delta moves the normal-rule width by at most |delta| * (c(n) - c(n - b)), c(m) = m / (m + lam); the
+        estimate moves by much more. Low sensitivity, not invisibility (dominion/MATHEMATICS.md)."""
         r = np.array([-0.3, 0.1, 0.2, 0.5])
         a, b = RS.envelope(r, 1), RS.envelope(r + 2.0, 1)
-        self.assertAlmostEqual(a.width, b.width, delta=0.5)   # normal: width changes only through n
+        c = lambda m: m / (m + 5.0)
+        self.assertLessEqual(abs(b.width - a.width), 2.0 * (c(4) - c(3)) + 1e-12)
         self.assertGreater(b.estimate - a.estimate, 0.8)
+        self.assertGreater(RS.envelope(np.ones(5), 1).width, RS.envelope(np.zeros(5), 1).width)  # 0 -> 1/18
 
     def test_duplicate_slots_outer_budget(self):
         rng = np.random.default_rng(3)
