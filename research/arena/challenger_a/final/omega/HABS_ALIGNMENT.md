@@ -95,7 +95,7 @@ Our question: **when is individual physiological evidence sufficient to change a
 |---|---|---|
 | Physiology-based scores used in decisions | Session-aware physiological calibration: pre-video, held-ID forecasting of later physiology, available-coordinate MAE 1.126843 → 0.931693 (17.3%, M0 → M13; engine M18 0.931744), 109 IDs, 4,195 queries (`physiotrust/evidence.json`, `PRED-AVAIL-BUDGET`) | Exposed population; physiology, not affect or attention |
 | Trust in a score for a given session | E19 session assurance: 0.9083 [0.8532, 0.9541] of sessions with ≥ 80% of queries jointly covered | Physiological coordinates only; costs 2.32× width |
-| Signal validity | Reference-stability envelope (exact, tested); E13/E14 gain-invariance findings; E29C synthetic witnesses | Envelope bounds deletion only; real-data gate E30C not executed |
+| Signal validity | Reference-stability envelope (exact, tested); E13/E14 gain-invariance findings; E29C synthetic witnesses | Envelope bounds deletion only; E30C (real sessions, synthetic perturbations): the gate reduced single-clip spike harm but did not beat always trimming, and missed coherent shifts |
 | When to stop collecting or abstain | Chow-style abstention and VoI bound (`final/jury/voi/`); E19 adaptive stopping 7.44 vs 9.52 usable clips (exploratory) | Not equal-quality evidence; no Pareto claim |
 | Honest limits | E24C, E27C, E28C precise negatives for physiology beyond personal history on 10-s clips | Bounded by frozen feature sets, clip length and these estimands |
 

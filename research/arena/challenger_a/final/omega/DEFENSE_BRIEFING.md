@@ -1,4 +1,4 @@
-# Defense briefing: 5-minute core talk and 10 likely questions
+# Defense briefing: 5-minute core talk and 11 likely questions
 
 Written 2026-12-06 by Worker E (an AI agent). Draft for team review.
 
@@ -22,7 +22,7 @@ live demo and backups.
 | 4:15 | 0:35 | **Take-home.** Calibrate each session. Validate jointly, guarantee per session, and pay for it in width. Use personal history first. Collect more physiology only while it can still change the decision. |
 | 4:50 | 0:10 | Buffer. |
 
-## 2. Ten likely questions and honest answers
+## 2. Eleven likely questions and honest answers
 
 | # | Question | Answer | Source |
 |---|---|---|---|
@@ -31,11 +31,12 @@ live demo and backups.
 | 3 | Why is the C1 gain only 2.64%? | It compares adaptive to *full* personalisation, not to the population model. It also conditions on post-video ratings and query-window quality, so it is a retrospective conditional result. Paired gain +0.0328 [0.0081, 0.0672] on 31 reserved IDs. | `docs/HISTORICAL_C1_README.md` |
 | 4 | What exactly does E19 guarantee? | Under exchangeable participants, a new session has at least 80% of its queries jointly covered with probability about 0.90. Observed 0.908 [0.853, 0.954] on an exposed population. Not a guarantee for any one person, and not for arousal ordering. The margin over the 0.85 bar is small (0.003). | `release/CLAIMS.json` E19-PRIMARY; `LITERATURE_TRANSFER.md` §1, §6 |
 | 5 | What does the reference-stability envelope prove? | For any estimator that is symmetric and nondecreasing in each value (all four operational rules), deleting up to b support values keeps the estimate between two attained ends. Exact, finite-sample, 16 tests. | `physiotrust/reference_stability.py` |
-| 6 | And what does it not prove? | It does not bound replaced or corrupted values. It does not say which value is wrong. It cannot see a coherent shift of all values. In strict mode it is an outer bound for joint row deletions. No real-data benefit is claimed; E30C is frozen and not run. | same docstring; `physiotrust/FREEZE_E30C.md` |
+| 6 | And what does it not prove? | It does not bound replaced or corrupted values. It does not say which value is wrong. It cannot see a coherent shift of all values. In strict mode it is an outer bound for joint row deletions. On real held sessions (E30C) a gate built on it helped against a single spiked clip but did not beat always trimming; see question 11. | same docstring; `e30c/PART_M_DECISION_E30C.md` |
 | 7 | Does E28C show physiology is useless? | No. The exclusion applies to this frozen linear policy on this exposed population. Non-inferiority within 0.005 is a population average, not a safety guarantee for any individual. The bootstrap is conditional on the fitted predictions and policies. | `e28c_closure/E28C_CLOSURE.md` §1 |
 | 8 | The oracle got +0.0079. Why not use it? | The oracle reads the outcomes. It shows the margin was reachable within the "use P or T per pair" action family. It is not a power calculation and not evidence that a deployable policy could learn it. A real policy can at best use the expected gain given its information, which is at most the oracle by Jensen. | same, §1–§2 |
-| 9 | Did you use the GPU? | No CUDA use is claimed. E19, E24C, E27C and E28C report CPU. A successful HABS job is not proof of GPU use. | `release/CLAIMS.json` limits |
+| 9 | Did you use the GPU? | No CUDA use is claimed. E19, E24C, E27C, E28C and E30C report CPU. A successful HABS job is not proof of GPU use. | `release/CLAIMS.json` limits |
 | 10 | What is new here? | The tools are classical: split and hierarchical conformal prediction, robust location, shrinkage, Chow's abstention rule. What we add is applying them to HABS physiology with frozen rules, strong baselines, strict scorers and every failed gate kept. | `LITERATURE_TRANSFER.md` summary |
+| 11 | Does the stability gate work on real data (E30C)? | Partly. On exactly the E19 held sessions, with one of 5 support clips spiked synthetically, it cut the harm against the operational rule by 0.0113 [0.0096, 0.0133] at a clean cost of 0.0017 [0.0006, 0.0028] (inside the 0.005 margin). But always dropping the most outlying clip did better under the spike, by 0.0064 [0.0044, 0.0084]. The gate flagged only 23% of spiked coordinates (our prediction F1 failed), missed a coherent shift as the theorem predicts, and hurt under a ×3 gain change. Exposed population; explanatory; not a hand-in result. | `e30c/PART_M_DECISION_E30C.md`; `release/CLAIMS.json` E30C |
 
 ## 3. Wording rules (binding)
 
@@ -53,4 +54,5 @@ live demo and backups.
 ## 4. Numbers not to quote yet
 
 Owner-supplied, with no committed source found in this worktree: non-C1 conditional 0.672185 → 0.659258 (29 IDs,
-957 queries, 1.92%); pre-video level 19.85%; E19 mean width 10.0777. Locate their receipts first.
+957 queries, 1.92%) and pre-video level 19.85%. Locate their receipts first. The E19 mean width 10.0777 is located:
+organiser receipt `physiotrust_e19_study.json` (sha256 `92d25af7…`, pinned in committed `EMPIRICAL_SUPREMACY_ACCEPTANCE.json`), field `E19.analysis.Stage_E_usable_assurance.practical_width`.

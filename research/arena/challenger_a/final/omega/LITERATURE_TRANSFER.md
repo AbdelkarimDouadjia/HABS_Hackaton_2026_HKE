@@ -21,7 +21,7 @@ committed file, and its path is given.
 | E19 session assurance | 109 Day-2 sessions, 4,195 queries; share of sessions with ≥ 80% of queries jointly covered 0.908256880733945, participant-bootstrap 95% CI [0.8532, 0.9541]; frozen rule: lower bound ≥ 0.85 (met by 0.0032) | `EMPIRICAL_SUPREMACY_ACCEPTANCE.json` → `mounted_executions.E19`; `release/CLAIMS.json` (E19-PRIMARY) |
 | E19 worst-modality coverage | 0.9409445527741173 | same |
 | E19 width ratio vs Stage A cross-fitted intervals | 2.3187448021862447 | same |
-| E19 mean width 10.0777 | **owner-supplied; not found** in the committed E19 ledger fields or any committed file of this worktree (searched for `10.077` and `mean_width`). Do not quote it until its receipt key is located | — |
+| E19 mean width 10.0777 | 10.07769923149687: organiser receipt `physiotrust_e19_study.json` (sha256 `92d25af7…`, pinned in committed `EMPIRICAL_SUPREMACY_ACCEPTANCE.json`), field `E19.analysis.Stage_E_usable_assurance.practical_width` (located 6 Dec) | same |
 | Deletion envelope | exact bound on how far the personal correction can move if up to b support values are deleted; theorem and proof in the docstring; 16 unit tests incl. brute-force equality (run this session: 16 passed) | `physiotrust/reference_stability.py`; `physiotrust/tests/test_reference_stability.py` |
 | E28C negative | learned evidence-use policy minus history alone: −0.0004760 [−0.0019776, +0.0009288] decision loss reduction; label `value_use_gain_excluded`; outcome-aware oracle +0.0078916 | `e28c_closure/E28C_CLOSURE.md`; `release/CLAIMS.json` (E28C) |
 
@@ -165,4 +165,4 @@ Contents **not re-read** this session; the summary is standard.
 - The fifth author on later arXiv versions of Clarkson et al.
 - Any journal version of Lee, Barber & Willett.
 - The full texts of Huber, Hampel, Efron–Morris, Chow and Howard (bibliographic fields only).
-- E19 mean width 10.0777 (no committed source found).
+- (Located 6 Dec, no longer missing: E19 mean width 10.0777, see the E19 table above.)

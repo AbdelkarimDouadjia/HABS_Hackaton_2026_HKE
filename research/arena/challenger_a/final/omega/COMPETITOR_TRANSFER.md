@@ -141,6 +141,8 @@ These revisions were not re-checked this session.
 1. **Stimulus first.** Teams 05, 32 and 36 and the FACED confound paper agree that the stimulus drives most of the
    signal. Physiology must beat a strong stimulus or history reference.
 2. **Validity before personalisation.** Teams 19 and 09 show bad references hurt. Our envelope and E29C address
-   this mathematically and synthetically; the real-data test (E30C) has not run.
+   this mathematically and synthetically. On real held sessions (E30C) a single spiked support clip cost the
+   operational rule 0.024; an envelope gate recovered about half, always trimming one clip recovered more, and no
+   support-only rule protected against a coherent shift.
 3. **Short clips limit temporal physiology.** Teams 12, 06 and 36 and our E26 audit point the same way.
 4. **Strong baselines and predefined stops.** Teams 11 and 12 practise both; our E24C, E27C and E28C negatives do too.

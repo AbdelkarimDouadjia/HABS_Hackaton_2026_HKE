@@ -49,7 +49,7 @@ win over a strong competitor model.
 | Share of sessions with ≥ 80% joint coverage | 0.908256880733945, 95% CI [0.8532, 0.9541]; frozen bar: lower bound ≥ 0.85 (met) | same; `release/CLAIMS.json` E19-PRIMARY |
 | Worst-modality coverage | 0.940945 | same |
 | Width ratio vs cross-fitted intervals | 2.318745 | same |
-| Mean width 10.0777 | **owner-supplied; not in the committed ledger fields** | — |
+| Mean width 10.0777 | 10.07769923149687: organiser receipt `physiotrust_e19_study.json` (sha256 `92d25af7…`, pinned in committed `EMPIRICAL_SUPREMACY_ACCEPTANCE.json`), field `E19.analysis.Stage_E_usable_assurance.practical_width` (located 6 Dec) | same |
 | Limits | Exposed (18th look); physiological coordinates only; not transferable to arousal ordering; CPU | `release/CLAIMS.json` |
 
 ### 2c. Failed promotion gates and negatives (all preserved)
@@ -77,7 +77,7 @@ win over a strong competitor model.
 | Criterion (weight) | Evidence | Status | Gap |
 |---|---|---|---|
 | **Research question and scope (15%)** | `release/START_HERE.md`; `final/jury/paper/PhysioTrust_paper_draft.pdf`; `final/jury/NARRATION_AND_DEMO.md` (slide 1) | Closed in writing | Two framings exist: the historical calibration question and the later "when is evidence sufficient" question. The talk must link them in one sentence. Owner to confirm the final wording |
-| **Method and evidence (35%)** | Section 2 above; strict scorers `physiotrust/verify/`; receipts `e24c/mounted/`, `e27c/mounted/`, `e28c/mounted/`; `release/CLAIMS.json` checked by `release/verify_release.py` | Closed for what is claimed | All populations exposed: explanatory, not confirmatory. Two owner-supplied numbers (non-C1 conditional, 19.85%) and E19 mean width lack a committed source. CIs conditional on fitted predictions. December-run eligibility unverified |
+| **Method and evidence (35%)** | Section 2 above; strict scorers `physiotrust/verify/`; receipts `e24c/mounted/`, `e27c/mounted/`, `e28c/mounted/`; `release/CLAIMS.json` checked by `release/verify_release.py` | Closed for what is claimed | All populations exposed: explanatory, not confirmatory. Two owner-supplied numbers (non-C1 conditional, 19.85%) lack a committed source; the E19 mean width is now located in the pinned E19 receipt. CIs conditional on fitted predictions. December-run eligibility unverified |
 | **Insight and learning (25%)** | Marginal 0.912 vs joint ≈ 0.52 coverage (E16); E19 assurance and its 2.32× price; reference-stability envelope (`physiotrust/reference_stability.py`); E28C regret decomposition; VoI bound (`final/jury/voi/VOI_MATH.md`); `LITERATURE_TRANSFER.md` | Closed | The mathematics is classical; the novelty is in application and discipline. Say so |
 | **Reproducibility & Communication (25%)** | `release/verify_release.py`, `make_release_manifest.py --check`; `physiotrust/tests/` (reference-stability: 16 passed this session); demo `final/jury/demo/index.html`; paper and deck | Partly closed | I ran only the reference-stability tests this session. The release verifier and other suites were not run by me. Paper, deck and README need human review. `build_demo.py` and `index.html` show uncommitted edits in the worktree (another worker) |
 
@@ -94,6 +94,6 @@ win over a strong competitor model.
 
 ## 5. What needs an owner decision
 
-1. Locate or drop: non-C1 conditional (29 IDs, 957 queries, 1.92%), pre-video level 19.85%, E19 mean width 10.0777.
+1. Locate or drop: non-C1 conditional (29 IDs, 957 queries, 1.92%) and pre-video level 19.85%. (E19 mean width 10.0777 located on 6 Dec: see section 2.)
 2. Confirm whether December runs (E27C, E28C) are eligible for judging.
 3. Review paper, deck and README; run the release verifier before any hand-in.
