@@ -73,10 +73,20 @@ class NestedIsolation(unittest.TestCase):
         N2 = E.nested(g)
         a = N["pairs"][N["pairs"].fold == k]
         b = N2["pairs"][N2["pairs"].fold == k]
-        self.assertEqual(N["folds"][k]["beta_use"], N2["folds"][k]["beta_use"])   # inner fit untouched
+        for key in ("beta_use", "beta_acq", "inner_rows", "inner_diff_rows", "inner_diff_participants"):
+            self.assertEqual(N["folds"][k][key], N2["folds"][k][key], key)   # inner fit untouched
         # p_T uses the held participant's own earlier ratings (history), so choices may move only through p_T/p_P,
         # never through the policy coefficients; the coefficients above are identical.
         self.assertEqual(len(a), len(b))
+
+
+class Reachability(unittest.TestCase):
+    def test_unreachable_margin_is_not_testable(self):
+        c = {k: {"mean": 0.0, "ci95": [-0.001, 0.001]} for k in E.CONTRASTS}
+        c["ORACLE_USE_vs_T_ONLY"] = {"mean": 0.004, "ci95": [0.003, 0.005]}
+        self.assertEqual(E.label(c), "value_use_not_testable_at_margin")
+        c["ORACLE_USE_vs_T_ONLY"] = {"mean": 0.02, "ci95": [0.01, 0.03]}
+        self.assertEqual(E.label(c), "value_use_gain_excluded")
 
 
 class Fixtures(unittest.TestCase):
@@ -88,7 +98,7 @@ class Fixtures(unittest.TestCase):
 
     def test_null_never_supported_and_safe(self):
         a, d = self._run("null")
-        self.assertIn(d["label"], ("value_use_gain_excluded", "value_use_inconclusive"))
+        self.assertIn(d["label"], ("value_use_gain_excluded", "value_use_inconclusive", "value_use_not_testable_at_margin"))
         self.assertEqual(d["label_safety"], "value_use_noninferior_to_T")
         pol = a["populations"]["full"]["policies"]
         self.assertLessEqual(pol["ORACLE_USE"]["decision_loss"], pol["T_ONLY"]["decision_loss"])

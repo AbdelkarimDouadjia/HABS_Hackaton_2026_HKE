@@ -31,7 +31,7 @@ from .. import receipt_contract as RC
 from .score_e23c import _SHA40, _git
 
 SCORER_REVISION = "score_e28c/1"
-PINNED_PROTOCOL_LF_SHA256 = "f8a18f4661e4d040f9be877f664ab1c47fb8a37f9a12de5b8484d4822f720d92"
+PINNED_PROTOCOL_LF_SHA256 = "874d05295b6b7aa162e40848fa7ca8bebb8fa49427cfc032c13bc9261d45bbe8"
 FREEZES = ("FREEZE_E20.md", "FREEZE_E22.md", "FREEZE_E23C.md", "FREEZE_E24C.md", "FREEZE_E26C.md", "FREEZE_E27C.md",
            "FREEZE_E28C.md")
 REPORT, COVERAGE, SUMS = "physiotrust_e28c_study.json", "PHYSIOTRUST_E28C_COVERAGE.json", "SHA256SUMS.txt"
@@ -79,7 +79,9 @@ def _ci(node: Any) -> tuple[float, float, float] | None:
 
 def labels(T: dict[str, tuple[float, float, float]]) -> dict[str, str]:
     m, lo, hi = T["VALUE_USE_vs_T_ONLY"]
-    if hi < MARGIN:
+    if T["ORACLE_USE_vs_T_ONLY"][0] < MARGIN:
+        prim = "value_use_not_testable_at_margin"
+    elif hi < MARGIN:
         prim = "value_use_gain_excluded"
     elif m >= MARGIN and lo > 0:
         beyond = T["VALUE_USE_vs_RANDOM_USE"][1] > 0 and T["VALUE_USE_vs_UNCERTAINTY_USE"][1] > 0

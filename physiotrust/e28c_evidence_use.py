@@ -65,7 +65,7 @@ INFORMATION_TIME = {
     "conf_T, act_T": "functions of p_T; both settings",
     "conf_P, case": "functions of p_P (and p_T); USE setting only",
     "u_pair": "both clips carry valid EDA and ECG blocks; observed after recording; USE setting only",
-    "history": "(c - QUERY_FROM) / POS_UNIT, the number of earlier rated clips in the session; both settings",
+    "history": "(c - QUERY_FROM) / POS_UNIT, earlier rated clips in the session; available in both, used by ACQUIRE only",
     "y = 1[dr > 0]": "outcome; never a policy input; target of inner value models and of outer realised loss only",
 }
 
@@ -251,6 +251,10 @@ def _population(P: pd.DataFrame, n_boot: int, seed: int) -> dict[str, Any]:
                "changes_helpful": float(np.sum(w * (changed & (lP < lT)))),
                "changes_harmful": float(np.sum(w * (changed & (lP > lT)))),
                "changes_neutral": float(np.sum(w * (changed & (lP == lT)))),
+               "uncertainty_use_rate_among_differing": float(np.sum(w * (Q.ch_UNCERTAINTY_USE.to_numpy(bool) & diff))
+                                                             / np.sum(w * diff)) if diff.any() else 0.0,
+               "random_use_rate_among_differing_expected": float(np.sum(w * (Q.ch_rho_use.to_numpy(float) * diff))
+                                                                 / np.sum(w * diff)) if diff.any() else 0.0,
                "acquire_rate": float(np.sum(w * Q.ch_VALUE_ACQ.to_numpy(bool))),
                "uncertainty_acquire_rate": float(np.sum(w * Q.ch_UNCERTAINTY_ACQ.to_numpy(bool)))}
     acq = Q.ch_VALUE_ACQ.to_numpy(bool).astype(float)
@@ -300,6 +304,8 @@ def evaluate(f: pd.DataFrame, *, n_boot: int = N_BOOT) -> dict[str, Any]:
 
 def label(c: dict[str, Any]) -> str:
     """Primary frozen label from the contrasts (reductions in decision loss; positive = VALUE_USE better)."""
+    if c["ORACLE_USE_vs_T_ONLY"]["mean"] < MARGIN:   # reachability (audit M2): no policy could reach the margin
+        return "value_use_not_testable_at_margin"
     v = c["VALUE_USE_vs_T_ONLY"]
     if v["ci95"][1] < MARGIN:
         return "value_use_gain_excluded"

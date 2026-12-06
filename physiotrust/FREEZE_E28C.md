@@ -6,8 +6,8 @@ Frozen 2026-12-05, before any E28C outcome exists. Module `physiotrust/e28c_evid
 ## 1. Question
 
 E27C (strict-scored, organizer mount) found no average ordering gain from same-horizon physiology P beyond the
-personal-history reference T: P − T accuracy −0.04 pt [−0.37, +0.23]. P still reverses 2.22% of T's decisions:
-1.09% helpful and 1.13% harmful. Decision loss: T 0.26472, P 0.26571.
+personal-history reference T: P − T accuracy −0.04 pt [−0.37, +0.23]. P still reverses the predicted ordering direction (the sign of p − 0.5) on
+2.22% of pairs: 1.09% helpful and 1.13% harmful. These are sign reversals, not act/abstain decision differences. Decision loss: T 0.26472, P 0.26571.
 
 E28C asks a decision-level question that E27C did not: **can a policy learned without the evaluated participants
 decide, query by query, when to use P instead of T, and so lower the frozen decision loss?** This is selective
@@ -18,14 +18,19 @@ it (ACQUIRE).
 
 | | A1 (failed, H100 and local C2) | E28C |
 |---|---|---|
-| Decision | give extra calibration clips to sessions | use P or T for each query pair |
+| Decision | extend calibration from 5 to 10 clips for a share ρ of sessions | use P or T for each query pair |
 | Ranking signal | model uncertainty (highest-uncertainty sessions) | learned expected realised gain E[L(T) − L(P) given features] |
-| Endpoint | MAE of calibrated ratings | E27C pairwise decision loss with abstention (cost 0.35) |
+| Endpoint | MAE of predicted physiological response coordinates (EEG, ECG, EDA, respiration) | E27C pairwise decision loss with abstention (cost 0.35) |
 | Information | before acquisition only | USE: after recording (P's prediction and signal quality); ACQUIRE: before |
-| Comparator | fixed 5- vs 10-clip budgets | T_ONLY, P_ALWAYS, matched RANDOM, matched UNCERTAINTY, MAXCONF, labelled ORACLE bound |
+| Comparator | random allocation at matched ρ, plus an `oracle_gain` arm | T_ONLY, P_ALWAYS, matched RANDOM, matched UNCERTAINTY, MAXCONF, labelled ORACLE bound |
 
-VOI_MATH.md:193 already notes that uncertainty bounds the value of information from above but does not rank it.
-E28C tests a value ranking directly, against an uncertainty ranking at the same use rate.
+Matched-random and oracle comparators are therefore *not* new in E28C (A1 had both: `research/h100/reliability_intervals.py:184-188, 290-303`).
+What is new: a learned value ranking instead of an uncertainty ranking, a per-query choice between two existing
+predictions instead of buying calibration clips, and the decision-loss endpoint. VOI_MATH.md:193 already notes that
+uncertainty bounds the value of information from above but does not rank it; E28C tests a value ranking directly,
+against an uncertainty ranking at the same use rate.
+
+This section was corrected after independent audit finding M1, before the run revision was frozen.
 
 ## 3. Estimand and loss
 
@@ -44,7 +49,7 @@ E28C tests a value ranking directly, against an uncertainty ranking at the same 
 |---|---|---|
 | p_T | history-only prediction; models fitted without the held participant | USE and ACQUIRE |
 | conf_T = abs(p_T − 0.5), act_T | functions of p_T | USE and ACQUIRE |
-| history = (c − 10)/10 | number of earlier rated clips in the session | ACQUIRE |
+| history = (c − 10)/10 | number of earlier rated clips in the session | available in both; used only by ACQUIRE |
 | p_P, conf_P, decision case | need both clips' physiology inside the ≤10-s crop | USE only |
 | u_pair | both clips carry valid EDA and ECG blocks (observed after recording) | USE only |
 | y = 1[dr > 0] | outcome | **never a policy input**; inner value-model target and outer realised loss only |
@@ -99,13 +104,18 @@ Primary, on the reduction R = L(T_ONLY) − L(VALUE_USE):
 
 | Label | Condition |
 |---|---|
+| `value_use_not_testable_at_margin` | the ORACLE_USE reduction (unattainable bound) has mean < 0.005, so no policy could reach the margin; checked first |
 | `value_use_gain_excluded` | upper 95% bound of R < 0.005 |
 | `value_use_gain_supported` | mean R ≥ 0.005, lower bound > 0, AND lower bounds > 0 against both RANDOM_USE and UNCERTAINTY_USE |
 | `value_use_gain_not_value_specific` | R supported against T, but not beyond both matched comparators |
 | `value_use_inconclusive` | otherwise |
 
 The margin of 0.005 is half of E27C's 1-pt accuracy margin. This is deliberately generous to the policy, because
-only about 4% of pairs have differing decisions.
+only a small share of pairs have differing T and P decisions (about 4% in the synthetic fixtures; the mount share
+is unknown before the run and is reported).
+
+The reachability rule (first row) was added after audit finding M2. The ORACLE contrast is always reported next
+to the primary label; it never decides a gain.
 
 Secondary labels:
 
@@ -136,6 +146,11 @@ For VALUE_USE:
 - a descriptive acquisition-cost curve for κ ∈ {0, 0.001, 0.002, 0.005, 0.01} loss units per acquired query;
 - per-fold inner support and value-model coefficients;
 - the E27C reproduction check.
+
+RANDOM_USE and RANDOM_ACQ are exact expectations, so they report decision loss only (no log loss, coverage or
+calibration). With participant-equal weights the participant-balanced loss equals the participant-weighted loss;
+both are reported. The weighted use rates of UNCERTAINTY_USE and RANDOM_USE among differing pairs are reported next
+to VALUE_USE's (rate matching uses fold-wise counts including ties, so they can differ slightly).
 
 Every result is reported as computed, including worse or inconclusive results.
 
