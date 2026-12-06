@@ -155,3 +155,135 @@ Directly extracted from `Hackathon_Guidelines.pdf` (Pages 4–5) and `kickoff-ne
 | **Jury Evaluation Weights** | **`15%`** Research question & scope · **`35%`** Method & evidence · **`25%`** Insight & learning · **`25%`** Reproducibility & communication | Highest weight (`35%`) matched by P0 witnesses, 5 NCs, `M=2` Holm gating, and `100%` fail-closed scorer. |
 | **Negative Result Policy** | *"A well-supported negative result or a careful account of a limitation can be as strong as a successful model."* | Directly satisfied by retaining `E23-B` honestly alongside constructive `E24-B`. |
 
+---
+
+## Section 22 — Primary Literature Verification (`E25-B` SINGULARITY 7-Field Audit)
+
+Every paper below was verified via `search_web` against PMLR, arXiv, JASA, JRSS-B, Annals of Applied Statistics, and Springer *Machine Learning* and grounded against executed **`E25-B` (`CODE_E25B_SHA = e5906768e5a0bbb7534b2b69a66d9b4184e4a5d6`)** measurements. Note carefully that `E.TARGETS` in PhysioTrust has `J = 10` physiological targets (`4` EEG + `2` ECG + `2` EDA + `2` Resp).
+
+### 22.1 Gao, Shan, Srinivas & Vijayaraghavan (ICML 2025, PMLR 267:18495–18527, `arXiv:2502.16658`)
+- **(a) Verified result:** Proves distribution-free unrestricted volume optimality is impossible; proves restricted volume optimality over VC-bounded families (e.g., unions of $k$ intervals via Conformalized Dynamic Programming).
+- **(b) Exact assumptions:** Exchangeable `(X_i, Y_i)` samples and finite VC dimension $d_{\text{VC}}(\mathcal{C}) < \infty$.
+- **(c) Novelty overlap:** Restricted low-VC geometry before calibration aligns directly with `E25-B`'s 1-parameter capped nested family over `FIT`-frozen caps `b_j`.
+- **(d) Transferable methodological principle:** Optimize multi-coordinate caps (`milp_frontier_e25b.py`) strictly in `FIT` under explicit budget $W_{\text{fit}}$, keeping `CAL` a 1-parameter rank calibration.
+- **(e) Implemented consequence in E25-B:** HiGHS `solve_forward_milp_caps` / `solve_inverse_min_budget_milp` (`FIT` only) + 1D `calibrate_capped_nested_bags_e25b` on `CAL` (`op_units = ones(10)`, zero `CAL` overfitting).
+- **(f) Falsification test:** `NC_CAL_SELECTION_LEAKAGE` (`m_eff = 17`) + `NC_OUTER_CAL_PERTURBATION_FIT_INVARIANCE` (`0.0` drift).
+- **(g) Actual measured / cited result:** **Measured `E25-B` (`e5906768`, 60-BDF):** HiGHS `MILP_OPT` dominated `FIT` (`18/18` bags at `W*=5.390` vs `14/18` `SIMPLE_QUANTILE`), yet overfit `FIT`'s `EEG` tail (`99.90%` share), dropping held `useful_ge80` to `0.8667 [0.7667, 0.9333]` (`< 0.85` CI LB); **`E25B_SIMPLE_QUANTILE_CAPPED`** held **`0.9167 [0.8500, 0.9833]`**, **`width_ratio = 0.02411`** (`width_p_holm = 0.001998`).
+
+### 22.2 Gazin, Heller, Marandon & Roquain (`InfoSP`/`InfoSCOP`, JRSS-B 2025, `arXiv:2403.12295`)
+- **(a) Verified result:** Controls conditional False Coverage Rate (FCR $\le \alpha$) over a selected informative subset $\mathcal{S}$ of prediction sets.
+- **(b) Exact assumptions:** Joint exchangeability and monotone selection rule $\mathcal{S}$.
+- **(c) Novelty overlap:** Selective width thresholding vs unconditional operational useful coverage.
+- **(d) Transferable methodological principle:** FCR $\le \alpha$ does not prevent `75%` refusal collapse (`E23-B`); operational gating must penalize refusals unconditionally.
+- **(e) Implemented consequence in E25-B (`P0-E`):** Primary gate is **`session_fraction_useful_ge80_ci95[0] >= 0.85`** enforced fail-closed by `score_e25b/1` (refusing `formal`-only advancement).
+- **(f) Falsification test:** Adversarial `bad_useful` test (`formal = [0.95, 1.0]`, `useful = [0.40, 0.70]`) in `test_campaign_e25b.py` + `p0_e` witness.
+- **(g) Actual measured / cited result:** **Measured `E25-B`:** `score_e25b` cleanly refused forged `formal`-pass/`useful`-fail receipt (`stored_advancement_checks_contradiction:E25B_MILP_CAPPED_NESTED`); winner **`E25B_SIMPLE_QUANTILE_CAPPED`** achieved `finite_availability = 1.0000`, `useful_ge80 = 0.9167`.
+
+### 22.3 Lee, Barber & Willett (ACM/IMS J. Data Sci., `arXiv:2306.06342`)
+- **(a) Verified result:** Hierarchical exchangeability across clusters (`participants`) restores finite-sample marginal validity via cluster subsampling/reweighting.
+- **(b) Exact assumptions:** Outer cluster exchangeability; arbitrary within-cluster correlation across repeated observations.
+- **(c) Novelty overlap:** Matches HABS participant $\to$ session $\to$ window hierarchy and dual participant- vs query-balanced reporting (`P0-H` / `P0-G`).
+- **(d) Transferable methodological principle:** Compress intra-session correlated queries into one participant bag score $T_i$ and prohibit claiming independent PAC zero-failure guarantees on cross-fitted folds (`[29, 27, 30, 26]`).
+- **(e) Implemented consequence in E25-B:** Bag quantile $T_i$, `wid_participant_balanced` + `wid_query_pooled`, and `evidence_engine_e25b.py` refusing `PAC_RISK_CERTIFIED` on cross-fitted E19 folds.
+- **(f) Falsification test:** `evidence_engine_e25b --scenario all` + `test_p0_h_evidence_engine_e25b_10_states`.
+- **(g) Actual measured / cited result:** **Measured `E19` (`47458157945`):** `109` sessions (`4,195` queries), `ge80 = 0.90825688`, `pac_certified = False`; **Measured `E25-B`:** `10/10` states verified (`pac_eligible = False` on `mounted_e19_47458157945_aggregate_only`).
+
+### 22.4 Angelopoulos, Bates, Candès, Jordan & Lei (`LTT`, Ann. Appl. Stat. 2025, `doi:10.1214/24-aoas1998`)
+- **(a) Verified result:** Multi-parameter risk control via finite-sample p-values and FWER multiple testing (Bonferroni/Holm).
+- **(b) Exact assumptions:** Independent `CAL` units; fixed candidate grid $\Lambda$; $1/|\Lambda|$ multiple-testing power cost.
+- **(c) Novelty overlap:** Contrasts multi-arm FWER on `HELD` (`M=2` Holm) against single-parameter conformal calibration on `CAL`.
+- **(d) Transferable methodological principle:** Keep optimization in `FIT` (`0` LTT penalty on `CAL`), and lock `M=2` Holm strictly on `HELD` `width_ratio`.
+- **(e) Implemented consequence in E25-B (`P0-E`):** `PRIMARY_HOLM_ARMS = ("E25B_MILP_CAPPED_NESTED", "E25B_SIMPLE_QUANTILE_CAPPED")`, Holm arithmetic recomputed fail-closed from raw bootstrap draws in `score_e25b.py`.
+- **(f) Falsification test:** `bad_holm` tamper check (`width_p_holm = 0.000123`) in `test_campaign_e25b.py`.
+- **(g) Actual measured / cited result:** **Measured `E25-B` (`60-BDF`):** Both primary arms `width_p_raw = 0.000999`, `width_p_holm = 0.001998 < 0.05`; `bad_holm` refused cleanly.
+
+### 22.5 Sampson & Chan (`arXiv:2406.04498`)
+- **(a) Verified result:** Axis-aligned multivariate conformal hyperrectangles yielding asymptotic marginal balance across targets.
+- **(b) Exact assumptions:** Exchangeable complete vectors; scale fit on `FIT`, scalar calibration on `CAL`.
+- **(c) Novelty overlap:** **`E25B_SIMPLE_QUANTILE_CAPPED`** is the direct capped descendant of Sampson & Chan's balanced hyperrectangle comparator.
+- **(d) Transferable methodological principle:** Test strong simple baselines head-to-head inside the same primary Holm family and matched declared budget $W_{\text{fit}}$.
+- **(e) Implemented consequence in E25-B:** Compares `E19`, `B_SIMPLE_UNCAPPED`, `EQUAL_COORD_CAPPED`, `EQUAL_MOD_CAPPED`, `E25B_SIMPLE_QUANTILE_CAPPED`, `LAGRANGIAN_CAPPED`, `E25B_MILP_CAPPED_NESTED`, and `NC_INVERTED_CAPPED` at identical `W_fit`.
+- **(f) Falsification test:** Direct `MILP_vs_SIMPLE_QUANTILE_CAPPED` and `60-BDF` matched-budget table.
+- **(g) Actual measured / cited result:** **Measured `E25-B` (`60-BDF`):** **`E25B_SIMPLE_QUANTILE_CAPPED` WON (`selected_arm`)** over `MILP` (`useful_ge80 = 0.9167 [0.8500, 0.9833]` vs `0.8667 [0.7667, 0.9333]`, `wid = 3,621.73` `-97.59%` vs `E19`); `EQUAL_COORD_CAPPED` & `EQUAL_MOD_CAPPED` achieved `wid = 9.03` & `10.65` under generous `W_fit = 3,226.57` headroom.
+
+### 22.6 Schlembach, Smirnov & Winands (`DCP-MT`, COPA 2025, PMLR 266:193–213)
+- **(a) Verified result:** Multi-target dynamic conformal regions optimizing efficiency under joint validity on complete targets.
+- **(b) Exact assumptions:** Complete observability across all $d$ targets; no hard per-coordinate budget cap.
+- **(c) Novelty overlap:** Multi-coordinate efficiency under joint validity (`J = 10`).
+- **(d) Transferable methodological principle:** Separate missingness masks (`req_mask`, `meas_mask`, `obs_mask`) and preserve fixed declared denominator $\omega_j = 1/J$ so subset requests never inflate width budgets.
+- **(e) Implemented consequence in E25-B (`P0-D` & `P0-G`):** Dual `observed_subset_explicit` + `strict_complete_required` evaluation and invariant budget `sum_{j in active} 2 * omega_j * h_j <= W_fit`.
+- **(f) Falsification test:** 4-query `P0-D` witness + `[1, 9]` coordinate subset witness (`P0-G`).
+- **(g) Actual measured / cited result:** **Measured `E25-B`:** `P0-D` rejected empty/all-missing `0.0` shortcuts (`EXCLUDED_EMPTY_REQ`, `EXCLUDED_ALL_MISSING`, `MEASUREMENT_INVALID_INF`, strict `all_inf=True`); `P0-G` `[1, 9]` emitted **`declared_wid = 0.8000 <= W_fit = 4.0`** (`missing_coord_weight_share = 0.8000`, vs `E24-B` `subset_wid = 4.0`).
+
+### 22.7 Liang, Zhu & Barber (JASA 2026, `doi:10.1080/01621459.2026.2663588` / `arXiv:2408.07066`)
+- **(a) Verified result:** Minimum-width selection on `CAL` breaks exchangeability ($\mathcal{O}(\sqrt{(\log M)/n})$ loss); `FIT`-isolated selection preserves exact validity.
+- **(b) Exact assumptions:** Exchangeable `(X_i, Y_i)`; finite $M$.
+- **(c) Novelty overlap:** Prevents both `CAL` selection leakage and subtle `FIT`/`CAL` scale leakage (`pop.scale` vs `pop_s.scale`, `P0-F`).
+- **(d) Transferable methodological principle:** Eliminate ALL dependence on `train = fit + cal_` (`pop.scale`) inside `FIT`; use `op_units = ones(J)` everywhere before `HELD`.
+- **(e) Implemented consequence in E25-B (`P0-F`):** `fit_tail_caps_and_milp_params` runs strictly on `fit` (`pop_s.scale`); `NC_OUTER_CAL_PERTURBATION_FIT_INVARIANCE` verifies invariance live.
+- **(f) Falsification test:** Perturbing outer `CAL` (`*50 + 100`) on `24`-person cohort (`run_part_b.py` + `test_p0_f`).
+- **(g) Actual measured / cited result:** **Measured `P0-F` Witness:** `E24-B` caps drifted by **`6.0799`**; **`E25-B`** achieved exact **`max_abs_diff = 0.0`** across `c`, `w_star`, `w_simple`, `milp_caps`, `W_fit`, and `tau_stop`.
+
+### 22.8 Bates et al. (`RCPS`, `arXiv:2101.02703`) & Angelopoulos et al. (`CRC`, ICLR 2024, `arXiv:2208.02814`)
+- **(a) Verified result:** RCPS PAC calibration-conditional UCBs and CRC monotone expected risk control ($L_i(\lambda_{\max}) \le \alpha$).
+- **(b) Exact assumptions:** Bounded caps $b_j$ break CRC's $L_i(C_{\max}) \le \alpha$ condition ($T_i = +\infty$ gives loss `1`), while small $m_{\text{eff}} < 22$ invalidates PAC RCPS claims.
+- **(c) Novelty overlap:** Exact marginal vs PAC separation (`22 / 29 / 36` zero-failure table) + `SATURATED_AT_CMAX` bound.
+- **(d) Transferable methodological principle:** Never conflate `SATURATED_AT_CMAX` with `max finite cal score` (`P0-A/B`), and enforce exact `[min(k, F_all) - 1{F_all == 1}]/(m+1)` combinatorics (`P0-C`).
+- **(e) Implemented consequence in E25-B:** Typed `cal_state` + `effective_threshold_tagged` (`{"__physiotrust_cmax__": 1.0}`) + `exhaustive_loo_theorem_check()` + `min_indep_zero_failure_groups(0.90)` in `evidence_engine_e25b.py`.
+- **(f) Falsification test:** `exhaustive_loo_theorem_check(m=11, delta=0.10)` across all `4,096` LOO configurations (`p0_abc`).
+- **(g) Actual measured / cited result:** **Measured `E25-B`:** `E24-B` emitted `q = 0.50` while `saturated=True`; `E25-B` emitted `SATURATED_AT_CMAX` + `{"__physiotrust_cmax__": 1.0}`, passed **`12/12`** `F_all` regimes (`F_all=1 -> 0.0 == 0.0` across `144` splits), and verified `min_indep_zero_failure_groups = 22 / 29 / 36`.
+
+### 22.9 Janisch, Pevný & Lisý (Machine Learning 2024, 113(7):4487–4522, `doi:10.1007/s10994-024-06565-4`)
+- **(a) Verified result:** Sequential costly-feature classification (CwCF) over hierarchical inputs via RL MDP.
+- **(b) Exact assumptions:** Known additive feature costs; no finite-sample distribution-free error bounds or future-mask invariance checks.
+- **(c) Novelty overlap:** Prefix acquisition `k = 1..10` (`C2` replay) under latency/budget constraints.
+- **(d) Transferable methodological principle:** Separate heuristic acquisition (`ACQUISITION_HEURISTIC_RECOMMENDATION`) from conformal certification, enforce `0.0` future invariance (`NC_CAUSAL_PERTURBATION` + `NC_FUTURE_MASK_INVARIANCE`), and separate window duration from sub-ms compute latency.
+- **(e) Implemented consequence in E25-B:** `benchmark_latency_e25b.py` + `evidence_engine_e25b.py` state #6 + both causal NCs.
+- **(f) Falsification test:** `benchmark_latency_e25b.run_benchmark(n_iters=150)` + `NC_CAUSAL_PERTURBATION` + `NC_FUTURE_MASK_INVARIANCE`.
+- **(g) Actual measured / cited result:** **Measured `E25-B` (`LATENCY_BENCHMARK.json`):** `0.0` diff on both causal NCs; conformal/gating stack `3..8` runs in **`0.447 ms` median** (`0.533 ms` p95), full 8-component sum **`343.287 ms` median** (`529.782 ms` p95), `C2` replay `k=1..10` runs **`4.99 ms -> 84.87 ms`** median, offline FIT MILP `167.93 ms`.
+
+---
+
+## Section 23 — Public Competitor Refresh & Retraction (`2026-12-06`)
+
+### 23.1 Explicit Retraction & Correction of Earlier `seq #98` Team 04 Attribution Error
+- **Correction:** Earlier draft `seq #98` erroneously marked **Team 04** as `NOT_LOCATED` and confused `firdaouseloua/neurohackathon-2026` under Team 06. Live `2026-12-06` verification confirms:
+  - **`firdaouseloua/neurohackathon-2026` IS Team 04** (`main` = `a57e6b571e01d5815dc609f66a46019b6825b081`, `feature/eeg-preprocessing` = `0826f80e53bbe0b00ca8ef059cc183020619a2bc` — modular bad-channel / window-quality / baseline-drift preprocessing tests, template README).
+  - **`miakovlevv/habs-team06` IS Team 06** (`main` = `1c6a3312cb28fd38d6108df5accf7d6af4abfb7f`, `37` explore / `219` untouched IDs, GSR `2–12s` `+0.007` AUC $p=0.020$).
+
+### 23.2 Deep Audits of Newly Verified Priority Repos (`2026-12-06`)
+1. **Team 07 (`alexandre-martel/habs-EEG` @ `f047cdfd28869b643c16a6c2b2b2aab818d380e6`, Dec 6 02:20):** 4-page `paper.pdf`, 3 figs, source-bound `numbers.json`, `208` two-day participants. Single-session fingerprints (`91–99.5%`) collapse cross-day (`6.9–38.4%`); 11-judge Day-1$\to$2 ensemble hits **`97.12%` rank-1** (`open-set AUC = 0.97`), while 140h EEG SSL gives zero gain. **Neon strictly rejects biometric re-ID** (complying with HABS non-re-ID goal), transferring ONLY cross-day artifact drift separation and strict `RESULTS.json -> figures -> paper` source-binding.
+2. **Team 24 Dual Track (`claragarciaperez9/24-team-neuroai-habs` `4f0f7602` + `issagith/24-team-neuroai-habs` `codex/causal-arousal-pipeline` `6bcfe884`):** `6bcfe884` implements stateful `sosfilt`, rest-only `RestState.fit`, HR/RMSSD availability bits (preventing `0.0` missingness), pre-filter artifact gating, crossed participant $\times$ video `GroupKFold`, and bit-exact streaming parity tests. Transfers directly into `E25-B` `P0-D` missingness isolation (`never 0.0`) and `NC_CAUSAL_PERTURBATION`.
+
+### 23.3 Live `2026-12-06` Complete Public Field Summary (`18` Repos Verified via `git ls-remote`)
+
+| Team | Public Repository | Verified `2026-12-06` SHA | Verified Public Evidence & Scope Contrast vs Neon `E25-B` |
+|---|---|---|---|
+| **T01** | `vivientraining-art/neuro-ai-team01` | `6745c7a48c96f6af8df7ee65aac2fc5fc3c0c6f0` | `337` IDs: between-video HR deceleration `+1.08 bpm`, within-video $p=0.36$; descriptive only, no UQ |
+| **T03** | `mohamedsadokaissaoui/Habs-Neuro-AI` / `MohamedKlila25` | `138ff389...` / `095b2b07...` | Early template / `feature/multimodal-analysis` (`d6436ad7`) |
+| **T04** | `firdaouseloua/neurohackathon-2026` | **`a57e6b57` / `0826f80e`** | Corrected attribution (`#109`): modular EEG preprocessing + QC tests; no full-cohort UQ |
+| **T05** | `ShuaiLUO2024/habs-team05-physio-sync` | `161ac0de78c9dd351d95f4189ed6ef9264a397ce` | `192` IDs preregistered: 18 tests equivalent to 0 ($\pm 0.05$), CLIP $\rho=0.80/0.88$, eye excluded |
+| **T06** | `miakovlevv/habs-team06` | **`1c6a3312cb28fd38d6108df5accf7d6af4abfb7f`** | `37` dev / `219` untouched IDs: GSR `2–12s` `+0.007` AUC ($p=0.020$, $N=98$); no UQ |
+| **T07** | `alexandre-martel/habs-EEG` | **`f047cdfd28869b643c16a6c2b2b2aab818d380e6`** | `208` IDs 4-page re-ID paper (`97.12%` cross-day rank-1); Neon rejects re-ID, adopts source-binding |
+| **T09** | `HibvKh/habs-team09` | `38a52ee8f0cfd49e9d180c05b3accab4c56655f1` | Rest-subtraction AUC `0.536` vs `0.508` chance |
+| **T11** | `Louisagzz/hackaton-habs` (`integration/team11-final`) | **`9a6cd68b10a65aa074cb9d9094916b37712f84f1`** | `244` videos / `61` IDs Phase 6: ratings `1.5727` vs rest `1.5712` (honest negative stop); point MAE only |
+| **T12** | `mathiaschebbah/habs` | `1d7837b06b844d00df37d82d9366e3f50e0f9d18` | `228` IDs nested theme $\times$ ID (`AUC 0.5673`), causal/SHA provenance; no conformal sets |
+| **T13** | `164Imran/164Imran.github.io` | `5f62f7b0e9a20337368f19cf58b876be00625602` | Personal portfolio mention only |
+| **T14** | `Nimbleredsquirrel/habs_hack_team14` | `f543b4584fca4d19027895351c9a71405713fc72` | Unmodified starter template |
+| **T18** | `erwan-achat/habs-multimodal-ai` | `5962d62925767b66c05a0e30026dd23bf4161d11` | CUDA disentanglement runs; no committed result tables |
+| **T19** | `adamoulfi2005-hub/Hackathon_HABS_Team_19_Preprocessing` | **`09fc4dd59a3e7377f3d6351aa5e749733922f762`** | `222` IDs: 30s raw rest drops `-5.8 pp` (`-18.3 pp` blinkers), cross-day `-16..-18 pp` |
+| **T23** | `Rayan-Alshamaly/hackathon-habs` | `ab5d0bd2f3edc45fb2e98717697260026a372024` | `15`-ID profiling, inactive since Nov 22 |
+| **T24** | `claragarciaperez9` / `issagith/24-team-neuroai-habs` | **`4f0f7602`** / **`6bcfe884`** | Causal `sosfilt`, `RestState`, HR availability bits, bit-exact streaming tests |
+| **T32** | `HazourliTasnim/habs-totally-spies` | `71a489faef4cc6e2cc08240a93ffecfd2856811c` | `314` IDs: physiology $r=0.14/0.19$ vs video $0.63/0.89$; unseen-video EEG Holm $r=0.08$ |
+| **T35** | `sofiazabour/neuroguard-ai` | `b238b908ef2b6f88920a070fb962b36b7d05b0c7` | Causal artifact flagger (`0.47 ms` median) on single recording |
+| **T36** | `sashsutton/hack-paper-2026` | **`0e32dcd4f9ca470cb6c31da933145496ef3d14b3`** | `50` IDs CNN: `SSL-intra` LOPO-LOTO = `0.50` null; `SSL-inter` `59%` person re-ID shortcut |
+
+---
+
+## Section 27 — Official Criteria, Weights & Deadlines Cross-Check (All 3 Official Sources)
+
+1. **Official Rules — Article 6 (*Classement*, `habs.ai`):** **5 cumulative criteria (NO numeric weights — never invent Article 6 weights):** Prediction Performance, Interpretability & Internal Validation, Clarity & Structure of Deliverables, Impact on HABS's Work (`HABS Insights`/`Sensora`/`Lab`), and Exceeding Starting Baselines.
+2. **Technical Guide (`Hackathon_Guidelines.pdf`, Pages 4–5):** Exact published rubric weights **`35%` Method & evidence · `25%` Insight & learning · `25%` Reproducibility & communication · `15%` Research question & scope**; deliverables: minimal repo (`1–2` READMEs), recorded PPTX (*confusions, AI failures, learning, next 4 weeks*), **`2–5` page PDF** with **`>= 2` figures**; negative results explicitly valued equally when rigorous.
+3. **Kickoff Deck (`kickoff-neuro-ai-2026 lundi 2 nov  (1).pdf`, Pages 7, 12, 23–28):** `6` un-weighted pitch criteria (`Relevance, Innovation, Technical Quality, Feasibility, Presentation, Quality of answers`), Jury (O. Locufier, M. Galante, S. Jacquir Houssen, P. Ciuciu, E. Lopez [Microsoft], X. Apolinarski), timeline (**Nov 30** final submission, **Dec 10** 10 finalists announced, **Dec 14** Paris-Saclay Orsay Grand Final `10 min` pitch + `5 min` Q&A).
+
+

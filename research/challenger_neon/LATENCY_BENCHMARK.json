@@ -1,0 +1,198 @@
+{
+  "benchmark": "PhysioTrust E25-B Latency & Memory Benchmark (Section 26)",
+  "hardware_and_runtime": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+    "cpu_count_logical": 8,
+    "python_version": "3.12.1",
+    "numpy_version": "2.4.6",
+    "process_rss_mib": null
+  },
+  "target_dimensionality": {
+    "canonical_physiotrust_J": 10,
+    "targets": [
+      "clean_0_1_relative",
+      "clean_2_2_relative",
+      "clean_1_3_relative",
+      "clean_2_2_change",
+      "heart_rate_change",
+      "rr_mad",
+      "eda_rise",
+      "eda_late_change",
+      "resp_log_amplitude",
+      "resp_late_amp_ratio"
+    ]
+  },
+  "disclaimers": {
+    "raw_bdf_feature_extraction_included_in_per_query_timing": false,
+    "note_window_vs_compute": "Per-query inference/decision compute latency (~ms) operates AFTER the 10-second physiological window observation horizon; these measure distinct stages (signal acquisition horizon vs compute latency)."
+  },
+  "online_8_components": {
+    "1_eb_support_rest_baseline": {
+      "n_iters": 150,
+      "median_ms": 5.504049999999999,
+      "p95_ms": 10.448994999999995,
+      "mean_ms": 6.135942,
+      "max_ms": 14.4266,
+      "tracemalloc_peak_kib": 35.7353515625
+    },
+    "2_m18_population_baseline_predict_1q": {
+      "n_iters": 30,
+      "median_ms": 337.33540000000005,
+      "p95_ms": 518.79885,
+      "mean_ms": 369.9465466666667,
+      "max_ms": 544.4529,
+      "tracemalloc_peak_kib": 520.158203125
+    },
+    "3_sigma_prior_scale_compute": {
+      "n_iters": 150,
+      "median_ms": 0.08735000000000001,
+      "p95_ms": 0.09142,
+      "mean_ms": 0.088822,
+      "max_ms": 0.1606,
+      "tracemalloc_peak_kib": 5.056640625
+    },
+    "4_causal_prefix_stopping_policy": {
+      "n_iters": 150,
+      "median_ms": 0.0841,
+      "p95_ms": 0.088055,
+      "mean_ms": 0.08449933333333334,
+      "max_ms": 0.1,
+      "tracemalloc_peak_kib": 4.453125
+    },
+    "5_capped_interval_construction_1q": {
+      "n_iters": 150,
+      "median_ms": 0.00955,
+      "p95_ms": 0.012954999999999998,
+      "mean_ms": 0.01118,
+      "max_ms": 0.034,
+      "tracemalloc_peak_kib": 3.1640625
+    },
+    "6_declared_budget_and_eligibility_gate": {
+      "n_iters": 150,
+      "median_ms": 0.0211,
+      "p95_ms": 0.0221,
+      "mean_ms": 0.021421333333333337,
+      "max_ms": 0.0263,
+      "tracemalloc_peak_kib": 3.9765625
+    },
+    "7_feasibility_nonconformity_R_1q": {
+      "n_iters": 150,
+      "median_ms": 0.2143,
+      "p95_ms": 0.25636,
+      "mean_ms": 0.22055800000000006,
+      "max_ms": 0.4282,
+      "tracemalloc_peak_kib": 6.912109375
+    },
+    "8_evidence_state_classification_1q": {
+      "n_iters": 150,
+      "median_ms": 0.031,
+      "p95_ms": 0.062855,
+      "mean_ms": 0.04256066666666667,
+      "max_ms": 0.1402,
+      "tracemalloc_peak_kib": 2.8046875
+    }
+  },
+  "online_total_sum_median_ms": 343.2868500000001,
+  "online_total_sum_p95_ms": 529.78159,
+  "offline_fit_milp_j10": {
+    "n_iters": 15,
+    "median_ms": 167.929,
+    "p95_ms": 295.57943,
+    "mean_ms": 204.4094866666667,
+    "max_ms": 299.0802,
+    "tracemalloc_peak_kib": 2042.677734375
+  },
+  "c2_causal_replay_k_1_to_10": [
+    {
+      "k_step": 1,
+      "n_iters": 25,
+      "median_ms": 4.9854,
+      "p95_ms": 6.136539999999999,
+      "mean_ms": 4.979544,
+      "max_ms": 6.362,
+      "tracemalloc_peak_kib": 44.10546875
+    },
+    {
+      "k_step": 2,
+      "n_iters": 25,
+      "median_ms": 9.1478,
+      "p95_ms": 11.29646,
+      "mean_ms": 9.355172,
+      "max_ms": 11.8723,
+      "tracemalloc_peak_kib": 59.060546875
+    },
+    {
+      "k_step": 3,
+      "n_iters": 25,
+      "median_ms": 14.5211,
+      "p95_ms": 22.916119999999975,
+      "mean_ms": 15.388176000000001,
+      "max_ms": 32.1594,
+      "tracemalloc_peak_kib": 51.9306640625
+    },
+    {
+      "k_step": 4,
+      "n_iters": 25,
+      "median_ms": 18.7974,
+      "p95_ms": 22.765459999999994,
+      "mean_ms": 19.433263999999998,
+      "max_ms": 36.4394,
+      "tracemalloc_peak_kib": 78.39453125
+    },
+    {
+      "k_step": 5,
+      "n_iters": 25,
+      "median_ms": 46.434,
+      "p95_ms": 50.95728,
+      "mean_ms": 47.15884,
+      "max_ms": 55.8737,
+      "tracemalloc_peak_kib": 81.392578125
+    },
+    {
+      "k_step": 6,
+      "n_iters": 25,
+      "median_ms": 29.866,
+      "p95_ms": 59.06897999999999,
+      "mean_ms": 33.986852,
+      "max_ms": 61.1222,
+      "tracemalloc_peak_kib": 66.8974609375
+    },
+    {
+      "k_step": 7,
+      "n_iters": 25,
+      "median_ms": 34.7571,
+      "p95_ms": 43.8924,
+      "mean_ms": 35.372576,
+      "max_ms": 48.3009,
+      "tracemalloc_peak_kib": 89.595703125
+    },
+    {
+      "k_step": 8,
+      "n_iters": 25,
+      "median_ms": 73.5297,
+      "p95_ms": 94.07599999999994,
+      "mean_ms": 67.123552,
+      "max_ms": 99.6937,
+      "tracemalloc_peak_kib": 80.9052734375
+    },
+    {
+      "k_step": 9,
+      "n_iters": 25,
+      "median_ms": 41.4792,
+      "p95_ms": 54.981599999999986,
+      "mean_ms": 43.508348000000005,
+      "max_ms": 69.8065,
+      "tracemalloc_peak_kib": 91.6494140625
+    },
+    {
+      "k_step": 10,
+      "n_iters": 25,
+      "median_ms": 84.866,
+      "p95_ms": 92.37848,
+      "mean_ms": 73.52607599999999,
+      "max_ms": 95.5744,
+      "tracemalloc_peak_kib": 99.435546875
+    }
+  ]
+}
