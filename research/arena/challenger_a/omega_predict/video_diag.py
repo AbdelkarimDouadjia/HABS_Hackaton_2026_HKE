@@ -71,7 +71,7 @@ def main():
                 pop = E.Population(jk, cfg)
                 recs = R.session_records(pop, train[inner == i])
                 vb = veff_from(resid_insample(pop, jk), jk.video)
-                ra = pd.concat([solo[k].residualize(train[inner == j]), solo[j].residualize(train[inner == k])])
+                ra = pd.concat([solo[k].residualize(train[inner == j])[0], solo[j].residualize(train[inner == k])[0]])
                 va = veff_from(ra, train.loc[ra.index, "video"])
                 res["B"] += rows_for(recs, vb, int(f))
                 res["A"] += rows_for(recs, va, int(f))
