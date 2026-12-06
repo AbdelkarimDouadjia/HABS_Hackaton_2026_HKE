@@ -1,0 +1,545 @@
+[
+ {
+  "id": "K00",
+  "name": "no-op control (resealed, restamped)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "K01",
+  "name": "-0.0 in SHRINK_T TRIM1 and parity (benign signed zero)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "S01",
+  "name": "slot_row_counts all at row 4 with K valid clips per session",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "S02",
+  "name": "perturbed slots = sessions + 1",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_inconsistent",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "S03",
+  "name": "valid_clips = 10**30 (huge exact int)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_inconsistent",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "S04",
+  "name": "slot_row_counts value Boolean False",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_malformed",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "S05",
+  "name": "slot_accounting extra keys (unvalidated)",
+  "expect": "info",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "D01",
+  "name": "fold 1 is a byte copy of fold 0 (held sum kept)",
+  "expect": "inherent",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "D02",
+  "name": "duplicate fold key \"0\" in raw JSON",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null
+ },
+ {
+  "id": "D03",
+  "name": "one held session moved between folds (sum kept)",
+  "expect": "inherent",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "D04",
+  "name": "a session counted twice: sessions+1, held+1, an extra empty-support session",
+  "expect": "inherent?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "D05",
+  "name": "held_sessions as float (15.0)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "fold_held_sessions_do_not_sum",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "D06",
+  "name": "held_sessions = True (Boolean masquerading as 1)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "fold_held_sessions_do_not_sum",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "D07",
+  "name": "training_sessions = 2 while ~45 training participants exist",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "D08",
+  "name": "training_sessions = 10**6 (> total sessions)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "D09",
+  "name": "training_clean_cap = -1.0 (cap = R_CLEAN(PERSONAL)+0.0025 > 0)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "Q01",
+  "name": "queries = 10**9 (no upper bound; fixture mode)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "Q02",
+  "name": "query key digest uppercase hex",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "labels_not_rederivable",
+   "query_key_digest_malformed",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "Q03",
+  "name": "query key = E19 digest while sessions/queries are fixture values (fixture mode)",
+  "expect": "info",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "Q04",
+  "name": "queries = sessions exactly (one query per session)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F01",
+  "name": "MAE as string \"0.5\"",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "labels_not_rederivable",
+   "mae_not_finite_nonnegative",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "F02",
+  "name": "huge integer literal (400 digits) as an MAE",
+  "expect": "catch",
+  "verdict": "EXCEPT",
+  "problems": [
+   "OverflowError: int too large to convert to float"
+  ],
+  "label": null
+ },
+ {
+  "id": "F03",
+  "name": "huge integer literal (400 digits) as a contrast mean",
+  "expect": "catch",
+  "verdict": "EXCEPT",
+  "problems": [
+   "OverflowError: int too large to convert to float"
+  ],
+  "label": null
+ },
+ {
+  "id": "F04",
+  "name": "frozen.shift = true (True == 1.0 in dict equality)",
+  "expect": "catch",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F05",
+  "name": "frozen K/day/n_boot/seed_boot as floats (5.0, 2.0, 2000.0, ...)",
+  "expect": "catch",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F06",
+  "name": "stored predictions as integers 1/0 instead of Booleans",
+  "expect": "catch",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F07",
+  "name": "mae_modality: negative modality MAE (-5.0, non-argmax)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F08",
+  "name": "mae_modality: modality names replaced by arbitrary keys",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F09",
+  "name": "worst_modality extra pool/arm keys",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F10",
+  "name": "parity = 1e-9 exactly (boundary)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "F11",
+  "name": "insufficient_sessions = 0 (int) on full path",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "N01",
+  "name": "negative MAE (descriptive COORD_SPIKE pool)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "labels_not_rederivable",
+   "mae_not_finite_nonnegative",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null
+ },
+ {
+  "id": "N02",
+  "name": "oracle regret = 99 (only lower-bounded)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "N03",
+  "name": "max-regret contrast: point estimate far above whole CI (CI shifted by -1)",
+  "expect": "by-design",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "tuned_shrinkage_better"
+ },
+ {
+  "id": "N04",
+  "name": "oracle regret == max regret for candidates (tight bound)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "L01",
+  "name": "CI moved to hi<0 but stored label left unchanged",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "stored_label_differs_from_rederived"
+  ],
+  "label": "tuned_shrinkage_better"
+ },
+ {
+  "id": "L02",
+  "name": "MIX_T TRIM1 = 2e-9 (off-grid) flips trim_used / P5",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "L02b",
+  "name": "control: MIX_T TRIM1 = 0 in every fold (on grid)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "trim_component_not_selected"
+ },
+ {
+  "id": "L02c",
+  "name": "MIX_T TRIM1 = 2e-9 in every fold (off grid): primary label flips vs L02b",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "L03",
+  "name": "coherent fabricated positive result (all identities recomputed)",
+  "expect": "inherent",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "mixture_reduces_max_regret"
+ },
+ {
+  "id": "L04",
+  "name": "extra decision/analysis keys carrying a claim",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "L05",
+  "name": "extra field inside a contrast node (p_value)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "I01",
+  "name": "insufficient=True, sessions=29, full analysis retained (held sum 60)",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "insufficient_sessions"
+ },
+ {
+  "id": "I02",
+  "name": "insufficient path: garbage meta, parity 7.0, 0 recordings planned/attempted",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "insufficient_sessions"
+ },
+ {
+  "id": "X01",
+  "name": "extraction complete=True but 3 timed out, 2 unattempted, unresolved manifest",
+  "expect": "catch?",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "B01",
+  "name": "SHA256SUMS not UTF-8",
+  "expect": "catch",
+  "verdict": "EXCEPT",
+  "problems": [
+   "UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"
+  ],
+  "label": null
+ },
+ {
+  "id": "B02",
+  "name": "SHA256SUMS with uppercase digests (refused; fail-closed false refusal)",
+  "expect": "info",
+  "verdict": "CAUGHT",
+  "problems": [
+   "artifact_hash_mismatch:PHYSIOTRUST_E31C_COVERAGE.json",
+   "artifact_hash_mismatch:physiotrust_e31c_study.json"
+  ],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M00",
+  "name": "MOCK mounted, E19-parity counts, mock provenance (should score)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M01",
+  "name": "MOCK mounted, sessions 108 (parity broken, otherwise consistent)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "population_differs_from_e19"
+  ],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M02",
+  "name": "MOCK mounted, query key differs",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "population_differs_from_e19"
+  ],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M03",
+  "name": "MOCK mounted insufficient path (12 sessions, population != E19)",
+  "expect": "by-design",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "insufficient_sessions"
+ },
+ {
+  "id": "M04",
+  "name": "MOCK mounted with allow_fixture=True and expected_manifest of zeros (must be ignored)",
+  "expect": "score",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M05",
+  "name": "MOCK mounted with pinned_protocol override = zeros",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "protocol_at_revision_differs_from_pin",
+   "provenance:protocol_lf_sha256_mismatch",
+   "receipt_protocol_hash_not_pinned"
+  ],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M06",
+  "name": "MOCK mounted, provenance names a different (valid) revision",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "problems": [
+   "provenance_revision_differs"
+  ],
+  "label": "max_regret_difference_inconclusive"
+ },
+ {
+  "id": "M07",
+  "name": "MOCK mounted, mode synthetic_fixture but provenance supplied (fixture must not pose as mounted)",
+  "expect": "info",
+  "verdict": "PASSED!",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive"
+ }
+]

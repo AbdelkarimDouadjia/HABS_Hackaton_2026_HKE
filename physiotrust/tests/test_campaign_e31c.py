@@ -217,6 +217,92 @@ def _leviathan_cases(a):
     ]
 
 
+def _v3_cases(a):
+    """score_e31c/4: reproducers of the independent re-acceptance of /3 (V3-01..V3-07, V3-09)."""
+    K = A.K
+
+    def dec(key, val):
+        return lambda r: r["E31C"]["decisions"]["predictions"].__setitem__(key, val)
+
+    def first_pred(r):
+        k = next(iter(r["E31C"]["decisions"]["predictions"]))
+        v = r["E31C"]["decisions"]["predictions"][k]
+        r["E31C"]["decisions"]["predictions"][k] = int(v)
+
+    def insufficient(extra=None, meta=None):
+        def m(r):
+            an = a(r)
+            new = {"status": "computed", "insufficient_sessions": True, "sessions": 29, "frozen": an["frozen"],
+                   "meta": an["meta"] if meta is None else meta}
+            if extra:
+                new.update({k: an[k] for k in extra})
+            r["E31C"]["analysis"] = new
+            r["E31C"]["decisions"] = A.labels(new)
+        return m
+
+    def big_mae(r):
+        a(r)["mae_equal_modality"]["CLEAN"]["POP"] = 10 ** 400
+
+    def off_grid(r):
+        w = a(r)["meta"]["folds"]["0"]["weights"]["MIX_T"]
+        w["TRIM1"] = round(w["TRIM1"] + 2e-9, 12)
+        w["POP"] = w["POP"] - 2e-9 if w["POP"] > 1e-8 else w["POP"]
+        w["PERSONAL"] = 1.0 - w["POP"] - w["TRIM1"]
+
+    def rows_at_last(r):
+        n = a(r)["sessions"]
+        a(r)["slot_accounting"]["slot_row_counts"] = {"-1": n - a(r)["slot_accounting"]["physically_perturbed_slots"],
+                                                      **{str(k): 0 for k in range(K - 1)},
+                                                      str(K - 1): a(r)["slot_accounting"]["physically_perturbed_slots"]}
+
+    return [
+        ("V3-01 insufficient path keeps the full analysis", insufficient(extra=("mae_equal_modality",)),
+         "insufficient_analysis_keys_not_exact"),
+        ("V3-01 insufficient path with garbage parity", insufficient(meta={"personal_parity_max_abs": 7.0}),
+         "personal_parity_invalid"),
+        ("V3-01 insufficient folds do not sum to sessions", insufficient(), "insufficient_folds_inconsistent"),
+        ("V3-02 frozen shift Boolean", lambda r: a(r)["frozen"].__setitem__("shift", True), "frozen_constants_differ"),
+        ("V3-02 frozen K float", lambda r: a(r)["frozen"].__setitem__("K", 5.0), "frozen_constants_differ"),
+        ("V3-03 prediction stored as integer", first_pred, "stored_predictions_differs_from_rederived"),
+        ("V3-04 400-digit MAE", big_mae, "mae_not_finite_nonnegative"),
+        ("V3-05 completeness flag without counts", lambda r: r["extraction"]["counts"].__setitem__(
+            "timed_out_recordings", 3), "extraction_completeness_not_rederived"),
+        ("V3-05 unresolved manifest", lambda r: r["extraction"].__setitem__(
+            "unresolved_recording_manifest_sha256", "0" * 64), "extraction_completeness_not_rederived"),
+        ("V3-05 zero recordings planned", lambda r: (r["extraction"].__setitem__("recordings_planned", 0),
+                                                     r["extraction"]["counts"].__setitem__("attempted_recordings", 0)),
+         "extraction_counts_inconsistent"),
+        ("V3-06 weight off the optimiser grid", off_grid, "fold_weights_off_grid:MIX_T"),
+        ("V3-07 slot rows all at the last clip", rows_at_last, "slot_accounting_inconsistent"),
+        ("V3-07 slot accounting extra key", lambda r: a(r)["slot_accounting"].__setitem__("note", 1),
+         "slot_accounting_malformed"),
+        ("V3-07 training sessions above population", lambda r: a(r)["meta"]["folds"]["0"].__setitem__(
+            "training_sessions", 10 ** 6), "fold_training_sessions_invalid"),
+        ("V3-07 negative training cap", lambda r: a(r)["meta"]["folds"]["0"].__setitem__(
+            "training_clean_cap", -1.0), "fold_training_numbers_invalid"),
+        ("V3-07 queries absurdly high", lambda r: a(r).__setitem__("queries", 10 ** 9), "queries_invalid"),
+        ("V3-07 negative modality MAE", lambda r: a(r)["mae_modality"]["CLEAN"]["POP"].__setitem__(
+            min(a(r)["mae_modality"]["CLEAN"]["POP"], key=a(r)["mae_modality"]["CLEAN"]["POP"].get), -5.0),
+         "worst_modality_not_rederived"),
+        ("V3-07 modality keys renamed", lambda r: a(r)["mae_modality"]["CLEAN"].__setitem__(
+            "POP", {f"m{i}": v for i, v in enumerate(a(r)["mae_modality"]["CLEAN"]["POP"].values())}),
+         "worst_modality_not_rederived"),
+        ("V3-07 worst modality extra key", lambda r: a(r)["worst_modality"].__setitem__("EXTRA", {}),
+         "worst_modality_not_rederived"),
+        ("V3-07 oracle regret absurdly high", lambda r: a(r)["participant_oracle_regret"].__setitem__("POP", 99.0),
+         "oracle_regret_above_bound"),
+        ("V3-07 extra analysis claim", lambda r: a(r).__setitem__("claim", "significant"), "analysis_keys_not_exact"),
+        ("V3-07 extra decision claim", lambda r: r["E31C"]["decisions"].__setitem__("claim", "x"),
+         "decision_keys_not_exact"),
+        ("V3-07 extra contrast field", lambda r: a(r)["contrasts"]["CLEAN_MIX_T_minus_PERSONAL"].__setitem__(
+            "p_value", 0.01), "contrast_malformed:CLEAN_MIX_T_minus_PERSONAL"),
+        ("V3-07 extra fold field", lambda r: a(r)["meta"]["folds"]["0"].__setitem__("note", 1),
+         "fold_fields_not_exact"),
+        ("V3-07 insufficient flag as 0", lambda r: a(r).__setitem__("insufficient_sessions", 0),
+         "insufficient_flag_not_boolean"),
+    ]
+
+
 class Labels(unittest.TestCase):
     def test_decision_ladder(self):
         self.assertEqual(A.labels(_analysis())["label"], "mixture_reduces_max_regret")
@@ -340,6 +426,7 @@ class EndToEnd(unittest.TestCase):
         # LEVIATHAN section 4: impossible but internally summing receipts (score_e31c/3). Each mutation keeps every
         # /2 identity true; research/arena/challenger_a/leviathan/scorer_witnesses.py records that /2 scored them.
         cases |= {name: (mut, problem) for name, mut, problem in _leviathan_cases(self._a)}
+        cases |= {name: (mut, problem) for name, mut, problem in _v3_cases(self._a)}
         for name, (mut, problem) in cases.items():
             with self.subTest(name):
                 self.assertIn(problem, self._tampered(mut))
@@ -348,7 +435,23 @@ class EndToEnd(unittest.TestCase):
         s = self._score(self.out)
         b = Path(S31.__file__).read_bytes().replace(b"\r\n", b"\n")
         self.assertEqual(s["scorer_file_lf_sha256"], hashlib.sha256(b).hexdigest())
-        self.assertEqual(s["scorer"], "score_e31c/3")
+        self.assertEqual(s["scorer"], "score_e31c/4")
+        self.assertEqual(s["status"], "scored")
+        self.assertEqual(s["mode"], "synthetic_fixture")
+        self.assertEqual(s["disclosures"], [])
+
+    def test_unreadable_sums_and_crashes_are_refusals(self):
+        d = Path(self.tmp.name) / "nonutf8"
+        shutil.copytree(self.out, d)
+        (d / C31.SUMS).write_bytes(b"\xff\xfe broken")
+        out = self._score(d)
+        self.assertNotEqual(out["status"], "scored")
+        self.assertIn("sha256sums_not_utf8", out["problems"])
+
+    def test_scorer_never_raises_on_hostile_receipts(self):
+        for name, mut, _ in _v3_cases(self._a):
+            with self.subTest(name):
+                self.assertIsInstance(self._tampered(mut), list)
 
     def test_population_contract_helper(self):
         ok = {"sessions": S31.E19_SESSIONS, "queries": S31.E19_QUERIES,

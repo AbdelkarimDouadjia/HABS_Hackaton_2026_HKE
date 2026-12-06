@@ -26,8 +26,11 @@ from typing import Any
 from .. import receipt_contract as RC
 from .score_e23c import _SHA40, _git
 
-SCORER_REVISION = "score_e31c/3"  # /2: acceptance C1, C2; /3: LEVIATHAN logical bounds and population contract.
-# Both revisions were made before any E31C run; no outcome exists. The scorer is not covered by the receipt's code
+SCORER_REVISION = "score_e31c/4"  # /2: acceptance C1, C2; /3: LEVIATHAN logical bounds and population contract;
+# /4: independent re-acceptance V3-01..V3-09 (insufficient-path contract, type-strict comparisons, crash-to-refusal,
+# re-derived extraction completeness, optimiser grid, construction bounds and exact key sets, E19 parity disclosed
+# rather than blocking as FREEZE_E30C/E31C state, no protocol-pin override when mounted).
+# Every revision was made before any E31C run; no outcome exists. The scorer is not covered by the receipt's code
 # manifest, so score() also reports the LF SHA-256 of this file (scorer_file_lf_sha256).
 PINNED_PROTOCOL_LF_SHA256 = "fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223"
 FREEZES = ("FREEZE_E19.md", "FREEZE_E31C.md")
@@ -54,6 +57,37 @@ E19_SESSIONS, E19_QUERIES = 109, 4195
 J_COORDS = 10                                     # physiological target coordinates (engine.TARGETS)
 FOLD_KEYS = {str(f) for f in range(4)}            # study.OUTER_FOLDS = 4, sm.folds ids 0..3
 _HEX64 = set("0123456789abcdef")
+EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
+MODALITIES = {"EEG", "ECG", "EDA", "Respiration"}
+GRID = 1000                                       # e31c_ambiguity.solve_weights: 0.01 grid refined to 0.001
+MAX_QUERIES_PER_SESSION = 500                     # sanity bound (E19: 4195 / 109 = 38.5)
+ANALYSIS_KEYS_FULL = {"status", "insufficient_sessions", "sessions", "queries", "mae_equal_modality", "regret",
+                      "max_regret", "participant_oracle_regret", "worst_condition", "worst_mae", "degradation",
+                      "mae_modality", "worst_modality", "contrasts", "slot_accounting", "frozen", "meta"}
+ANALYSIS_KEYS_INSUFFICIENT = {"status", "insufficient_sessions", "sessions", "frozen", "meta"}
+ANALYSIS_OPTIONAL = {"analysis_wall_seconds"}     # added by campaign_e31c around evaluate()
+META_KEYS = {"folds", "personal_parity_max_abs", "query_key_sha256"}
+FOLD_FIELDS = {"weights", "selected_arm", "training_sessions", "held_sessions", "training_max_regret",
+               "training_clean_cap"}
+SLOT_KEYS = {"sessions", "nominal_clips", "valid_clips", "physically_perturbed_slots", "affected_coordinate_sessions",
+             "unavailable_on_slot_but_observed_elsewhere", "coordinate_sessions_with_support", "slot_row_counts"}
+
+
+def strict_eq(x: Any, y: Any) -> bool:
+    """Equality that also requires identical JSON types (True != 1, 5.0 != 5); -0.0 == 0.0 is allowed."""
+    if isinstance(y, bool) or isinstance(x, bool):
+        return type(x) is type(y) and x == y
+    if isinstance(y, dict):
+        return isinstance(x, dict) and set(x) == set(y) and all(strict_eq(x[k], y[k]) for k in y)
+    if isinstance(y, list):
+        return isinstance(x, list) and len(x) == len(y) and all(strict_eq(a, b) for a, b in zip(x, y))
+    if isinstance(y, (int, float, str)) or y is None:
+        return type(x) is type(y) and x == y
+    return False
+
+
+def _keys_ok(d: Any, required: set, optional: set = frozenset()) -> bool:
+    return isinstance(d, dict) and required <= set(d) <= required | optional
 
 
 def scorer_file_lf_sha256() -> str:
@@ -80,7 +114,11 @@ def verify_bundle(bundle: Path) -> list[str]:
     if not sums.is_file():
         return ["missing_sha256sums"]
     listed: dict[str, str] = {}
-    for ln in sums.read_text(encoding="utf-8").splitlines():
+    try:
+        text = sums.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        return ["sha256sums_not_utf8"]
+    for ln in text.splitlines():
         if not ln.strip():
             continue
         if "  " not in ln:
@@ -104,17 +142,22 @@ def verify_bundle(bundle: Path) -> list[str]:
 def _ci(node: Any) -> tuple[float, float, float] | None:
     if not isinstance(node, dict):
         return None
-    m, ci = RC.exact_finite_float(node.get("mean"), lo=-100.0, hi=100.0), node.get("ci95")
+    if set(node) != {"mean", "ci95", "upper95_one_sided"}:
+        return None                                 # V3-07: no extra fields (e.g. a p-value) inside a contrast
+    m, ci = _num(node.get("mean")), node.get("ci95")
     if m is None or not (isinstance(ci, list) and len(ci) == 2):
         return None
-    lo, hi = (RC.exact_finite_float(x, lo=-100.0, hi=100.0) for x in ci)
+    lo, hi = (_num(x) for x in ci)
     if lo is None or hi is None or lo > hi:
         return None
     return m, lo, hi
 
 
 def _num(x: Any) -> float | None:
-    return RC.exact_finite_float(x, lo=-100.0, hi=100.0)
+    try:
+        return RC.exact_finite_float(x, lo=-100.0, hi=100.0)
+    except OverflowError:                           # V3-04: a 400-digit integer is refused, not a crash
+        return None
 
 
 def _ci3(node: Any) -> tuple[float, float, float, float] | None:
@@ -162,8 +205,14 @@ def derive_labels(T: dict[str, tuple], mr: dict[str, float], worst: dict[str, st
             "predictions": preds}
 
 
-def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
+def _on_grid(v: float) -> bool:
+    return abs(v * GRID - round(v * GRID)) <= 1e-6
+
+
+def _content(a: dict, P: list[str]) -> tuple[dict, dict]:
     n0 = len(P)
+    if not _keys_ok(a, ANALYSIS_KEYS_FULL, ANALYSIS_OPTIONAL):
+        P.append("analysis_keys_not_exact")         # V3-07: no extra analysis keys carrying claims
     mae = a.get("mae_equal_modality")
     if not (isinstance(mae, dict) and set(mae) == set(POOLS)
             and all(isinstance(mae[e], dict) and set(mae[e]) == set(ARMS) for e in POOLS)):
@@ -212,6 +261,8 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
             if not t[1] <= t[0] <= t[2]:
                 P.append(f"interval_excludes_mean:{k}")
     meta = a.get("meta") if isinstance(a.get("meta"), dict) else {}
+    if set(meta) != META_KEYS:
+        P.append("meta_keys_not_exact")
     par = meta.get("personal_parity_max_abs")
     if isinstance(par, bool) or RC.exact_finite_float(par, lo=0.0, hi=1.0) is None or par > PARITY_TOL:
         P.append("personal_parity_invalid")
@@ -220,6 +271,10 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
         P.append("folds_not_four")                 # /3: exactly the declared fold identities "0".."3"
         folds = {}
     for f in folds.values():
+        if not isinstance(f, dict) or set(f) != FOLD_FIELDS:
+            P.append("fold_fields_not_exact")
+            folds = {}
+            break
         W = f.get("weights") if isinstance(f, dict) else None
         if not isinstance(W, dict) or set(W) != {"SHRINK_T", "MIX_T", "CLEAN_FIT"}:
             P.append("fold_weights_malformed")
@@ -230,15 +285,20 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
             if not isinstance(w, dict) or set(w) != set(BASE) or any(v is None or v < 0 for v in vals) \
                     or abs(sum(vals) - 1) > 1e-9:
                 P.append(f"fold_weights_not_simplex:{name}")
+            elif not all(_on_grid(v) for v in vals):
+                P.append(f"fold_weights_off_grid:{name}")   # V3-06: the optimiser only returns 0.001-grid points
         if isinstance(W.get("SHRINK_T"), dict) and (_num(W["SHRINK_T"].get("TRIM1")) or 0) != 0:
             P.append("shrink_t_uses_trim")
         if f.get("selected_arm") not in A0:
             P.append("selected_arm_not_in_a0")
         ts_ = RC.exact_int(f.get("training_sessions"))
-        if ts_ is None or ts_ < 2:                 # /3: two cross-fitted halves need at least two sessions
+        n_tot = RC.exact_int(a.get("sessions"))
+        if ts_ is None or ts_ < 1 or (n_tot is not None and ts_ > n_tot):
+            # /4: at least one cross-fitted session (fewer cannot be fitted) and never more than the whole population
             P.append("fold_training_sessions_invalid")
         tmr = f.get("training_max_regret")
-        if _num(f.get("training_clean_cap")) is None or not isinstance(tmr, dict) \
+        cap_ = _num(f.get("training_clean_cap"))
+        if cap_ is None or cap_ < FROZEN["eps_train"] - TOL or not isinstance(tmr, dict) \
                 or set(tmr) != {"SHRINK_T", "MIX_T", "CLEAN_FIT"} or any(_num(v) is None for v in tmr.values()):
             P.append("fold_training_numbers_invalid")
         elif tmr["MIX_T"] > tmr["SHRINK_T"] + 1e-5:
@@ -252,8 +312,8 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
     if folds and (None in held or sum(held) != n or min(held) < 1):
         P.append("fold_held_sessions_do_not_sum")   # /3: each held session in exactly one fold; no empty fold
     q = RC.exact_int(a.get("queries"))
-    if q is None or n is None or q < n:
-        P.append("queries_invalid")                 # /3: every held session has at least one query
+    if q is None or n is None or q < n or q > MAX_QUERIES_PER_SESSION * n:
+        P.append("queries_invalid")                 # /3: >= 1 query per session; /4: sanity upper bound
     qk = meta.get("query_key_sha256")
     if not (isinstance(qk, str) and len(qk) == 64 and set(qk) <= _HEX64):
         P.append("query_key_digest_malformed")
@@ -265,10 +325,12 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
     mm, wmod = a.get("mae_modality"), a.get("worst_modality")
     try:
         ok_mod = set(mm) == set(POOLS) and all(
-            set(mm[e]) == set(ARMS) and all(_num(v) is not None for x in ARMS for v in mm[e][x].values())
+            set(mm[e]) == set(ARMS) and all(set(mm[e][x]) == MODALITIES for x in ARMS)
+            and all(_num(v) is not None and v >= 0 for x in ARMS for v in mm[e][x].values())
             for e in POOLS)
-        ok_mod = ok_mod and all(wmod[e][x] == max(mm[e][x], key=lambda m_, e=e, x=x: mm[e][x][m_])
-                                for e in POOLS for x in ARMS)
+        ok_mod = ok_mod and set(wmod) == set(POOLS) and all(set(wmod[e]) == set(ARMS) for e in POOLS) \
+            and all(wmod[e][x] == max(mm[e][x], key=lambda m_, e=e, x=x: mm[e][x][m_])
+                    for e in POOLS for x in ARMS)
     except (TypeError, KeyError, AttributeError, ValueError):
         ok_mod = False
     if not ok_mod:
@@ -278,12 +340,16 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
             _num(orc[x]) is None or orc[x] < mr[x] - TOL for x in ARMS):
         # /3: mean_s max_e (S_ae - min_b S_be) >= max_e mean_s(...) >= max_e (R_e(a) - min_b R_e(b)) = MaxRegret(a)
         P.append("oracle_regret_below_max_regret")
+    elif any(orc[x] > sum(M[e][x] for e in FAMILY) + TOL for x in ARMS):
+        # /4: S_be >= 0, so S_ae - min_b S_be <= S_ae and max_e S_ae <= sum_e S_ae; averaging gives the bound
+        P.append("oracle_regret_above_bound")
     s = a.get("slot_accounting")
     keys = ("sessions", "nominal_clips", "valid_clips", "physically_perturbed_slots", "affected_coordinate_sessions",
             "unavailable_on_slot_but_observed_elsewhere", "coordinate_sessions_with_support")
     rows = s.get("slot_row_counts") if isinstance(s, dict) else None
     row_keys = {str(k) for k in range(-1, FROZEN["K"])}
-    if not isinstance(s, dict) or any(RC.exact_int(s.get(k)) is None or s[k] < 0 for k in keys) \
+    if not isinstance(s, dict) or set(s) != SLOT_KEYS \
+            or any(RC.exact_int(s.get(k)) is None or s[k] < 0 for k in keys) \
             or not isinstance(rows, dict) or set(rows) != row_keys \
             or any(RC.exact_int(rows[k]) is None or rows[k] < 0 for k in row_keys):
         P.append("slot_accounting_malformed")
@@ -297,7 +363,9 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
                 or not pert <= sup <= J_COORDS * pert \
                 or s["affected_coordinate_sessions"] + s["unavailable_on_slot_but_observed_elsewhere"] \
                 != s["coordinate_sessions_with_support"] \
-                or sum(rows.values()) != nn or rows["-1"] != nn - pert:
+                or sum(rows.values()) != nn or rows["-1"] != nn - pert \
+                or s["valid_clips"] > sum(rows[str(k)] * (K_ - k) for k in range(K_)):
+            # /4: the slot row is the earliest valid clip, so a session with slot row k has at most K - k valid clips
             P.append("slot_accounting_inconsistent")
     if len(P) > n0 or len(T) != len(CONTRASTS) or not folds:
         return T, {}
@@ -306,6 +374,16 @@ def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
 
 def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_path=None, allow_fixture: bool = False,
           expected_manifest: dict | None = None, pinned_protocol: str | None = None) -> dict:
+    """Fail closed: any unexpected exception while reading attacker-controlled bytes is a refusal (V3-04)."""
+    try:
+        return _score(bundle_dir, revision=revision, provenance_path=provenance_path, allow_fixture=allow_fixture,
+                      expected_manifest=expected_manifest, pinned_protocol=pinned_protocol)
+    except (OverflowError, UnicodeDecodeError, RecursionError, ValueError, TypeError, KeyError, AttributeError) as err:
+        return {"status": "refused", "problems": [f"scorer_exception:{type(err).__name__}"],
+                "scorer": SCORER_REVISION, "scorer_file_lf_sha256": scorer_file_lf_sha256()}
+
+
+def _score(bundle_dir, *, revision, provenance_path, allow_fixture, expected_manifest, pinned_protocol) -> dict:
     pin = pinned_protocol or PINNED_PROTOCOL_LF_SHA256
     bundle = Path(bundle_dir)
     receipt_path = bundle / REPORT
@@ -321,6 +399,9 @@ def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_pat
     mounted = r.get("mode") == "organizer_mount"
     if not mounted and not (allow_fixture and r.get("mode") == "synthetic_fixture"):
         P.append("mode_not_scorable")
+    if mounted and pinned_protocol is not None and pinned_protocol != PINNED_PROTOCOL_LF_SHA256:
+        P.append("protocol_pin_override_refused_when_mounted")   # V3-09
+        pin = PINNED_PROTOCOL_LF_SHA256
     if r.get("job_status") != "completed":
         P.append("job_not_completed")
     man = expected_manifest
@@ -363,8 +444,15 @@ def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_pat
         P.append("extraction_not_complete")
     planned = RC.exact_int(ext.get("recordings_planned"))
     counts = ext.get("counts") if isinstance(ext.get("counts"), dict) else {}
-    if planned is None or RC.exact_int(counts.get("attempted_recordings")) != planned:
+    if planned is None or planned < 1 or RC.exact_int(counts.get("attempted_recordings")) != planned:
         P.append("extraction_counts_inconsistent")
+    # V3-05: re-derive completeness exactly as campaign_e31c does instead of trusting the stored flag
+    if not (planned is not None and planned >= 1 and ext.get("unresolved_recording_manifest_sha256") == EMPTY_SHA256
+            and RC.exact_int(counts.get("timed_out_recordings")) == 0
+            and RC.exact_int(counts.get("unattempted_recordings")) == 0
+            and RC.exact_int(counts.get("attempted_recordings")) == planned
+            and RC.exact_int(ext.get("recordings_without_violation_report")) == 0):
+        P.append("extraction_completeness_not_rederived")
 
     e = r.get("E31C") if isinstance(r.get("E31C"), dict) else {}
     a = e.get("analysis") if isinstance(e.get("analysis"), dict) else {}
@@ -372,9 +460,12 @@ def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_pat
         P.append("e31c_not_computed")
         return {"status": "refused", "problems": sorted(set(P))}
     T: dict[str, tuple] = {}
-    if a.get("frozen") != FROZEN:
+    if not strict_eq(a.get("frozen"), FROZEN):     # V3-02: type-strict (shift: true and K: 5.0 are refused)
         P.append("frozen_constants_differ")
-    if RC.exact_bool(a.get("insufficient_sessions")) is True:
+    ins = a.get("insufficient_sessions")
+    if not isinstance(ins, bool):
+        P.append("insufficient_flag_not_boolean")
+    if ins is True:
         s = "insufficient_sessions"
         derived = {"status": "decided", "label": s, "label_clean": s, "label_shrink": s, "label_fixed_clean": s,
                    "label_negative_control": s, "predictions": {}}
@@ -382,22 +473,50 @@ def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_pat
         n_ins = RC.exact_int(a.get("sessions"))
         if n_ins is None or n_ins < 0 or n_ins >= FROZEN["min_sessions"]:  # acceptance C1: exact int below 30
             P.append("insufficient_sessions_not_rederived")
+        # V3-01: the insufficient path carries exactly the keys evaluate() writes, and its meta must be coherent
+        if not _keys_ok(a, ANALYSIS_KEYS_INSUFFICIENT, ANALYSIS_OPTIONAL):
+            P.append("insufficient_analysis_keys_not_exact")
+        meta = a.get("meta")
+        if not isinstance(meta, dict) or not set(meta) <= META_KEYS:
+            P.append("insufficient_meta_malformed")
+        else:
+            if "personal_parity_max_abs" in meta:
+                par = meta["personal_parity_max_abs"]
+                if isinstance(par, bool) or RC.exact_finite_float(par, lo=0.0, hi=1.0) is None or par > PARITY_TOL:
+                    P.append("personal_parity_invalid")
+            if "query_key_sha256" in meta:
+                qk = meta["query_key_sha256"]
+                if not (isinstance(qk, str) and len(qk) == 64 and set(qk) <= _HEX64):
+                    P.append("query_key_digest_malformed")
+            if "folds" in meta:
+                fl = meta["folds"]
+                held = [RC.exact_int(f.get("held_sessions")) if isinstance(f, dict) else None
+                        for f in (fl.values() if isinstance(fl, dict) else [])]
+                if not isinstance(fl, dict) or not set(fl) <= FOLD_KEYS or None in held or sum(held) != n_ins:
+                    P.append("insufficient_folds_inconsistent")
     else:
-        T, derived = _content(a, P, mounted)
+        T, derived = _content(a, P)
         if not derived:
             P.append("labels_not_rederivable")
         decision_class = "scientific" if derived else None
     stored = e.get("decisions") if isinstance(e.get("decisions"), dict) else {}
+    if set(stored) != set(LABEL_KEYS):
+        P.append("decision_keys_not_exact")
     for k in LABEL_KEYS:
-        if derived.get(k) != stored.get(k):
+        if not strict_eq(stored.get(k), derived.get(k)):   # V3-03: predictions must be Booleans, not 1/0
             P.append(f"stored_{k}_differs_from_rederived")
-    if mounted and RC.exact_bool(a.get("insufficient_sessions")) is not True and not all(_e19_parity(a).values()):
-        P.append("population_differs_from_e19")    # /3: FREEZE_E31C section 2 declares the E19 setting
+    # V3-08: population parity is DISCLOSED, not blocking, as FREEZE_E30C stated and _e19_parity documents; FREEZE_E31C
+    # does not make it a refusal condition. A mismatch is reported in `disclosures` and must be stated with the result.
+    disclosures = []
+    if mounted and ins is not True and not all(_e19_parity(a).values()):
+        disclosures.append("population_differs_from_e19")
     return {"status": "scored" if not P else "problems", "problems": sorted(set(P)), "scorer": SCORER_REVISION,
-            "scorer_file_lf_sha256": scorer_file_lf_sha256(),
+            "scorer_file_lf_sha256": scorer_file_lf_sha256(), "mode": r.get("mode"), "protocol_pin": pin,
             "receipt_sha256": rec_sha, "derived": derived, "decision_class": decision_class,
             "trusted_provenance": prov_ok, "contrasts": {k: T.get(k) for k in sorted(CONTRASTS)},
-            "e19_key_parity": _e19_parity(a) if mounted else None}
+            "e19_key_parity": _e19_parity(a) if mounted else None, "disclosures": disclosures,
+            "provenance_note": "content checks cannot detect a coherent fabricated receipt; only the organiser "
+                               "provenance record binds the bytes to a real run"}
 
 
 def _e19_parity(a: dict) -> dict:

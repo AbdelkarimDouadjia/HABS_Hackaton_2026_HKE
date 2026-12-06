@@ -170,11 +170,11 @@ def witnesses() -> dict[str, dict]:
                                           "excess_vs_clean_anchor": loss([0.0], [1.0 + 0.1]) - loss([0.0], [0.0])}}
 
     # T6: missingness contracts
-    modality = np.array([0, 0, 0, 1, 1, 2, 2, 3, 3, 3])          # EEG(3) ECG(2) EDA(2) RESP(3)
+    modality = np.array([0, 0, 0, 0, 1, 1, 2, 2, 3, 3])          # HABS layout: EEG(4) ECG(2) EDA(2) RESP(2)
     J = modality.size
     a_full = retrospective_weights(np.ones(J, bool), modality)
     d = np.zeros(J)
-    d[5] = 1.0                                                    # one large EDA correction
+    d[6] = 1.0                                                    # one large EDA correction
     full_budget = excess_bound(d, a_full)
     worst_v, worst_m = worst_mask_excess(d, modality)
     r_unif = 0.25

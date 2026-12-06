@@ -1,0 +1,57 @@
+{
+ "what": "component latency, process memory and information-time causality of the calibration layer",
+ "evidence_class": "local measurement on synthetic extracted features",
+ "hardware": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",
+  "logical_cpus": 8,
+  "python": "3.12.1",
+  "numpy": "2.4.6",
+  "psutil": "7.2.2"
+ },
+ "load_note": "run with no other benchmark or test suite active in this session",
+ "seed": 20261206,
+ "benchmark": {
+  "repeats": 300,
+  "batch_sessions": 1,
+  "ms": {
+   "estimate": {
+    "median": 3.002299999934621,
+    "p95": 5.51685500322492
+   },
+   "envelope": {
+    "median": 5.986399999528658,
+    "p95": 11.093404995335733
+   },
+   "e32a_pooling": {
+    "median": 0.013800003216601908,
+    "p95": 0.02591000738902949
+   },
+   "total": {
+    "median": 9.12860000244109,
+    "p95": 15.495179990830366
+   }
+  },
+  "process_memory_mib": {
+   "rss_before": 154.69921875,
+   "rss_after": 154.78125,
+   "peak_working_set": 155.6015625,
+   "note": "whole Python process incl. numpy/scipy/pandas imports, not the calibration layer alone"
+  }
+ },
+ "causality": {
+  "query_targets": "structural: predict_e32a(V, prior, k) has no target argument",
+  "trials": {
+   "later_slots_changed": 156,
+   "later_sessions_changed": 200
+  },
+  "failures": {
+   "later_slots_changed": 0,
+   "later_sessions_changed": 0
+  },
+  "negative_control_detects_early_slot_change": true,
+  "passed": true,
+  "scope": "the calibration layer's information set; the physiological feature extractor is not tested"
+ },
+ "dominion_reference": "../dominion/LATENCY_BENCHMARK.json (22.3968 ms median, 31.5144 ms p95 end-to-end; unchanged)"
+}

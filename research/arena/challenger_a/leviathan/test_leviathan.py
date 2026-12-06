@@ -71,7 +71,7 @@ class Projections(unittest.TestCase):
 
 
 class Missingness(unittest.TestCase):
-    MOD = np.array([0, 0, 0, 1, 1, 2, 2, 3, 3, 3])
+    MOD = np.array([0, 0, 0, 0, 1, 1, 2, 2, 3, 3])          # HABS layout: EEG(4) ECG(2) EDA(2) RESP(2)
 
     def test_retrospective_weights_are_convex(self):
         rng = np.random.default_rng(5)
@@ -84,12 +84,12 @@ class Missingness(unittest.TestCase):
 
     def test_full_mask_budget_does_not_transfer(self):
         d = np.zeros(10)
-        d[5] = 1.0
+        d[6] = 1.0
         full = BP.excess_bound(d, BP.retrospective_weights(np.ones(10, bool), self.MOD))
         worst, mask = BP.worst_mask_excess(d, self.MOD)
         self.assertAlmostEqual(full, 1 / 8)
         self.assertAlmostEqual(worst, 1.0)
-        self.assertEqual(np.flatnonzero(mask).tolist(), [5])
+        self.assertEqual(np.flatnonzero(mask).tolist(), [6])
 
     def test_uniform_radius_covers_every_mask(self):
         rng = np.random.default_rng(6)

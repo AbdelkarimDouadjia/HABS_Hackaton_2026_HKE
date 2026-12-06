@@ -107,7 +107,7 @@ for every observed mask M. Hence:
 - **Modality radii r_m** bound it by max over the *observed* modalities of r_m, and by the weighted average
   Σ_m w_m(M)·r_m for the specific mask.
 - **A full-mask weighted budget does not transfer to (B).** In the witness:
-  - full-mask weights for 3/2/2/3 coordinates per modality, and one EDA correction d = 1, give a full-mask weighted
+  - full-mask weights for the HABS layout of 4/2/2/2 coordinates per modality, and one EDA correction d = 1, give a full-mask weighted
     budget of 1/8;
   - the mask that keeps only that EDA coordinate scores an excess of 1;
   - that is 8 times the full-mask budget, and in general up to J times;

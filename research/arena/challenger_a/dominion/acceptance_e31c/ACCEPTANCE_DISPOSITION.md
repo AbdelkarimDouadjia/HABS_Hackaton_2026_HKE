@@ -59,8 +59,43 @@
 - **Tests.** 42 tests pass (E31C plus reference stability, 341 s).
 - **Unchanged.** The run code (manifest `38f0a3a1…51e2de`) and the protocol pin `fdf8e123…`. The protocol text
   still names `score_e31c/1`; this file records the difference.
-- **Re-acceptance.** A fresh independent read-only review of `/3` is requested at the commit containing this
-  section. Its verdict is recorded under `../../leviathan/acceptance_v3/`.
+- **Re-acceptance.** A fresh independent read-only review of `/3` at `b5609c9` returned **GO_WITH_FIXES**: no
+  BLOCKER, no MAJOR, nine MINOR and three INFO findings. It is archived verbatim in
+  `../../leviathan/acceptance_v3/ACCEPTANCE_V3.md`; the only edit replaces the local scratch path with `<SCRATCH>`.
+
+## Third hardening: `score_e31c/4` (6 December 2026, before any E31C outcome)
+
+The run code (manifest `38f0a3a1…51e2de`) and the protocol pin `fdf8e123…` are unchanged. Only the scorer and its tests
+changed. The scorer file's LF SHA-256 is `1952b84240da88debc97c84485a9e9a68605cd3fb7e8fdd6b8e13142e9bbc026`.
+
+| Finding | Disposition |
+|---|---|
+| V3-01: the insufficient path skipped content checks | **Fixed.** Exact analysis key set. Meta keys must be a subset of the frozen set; parity and digest are validated when present; fold held sessions must sum to `sessions`; the flag must be a real Boolean. |
+| V3-02: frozen constants compared with `==` | **Fixed.** `strict_eq`: `shift: true` and `K: 5.0` are refused. |
+| V3-03: predictions stored as 1/0 | **Fixed.** Decisions compared type-strictly, with an exact decision key set. |
+| V3-04: crashes on 400-digit integers and non-UTF-8 sums | **Fixed.** Mapped to `refused` (`_num` catches OverflowError; `sha256sums_not_utf8`; `score()` wraps every parse error as `scorer_exception:*`). |
+| V3-05: completeness flag trusted | **Fixed.** Re-derived as in `campaign_e31c`: unresolved manifest = SHA-256 of empty; timed-out and unattempted counts are 0; attempted = planned ≥ 1. |
+| V3-06: off-grid weights flip the label | **Fixed.** Every fold weight must lie on the optimiser's 0.001 grid. |
+| V3-07: missing construction bounds and open key sets | **Fixed:** <ul><li>valid clips ≤ Σ_k rows[k]·(K − k);</li><li>1 ≤ training sessions ≤ population;</li><li>training clean cap ≥ 0.0025;</li><li>queries ≤ 500 × sessions;</li><li>oracle regret ≤ Σ_e MAE_e(arm);</li><li>modality keys exact, modality MAEs ≥ 0;</li><li>exact key sets for analysis, meta, fold, slot accounting, contrast node and decisions.</li></ul> **Not bounded:** plausible but unusual values such as 2 training sessions (D07) or one query per session (Q04), because no construction identity rules them out. |
+| V3-08: E19 population parity blocked mounted runs | **Reverted to disclosure, owner may override.** FREEZE_E30C called a mismatch "not blocking", `_e19_parity` documents it as reported, and FREEZE_E31C does not list it as a refusal condition. `/4` reports it in a new `disclosures` field and in `e19_key_parity`. A run whose population differs must say so next to its result. The owner may still ask for it to block before any dispatch; that would be a scorer change and would need re-review. |
+| V3-09: protocol pin overridable when mounted | **Fixed.** `protocol_pin_override_refused_when_mounted`. The output now carries `mode` and `protocol_pin`. |
+| V3-10: a coherent fabricated receipt scores | **Inherent; stated in the output** (`provenance_note`). Only the organiser provenance record binds bytes to a run. |
+| V3-11: duplicated or moved sessions are undetectable | **Inherent.** The receipt has no session identities, and adding them would change the run code. |
+| V3-12: housekeeping | **Partly done.** The unused `mounted` parameter was removed and the training-sessions reason corrected (≥ 1, not ≥ 2). The 16-versus-17 witness count is explained: the "after" file adds the training-cap case. FREEZE still names `/1`, recorded here rather than edited, to keep the pin. |
+
+**Re-verification of `/4`** (`../../leviathan/acceptance_v3/post_fix_s4/`):
+
+- **Original suite** (`adversarial.py`): 53 of 57 caught, as under `/3`. The four that still score are the inherent
+  training-max-regret case, the extra unlisted file, and two no-ops.
+- **Reviewer's suite** (`adversarial_v3.py`): 37 caught. The 18 that still score are:
+  - controls: K00, K01, F10, N04, L02b, M00, M04;
+  - inherent: D01, D03, D04, L03;
+  - plausible values: D07, Q04;
+  - informational or by design: Q03, M07, N03;
+  - M01 and M02, which now score with `disclosures: ["population_differs_from_e19"]`, checked directly.
+- **Witnesses:** all 17 LEVIATHAN witnesses are rejected, and the genuine fixture scores.
+- **Tests:** 28 E31C tests pass (660 s), including the 25 V3 reproducers and a "never raises" sweep.
+- **Re-acceptance:** a fresh independent review of `/4` is requested at the commit containing this section.
 
 ## Still blocking a run (unchanged)
 

@@ -309,6 +309,19 @@ class ReferenceStabilityPanel(unittest.TestCase):
             self.assertIn(s, self.html)
         self.assertIn(f'"ranking":{_j.dumps(rg["max_regret_ranking"], separators=(",", ":"))}', self.html)
 
+    def test_safety_frontier_panel_is_synthetic_and_matches_its_source(self):
+        import json as _j
+        fr = _j.loads((build_demo.A / "leviathan/e32a/SYNTHETIC_FRONTIER.json").read_text(encoding="utf-8"))
+        psf = _data(self.html)["psf"]
+        self.assertEqual(set(psf["arms"]), set(fr["arms"]))
+        for a, v in fr["arms"].items():
+            self.assertEqual(psf["arms"][a], [v["clean"], v["max_regret"], v["effective_parameters"]])
+        self.assertEqual(psf["cap"], fr["clean_cap"])
+        self.assertIn("SYNTHETIC", psf["label"])
+        for s in ('id="psf"', "SYNTHETIC EXAMPLE", "E32A has not been run", "not an absolute accuracy guarantee",
+                  "does not transfer", "window.__psfcheck", 'aria-labelledby="h-psf"'):
+            self.assertIn(s, self.html)
+
     def test_coherent_shift_leaves_per_d_width(self):
         """A common shift moves the estimate by n/(n+lam) and leaves each per-d width unchanged (normal rule)."""
         import numpy as np

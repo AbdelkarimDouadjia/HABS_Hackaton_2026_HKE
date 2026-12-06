@@ -140,6 +140,7 @@ def build(out: Path | None = None) -> Path:
         "vectors": A / "final/jury/voi/voi_test_vectors.json",
         "refstab": RS_MODULE,
         "regret": A / "dominion/E30C_REGRET_ANALYSIS.json",
+        "frontier": A / "leviathan/e32a/SYNTHETIC_FRONTIER.json",
     }
     opt = {k: A / v for k, v in OPTIONAL.items() if (A / v).is_file()}
     led, ev, s24, r25, d26, j27, rc27, dm, vec = (load(src[k]) for k in (
@@ -163,6 +164,12 @@ def build(out: Path | None = None) -> Path:
            "max_regret": {x: rg["table"][x]["max_regret"] for x in rg["arms"]},
            "worst_mae": {x: rg["table"][x]["worst_mae"] for x in rg["arms"]},
            "ranking": rg["max_regret_ranking"], "receipt_sha256": rg["source"]["receipt_sha256"]}
+    fr = load(src["frontier"])
+    psf = {"curve": [[c["clean"], c["max_regret"], c["lam_g"]] for c in fr["curve"]],
+           "frontier": [[c["clean"], c["max_regret"]] for c in fr["frontier"]],
+           "arms": {a: [v["clean"], v["max_regret"], v["effective_parameters"]] for a, v in fr["arms"].items()},
+           "a0": {a: [v["clean"], v["max_regret"]] for a, v in fr["a0"].items()}, "cap": fr["clean_cap"],
+           "label": fr["evidence_class"]}
 
     def pt(c):
         return f"{100 * c['mean']:+.2f} pt [{100 * c['ci95'][0]:+.2f}, {100 * c['ci95'][1]:+.2f}]"
@@ -307,7 +314,7 @@ def build(out: Path | None = None) -> Path:
     data = {"voi": {"n_grid": vec["n_grid"], "half_width_sd": vec["half_width_sd"],
                     "degraded_factor": vec["degraded_factor"]},
             "vectors": vec["vectors"], "rows": rows, "sources": srcinfo, "classes": CLASSES, "class_order": list(CLASSES), "acct": acct,
-            "refstab": refstab, "amb": amb}
+            "refstab": refstab, "amb": amb, "psf": psf}
     html = TEMPLATE.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), sort_keys=True))
     out = out or HERE / "index.html"
     out.write_text(html, encoding="utf-8", newline="\n")
@@ -416,6 +423,14 @@ button.rs-rm{border-color:var(--rule);color:var(--muted);padding:.15rem .5rem;fo
 @media (max-width:40rem){#ev thead{display:none} #ev tr,#ev th,#ev td{display:block;width:auto!important} #ev td{border-top:0;padding-top:0} .bar{grid-template-columns:6.5rem 1fr 3.2rem}}
 #amb-tbl tr.best th, #amb-tbl tr.best td { font-weight: 700; background: var(--hl, rgba(0,0,0,.06)); }
 #amb select, #amb button { display: block; margin: .4rem 0 .8rem; max-width: 100%; }
+#psf select { display: block; margin: .4rem 0 .8rem; max-width: 100%; }
+#psf .psf-verdict { font-weight: 700; }
+#psf .psf-verdict.hold { color: var(--ok, #1b6e3a); }
+#psf .psf-verdict.broken { color: var(--bad, #a3261b); }
+#psf-svg .curve { fill: none; stroke: currentColor; stroke-opacity: .35; stroke-width: 1.5; }
+#psf-svg .front { fill: none; stroke: currentColor; stroke-width: 2.5; }
+#psf-svg .cap { stroke: currentColor; stroke-dasharray: 4 4; stroke-opacity: .6; }
+#psf-svg text { font-size: 12px; fill: currentColor; }
 </style>
 </head>
 <body>
@@ -619,6 +634,60 @@ button.rs-rm{border-color:var(--rule);color:var(--muted);padding:.15rem .5rem;fo
     wrong when the corruption is coherent.</li>
     <li>Break-even: a robust arm wins once the hypothetical share exceeds c/(c+g), its clean cost over its corrupted gain.</li>
   </ul>
+</section>
+<section id="psf" aria-labelledby="h-psf">
+  <h2 id="h-psf">PhysioTrust: personalization safety frontier</h2>
+  <p class="synthetic"><strong>SYNTHETIC EXAMPLE.</strong> Ten invented coordinates in the HABS layout (EEG 4, ECG 2,
+  EDA 2, respiration 2). The guarantee panel is exact arithmetic (LEVIATHAN T1, T5, T6). The frontier chart comes from
+  one declared synthetic training set. Neither is a measured HABS result, and E32A has not been run.</p>
+  <div class="rs-grid">
+    <div>
+      <label for="psf-r">Correction budget: largest allowed change per coordinate <output class="v num" id="psf-rv" for="psf-r"></output></label>
+      <input id="psf-r" type="range" min="0" max="1.5" step="0.05" value="0.5">
+      <label for="psf-contract">Scoring contract</label>
+      <select id="psf-contract">
+        <option value="A">A. Fixed: every requested coordinate is scored with fixed weights</option>
+        <option value="B">B. Retrospective: only the coordinates that turn out observed are scored</option></select>
+      <label for="psf-mask">Which outcomes are observed (contract B only)</label>
+      <select id="psf-mask">
+        <option value="all">All ten coordinates</option>
+        <option value="eda1">Only one EDA coordinate</option>
+        <option value="noeeg">Everything except EEG</option></select>
+      <label for="psf-out">Outcome</label>
+      <select id="psf-out">
+        <option value="worst">Worst case: the outcome equals the reference</option>
+        <option value="best">Best case: the outcome equals the reference plus the correction</option>
+        <option value="anchor">Reference itself wrong by +1 everywhere</option></select>
+    </div>
+    <div>
+      <dl class="rs-dl">
+        <div><dt>Guaranteed largest extra loss</dt><dd id="psf-bound" class="num"></dd></div>
+        <div><dt>Extra loss for this outcome</dt><dd id="psf-ex" class="num"></dd></div>
+        <div><dt>Full-mask budget, for comparison</dt><dd id="psf-full" class="num"></dd></div>
+      </dl>
+      <p id="psf-verdict" class="psf-verdict" aria-live="polite"></p>
+      <p id="psf-why" class="why" aria-live="polite"></p>
+    </div>
+  </div>
+  <svg id="psf-svg" viewBox="0 0 640 300" width="100%" role="img" aria-labelledby="psf-svg-title psf-svg-desc">
+    <title id="psf-svg-title">Synthetic training frontier: clean cost against worst-condition regret</title>
+    <desc id="psf-svg-desc">Zoomed on the tuned arms. Faint line: global shrinkage between the population prior and
+    the full personal estimate, where it falls inside the view. Bold line: its efficient part. Lettered points: the tuned
+    arms, listed in the table below. Dashed lines: the clean-cost cap and zero regret. Synthetic data only.</desc>
+  </svg>
+  <div style="overflow-x:auto"><table class="rs-tbl num" id="psf-tbl"><caption>Tuned arms on the synthetic training
+    set (B = PPC_T, the E32A candidate; C = CLIP_T, its comparator)</caption>
+    <thead><tr><th scope="col">Mark</th><th scope="col">Arm</th><th scope="col">Clean cost</th>
+    <th scope="col">Worst regret</th><th scope="col">Parameters</th></tr></thead><tbody></tbody></table></div>
+  <ul class="rs-limits">
+    <li>The guarantee bounds the extra loss against a fixed reference. It is not an absolute accuracy guarantee, not
+    a probability of being right, and not a safety certificate.</li>
+    <li>No non-zero correction can help for every outcome: the worst case is always an outcome equal to the reference.</li>
+    <li>If the reference itself moves (refit population, new units, another horizon), the budget no longer applies.</li>
+    <li>Under contract B, a budget computed on the full mask does not transfer. Declare a per-coordinate radius
+    instead.</li>
+  </ul>
+  <p id="psf-chk" class="check" aria-live="polite">Running&hellip;</p>
 </section>
 </main>
 <footer>
@@ -978,7 +1047,109 @@ function ambCounterexample(){
 }
 function ambInit(){ $("amb-cond").addEventListener("change", ambRender); $("amb-p").addEventListener("input", ambRender);
   $("amb-cx").addEventListener("click", ambCounterexample); ambRender(); }
-renderAccounting(); renderEvidence(); render(); selfCheck(); rsInit(); ambInit();
+// ---------------------------------------------------------------- personalization safety frontier (synthetic)
+const PSF = DATA.psf;
+const PSF_MOD = [0, 0, 0, 0, 1, 1, 2, 2, 3, 3];
+const PSF_REF = [0.2, -0.1, 0.0, 0.3, -0.2, 0.1, 0.4, 0.0, -0.3, 0.1];
+const PSF_D = [0.9, -0.4, 0.2, 0.6, -0.3, 0.5, 1.2, -0.1, 0.3, -0.7];
+function psfWeights(mask){
+  const mods = [0, 1, 2, 3].filter(m => PSF_MOD.some((mm, j) => mm === m && mask[j]));
+  return PSF_MOD.map((m, j) => {
+    if (!mask[j] || !mods.includes(m)) return 0;
+    const n = PSF_MOD.filter((mm, k) => mm === m && mask[k]).length;
+    return 1 / (mods.length * n);
+  });
+}
+const psfLoss = (y, yh, a) => a.reduce((s, w, j) => s + w * Math.abs(y[j] - yh[j]), 0);
+const psfClip = (d, r) => d.map(x => Math.max(-r, Math.min(r, x)));
+function psfMask(k){
+  if (k === "eda1") return PSF_MOD.map((m, j) => j === 6);
+  if (k === "noeeg") return PSF_MOD.map(m => m !== 0);
+  return PSF_MOD.map(() => true);
+}
+function psfRender(){
+  const r = +$("psf-r").value, con = $("psf-contract").value, out = $("psf-out").value;
+  $("psf-rv").textContent = r.toFixed(2);
+  $("psf-mask").disabled = con === "A";
+  const mask = con === "A" ? PSF_MOD.map(() => true) : psfMask($("psf-mask").value);
+  const a = psfWeights(mask), aFull = psfWeights(PSF_MOD.map(() => true));
+  const d = psfClip(PSF_D, r), yP = PSF_REF.map((v, j) => v + d[j]);
+  const full = d.reduce((s, x, j) => s + aFull[j] * Math.abs(x), 0);
+  const bound = con === "A" ? full : Math.max(0, ...d.map((x, j) => mask[j] ? Math.abs(x) : 0));
+  let y, base = PSF_REF, pred = yP, anchor = false;
+  if (out === "worst") y = PSF_REF.slice();
+  else if (out === "best") y = yP.slice();
+  else { anchor = true; y = PSF_REF.slice(); pred = yP.map(v => v + 1); }
+  let ex = psfLoss(y, pred, a) - psfLoss(y, base, a);
+  if (Math.abs(ex - bound) < 1e-9) ex = bound;            // equal up to float noise: show one value
+  if (Math.abs(ex + bound) < 1e-9) ex = -bound;
+  $("psf-bound").textContent = bound.toFixed(4);
+  $("psf-ex").textContent = ex.toFixed(4);
+  $("psf-full").textContent = full.toFixed(4);
+  const holds = ex <= bound + 1e-12;
+  const v = $("psf-verdict");
+  v.className = "psf-verdict " + (holds && !anchor ? "hold" : "broken");
+  v.textContent = anchor ? "The guarantee does not apply: the reference moved."
+    : (holds ? "Within the guarantee." : "Outside the guarantee.");
+  let why = "";
+  if (anchor) why = `Extra loss ${ex.toFixed(3)} exceeds the budget ${bound.toFixed(3)}: the budget only limits the correction, not an error in the reference itself.`;
+  else if (Math.abs(Math.abs(ex) - bound) > 1e-9) why = (out === "worst" ? "Every unit of correction is pure loss here, " : "The personal prediction gains everything it can here, ")
+    + `but contract B's guarantee (${bound.toFixed(3)}) is the largest correction over the observed coordinates, so that it covers every possible mask. This mask spreads the weight, so the realised ${out === "worst" ? "loss" : "gain"} is smaller.`;
+  else if (out === "worst") why = "The outcome equals the reference, so every unit of correction is pure loss: this attains the bound (T2).";
+  else why = "The outcome lies past the correction, so the personal prediction gains exactly the budget (T2).";
+  if (con === "B" && bound > full + 1e-12) why += ` Under the observed mask the guarantee is ${(bound / full).toFixed(1)} times the full-mask budget (T6).`;
+  $("psf-why").textContent = why;
+}
+function psfChart(){
+  const svg = $("psf-svg"), W = 640, H = 300, L = 70, R = 20, T = 20, B = 46;
+  const MARK = {SHRINK_T: "S", CLIP_T: "C", MOD_T: "M", PP_T: "P", PPC_T: "B"};
+  const arms = Object.entries(PSF.arms);
+  const ax = arms.map(([, v]) => v[0]).concat([PSF.cap]), ay = arms.map(([, v]) => v[1]).concat([0]);
+  const padx = (Math.max(...ax) - Math.min(...ax)) * 0.25 || 0.01, pady = (Math.max(...ay) - Math.min(...ay)) * 0.25 || 0.01;
+  const x0 = Math.min(...ax) - padx, x1 = Math.max(...ax) + padx, y0 = Math.min(...ay) - pady, y1 = Math.max(...ay) + pady;
+  const inside = c => c[0] >= x0 && c[0] <= x1 && c[1] >= y0 && c[1] <= y1;
+  const X = x => L + (x - x0) / (x1 - x0) * (W - L - R), Y = y => H - B - (y - y0) / (y1 - y0) * (H - T - B);
+  const path = arr => arr.filter(inside).map((c, i) => `${i ? "L" : "M"}${X(c[0]).toFixed(1)},${Y(c[1]).toFixed(1)}`).join("");
+  const NS = "http://www.w3.org/2000/svg";
+  const add = (tag, attrs, text) => { const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]); if (text) e.textContent = text; svg.appendChild(e); return e; };
+  add("path", {d: path(PSF.curve), class: "curve"});
+  add("path", {d: path(PSF.frontier), class: "front"});
+  add("line", {x1: X(PSF.cap), x2: X(PSF.cap), y1: T, y2: H - B, class: "cap"});
+  add("text", {x: X(PSF.cap) + 6, y: T + 16, "font-size": 18}, "clean cap");
+  add("line", {x1: L, x2: W - R, y1: Y(0), y2: Y(0), class: "cap"});
+  add("text", {x: L + 4, y: Y(0) - 6, "font-size": 16}, "regret 0");
+  arms.forEach(([n, v], i) => {
+    add("circle", {cx: X(v[0]), cy: Y(v[1]), r: 7});
+    add("text", {x: X(v[0]) + (i % 2 ? -26 : 10), y: Y(v[1]) + (i % 2 ? 22 : -10), "font-size": 22, "font-weight": 700}, MARK[n]);
+  });
+  add("text", {x: L, y: H - 12, "font-size": 18}, "training clean cost → (lower is better)");
+  add("text", {x: 4, y: T + 4, "font-size": 18}, "worst regret");
+  $("psf-tbl").querySelector("tbody").innerHTML = arms.map(([n, v]) =>
+    `<tr><th scope="row">${MARK[n]}</th><td>${n}</td><td>${v[0].toFixed(4)}</td><td>${v[1].toFixed(4)}</td><td>${v[2]}</td></tr>`).join("");
+}
+function psfSelfCheck(){
+  let ok = 0, bad = 0, seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let t = 0; t < 400; t++) {
+    const r = rnd() * 1.5, d = psfClip(PSF_D.map(x => x * (0.5 + rnd())), r);
+    const mask = PSF_MOD.map(() => rnd() < 0.6); if (!mask.some(Boolean)) mask[0] = true;
+    const a = psfWeights(mask), y = PSF_REF.map(v => v + (rnd() - 0.5) * 6);
+    const ex = psfLoss(y, PSF_REF.map((v, j) => v + d[j]), a) - psfLoss(y, PSF_REF, a);
+    const bB = Math.max(...d.map((x, j) => mask[j] ? Math.abs(x) : 0)), bA = d.reduce((s, x, j) => s + a[j] * Math.abs(x), 0);
+    (ex <= bA + 1e-12 && bA <= bB + 1e-12 && bB <= r + 1e-12) ? ok++ : bad++;
+  }
+  const one = psfWeights(psfMask("eda1")), fullw = psfWeights(PSF_MOD.map(() => true));
+  const ratio = one[6] / fullw[6];
+  if (Math.abs(ratio - 8) > 1e-12) bad++;
+  const el = $("psf-chk");
+  el.className = "check " + (bad === 0 ? "pass" : "fail");
+  el.textContent = (bad === 0 ? "Pass: " : "Fail: ") + `${ok} random outcomes and masks stay within their guarantees; one observed EDA coordinate carries ${ratio} times its full-mask weight.`;
+  window.__psfcheck = {ok, bad, ratio};
+}
+function psfInit(){ for (const id of ["psf-r", "psf-contract", "psf-mask", "psf-out"]) $(id).addEventListener("input", psfRender);
+  psfRender(); psfChart(); psfSelfCheck(); }
+renderAccounting(); renderEvidence(); render(); selfCheck(); rsInit(); ambInit(); psfInit();
 </script>
 </body>
 </html>

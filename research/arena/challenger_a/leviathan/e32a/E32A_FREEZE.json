@@ -1,0 +1,16 @@
+{
+ "id": "E32A",
+ "status": "design frozen; not run; no runner or scorer yet",
+ "date": "2026-12-06",
+ "files_lf_sha256": {
+  "E32A_DESIGN.md": "9c3d841a2f61839d5d608f8a9a675417c00999f12b44583991f01c53cc6c581d",
+  "e32a_pooling.py": "d7c177dd717e3e62c95b1d7a43b351ce9b8de7aa22d7758a454aacceb0b9b530",
+  "test_e32a.py": "0aaec1ac3110896ce774fab147737044902d452d4d58a0aee49f9a8617f27cf7",
+  "synthetic_oc.py": "14646225ad9fe22660909818021a9e37b70cb51325f4ef14a682cade44a82bec",
+  "make_frontier.py": "ba0ab513872720eca90fa70672e045ffc20b5280cbb24dce522a721b67cb5dd4",
+  "SYNTHETIC_OC.json": "a398b6bb6271bbd0cb4bb9896a6038aa83602554cf9e46af51968255e02a2886",
+  "SYNTHETIC_FRONTIER.json": "f58e0cde81ae086bafe564e1c3a77798f1d2a79b43bfb7fb51cb93d75f6b4304"
+ },
+ "manifest_sha256": "c54c88e92c4af65b2573d4163c3193f281cab6a17007d54034ad3f255fcb42be",
+ "note": "SYNTHETIC_OC.json was produced before a reporting-only fix in solve_ppc (tau = inf objective was NaN; fitted lambdas were unaffected because no sweep runs at tau = inf)."
+}

@@ -33,7 +33,7 @@
   "full_mask_weighted_budget": 0.125,
   "worst_mask_excess": 1.0,
   "worst_mask_keeps": [
-   5
+   6
   ],
   "ratio": 8.0,
   "uniform_radius": 0.25,

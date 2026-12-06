@@ -1,0 +1,43 @@
+F:\Hackathon_Habs\HABS_Hackaton_2026_HKE\.venv\Lib\site-packages\pyedflib\edfwriter.py:133: UserWarning: Physical minimum for channel 23 (GSR) is -2500000.0, which has 10 chars, however, EDF+ can only save 8 chars, will be truncated to -2500000, some loss of precision is to be expected
+  warnings.warn('Physical minimum for channel {} ({}) is {}, which has {} chars, '
+F:\Hackathon_Habs\HABS_Hackaton_2026_HKE\.venv\Lib\site-packages\pyedflib\edfwriter.py:140: UserWarning: Physical maximum for channel 23 (GSR) is 2500000.0, which has 9 chars, however, EDF+ can only save 8 chars, will be truncated to 2500000., some loss of precision is to be expected.
+  warnings.warn('Physical maximum for channel {} ({}) is {}, which has {} chars, '
+test_bundle_hash_mismatch_detected (physiotrust.tests.test_campaign_e31c.EndToEnd.test_bundle_hash_mismatch_detected) ... ok
+test_completes_with_aggregates_only (physiotrust.tests.test_campaign_e31c.EndToEnd.test_completes_with_aggregates_only) ... ok
+test_deepcopy_rescore_is_stable (physiotrust.tests.test_campaign_e31c.EndToEnd.test_deepcopy_rescore_is_stable) ... ok
+test_insufficient_path_frozen_check (physiotrust.tests.test_campaign_e31c.EndToEnd.test_insufficient_path_frozen_check) ... ok
+test_insufficient_path_session_count_checked (physiotrust.tests.test_campaign_e31c.EndToEnd.test_insufficient_path_session_count_checked)
+Acceptance C1: on the insufficient path, sessions must be an exact int below 30. ... ok
+test_population_contract_helper (physiotrust.tests.test_campaign_e31c.EndToEnd.test_population_contract_helper) ... ok
+test_scorer_coordinate_constant_matches_engine (physiotrust.tests.test_campaign_e31c.EndToEnd.test_scorer_coordinate_constant_matches_engine) ... ok
+test_scorer_reports_its_own_file_hash (physiotrust.tests.test_campaign_e31c.EndToEnd.test_scorer_reports_its_own_file_hash) ... ok
+test_scores_cleanly_and_refuses_fixture_by_default (physiotrust.tests.test_campaign_e31c.EndToEnd.test_scores_cleanly_and_refuses_fixture_by_default) ... ok
+test_tampering_detected (physiotrust.tests.test_campaign_e31c.EndToEnd.test_tampering_detected) ... ok
+test_decision_ladder (physiotrust.tests.test_campaign_e31c.Labels.test_decision_ladder) ... ok
+test_insufficient_path_carries_frozen_constants (physiotrust.tests.test_campaign_e31c.Labels.test_insufficient_path_carries_frozen_constants) ... ok
+test_scorer_constants_match_module (physiotrust.tests.test_campaign_e31c.Labels.test_scorer_constants_match_module) ... ok
+test_scorer_pin_equals_freeze_lf_hash (physiotrust.tests.test_campaign_e31c.Labels.test_scorer_pin_equals_freeze_lf_hash) ... ok
+test_secondary_labels_and_predictions (physiotrust.tests.test_campaign_e31c.Labels.test_secondary_labels_and_predictions) ... ok
+test_base_estimates (physiotrust.tests.test_campaign_e31c.ScoreAndEstimates.test_base_estimates) ... ok
+test_term_weights_reproduce_e30c_session_score (physiotrust.tests.test_campaign_e31c.ScoreAndEstimates.test_term_weights_reproduce_e30c_session_score) ... ok
+test_other_conditions_delegate_to_e30c (physiotrust.tests.test_campaign_e31c.SlotIntervention.test_other_conditions_delegate_to_e30c) ... ok
+test_slot_skips_empty_rows_and_empty_support (physiotrust.tests.test_campaign_e31c.SlotIntervention.test_slot_skips_empty_rows_and_empty_support) ... ok
+test_slot_spike_hits_one_physical_clip_and_keeps_missingness (physiotrust.tests.test_campaign_e31c.SlotIntervention.test_slot_spike_hits_one_physical_clip_and_keeps_missingness) ... ok
+test_clean_cap_and_nesting (physiotrust.tests.test_campaign_e31c.TrainingSolver.test_clean_cap_and_nesting) ... ok
+test_clean_fit_minimises_clean_risk (physiotrust.tests.test_campaign_e31c.TrainingSolver.test_clean_fit_minimises_clean_risk) ... ok
+test_grid_solution_matches_brute_force (physiotrust.tests.test_campaign_e31c.TrainingSolver.test_grid_solution_matches_brute_force) ... ok
+test_session_records_fits_on_training_rows_only (physiotrust.tests.test_campaign_e31c.TrainingSolver.test_session_records_fits_on_training_rows_only)
+Source-level guard: the only fit call in session_records receives the rows outside the held fold. ... ok
+test_simplex_and_structure (physiotrust.tests.test_campaign_e31c.TrainingSolver.test_simplex_and_structure) ... ok
+test_weights_deterministic_and_training_sensitive (physiotrust.tests.test_campaign_e31c.TrainingSolver.test_weights_deterministic_and_training_sensitive)
+Replaces a vacuous test (acceptance C3). Weights are a deterministic function of the training set, and a ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 765.000s
+
+OK
+
+real	13m0.541s
+user	0m0.015s
+sys	0m0.124s
+EXIT=0
