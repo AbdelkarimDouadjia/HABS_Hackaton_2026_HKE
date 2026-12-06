@@ -6,8 +6,8 @@ recorded-presentation deliverable in `docs/Hackathon_Guidelines.pdf` gives no le
 
 **Status:** an AI-drafted script. It has **not** been rehearsed or timed by any person. Timings are estimates at
 about 140 spoken words per minute and must be checked in a human rehearsal. Speaker roles are for the team to decide.
-Deck: `final/jury/slides/PhysioTrust_jury_deck.pptx` (13 content slides + 8 backups). Demo:
-`final/jury/demo/index.html` (offline; open it in a browser before the talk).
+Deck: `final/jury/slides/PhysioTrust_jury_deck.pptx` (14 content slides + 8 backups). Live demo:
+`http://127.0.0.1:8770/nexus` (PhysioTrust Nexus); offline fallback `final/jury/demo/index.html`.
 
 ## Talk plan: 10:00 total, 0:10 buffer
 
@@ -50,42 +50,36 @@ are related, but they are not the same achievement.
 result. If asked: targets were matched on calibration data, so held rates are not exactly 10% or 30%; no real review
 saving is claimed.)
 
-## Live-demo sequence (1:00, inside the talk)
+## Live-demo sequence (1:00, inside the talk): PhysioTrust Nexus
 
-Open `final/jury/demo/index.html` before the talk (it works offline). Default inputs: p = 0.62, moderate evidence
-(s = 1.5), valid signal, c = 0.35, k = 0.02.
+The live demo is **PhysioTrust Nexus** (`physiotrust/studio/nexus.html`), the redesigned interface the owner provided
+and that we connected to the real engine. Start `python -m physiotrust.server --port 8770` at least 5 minutes before
+the talk (the engine fits on synthetic data), then open `http://127.0.0.1:8770/nexus`. The header must read
+"Synthetic engine connected". If it does not, the page runs as an offline preview that explains expected
+behaviour without inventing values: say so, and switch to the offline fallback below.
 
-1. **(0:15) Default state.** "Abstain now; the evidence is worth acquiring: V exceeds k." Point to the dashed bound
-   r(p) and the solid value curve. Say that every input on the left is synthetic.
-2. **(0:15) Move p to 0.95.** Risk r(p) falls to 0.05; acquisition becomes worthless at higher k. Then set k = 0.06:
-   "Stopping bound: the risk is already below the cost, so no evidence can pay."
-3. **(0:10) Set quality to Invalid.** "Reject the measurement: an invalid signal carries no information and cannot
-   justify any cost."
-4. **(0:15) Scroll to "Measured decision accounting".** The E27C bar: 2.22% of orderings change, split 1.09% correct
-   and 1.13% incorrect. The E19 bars: 7.44 vs 9.52 calibration slots, not equal-quality evidence, no Pareto claim.
-5. **(0:05) Scroll to the evidence table.** Rows are grouped as validated, measured, classical mathematics,
-   synthetic and untested; each row names its source file and SHA-256. The self-check line shows that the page
-   reproduces the reference vectors of `final/jury/voi/voi.py`.
+1. **(0:10) Overview.** "Better forecasts. Clearer decisions." Click **Try the lab**. Say that every forecast here
+   comes from the real engine on a synthetic person: no participant data.
+2. **(0:15) Lab, steps 1-2.** Choose **Personal calibration**, budget **5**, click **Run forecast scenario**. Then
+   choose **Missing calibration measurement**, mark one sensor missing and run again: "That sensor falls back to
+   its budget-0 prior; the engine does not pretend it was calibrated."
+3. **(0:15) Step 3, "Learn why uncertainty matters".** Move the interval half-width until the interval crosses the
+   edge of the research band: "A narrower interval that still crosses the line still means review. In our frozen
+   decision study, intervals 33% narrower cut review by only 2.6 points, so the policy was not promoted."
+4. **(0:15) Step 4, the evidence gateway.** Click **Five calibration clips**: "Exploratory, because the person is
+   synthetic; the gateway will not let it support a real decision." Click **Request with an eye-tracking field**:
+   "Refused before any forecast was made."
+5. **(0:05) Evidence tab.** Point to the decision-study paragraph (`no_decision_gain`) and one "view receipt" link.
 
-Fallback if the browser fails: slide 9 carries the same rule; say "the demo computes this curve live".
+## Offline fallback demo (no server needed)
 
-## Alternative live demo: Nexus Jury mode (1:00 inside the talk, or 104 s recorded)
+If the server or browser fails, open `final/jury/demo/index.html` (a single offline file). Default inputs: p = 0.62,
+moderate evidence (s = 1.5), valid signal, c = 0.35, k = 0.02. Show the default "abstain now; the evidence is worth
+acquiring" state, then set quality to Invalid ("reject the measurement"), then scroll to the evidence table, which
+includes the NEXUS decision-study row with its source file and SHA-256. If no browser works at all, slide 9 carries
+the same rule.
 
-Start `python -m physiotrust.server --port 8770` at least 5 minutes before the talk (the engine fits on synthetic
-data), then open `http://127.0.0.1:8770/jury`. The header must read "Live engine"; if it reads "Engine unavailable",
-choose "Present recorded evidence" and say that the views are recorded responses, not live inference.
-
-1. **(0:20) Scene 4 (press 4).** "Ten ranges from the real engine on a synthetic person. Each is right about 91% of
-   the time on real data; all ten together only 52%. That is why we validate jointly."
-2. **(0:25) Scene 5 (press 5).** Click the budget-5 request: "Indeterminate, because the instance is synthetic; the
-   gateway will not let it support a real decision." Click the eye-tracking request: "Refused before any forecast."
-3. **(0:15) Scene 6 (press 6).** "Our frozen decision study: acting on point forecasts alone was wrong 31.5% of
-   the time, so margins are necessary; but 33% narrower personal intervals did not cut review by the
-   pre-registered 20%, so the policy was not promoted."
-
-For a recorded presentation, press **T**: the guided tour runs all six scenes in about 104 s
-(`research/arena/challenger_a/nexus_product/jury/video/nexus_jury_tour.webm`). Timings are machine-measured, not
-rehearsed by a person.
+Jury mode (`/jury`) also exists in the code and has its own tests, but it is not used in the talk.
 
 ## Questions (5:00): where the answers are
 
