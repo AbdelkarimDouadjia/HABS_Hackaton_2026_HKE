@@ -74,9 +74,10 @@ action (review difference −0.4 [−2.3, +1.4]). Equal-modality − Global risk
 1. **Point forecasts should not be acted on directly.** Acting on every personalised forecast decides 85% of
    coordinates and gets the direction wrong 31% of the time. At a 10% error target only about 20% of coordinate
    directions are decidable with any calibrated rule.
-2. **Personal session scales did not improve decisions.** The shuffled control matched or beat NEXUS, so the small
-   review reduction against equal-coordinate intervals comes from per-modality multipliers, not from knowing which
-   session is reliable. This agrees with earlier failures to target extra acquisition with uncertainty
+2. **Personal session scales did not show a decision benefit.** At matched risk the shuffled control acted on 2.3
+   points more coordinates [0.7, 3.9] at 1.3 points higher error [0.3, 2.4], so neither dominates; NEXUS failed the
+   frozen requirement to act more than the control. The small review reduction against equal-coordinate intervals
+   therefore cannot be attributed to knowing which session is reliable. This agrees with earlier failures to target extra acquisition with uncertainty
    (NEG-GUIDED-ACQUISITION).
 3. **Narrower is not more useful.** NEXUS intervals were 33% narrower at matched risk, yet bought only 2.6 points of
    review. Interval width alone is not a decision metric.

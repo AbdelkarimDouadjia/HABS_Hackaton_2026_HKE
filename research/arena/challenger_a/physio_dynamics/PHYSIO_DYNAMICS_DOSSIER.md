@@ -312,6 +312,12 @@ transformations used for fitting. The Day-1 cache was already exposed; everythin
   - Independent read-only audit: CONFIRMED `no_decision_gain` (burden and shuffled-control conditions fail).
     Code-vs-freeze deviations it found, neither able to change the verdict: the shuffle seed is 20261206 + fold
     (the freeze names 20261206), and the reference is chosen on the mean of per-fold CAL action rates.
+  - A second independent read-only audit (another session) confirmed every number and the label, and asked that
+    these limits be stated: (a) pooling the reference choice across folds is not specified in the freeze; the bias is
+    conservative against NEXUS and the HELD ranking agrees; the matched-action reference (GLOBAL) has no frozen rule
+    and was a near-tie on CAL. (b) Denominators are matched across policies (finite y and p only); excluded entries
+    are neither review nor error, and their count was not recorded. (c) The shuffled control is one permutation; at
+    matched risk it acts 2.3 points more at 1.3 points higher error, so neither policy dominates.
 - **PhysioTrust Nexus** (`/nexus`, Studio at `/` kept as fallback): same endpoints (/api/health, /api/evidence,
   /api/modes, /api/mode, /api/decide), synthetic engine only. Browser QA: `../nexus_product/NEXUS_BROWSER_QA.md`
   (10 lab scenarios identical to direct API replies; malformed, gateway, failure and timeout paths; 375 px layout;
