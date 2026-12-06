@@ -246,6 +246,28 @@ def masked_summary(rows):
     return res
 
 
+def masked_avg_boot(rows, a) -> dict:
+    """Amendment 1: cluster bootstrap of the four-modality mean relative gain over masked M18."""
+    g = np.array([r["group"] for r in rows])
+    ug = np.unique(g)
+    idx = {x: np.flatnonzero(g == x) for x in ug}
+    base = {m: np.array([r[f"MASK_{m}|M18"] for r in rows], float) for m in MODS}
+    arm = {m: np.array([r[f"MASK_{m}|{a}"] for r in rows], float) for m in MODS}
+
+    def stat(pick):
+        vals = []
+        for m in MODS:
+            b, x = base[m][pick], arm[m][pick]
+            ok = np.isfinite(b) & np.isfinite(x)
+            vals.append((b[ok] - x[ok]).sum() / b[ok].sum())
+        return float(np.mean(vals))
+
+    rng = np.random.default_rng(SEED_BOOT)
+    draws = [stat(np.concatenate([idx[x] for x in rng.choice(ug, size=ug.size, replace=True)])) for _ in range(N_BOOT)]
+    return {"rel_gain": stat(np.arange(len(rows))),
+            "rel_gain_ci95": [float(np.quantile(draws, .025)), float(np.quantile(draws, .975))]}
+
+
 def code_hashes() -> dict:
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in
             (HERE / "joint_eb.py", HERE / "run_omega.py", HERE / "FREEZE_OMEGA_P1.md")}
@@ -326,17 +348,25 @@ def phase_b(frame, cfg, go: dict) -> dict:
                           "DONOR_M18": em_mae(r["Q"], arms["M18"]), "DONOR_J1R": em_mae(r["Q"], arms["J1R"])})
     arms = ["POP", *[f"M18@{k}" for k in BUDGETS], "ORACLE_CONST", *[f"{a}@{k}" for a in ("J0", "J1", "J1R") for k in JB]]
     clean = summarise(rows, arms, "M18@5")
-    labels = {}
+    labels = {}   # Amendment 1: only for a regime in which the candidate passed GO
     for a in ("J1", "J1R"):
-        b = clean["vs_M18@5"][f"{a}@5"]
-        if b["rel_gain"] >= MARGIN and b["mean_diff_ci95"][0] > 0:
-            lab = "dev_gain_meaningful"
-        elif b["rel_gain_ci95"][1] < MARGIN:
-            lab = "dev_gain_excluded"
-        else:
-            lab = "dev_gain_inconclusive"
-        labels[a] = {"label": lab, "go_clean": go["clean"][a], "go_masked": go["masked"][a],
-                     "ci_reaches_5pct": b["rel_gain_ci95"][1] >= ASPIRATION}
+        for regime in ("clean", "masked"):
+            if not go[regime][a]:
+                continue
+            if regime == "clean":
+                b = clean["vs_M18@5"][f"{a}@5"]
+                lower_ok = b["mean_diff_ci95"][0] > 0
+            else:
+                b = masked_avg_boot(rows, a)
+                lower_ok = b["rel_gain_ci95"][0] > 0
+            if b["rel_gain"] >= MARGIN and lower_ok:
+                lab = "dev_gain_meaningful"
+            elif b["rel_gain_ci95"][1] < MARGIN:
+                lab = "dev_gain_excluded"
+            else:
+                lab = "dev_gain_inconclusive"
+            labels[f"{a}|{regime}"] = {"label": lab, "rel_gain": b["rel_gain"], "rel_gain_ci95": b["rel_gain_ci95"],
+                                       "ci_reaches_5pct": b["rel_gain_ci95"][1] >= ASPIRATION}
     perm = summarise(perm_rows, ["M18@5", "J1@5", "J1R@5"], "M18@5")
     return {"phase": "B (held outer folds; exposed C2; development confirmation)",
             "query_key_sha256": hashlib.sha256("\n".join(sorted(keys)).encode()).hexdigest(),
@@ -373,7 +403,12 @@ def main():
                 raise SystemExit("Phase B refused: Phase A is missing or NO-GO (frozen rule)")
             if "B" in doc:
                 raise SystemExit("Phase B already recorded; the freeze allows one run")
-            doc["code_sha256_at_phase_B"] = code_hashes()
+            now = code_hashes()
+            for name in ("joint_eb.py", "FREEZE_OMEGA_P1.md"):   # Amendment 1: integrity check
+                if now[name] != doc["code_sha256_at_phase_A"][name]:
+                    raise SystemExit(f"Phase B refused: {name} changed since Phase A")
+            doc["code_sha256_at_phase_B"] = now
+            doc["amendment_1_sha256"] = hashlib.sha256((HERE / "AMENDMENT_1.md").read_bytes()).hexdigest()
             doc["B"] = phase_b(frame, cfg, doc["A"]["go"])
             doc["B"]["seconds_total"] = round(time.perf_counter() - t0, 1)
     out.write_bytes((json.dumps(doc, indent=1, allow_nan=False, default=float) + "\n").encode("utf-8"))
