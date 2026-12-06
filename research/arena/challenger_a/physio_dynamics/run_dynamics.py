@@ -36,7 +36,8 @@ MARGIN = 0.01
 ATTRIB = 0.005
 SEED = 20261206
 TARGETS = list(E.TARGETS)
-PRE_X = [f"pre_{c}" for c in TARGETS] + ["pre_heart_rate", "pre_eda_level"]
+# Amendment 1: pre_eda_late_change is never computable in a 6-s window (availability 0.0), so it is dropped.
+PRE_X = [f"pre_{c}" for c in TARGETS if c != "eda_late_change"] + ["pre_heart_rate", "pre_eda_level"]
 MODS, MOD_IDX = R.MODS, R.MOD_IDX
 
 
@@ -57,6 +58,7 @@ def load():
     keys = pd.MultiIndex.from_frame(clip[["participant_id", "marker"]])
     P = pre.reindex(keys)[PRE_X].to_numpy(float)
     P = pd.DataFrame(P, index=clip.index, columns=PRE_X)
+    assert np.isfinite(P.to_numpy()).any(axis=1).mean() >= 0.90, "pre-onset join coverage"   # Amendment 1
     clip = clip.reset_index(drop=True)
     P.index = clip.index
     return clip, P, sha
@@ -79,7 +81,8 @@ def records(pop, test: pd.DataFrame, P: pd.DataFrame) -> list[dict]:
         ref = rr.apply_eb(support, residual, K, prior, pop.rules)
         assert np.allclose(ref, theta, equal_nan=True), "apply_eb parity"
         sess = test[(test.participant_id == q.participant_id.iloc[0])].sort_values("order")
-        prev_idx = dict(zip(sess.order.to_numpy()[1:], sess.index.to_numpy()[:-1]))
+        by_order = dict(zip(sess.order.to_numpy(), sess.index.to_numpy()))
+        prev_idx = {o: by_order[o - 1] for o in sess.order.to_numpy() if o - 1 in by_order}   # Amendment 1: exact lag 1
         sup_pre = P.loc[sup.index[order <= K]].to_numpy(float)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", RuntimeWarning)
@@ -102,13 +105,13 @@ def design(recs, kind, rng=None):
     for r in recs:
         if kind == "A1":
             X = r["chrono"]
-        elif kind in ("A2", "A3"):
-            X = np.column_stack([r["chrono"], r["pre"]])
+        elif kind in ("A2", "A3"):   # Amendment 1: a missing deviation is 0 ("no deviation") before standardising
+            X = np.column_stack([r["chrono"], np.nan_to_num(r["pre"], nan=0.0)])
         elif kind == "N1":
             perm = rng.permutation(r["pre"].shape[0])
-            X = np.column_stack([r["chrono"], r["pre"][perm]])
+            X = np.column_stack([r["chrono"], np.nan_to_num(r["pre"][perm], nan=0.0)])
         elif kind == "N2":
-            X = np.column_stack([r["chrono"], r["pre_lag"]])
+            X = np.column_stack([r["chrono"], np.nan_to_num(r["pre_lag"], nan=0.0)])
         out.append(X)
     return out
 
@@ -231,15 +234,36 @@ def outer_fold(args):
         keys = [k for r in held for k in r["keys"]]
         avail = np.vstack([np.isfinite(r["pre"]) for r in held]).mean(axis=0)
         info["held_sessions"], info["held_queries"] = len(held), len(keys)
+        info["lag1_missing_share_held"] = float(np.mean(np.concatenate(
+            [~np.isfinite(r["pre_lag"]).any(axis=1) for r in held])))
         info["train_records"] = len(tr_all)
         info["pre_feature_availability_held"] = dict(zip(PRE_X, map(float, avail)))
         info["seconds"] = round(time.perf_counter() - t0, 1)
     return rows, coord, keys, info
 
 
+def finite(o):
+    """Amendment 1: non-finite numbers become null instead of crashing the single run."""
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [finite(v) for v in o]
+    if isinstance(o, np.bool_):
+        return bool(o)
+    if isinstance(o, np.integer):
+        return int(o)
+    if isinstance(o, (float, np.floating)):
+        return float(o) if np.isfinite(o) else None
+    return o
+
+
 def main():
-    if OUT.exists():
-        raise SystemExit("one run only: DYNAMICS_RESULTS.json exists")
+    started = HERE / "RUN_STARTED.json"
+    if OUT.exists() or started.exists():
+        raise SystemExit("one run only: a run was already started")
+    started.write_text(json.dumps({"started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                   "run_dynamics_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest()})
+                       + "\n", encoding="utf-8")   # Amendment 1: a crashed run stays visible
     t0 = time.perf_counter()
     frame, P, sha = load()
     cfg = E.config()
@@ -274,11 +298,14 @@ def main():
         "omega_code_sha256": {n: hashlib.sha256((HERE.parent / "omega_predict" / n).read_bytes()).hexdigest()
                               for n in ("run_omega.py", "joint_eb.py")},
         "engine_sha256": hashlib.sha256((REPO / "physiotrust" / "engine.py").read_bytes()).hexdigest(),
+        "method_sha256": {n: hashlib.sha256((REPO / "physiotrust" / "method" / n).read_bytes()).hexdigest()
+                          for n in ("session_models.py", "robust_rest_eb.py", "calibration.py", "protocol.json")},
+        "amendment_1_sha256": hashlib.sha256((HERE / "AMENDMENT_1.md").read_bytes()).hexdigest(),
         "cache_sha256": sha, "query_key_sha256": hashlib.sha256("\n".join(keys).encode()).hexdigest(),
         "rows": len(frame), "participants": int(frame.participant_id.nunique()),
         "entries": len(rows), "entry_participants": int(np.unique(g).size), "queries": len(keys),
         "population_mean": pm, "vs_M18@5": res,
-        "A2_vs_A1": vs("A2", "A1"), "POP_vs_M18@1": vs("POP", "M18@1"),
+        "A2_vs_A1": vs("A2", "A1"), "POP_vs_M18@1": vs("POP", "M18@1"), "POP_vs_M18@3": vs("POP", "M18@3"),
         "per_modality": {a: {m: float(np.nanmean([r[f"{a}|{m}"] for r in rows])) for m in MODS}
                          for a in ("M18@5", "A1", "A2")},
         "per_coordinate_mae": {a: dict(zip(TARGETS, map(float, np.nanmean(np.vstack([c[a] for c in coord]), axis=0))))
@@ -287,7 +314,7 @@ def main():
                      "drift_explains": bool(n2 >= a2 - ATTRIB), "reaches_5pct": bool(a2 >= 0.05)},
         "folds": infos, "seconds_total": round(time.perf_counter() - t0, 1),
     }
-    OUT.write_bytes((json.dumps(doc, indent=1, allow_nan=False, default=float) + "\n").encode("utf-8"))
+    OUT.write_bytes((json.dumps(finite(doc), indent=1, allow_nan=False) + "\n").encode("utf-8"))
     print("sha256", hashlib.sha256(OUT.read_bytes()).hexdigest())
     print(json.dumps({"decision": doc["decision"], "A2": res["A2"], "population_mean": pm}, indent=1))
 
