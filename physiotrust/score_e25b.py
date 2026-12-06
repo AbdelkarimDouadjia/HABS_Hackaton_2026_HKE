@@ -1,13 +1,16 @@
-"""100% Fail-Closed Receipt & Decision Scorer for Campaign E25-B (`score_e25b/1`).
+"""100% Fail-Closed Receipt & Decision Scorer for Campaign E25-B (`score_e25b/2`).
 
-Enforces P0-A through P0-H:
+Enforces PZ-1 through PZ-3, P0-A through P0-H, and Priority Two non-MILP Holm gating:
   - Recomputes every advancement gate from raw validated receipt numbers.
   - Strictly gates validity on session_fraction_useful_ge80_ci95[0] >= 0.85 (refuses
     receipts claiming advancement on formal_ge80 alone).
-  - Verifies typed effective_threshold_tagged + cal_state consistency across all folds.
+  - Enforces SATURATED_AT_CMAX ordered extended threshold {"__physiotrust_saturated_finite__": True}
+    and explicitly refuses legacy numeric {"__physiotrust_cmax__": ...} tags.
+  - Enforces zero caps_budget_violations for any advancing arm.
   - Verifies exact int/float/bool types (rejects bool-as-int/float, NaN, inf).
-  - Verifies all 6 negative controls, M=2 Holm arithmetic on width_ratio, manifest,
-    pinned FREEZE_E25B.md LF SHA-256, SHA256SUMS.txt, and external trusted provenance.
+  - Verifies all 6 negative controls, M=2 Holm arithmetic on width_ratio over
+    PRIMARY_HOLM_ARMS = ("E25B_SIMPLE_QUANTILE_CAPPED", "LAGRANGIAN_CAPPED"),
+    manifest, pinned FREEZE_E25B.md LF SHA-256, SHA256SUMS.txt, and provenance.
 """
 from __future__ import annotations
 
@@ -20,11 +23,11 @@ from typing import Any
 
 from . import receipt_contract as RC
 
-SCORER_REVISION = "score_e25b/1"
+SCORER_REVISION = "score_e25b/2"
 FREEZE_PATH = Path(__file__).resolve().parent / "FREEZE_E25B.md"
 PINNED_PROTOCOL_LF_SHA256 = hashlib.sha256(FREEZE_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
-PRIMARY_HOLM_ARMS = ("E25B_MILP_CAPPED_NESTED", "E25B_SIMPLE_QUANTILE_CAPPED")
+PRIMARY_HOLM_ARMS = ("E25B_SIMPLE_QUANTILE_CAPPED", "LAGRANGIAN_CAPPED")
 ALL_ARMS = (
     "E19_INCUMBENT",
     "B_SIMPLE_UNCAPPED",
@@ -109,12 +112,14 @@ def _validate_fold_cal(ck: _E25Checker, arm_name: str, fold_records: Any) -> Non
         if st in ("REFUSED_INSUFFICIENT_M_EFF", "REFUSED_ALL_INFEASIBLE_CAL"):
             ck.require(is_inf is True and isinstance(tag, dict) and tag.get("__physiotrust_unbounded__") == "+inf", f"refused_threshold_mismatch:{arm_name}")
         elif st == "SATURATED_AT_CMAX":
-            ck.require(is_inf is False and isinstance(tag, dict) and _is_exact_finite_float(tag.get("__physiotrust_cmax__")), f"saturated_cmax_tag_mismatch:{arm_name}")
-            # P0-A: NEVER conflate max_finite_cal_score_diagnostic with effective threshold when saturated
-            diag = fc.get("max_finite_cal_score_diagnostic")
-            if diag is not None and isinstance(tag, dict) and "__physiotrust_cmax__" in tag:
-                # Only guard that the tag is explicitly typed __physiotrust_cmax__, not raw max cal score float
-                pass
+            ck.require(
+                is_inf is False
+                and fc.get("saturated_at_cmax") is True
+                and isinstance(tag, dict)
+                and tag.get("__physiotrust_saturated_finite__") is True
+                and "__physiotrust_cmax__" not in tag,
+                f"saturated_cmax_tag_mismatch:{arm_name}",
+            )
         elif st == "FINITE_RANK_Q":
             ck.require(is_inf is False and _is_exact_finite_float(tag), f"finite_rank_threshold_invalid:{arm_name}")
 
@@ -124,7 +129,7 @@ def _validate_arm_node(ck: _E25Checker, arms: dict[str, Any], arm_name: str, tar
     if not isinstance(nd, dict):
         ck.require(False, f"missing_arm:{arm_name}")
         return
-    for ik in ("sessions", "participants", "queries", "min_m_eff", "eligible_observed_queries", "excluded_empty_req_queries", "excluded_all_missing_queries"):
+    for ik in ("sessions", "participants", "queries", "min_m_eff", "eligible_observed_queries", "excluded_empty_req_queries", "excluded_all_missing_queries", "caps_budget_violations"):
         if not _is_exact_int(nd.get(ik)):
             ck.require(False, f"invalid_arm_int:{arm_name}/{ik}")
             return
@@ -199,6 +204,7 @@ def _recompute_advancement_checks(
         "width_holm_significant": bool(recomputed_w_holm < 0.05),
         "stricter_no_selective_refusal": bool(int(mpa["candidate_only_refusal_participants"]) == 0),
         "query_no_selective_refusal": bool(int(qma["candidate_only_unavailable_queries"]) == 0),
+        "zero_caps_budget_violations": bool(int(arm_node["caps_budget_violations"]) == 0),
         "nc_inverted_beaten": bool(nc_beat),
     }
     checks["passed_all"] = all(checks.values())

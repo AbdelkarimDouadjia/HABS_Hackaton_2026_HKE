@@ -6,17 +6,17 @@
   "overlay_target_commit": "da196ccca3a2b4a4571bbbe0d8b3d18652ffa1c3",
   "entrypoint": "physiotrust.campaign_e25b:process",
   "scorer": "physiotrust.score_e25b:score",
-  "scorer_revision": "score_e25b/1",
+  "scorer_revision": "score_e25b/2",
   "protocol_file": "physiotrust/FREEZE_E25B.md",
   "route_patch_file": "dispatch/route_e25b.patch",
   "process_py_canonical_commit": "a03e78d179fd71641495a6a1e814087e0bbce32e",
   "process_py_blob_sha1": "99297dc090678a7376b8bf4d65a500e08d6db8e7",
-  "code_manifest_sha256": "b8df752cd04cf17d786ce8c28c70b633521035421a3e91b5f4d001200526478c",
+  "code_manifest_sha256": "5ca33344f743a96affd5554768256b4f65c0fee3ae91db217b0f50fb90ab9c8f",
   "device": "cpu",
   "wall_budget_seconds": 3300,
   "primary_holm_arms": [
-    "E25B_MILP_CAPPED_NESTED",
-    "E25B_SIMPLE_QUANTILE_CAPPED"
+    "E25B_SIMPLE_QUANTILE_CAPPED",
+    "LAGRANGIAN_CAPPED"
   ],
   "negative_controls": [
     "NC_INVERTED_CAPPED",
@@ -28,6 +28,6 @@
   ],
   "dispatch_authorized": false,
   "mounted_dispatch_status": "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER",
-  "protocol_lf_sha256": "d3bda1bc061d26edc40c0d13c11c080894cb8d69ea9e29cff412e0fc5a257851",
+  "protocol_lf_sha256": "083c828d5af256eb81db0c7367b3e6fe763a947c00cf5f70a3bdf7a74f307d4d",
   "route_patch_lf_sha256": "d1b0d7c3f17320c595f4b38f184e90c640f26828b11995b16aa18ab6c662f116"
 }

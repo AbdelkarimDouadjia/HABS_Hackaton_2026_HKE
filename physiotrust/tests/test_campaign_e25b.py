@@ -19,6 +19,7 @@ from physiotrust import campaign_e25b as C25B
 from physiotrust import campaign_e6_e7 as C67
 from physiotrust import engine as E
 from physiotrust import evidence_engine_e25b as EE25B
+from physiotrust import experiment_designer_api as EDA
 from physiotrust import milp_frontier_e25b as MF
 from physiotrust import score_e25b as S25B
 from physiotrust.synthetic_raw import write_release
@@ -30,26 +31,111 @@ def _synthetic_day_frame(n_people: int = 36, seed: int = 20261205) -> pd.DataFra
 
 class UnitsP0AToHE25B(unittest.TestCase):
     def test_p0_abc_typed_saturation_and_exhaustive_loo(self) -> None:
-        bags_sat = {f"B{i}": ([float(i + 1) * 0.05] if i < 10 else [math.inf]) for i in range(19)}
-        res_sat = C25B.calibrate_capped_nested_bags_e25b(bags_sat, saturate_on_f_lt_k=True, cmax_value=1.0)
+        bags_sat = {f"B{i}": ([3.0 if i == 0 else float(i + 1) * 0.05] if i < 10 else [math.inf]) for i in range(19)}
+        res_sat = C25B.calibrate_capped_nested_bags_e25b(bags_sat, saturate_on_f_lt_k=True)
         self.assertEqual(res_sat["cal_state"], "SATURATED_AT_CMAX")
-        self.assertEqual(res_sat["effective_threshold_tagged"], {"__physiotrust_cmax__": 1.0})
-        self.assertEqual(res_sat["effective_threshold"], 1.0)
-        self.assertAlmostEqual(float(res_sat["max_finite_cal_score_diagnostic"]), 0.50, places=9)
+        self.assertEqual(res_sat["effective_threshold_tagged"], {"__physiotrust_saturated_finite__": True})
+        self.assertIsNone(res_sat["effective_threshold"])
+        self.assertAlmostEqual(float(res_sat["max_finite_cal_score_diagnostic"]), 3.0, places=9)
+        # PZ-1: SATURATED_AT_CMAX covers any finite feasible score (3.0, 1e6) and strictly rejects +inf
+        self.assertTrue(C25B.score_covered_by_calibration(3.0, res_sat))
+        self.assertTrue(C25B.score_covered_by_calibration(1e6, res_sat))
+        self.assertFalse(C25B.score_covered_by_calibration(math.inf, res_sat))
+        self.assertFalse(C25B.score_covered_by_calibration(math.nan, res_sat))
 
         res_ref = C25B.calibrate_capped_nested_bags_e25b({f"B{i}": [math.inf] for i in range(19)}, saturate_on_f_lt_k=True)
         self.assertEqual(res_ref["cal_state"], "REFUSED_ALL_INFEASIBLE_CAL")
         self.assertTrue(res_ref["is_infinite"])
+        self.assertFalse(C25B.score_covered_by_calibration(0.1, res_ref))
 
         res_m8 = C25B.calibrate_capped_nested_bags_e25b({f"B{i}": [0.2] for i in range(8)})
         self.assertEqual(res_m8["cal_state"], "REFUSED_INSUFFICIENT_M_EFF")
         self.assertTrue(res_m8["is_infinite"])
+        self.assertFalse(C25B.score_covered_by_calibration(0.1, res_m8))
 
         loo = C25B.exhaustive_loo_theorem_check(m=11, delta=0.10)
         self.assertTrue(loo["all_passed"])
+        self.assertTrue(all(loo["witnesses"].values()))
         # Verify exact F_all=1 edge case == 0.0 (k=11 <= m=11 -> (min(11,1)-1)/12 = 0.0)
         self.assertEqual(loo["rows"][1]["theoretical_bound"], 0.0)
         self.assertEqual(loo["rows"][1]["empirical_prob"], 0.0)
+
+    def test_pz2_cal_held_eligibility_parity(self) -> None:
+        # q0: empty req, q1: all-missing + sig=0 (PZ-2 witness!), q2: obs + sig[0]=0, q3: partial miss + sig[0]=0, q4: valid
+        err = np.array([
+            [0.5] * C25B.J,
+            [np.nan] * C25B.J,
+            [0.5] * C25B.J,
+            [0.5] * C25B.J,
+            [0.5] * C25B.J,
+        ], dtype=float)
+        err[3, 0] = np.nan
+        sig = np.ones((5, C25B.J), dtype=float)
+        sig[1, :] = 0.0  # All-missing AND invalid scale!
+        sig[2, 0] = 0.0
+        sig[3, 0] = 0.0
+        req = np.ones((5, C25B.J), dtype=bool)
+        req[0, :] = False
+        sc = np.ones(C25B.J)
+        u = np.ones(C25B.J)
+        caps = np.full(C25B.J, 5.0)
+
+        cal_res = C25B.compute_feasibility_scores_e25b(err, sig, sc, u, caps, req, missing_policy="observed_subset_explicit")
+        sup_a = C25B._audit_support_prefix_strict(pd.DataFrame(), 5)
+        held_res = C25B._eval_arm_session_e25b(err, sig, sc, 1.0, u, sup_a, caps_b=caps, req_mask=req)
+
+        self.assertEqual(cal_res["statuses"], ["EXCLUDED_EMPTY_REQ", "EXCLUDED_ALL_MISSING", "MEASUREMENT_INVALID_INF", "FINITE", "FINITE"])
+        self.assertEqual(cal_res["statuses"], held_res["statuses_obs_explicit"])
+        np.testing.assert_array_equal(cal_res["eligible_mask"], held_res["eligible_obs_explicit"])
+        # Both CAL score<=1.0 acceptance and HELD useful_joint agree identically on every row!
+        cal_acc = [bool(math.isfinite(float(x)) and float(x) <= 1.0 + 1e-12) for x in cal_res["scores_raw"]]
+        self.assertEqual(cal_acc, [bool(x) for x in held_res["useful_joint"]])
+
+        strict_cal = C25B.compute_feasibility_scores_e25b(err, sig, sc, u, caps, req, missing_policy="strict_complete_required")
+        strict_cal_acc = [bool(math.isfinite(float(x)) and float(x) <= 1.0 + 1e-12) for x in strict_cal["scores_raw"]]
+        self.assertEqual(strict_cal_acc, [bool(x) for x in held_res["useful_joint_strict"]])
+
+    def test_pz3_independent_budget_and_report_units_separation(self) -> None:
+        err = np.full((3, C25B.J), 0.1, dtype=float)
+        sig = np.ones((3, C25B.J), dtype=float)
+        sc = np.ones(C25B.J, dtype=float)
+        op_u = np.ones(C25B.J, dtype=float)
+        sup_a = C25B._audit_support_prefix_strict(pd.DataFrame(), 5)
+
+        # Invalid caps (declared width 10.0 > budget_W 2.0) MUST fail closed!
+        bad_caps = np.full(C25B.J, 5.0)
+        ok_bad, dec_w = C25B.validate_caps_budget(bad_caps, C25B.OMEGA_UNIFORM, 2.0)
+        self.assertFalse(ok_bad)
+        self.assertAlmostEqual(dec_w, 10.0, places=9)
+        ev_bad = C25B._eval_arm_session_e25b(err, sig, sc, 1.0, op_u, sup_a, caps_b=bad_caps, saturate_cmax=True, budget_W=2.0)
+        self.assertTrue(ev_bad["caps_budget_violation"])
+        self.assertFalse(bool(np.any(ev_bad["within_budget"])))
+        self.assertFalse(bool(np.any(ev_bad["useful_cert"])))
+        self.assertTrue(bool(np.all(ev_bad["budget_infeasible"])))
+
+        # Valid caps (2.0 <= 2.0) with large report_units=3.0 MUST stay within operational budget W=2.0!
+        ok_caps = np.full(C25B.J, 1.0)
+        rep_u = np.full(C25B.J, 3.0)
+        ev_rep = C25B._eval_arm_session_e25b(err, sig, sc, 1.0, op_u, sup_a, caps_b=ok_caps, budget_W=2.0, report_units=rep_u)
+        self.assertFalse(ev_rep["caps_budget_violation"])
+        self.assertTrue(bool(np.all(ev_rep["within_budget"])))
+        self.assertTrue(np.allclose(ev_rep["op_declared_wid_q"], 2.0))
+        self.assertTrue(np.allclose(ev_rep["wid_q"], 6.0))
+
+    def test_priority3_experiment_designer_api(self) -> None:
+        out = EDA.run_demo_and_self_check(assert_all=True)
+        self.assertEqual(len(out), 9)
+        designer = EDA.IntelligentExperimentDesigner()
+        # Verify E25B_MILP_CAPPED_NESTED outside primary Holm is refused for MEASURED_ACQUISITION_IMPROVEMENT
+        milp_claim = designer.evaluate(EDA.ExperimentDesignRequest(
+            request_kind="acquisition_claim",
+            verified_scoring_receipt={
+                "status": "scored", "mode": "organizer_mount", "decision": "PROMOTE_TO_CHAMPION",
+                "scorer_revision": S25B.SCORER_REVISION, "selected_arm": "E25B_MILP_CAPPED_NESTED", "problems": [],
+            },
+        ))
+        self.assertEqual(milp_claim.category, EDA.EvidenceCategory.REFUSED_DECISION)
+        self.assertFalse(milp_claim.unconditional_per_person_guarantee)
 
     def test_p0_d_missingness_never_zero_or_vacuous_true(self) -> None:
         err = np.array([
@@ -177,27 +263,39 @@ class EndToEndAndScorerE25B(unittest.TestCase):
             # Verify P0-F inside live analysis receipt
             self.assertTrue(receipt["E25B"]["analysis"]["negative_controls"]["all_passed"])
 
+            self.assertEqual(receipt["E25B"]["analysis"]["primary_holm_family"], ["E25B_SIMPLE_QUANTILE_CAPPED", "LAGRANGIAN_CAPPED"])
+
             # P0-E Fail-closed adversarial: forging advancement from formal_ci_lo >= 0.85 while useful_ci_lo < 0.85 MUST be refused!
             bad_useful = copy.deepcopy(receipt)
-            arm_m = bad_useful["E25B"]["analysis"]["arms"]["E25B_MILP_CAPPED_NESTED"]
+            arm_m = bad_useful["E25B"]["analysis"]["arms"]["E25B_SIMPLE_QUANTILE_CAPPED"]
             arm_m["session_fraction_formal_ge80_ci95"] = [0.95, 1.0]
             arm_m["session_fraction_useful_ge80_ci95"] = [0.40, 0.70]
-            cmp_m = bad_useful["E25B"]["analysis"]["comparisons_vs_e19"]["E25B_MILP_CAPPED_NESTED"]
+            cmp_m = bad_useful["E25B"]["analysis"]["comparisons_vs_e19"]["E25B_SIMPLE_QUANTILE_CAPPED"]
             cmp_m["advancement_checks"]["useful_validity_ci_lo_ge_0p85"] = True
             cmp_m["advancement_checks"]["passed_all"] = True
             bad_useful["E25B"]["decision"]["decision"] = "PROVISIONALLY_STRONG_LOCAL_ONLY"
-            bad_useful["E25B"]["decision"]["selected_arm"] = "E25B_MILP_CAPPED_NESTED"
+            bad_useful["E25B"]["decision"]["selected_arm"] = "E25B_SIMPLE_QUANTILE_CAPPED"
             bad_useful["decision"] = "PROVISIONALLY_STRONG_LOCAL_ONLY"
             bad_s = S25B.score(bad_useful, allow_fixture=True)
             self.assertEqual(bad_s["status"], "refused")
 
-            # Bool-as-int rejection & forged decision rejection
+            # Legacy numeric __physiotrust_cmax__ scalar tag MUST be refused by score_e25b/2!
+            bad_sat = copy.deepcopy(receipt)
+            bad_sat["E25B"]["analysis"]["arms"]["SATURATION_MILP_CMAX"]["fold_cal_records"][0]["effective_threshold_tagged"] = {"__physiotrust_cmax__": 1.0}
+            self.assertEqual(S25B.score(bad_sat, allow_fixture=True)["status"], "refused")
+
+            # caps_budget_violations > 0 MUST be refused!
+            bad_cap = copy.deepcopy(receipt)
+            bad_cap["E25B"]["analysis"]["arms"]["E25B_SIMPLE_QUANTILE_CAPPED"]["caps_budget_violations"] = 1
+            self.assertEqual(S25B.score(bad_cap, allow_fixture=True)["status"], "refused")
+
+            # Bool-as-int rejection & forged Holm p-value rejection
             bad_bool = copy.deepcopy(receipt)
             bad_bool["extraction"]["eye_access_violations"] = False
             self.assertEqual(S25B.score(bad_bool, allow_fixture=True)["status"], "refused")
 
             bad_holm = copy.deepcopy(receipt)
-            bad_holm["E25B"]["analysis"]["comparisons_vs_e19"]["E25B_MILP_CAPPED_NESTED"]["width_p_holm"] = 0.000123
+            bad_holm["E25B"]["analysis"]["comparisons_vs_e19"]["E25B_SIMPLE_QUANTILE_CAPPED"]["width_p_holm"] = 0.000123
             self.assertEqual(S25B.score(bad_holm, allow_fixture=True)["status"], "refused")
         finally:
             shutil.rmtree(root, ignore_errors=True)

@@ -83,7 +83,7 @@ MAX_K_STOP = 10
 MODALITIES = MF.MODALITIES
 MODALITY_INDICES = MF.MODALITY_INDICES
 
-PRIMARY_HOLM_ARMS = ("E25B_MILP_CAPPED_NESTED", "E25B_SIMPLE_QUANTILE_CAPPED")
+PRIMARY_HOLM_ARMS = ("E25B_SIMPLE_QUANTILE_CAPPED", "LAGRANGIAN_CAPPED")
 MATCHED_BUDGET_ARMS = (
     "EQUAL_COORD_CAPPED",
     "EQUAL_MOD_CAPPED",
@@ -132,6 +132,7 @@ _MANIFEST_TOP_FILES = (
     "campaign_e25b.py",
     "milp_frontier_e25b.py",
     "evidence_engine_e25b.py",
+    "experiment_designer_api.py",
     "score_e25b.py",
     "benchmark_latency_e25b.py",
     "campaign_e19.py",
@@ -182,13 +183,48 @@ def _json_safe(obj: Any) -> Any:
     return obj
 
 
-def encode_threshold_tagged(q_val: float, cal_state: str, *, cmax_value: float = 1.0) -> Any:
-    """P0-A/B typed threshold encoding: never conflates C_max saturation with max cal score."""
+SATURATED_FINITE_TAG: dict[str, bool] = {"__physiotrust_saturated_finite__": True}
+
+
+def encode_threshold_tagged(q_val: float, cal_state: str, **_: Any) -> Any:
+    """PZ-1 ordered extended threshold: finite r < SATURATED_FINITE < +inf_infeasible."""
     if cal_state in ("REFUSED_INSUFFICIENT_M_EFF", "REFUSED_ALL_INFEASIBLE_CAL"):
         return RC.encode_unbounded(math.inf)
     if cal_state == "SATURATED_AT_CMAX":
-        return {"__physiotrust_cmax__": float(cmax_value)}
+        return dict(SATURATED_FINITE_TAG)
     return float(q_val)
+
+
+def score_covered_by_calibration(score: Any, cal_res: dict[str, Any]) -> bool:
+    """Canonical coverage check across FINITE_RANK_Q, SATURATED_AT_CMAX (infinity_fin), and REFUSED states."""
+    if isinstance(score, bool) or not isinstance(score, (int, float, np.integer, np.floating)):
+        return False
+    s_val = float(score)
+    if not math.isfinite(s_val):
+        return False
+    if not isinstance(cal_res, dict):
+        return False
+    st = cal_res.get("cal_state")
+    tag = cal_res.get("effective_threshold_tagged")
+    if (
+        st in ("REFUSED_INSUFFICIENT_M_EFF", "REFUSED_ALL_INFEASIBLE_CAL")
+        or cal_res.get("is_infinite") is True
+        or (isinstance(tag, dict) and tag.get("__physiotrust_unbounded__") == "+inf")
+    ):
+        return False
+    if (
+        st == "SATURATED_AT_CMAX"
+        or cal_res.get("saturated_at_cmax") is True
+        or (isinstance(tag, dict) and tag.get("__physiotrust_saturated_finite__") is True)
+    ):
+        return True
+    if st == "FINITE_RANK_Q" or (isinstance(tag, (int, float)) and not isinstance(tag, bool)):
+        q_raw = tag if (isinstance(tag, (int, float)) and not isinstance(tag, bool)) else cal_res.get("effective_threshold")
+        if isinstance(q_raw, bool) or not isinstance(q_raw, (int, float, np.integer, np.floating)):
+            return False
+        q_val = float(q_raw)
+        return bool(math.isfinite(q_val) and s_val <= q_val + 1e-12)
+    return False
 
 
 # ================================================================= FIT-Only Weights, Caps & MILP
@@ -496,6 +532,107 @@ def exact_conditional_bound(m: int, k_rank: int, f_count: int) -> float:
     return float(max(0, num) / (int(m) + 1))
 
 
+def classify_query_eligibility_e25b(
+    req_mask: np.ndarray,
+    meas_mask: np.ndarray,
+    obs_mask: np.ndarray,
+    *,
+    missing_policy: str = "observed_subset_explicit",
+) -> dict[str, Any]:
+    """PZ-2 Canonical CAL & HELD query eligibility and missingness classifier.
+
+    Under ``observed_subset_explicit``, excludes ``empty_req`` and ``all_missing``
+    BEFORE inspecting ``meas_mask`` on active coordinates ``(req_mask & obs_mask)``.
+    Under ``strict_complete_required``, all queries stay eligible and any missing
+    target or invalid scale on requested coordinates fails as infeasible.
+    """
+    if missing_policy not in ("observed_subset_explicit", "strict_complete_required"):
+        raise ValueError(f"Unsupported missing_policy: {missing_policy}")
+    req = np.asarray(req_mask, dtype=bool)
+    meas = np.asarray(meas_mask, dtype=bool)
+    obs = np.asarray(obs_mask, dtype=bool)
+    if req.ndim == 1:
+        req = req[None, :]
+        meas = meas[None, :]
+        obs = obs[None, :]
+    n_q = int(req.shape[0])
+
+    has_req = req.any(axis=1)
+    empty_req = ~has_req
+
+    if missing_policy == "observed_subset_explicit":
+        eval_mask = req & obs
+        has_any_obs = eval_mask.any(axis=1)
+        all_missing = has_req & (~has_any_obs)
+        eligible = has_req & has_any_obs
+        meas_invalid = eligible & np.any(eval_mask & (~meas), axis=1)
+        active_ok = eligible & (~meas_invalid)
+        statuses = []
+        for q in range(n_q):
+            if empty_req[q]:
+                statuses.append("EXCLUDED_EMPTY_REQ")
+            elif all_missing[q]:
+                statuses.append("EXCLUDED_ALL_MISSING")
+            elif meas_invalid[q]:
+                statuses.append("MEASUREMENT_INVALID_INF")
+            else:
+                statuses.append("FINITE")
+    else:
+        eval_mask = req
+        eligible = np.ones(n_q, dtype=bool)
+        meas_invalid = has_req & np.any(req & (~meas), axis=1)
+        missing_strict = has_req & (~meas_invalid) & np.any(req & (~obs), axis=1)
+        all_missing = missing_strict
+        active_ok = has_req & (~meas_invalid) & (~missing_strict)
+        statuses = []
+        for q in range(n_q):
+            if empty_req[q]:
+                statuses.append("STRICT_EMPTY_REQ_INFEASIBLE")
+            elif meas_invalid[q]:
+                statuses.append("MEASUREMENT_INVALID_INF")
+            elif missing_strict[q]:
+                statuses.append("STRICT_MISSING_INFEASIBLE")
+            else:
+                statuses.append("FINITE")
+
+    return {
+        "missing_policy": missing_policy,
+        "eligible": eligible,
+        "excluded_empty_req": empty_req,
+        "excluded_all_missing": all_missing if missing_policy == "observed_subset_explicit" else np.zeros(n_q, dtype=bool),
+        "strict_missing_infeasible": (missing_strict if missing_policy == "strict_complete_required" else np.zeros(n_q, dtype=bool)),
+        "meas_invalid": meas_invalid,
+        "eval_mask": eval_mask,
+        "active_ok": active_ok,
+        "statuses": statuses,
+    }
+
+
+def validate_caps_budget(
+    caps_b: np.ndarray,
+    omega: np.ndarray,
+    budget_W: float | None,
+    *,
+    tol: float = 1e-8,
+) -> tuple[bool, float]:
+    """PZ-3 Independent operational caps & declared-denominator budget validator."""
+    caps = np.asarray(caps_b, dtype=float)
+    w = np.asarray(omega, dtype=float)
+    if caps.ndim != 1 or w.ndim != 1 or caps.size != w.size:
+        return False, math.inf
+    if not (np.all(np.isfinite(caps)) and np.all(caps >= 0.0) and np.all(np.isfinite(w)) and np.all(w >= 0.0)):
+        return False, math.inf
+    declared_caps_width = float(2.0 * np.sum(w * caps))
+    if budget_W is None:
+        return bool(math.isfinite(declared_caps_width)), declared_caps_width
+    if isinstance(budget_W, bool) or not isinstance(budget_W, (int, float, np.integer, np.floating)):
+        return False, declared_caps_width
+    b_val = float(budget_W)
+    if not math.isfinite(b_val) or b_val < 0.0:
+        return False, declared_caps_width
+    return bool(declared_caps_width <= b_val + float(tol)), declared_caps_width
+
+
 def compute_feasibility_scores_e25b(
     err: np.ndarray,
     sig: np.ndarray,
@@ -506,13 +643,7 @@ def compute_feasibility_scores_e25b(
     *,
     missing_policy: str = "observed_subset_explicit",
 ) -> dict[str, Any]:
-    """P0-D strict feasibility score R(x, y): separates req_mask, meas_mask, obs_mask.
-
-    NEVER returns 0.0 or vacuous finite feasibility on:
-      - empty req_mask
-      - all-missing targets (excluded under observed_subset_explicit, +inf under strict_complete_required)
-      - invalid / zero / negative / NaN / inf scales on any requested coordinate (-> +inf)
-    """
+    """PZ-2 / P0-D strict feasibility score R(x, y) using canonical query eligibility."""
     if missing_policy not in ("observed_subset_explicit", "strict_complete_required"):
         raise ValueError(f"Unsupported missing_policy: {missing_policy}")
 
@@ -531,69 +662,46 @@ def compute_feasibility_scores_e25b(
     meas_mask = np.isfinite(s_u) & (s_u > 0.0) & np.isfinite(caps)[None, :] & (caps[None, :] >= 0.0)
     obs_mask = np.isfinite(u_e) & (u_e >= 0.0)
 
+    elig = classify_query_eligibility_e25b(req, meas_mask, obs_mask, missing_policy=missing_policy)
+    eligible_mask = elig["eligible"]
+    eval_mask = elig["eval_mask"]
+    active_ok = elig["active_ok"]
+    statuses = list(elig["statuses"])
+
     scores = np.full(n_q, np.nan, dtype=float)
-    statuses: list[str] = []
-    n_excluded_empty = 0
-    n_excluded_all_miss = 0
-    n_meas_invalid = 0
     n_cap_inf = 0
     n_finite = 0
-
     for q in range(n_q):
-        rq = req[q]
-        if not rq.any():
-            n_excluded_empty += 1
-            if missing_policy == "strict_complete_required":
-                scores[q] = math.inf
-                statuses.append("STRICT_EMPTY_REQ_INFEASIBLE")
-            else:
-                scores[q] = np.nan
-                statuses.append("EXCLUDED_EMPTY_REQ")
+        if not eligible_mask[q]:
+            scores[q] = np.nan
             continue
-
-        if np.any(rq & ~meas_mask[q]):
-            n_meas_invalid += 1
+        if not active_ok[q]:
             scores[q] = math.inf
-            statuses.append("MEASUREMENT_INVALID_INF")
             continue
-
-        oq = obs_mask[q]
-        if missing_policy == "strict_complete_required":
-            if np.any(rq & ~oq):
-                n_excluded_all_miss += 1
-                scores[q] = math.inf
-                statuses.append("STRICT_MISSING_INFEASIBLE")
-                continue
-            eval_mask = rq
-        else:
-            eval_mask = rq & oq
-            if not eval_mask.any():
-                n_excluded_all_miss += 1
-                scores[q] = np.nan
-                statuses.append("EXCLUDED_ALL_MISSING")
-                continue
-
-        if np.any(u_e[q, eval_mask] > caps[eval_mask] + 1e-12):
+        em_q = eval_mask[q]
+        if np.any(u_e[q, em_q] > caps[em_q] + 1e-12):
             n_cap_inf += 1
             scores[q] = math.inf
-            statuses.append("CAP_EXCEEDED_INF")
+            statuses[q] = "CAP_EXCEEDED_INF"
             continue
-
         n_finite += 1
-        scores[q] = float(np.max(u_e[q, eval_mask] / s_u[q, eval_mask]))
-        statuses.append("FINITE")
+        scores[q] = float(np.max(u_e[q, em_q] / s_u[q, em_q]))
+        statuses[q] = "FINITE"
 
     eligible_scores = scores[~np.isnan(scores)]
     return {
         "scores_raw": scores,
         "eligible_scores": eligible_scores,
+        "eligible_mask": eligible_mask,
+        "eval_mask": eval_mask,
+        "active_ok": active_ok,
         "statuses": statuses,
         "missing_policy": missing_policy,
         "n_queries": n_q,
         "n_eligible": int(eligible_scores.size),
-        "n_excluded_empty_req": n_excluded_empty,
-        "n_excluded_all_missing": n_excluded_all_miss,
-        "n_measurement_invalid_inf": n_meas_invalid,
+        "n_excluded_empty_req": int(elig["excluded_empty_req"].sum()),
+        "n_excluded_all_missing": int(elig["excluded_all_missing"].sum()),
+        "n_measurement_invalid_inf": int(elig["meas_invalid"].sum()),
         "n_cap_exceeded_inf": n_cap_inf,
         "n_finite": n_finite,
     }
@@ -605,19 +713,21 @@ def calibrate_capped_nested_bags_e25b(
     epsilon: float = SESSION_FRACTION_EPS,
     delta: float = SESSION_FRACTION_DELTA,
     saturate_on_f_lt_k: bool = True,
-    cmax_value: float = 1.0,
+    **_: Any,
 ) -> dict[str, Any]:
-    """P0-A/B/C typed saturation calibration with exact [min(k, F_all) - 1{F_all==1}]/(m+1) contract."""
+    """PZ-1 / P0-A/B/C ordered extended saturation calibration with exact theorem contract."""
     pids = sorted(bags_by_pid)
     m = len(pids)
     if m == 0:
+        st = "REFUSED_INSUFFICIENT_M_EFF"
         return {
-            "cal_state": "REFUSED_INSUFFICIENT_M_EFF",
+            "cal_state": st,
             "effective_threshold": math.inf,
-            "effective_threshold_tagged": encode_threshold_tagged(math.inf, "REFUSED_INSUFFICIENT_M_EFF", cmax_value=cmax_value),
+            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st),
             "max_finite_cal_score_diagnostic": None,
             "is_infinite": True,
             "saturated_at_cmax": False,
+            "is_saturated_finite": False,
             "m_eff": 0,
             "k_rank": 1,
             "feasible_bags_F": 0,
@@ -629,7 +739,6 @@ def calibrate_capped_nested_bags_e25b(
     bag_scores: list[float] = []
     for p in pids:
         raw_arr = np.asarray(bags_by_pid[p], dtype=float)
-        # Drop EXCLUDED_UNKNOWN (NaN) entries only; keep +inf strictly!
         clean_arr = raw_arr[~np.isnan(raw_arr)]
         n_i = clean_arr.size
         if n_i == 0:
@@ -649,10 +758,11 @@ def calibrate_capped_nested_bags_e25b(
         return {
             "cal_state": st,
             "effective_threshold": math.inf,
-            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st, cmax_value=cmax_value),
+            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st),
             "max_finite_cal_score_diagnostic": (max(t for t in bag_scores if math.isfinite(t)) if f_cal > 0 else None),
             "is_infinite": True,
             "saturated_at_cmax": False,
+            "is_saturated_finite": False,
             "m_eff": m,
             "k_rank": k_rank,
             "feasible_bags_F": f_cal,
@@ -671,10 +781,11 @@ def calibrate_capped_nested_bags_e25b(
         return {
             "cal_state": st,
             "effective_threshold": math.inf,
-            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st, cmax_value=cmax_value),
+            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st),
             "max_finite_cal_score_diagnostic": None,
             "is_infinite": True,
             "saturated_at_cmax": False,
+            "is_saturated_finite": False,
             "m_eff": m,
             "k_rank": k_rank,
             "feasible_bags_F": 0,
@@ -688,11 +799,12 @@ def calibrate_capped_nested_bags_e25b(
             st = "SATURATED_AT_CMAX"
             return {
                 "cal_state": st,
-                "effective_threshold": float(cmax_value),
-                "effective_threshold_tagged": encode_threshold_tagged(float(cmax_value), st, cmax_value=cmax_value),
+                "effective_threshold": None,
+                "effective_threshold_tagged": encode_threshold_tagged(math.inf, st),
                 "max_finite_cal_score_diagnostic": max_fin_diag,
                 "is_infinite": False,
                 "saturated_at_cmax": True,
+                "is_saturated_finite": True,
                 "m_eff": m,
                 "k_rank": k_rank,
                 "feasible_bags_F": f_cal,
@@ -704,10 +816,11 @@ def calibrate_capped_nested_bags_e25b(
         return {
             "cal_state": st,
             "effective_threshold": math.inf,
-            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st, cmax_value=cmax_value),
+            "effective_threshold_tagged": encode_threshold_tagged(math.inf, st),
             "max_finite_cal_score_diagnostic": max_fin_diag,
             "is_infinite": True,
             "saturated_at_cmax": False,
+            "is_saturated_finite": False,
             "m_eff": m,
             "k_rank": k_rank,
             "feasible_bags_F": f_cal,
@@ -721,10 +834,11 @@ def calibrate_capped_nested_bags_e25b(
     return {
         "cal_state": st,
         "effective_threshold": q_rank,
-        "effective_threshold_tagged": encode_threshold_tagged(q_rank, st, cmax_value=cmax_value),
+        "effective_threshold_tagged": encode_threshold_tagged(q_rank, st),
         "max_finite_cal_score_diagnostic": max_fin_diag,
         "is_infinite": False,
         "saturated_at_cmax": False,
+        "is_saturated_finite": False,
         "m_eff": m,
         "k_rank": k_rank,
         "feasible_bags_F": f_cal,
@@ -735,10 +849,12 @@ def calibrate_capped_nested_bags_e25b(
 
 
 def exhaustive_loo_theorem_check(m: int = 11, delta: float = SESSION_FRACTION_DELTA) -> dict[str, Any]:
-    """Exact combinatorial LOO verification across ALL C(m+1, F_all) configurations for every F_all."""
+    """PZ-1 Exact combinatorial LOO check testing score > 1.0 (3.0), 1e6, ties, F_all=0/1, and k>m."""
     k_rank = math.ceil((m + 1) * (1.0 - float(delta)))
-    cmax = 1.0
-    fin_grid = [0.05 + 0.08 * idx for idx in range(m + 1)]
+    # Include scores > 1.0 (including 3.0) and ties cleanly across the ordered finite grid!
+    fin_grid = [0.5 + 0.5 * (idx // 2) for idx in range(m + 1)]
+    if m >= 3:
+        fin_grid[min(2, m)] = 3.0
     rows: list[dict[str, Any]] = []
     all_passed = True
 
@@ -752,10 +868,8 @@ def exhaustive_loo_theorem_check(m: int = 11, delta: float = SESSION_FRACTION_DE
                 total += 1
                 cal_bags = {f"B{j}": [vals[j]] for j in range(m + 1) if j != test_idx}
                 t_new = vals[test_idx]
-                cal_res = calibrate_capped_nested_bags_e25b(cal_bags, epsilon=0.0, delta=delta, saturate_on_f_lt_k=True, cmax_value=cmax)
-                q_eff = float(cal_res["effective_threshold"])
-                ok = (not cal_res["is_infinite"]) and math.isfinite(t_new) and (t_new <= q_eff + 1e-12)
-                if ok:
+                cal_res = calibrate_capped_nested_bags_e25b(cal_bags, epsilon=0.0, delta=delta, saturate_on_f_lt_k=True)
+                if score_covered_by_calibration(t_new, cal_res):
                     hits += 1
         emp = float(hits / total) if total > 0 else 0.0
         theo = exact_conditional_bound(m, k_rank, f_all)
@@ -763,7 +877,25 @@ def exhaustive_loo_theorem_check(m: int = 11, delta: float = SESSION_FRACTION_DE
         if not ok_row:
             all_passed = False
         rows.append({"F_all": f_all, "total_loo": total, "hits": hits, "empirical_prob": emp, "theoretical_bound": theo, "passed": ok_row})
-    return {"m": m, "k_rank": k_rank, "delta": delta, "all_passed": all_passed, "rows": rows}
+
+    # Explicit PZ-1 witnesses: saturated finite coverage for score=3.0 & 1e6, +inf rejection, ties, F_all=0/1, k>m
+    sat_w = calibrate_capped_nested_bags_e25b({f"P{i}": [3.0 if i == 0 else math.inf] for i in range(10)}, epsilon=0.0, delta=0.10, saturate_on_f_lt_k=True)
+    m8_w = calibrate_capped_nested_bags_e25b({f"P{i}": [3.0] for i in range(8)}, epsilon=0.0, delta=0.10, saturate_on_f_lt_k=True)
+    tie_w = calibrate_capped_nested_bags_e25b({f"P{i}": [3.0] for i in range(11)}, epsilon=0.0, delta=0.10, saturate_on_f_lt_k=True)
+    f0_w = calibrate_capped_nested_bags_e25b({f"P{i}": [math.inf] for i in range(11)}, epsilon=0.0, delta=0.10, saturate_on_f_lt_k=True)
+    witnesses = {
+        "saturated_state": sat_w["cal_state"] == "SATURATED_AT_CMAX",
+        "saturated_tag_exact": sat_w["effective_threshold_tagged"] == SATURATED_FINITE_TAG,
+        "score_3_0_covered_under_saturation": score_covered_by_calibration(3.0, sat_w) is True,
+        "score_1e6_covered_under_saturation": score_covered_by_calibration(1e6, sat_w) is True,
+        "inf_rejected_under_saturation": score_covered_by_calibration(math.inf, sat_w) is False,
+        "ties_score_3_0_covered": score_covered_by_calibration(3.0, tie_w) is True,
+        "f_all_0_refused": f0_w["cal_state"] == "REFUSED_ALL_INFEASIBLE_CAL" and score_covered_by_calibration(0.1, f0_w) is False,
+        "f_all_1_bound_zero": rows[1]["theoretical_bound"] == 0.0 and rows[1]["empirical_prob"] == 0.0,
+        "k_gt_m_refused": m8_w["cal_state"] == "REFUSED_INSUFFICIENT_M_EFF" and score_covered_by_calibration(0.1, m8_w) is False,
+    }
+    all_passed = bool(all_passed and all(witnesses.values()))
+    return {"m": m, "k_rank": k_rank, "delta": delta, "all_passed": all_passed, "rows": rows, "witnesses": witnesses}
 
 
 # ================================================================= Strict Causal Prefix & Negative Controls
@@ -902,7 +1034,8 @@ def run_causal_perturbation_audit_e25b(seed: int = SEED) -> dict[str, Any]:
 
 def audit_live_c2_prefix_invariance(
     pop_s: C67.DayPopulation, sup_h: pd.DataFrame, q_h: pd.DataFrame, residual_h: pd.DataFrame,
-    tau: np.ndarray, tau_raw: np.ndarray, tau_stop: float, q_cal_c2: float, scale_v: np.ndarray, units: np.ndarray,
+    tau: np.ndarray, tau_raw: np.ndarray, tau_stop: float, q_cal_c2: float | None, scale_v: np.ndarray, units: np.ndarray,
+    *, cal_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     base = evaluate_c2_session(pop_s, sup_h, q_h, residual_h, tau, tau_raw, tau_stop)
     k_stop = int(base["k_stop"])
@@ -914,10 +1047,15 @@ def audit_live_c2_prefix_invariance(
         resid_mut.loc[fut_idx, col] = 1e6
     pert = evaluate_c2_session(pop_s, sup_mut, q_h, resid_mut, tau, tau_raw, tau_stop)
     pred_diff = float(np.max(np.abs(base["pred"] - pert["pred"])))
-    if math.isfinite(q_cal_c2):
-        hw_diff = float(np.max(np.abs(q_cal_c2 * (base["sig"] - pert["sig"]) * (scale_v * units)[None, :])))
-    else:
+    is_sat_or_inf = bool(
+        q_cal_c2 is None
+        or (isinstance(q_cal_c2, (int, float)) and not math.isfinite(float(q_cal_c2)))
+        or (isinstance(cal_res, dict) and (cal_res.get("saturated_at_cmax") or cal_res.get("is_infinite")))
+    )
+    if is_sat_or_inf:
         hw_diff = 0.0
+    else:
+        hw_diff = float(np.max(np.abs(float(q_cal_c2) * (base["sig"] - pert["sig"]) * (scale_v * units)[None, :])))
     k_diff = abs(int(base["k_stop"]) - int(pert["k_stop"]))
     return {"k_stop": k_stop, "k_stop_diff": k_diff, "pred_max_abs_diff": pred_diff, "half_width_max_abs_diff": hw_diff, "passed": bool(k_diff == 0 and pred_diff == 0.0 and hw_diff == 0.0)}
 
@@ -981,12 +1119,12 @@ def audit_outer_cal_perturbation_fit_invariance(fit: pd.DataFrame, cal_frame: pd
     return {"max_abs_diff": max_all, "component_diffs": diffs, "passed": bool(max_all == 0.0)}
 
 
-# ================================================================= P0-D & P0-G Session Evaluation
+# ================================================================= P0-D, P0-G & PZ-1/2/3 Session Evaluation
 def _eval_arm_session_e25b(
     err: np.ndarray,
     sig: np.ndarray,
     scale: np.ndarray,
-    q_cal: float,
+    q_cal: float | None,
     units: np.ndarray,
     support_audit: dict[str, Any],
     q_keys: list[str] | None = None,
@@ -997,91 +1135,128 @@ def _eval_arm_session_e25b(
     req_mask: np.ndarray | None = None,
     omega: np.ndarray = OMEGA_UNIFORM,
     budget_W: float | None = None,
+    report_units: np.ndarray | None = None,
+    effective_threshold_tagged: Any = None,
+    cal_state: str | None = None,
 ) -> dict[str, Any]:
-    """Evaluate one session with P0-D (no vacuous missing coverage) & P0-G (fixed omega=1/J budget)."""
+    """Evaluate one session with PZ-1/2/3, canonical eligibility, and operational-only budget W."""
     err_arr = np.asarray(err, dtype=float)
     sig_arr = np.asarray(sig, dtype=float)
     if sig_arr.ndim == 1:
         sig_arr = np.broadcast_to(sig_arr, err_arr.shape).copy()
-    units_arr = np.asarray(units, dtype=float)
+    rep_u = np.asarray(report_units if report_units is not None else units, dtype=float)
     scale_arr = np.asarray(scale, dtype=float)
-    sc_u = scale_arr * units_arr
     omega_arr = np.asarray(omega, dtype=float)
     n_q, n_j = err_arr.shape
     keys = list(q_keys) if q_keys is not None else [f"q_{i}" for i in range(n_q)]
 
-    u_e = err_arr * units_arr[None, :]
-    obs_mask = np.isfinite(u_e) & (u_e >= 0.0)
+    obs_mask = np.isfinite(err_arr) & (err_arr >= 0.0)
     req_j = np.asarray(req_mask, dtype=bool) if req_mask is not None else np.ones((n_q, n_j), dtype=bool)
-    caps_eval = (np.asarray(caps_b, dtype=float) * units_arr) if caps_b is not None else None
-    meas_ok = np.isfinite(sig_arr) & (sig_arr > 0.0) & np.isfinite(sc_u)[None, :] & (sc_u[None, :] > 0.0)
-    if caps_eval is not None:
-        meas_ok = meas_ok & np.isfinite(caps_eval)[None, :] & (caps_eval[None, :] >= 0.0)
+    caps_op = np.asarray(caps_b, dtype=float) if caps_b is not None else None
+    meas_ok = np.isfinite(sig_arr) & (sig_arr > 0.0) & np.isfinite(scale_arr)[None, :] & (scale_arr[None, :] > 0.0)
+    if caps_op is not None:
+        meas_ok = meas_ok & np.isfinite(caps_op)[None, :] & (caps_op[None, :] >= 0.0)
+
+    # PZ-1: Explicit ordered extended threshold state driving saturation vs refusal vs finite rank
+    saturated_finite = bool(
+        saturate_cmax
+        or cal_state == "SATURATED_AT_CMAX"
+        or (isinstance(effective_threshold_tagged, dict) and effective_threshold_tagged.get("__physiotrust_saturated_finite__") is True)
+    )
+    if is_refused or cal_state in ("REFUSED_INSUFFICIENT_M_EFF", "REFUSED_ALL_INFEASIBLE_CAL") or (
+        isinstance(effective_threshold_tagged, dict) and effective_threshold_tagged.get("__physiotrust_unbounded__") == "+inf"
+    ):
+        refused_flag = True
+        saturated_finite = False
+    elif saturated_finite:
+        refused_flag = False
+    else:
+        q_num = effective_threshold_tagged if (isinstance(effective_threshold_tagged, (int, float)) and not isinstance(effective_threshold_tagged, bool)) else q_cal
+        refused_flag = bool(q_num is None or isinstance(q_num, bool) or not math.isfinite(float(q_num)))
 
     pred_req_j = req_j & meas_ok
     has_req = req_j.any(axis=1)
     all_req_meas_ok = has_req & np.all(np.where(req_j, meas_ok, True), axis=1)
 
-    if is_refused or math.isinf(q_cal):
-        hw = np.full_like(err_arr, np.inf)
-    elif saturate_cmax:
-        assert caps_eval is not None
-        hw = np.where(pred_req_j, np.broadcast_to(caps_eval[None, :], err_arr.shape), np.nan)
+    # Strictly operational half-widths hw_op (units = pop_s operational coordinates)
+    if refused_flag:
+        hw_op = np.full_like(err_arr, np.inf)
+    elif saturated_finite:
+        assert caps_op is not None
+        hw_op = np.where(pred_req_j, np.broadcast_to(caps_op[None, :], err_arr.shape), np.nan)
     else:
-        raw_hw = float(q_cal) * sig_arr * sc_u[None, :]
-        if caps_eval is not None:
-            raw_hw = np.minimum(raw_hw, caps_eval[None, :])
-        hw = np.where(pred_req_j, raw_hw, np.nan)
+        q_num_f = float(effective_threshold_tagged if (isinstance(effective_threshold_tagged, (int, float)) and not isinstance(effective_threshold_tagged, bool)) else q_cal)
+        raw_hw = q_num_f * sig_arr * scale_arr[None, :]
+        if caps_op is not None:
+            raw_hw = np.minimum(raw_hw, caps_op[None, :])
+        hw_op = np.where(pred_req_j, raw_hw, np.nan)
 
-    pred_int_finite = pred_req_j & np.isfinite(hw)
-    # P0-G Fixed declared-denominator operational width: sum_{j in pred_int_finite} 2 * omega_j * hw_j
-    op_declared_wid_q = np.nansum(np.where(pred_int_finite, 2.0 * omega_arr[None, :] * hw, 0.0), axis=1)
+    pred_int_finite = pred_req_j & np.isfinite(hw_op)
+    # PZ-3 / P0-G: Fixed declared-denominator operational width strictly in operational units!
+    op_declared_wid_q = np.nansum(np.where(pred_int_finite, 2.0 * omega_arr[None, :] * hw_op, 0.0), axis=1)
     missing_coord_weight_share_q = np.sum(np.where(~pred_int_finite, omega_arr[None, :], 0.0), axis=1)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", RuntimeWarning)
-        subset_mean_wid_q = np.nanmean(np.where(pred_int_finite, 2.0 * hw, np.nan), axis=1)
 
-    issued_cert = all_req_meas_ok & np.all(np.where(req_j, np.isfinite(hw), True), axis=1)
-    if budget_W is not None and not (is_refused or math.isinf(q_cal)):
-        budget_limit = float(budget_W) * float(np.mean(units_arr)) if False else float(np.sum(omega_arr * caps_eval) * 2.0 if caps_eval is not None else float(budget_W))
-        within_budget = op_declared_wid_q <= budget_limit + 1e-9
+    issued_cert = all_req_meas_ok & np.all(np.where(req_j, np.isfinite(hw_op), True), axis=1)
+    caps_budget_violation = False
+    declared_caps_width_op: float | None = None
+    if budget_W is not None and not refused_flag:
+        if caps_op is not None:
+            caps_valid, declared_caps_width_op = validate_caps_budget(caps_op, omega_arr, budget_W)
+        else:
+            caps_valid, declared_caps_width_op = True, None
+        caps_budget_violation = not caps_valid
+        within_budget = np.full(n_q, caps_valid, dtype=bool) & (op_declared_wid_q <= float(budget_W) + 1e-9)
     else:
+        if caps_op is not None:
+            _, declared_caps_width_op = validate_caps_budget(caps_op, omega_arr, None)
         within_budget = np.ones(n_q, dtype=bool)
+
     useful_cert = issued_cert & within_budget
     budget_infeasible = issued_cert & (~within_budget)
     cal_insuff = ~issued_cert
 
-    # P0-D: separate observed_subset_explicit vs strict_complete_required!
-    eval_obs_mask = req_j & obs_mask
-    has_any_obs = eval_obs_mask.any(axis=1)
-    all_req_obs = has_req & np.all(np.where(req_j, obs_mask, True), axis=1)
-    eligible_obs_explicit = has_req & has_any_obs
-    excluded_empty_req = ~has_req
-    excluded_all_missing = has_req & (~has_any_obs)
+    # Retrospective reporting projection: apply report_units ONLY here!
+    hw_rep = hw_op * rep_u[None, :]
+    err_rep = err_arr * rep_u[None, :]
+    rep_declared_wid_q = np.nansum(np.where(pred_int_finite, 2.0 * omega_arr[None, :] * hw_rep, 0.0), axis=1)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        subset_mean_wid_q = np.nanmean(np.where(pred_int_finite, 2.0 * hw_rep, np.nan), axis=1)
 
-    # Cell coverage: never True where ~obs_mask or ~req_j!
-    cell_hit = req_j & obs_mask & np.isfinite(hw) & (u_e <= hw + 1e-12)
-    formal_cell_hit = req_j & obs_mask & np.where(np.isinf(hw) & all_req_meas_ok[:, None], True, np.isfinite(hw) & (u_e <= hw + 1e-12))
+    # PZ-2: Canonical shared eligibility helper (EXACT parity with CAL)
+    elig_obs = classify_query_eligibility_e25b(req_j, meas_ok, obs_mask, missing_policy="observed_subset_explicit")
+    elig_strict = classify_query_eligibility_e25b(req_j, meas_ok, obs_mask, missing_policy="strict_complete_required")
 
-    # Observed-subset explicit: excluded if ~eligible_obs_explicit (never vacuous True!)
-    formal_joint_obs = eligible_obs_explicit & all_req_meas_ok & np.all(np.where(eval_obs_mask, formal_cell_hit, True), axis=1)
-    useful_joint_obs = eligible_obs_explicit & useful_cert & np.all(np.where(eval_obs_mask, cell_hit, True), axis=1)
+    eligible_obs_explicit = elig_obs["eligible"]
+    excluded_empty_req = elig_obs["excluded_empty_req"]
+    excluded_all_missing = elig_obs["excluded_all_missing"]
+    eval_obs_mask = elig_obs["eval_mask"]
+    eval_meas_ok = elig_obs["active_ok"]
 
-    # Strict complete required: must have ALL requested coords both measured AND observed AND covered
-    formal_joint_strict = all_req_obs & all_req_meas_ok & np.all(np.where(req_j, formal_cell_hit, True), axis=1)
-    useful_joint_strict = all_req_obs & useful_cert & np.all(np.where(req_j, cell_hit, True), axis=1)
+    # Cell & joint coverage in operational space (unit-invariant!)
+    cell_hit = eval_obs_mask & meas_ok & np.isfinite(hw_op) & (err_arr <= hw_op + 1e-12)
+    formal_cell_hit = eval_obs_mask & meas_ok & np.where(np.isinf(hw_op) & eval_meas_ok[:, None], True, np.isfinite(hw_op) & (err_arr <= hw_op + 1e-12))
 
-    wid_cells = np.where(pred_int_finite & useful_cert[:, None], 2.0 * hw, np.nan)
+    # Observed-subset explicit: excluded if ~eligible_obs_explicit (identical to CAL)
+    not_refused_vec = np.full(n_q, not refused_flag, dtype=bool)
+    formal_joint_obs = eligible_obs_explicit & eval_meas_ok & np.all(np.where(eval_obs_mask, formal_cell_hit, True), axis=1)
+    useful_joint_obs = eligible_obs_explicit & eval_meas_ok & not_refused_vec & within_budget & np.all(np.where(eval_obs_mask, cell_hit, True), axis=1)
+
+    # Strict complete required: identical to CAL strict_complete_required
+    strict_ok = elig_strict["active_ok"]
+    formal_joint_strict = strict_ok & np.all(np.where(req_j, formal_cell_hit, True), axis=1)
+    useful_joint_strict = strict_ok & not_refused_vec & within_budget & np.all(np.where(req_j, cell_hit, True), axis=1)
+
+    wid_cells = np.where(pred_int_finite & useful_cert[:, None], 2.0 * hw_rep, np.nan)
     isc_cells = np.where(
-        req_j & obs_mask & pred_int_finite & useful_cert[:, None],
-        2.0 * hw + (2.0 / 0.10) * np.maximum(0.0, u_e - hw),
+        eval_obs_mask & pred_int_finite & useful_cert[:, None],
+        2.0 * hw_rep + (2.0 / 0.10) * np.maximum(0.0, err_rep - hw_rep),
         np.nan,
     )
-    mae_cells = np.where(req_j & obs_mask, u_e, np.nan)
+    mae_cells = np.where(eval_obs_mask, err_rep, np.nan)
 
-    # Declared-denominator query width & ISC
-    wid_q = np.where(useful_cert, op_declared_wid_q, np.nan)
-    isc_q = np.where(useful_cert, np.nansum(np.where(req_j & obs_mask & pred_int_finite, omega_arr[None, :] * isc_cells, 0.0), axis=1), np.nan)
+    wid_q = np.where(useful_cert, rep_declared_wid_q, np.nan)
+    isc_q = np.where(useful_cert, np.nansum(np.where(eval_obs_mask & pred_int_finite, omega_arr[None, :] * isc_cells, 0.0), axis=1), np.nan)
     subset_wid_q = np.where(useful_cert, subset_mean_wid_q, np.nan)
 
     n_elig_obs = int(eligible_obs_explicit.sum())
@@ -1089,19 +1264,21 @@ def _eval_arm_session_e25b(
     useful_cov_obs = float(useful_joint_obs[eligible_obs_explicit].mean()) if n_elig_obs > 0 else 0.0
     useful_cov_strict = float(useful_joint_strict.mean()) if n_q > 0 else 0.0
 
-    stat_miscov_cell = req_j & obs_mask & useful_cert[:, None] & (~cell_hit)
-    abst_cell = req_j & obs_mask & (~useful_cert[:, None])
+    stat_miscov_cell = eval_obs_mask & eval_meas_ok[:, None] & not_refused_vec[:, None] & within_budget[:, None] & (~cell_hit)
+    abst_cell = eval_obs_mask & (~(eval_meas_ok[:, None] & not_refused_vec[:, None] & within_budget[:, None]))
 
     return {
         "n_queries": n_q,
         "q_keys": keys,
-        "finite_target": req_j & obs_mask,
+        "statuses_obs_explicit": elig_obs["statuses"],
+        "statuses_strict": elig_strict["statuses"],
+        "finite_target": eval_obs_mask,
         "pred_req_j": pred_req_j,
         "eligible_obs_explicit": eligible_obs_explicit,
         "excluded_empty_req": excluded_empty_req,
         "excluded_all_missing": excluded_all_missing,
         "formal_cell": formal_cell_hit,
-        "useful_cell": req_j & obs_mask & useful_cert[:, None] & cell_hit,
+        "useful_cell": eval_obs_mask & eval_meas_ok[:, None] & not_refused_vec[:, None] & within_budget[:, None] & cell_hit,
         "stat_miscov_cell": stat_miscov_cell,
         "abst_cell": abst_cell,
         "formal_joint": formal_joint_obs,
@@ -1110,6 +1287,10 @@ def _eval_arm_session_e25b(
         "useful_joint_strict": useful_joint_strict,
         "issued_cert": issued_cert,
         "useful_cert": useful_cert,
+        "within_budget": within_budget,
+        "caps_budget_violation": bool(caps_budget_violation),
+        "declared_caps_width_op": declared_caps_width_op,
+        "op_declared_wid_q": np.where(useful_cert, op_declared_wid_q, np.nan),
         "budget_infeasible": budget_infeasible,
         "cal_insuff": cal_insuff,
         "wid_q": wid_q,
@@ -1123,7 +1304,8 @@ def _eval_arm_session_e25b(
         "formal_session_frac_ge80": 1.0 if (n_elig_obs > 0 and formal_cov_obs >= 0.80 - 1e-12) else 0.0,
         "useful_session_frac_ge80": 1.0 if (n_elig_obs > 0 and useful_cov_obs >= 0.80 - 1e-12) else 0.0,
         "useful_strict_session_frac_ge80": 1.0 if (n_q > 0 and useful_cov_strict >= 0.80 - 1e-12) else 0.0,
-        "is_infinite": bool(is_refused or (math.isinf(q_cal) and not saturate_cmax)),
+        "is_infinite": bool(refused_flag),
+        "saturated_at_cmax": bool(saturated_finite),
         "support_audit": support_audit,
     }
 
@@ -1313,6 +1495,7 @@ def _aggregate_arm(
     }
     m_eff_list = [int(fc["m_eff"]) for fc in fold_cal_records]
     inf_folds = sum(1 for fc in fold_cal_records if fc["is_infinite"])
+    caps_budget_violations = int(sum(1 for _, r in pid_records if r.get("caps_budget_violation")))
 
     summary = {
         "sessions": int(n_sess),
@@ -1321,6 +1504,7 @@ def _aggregate_arm(
         "eligible_observed_queries": int(n_elig_obs),
         "excluded_empty_req_queries": ex_e,
         "excluded_all_missing_queries": ex_m,
+        "caps_budget_violations": caps_budget_violations,
         "support_audit": support_agg,
         "session_fraction_formal_ge80": float(np.mean(formal_ge80_p)) if n_p > 0 else 0.0,
         "session_fraction_formal_ge80_ci95": ci95_formal,
@@ -1677,7 +1861,6 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
         cal_bag_80_widths: dict[str, dict[str, float]] = {}
         for arm_name, sc_v in matched_scales.items():
             caps_v = matched_caps[arm_name]
-            cmax_v = matched_cmax[arm_name]
             bags_a: dict[str, list[float]] = {}
             bags_wid_diag: dict[str, float] = {}
             for rc in cal_recs:
@@ -1691,7 +1874,7 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
                     if math.isfinite(val80):
                         hw_b = np.minimum(val80 * sg * sc_v[None, :], caps_v[None, :])
                         bags_wid_diag[pid_c] = float(np.mean(np.sum(2.0 * OMEGA_UNIFORM[None, :] * hw_b, axis=1)))
-            res_a = calibrate_capped_nested_bags_e25b(bags_a, saturate_on_f_lt_k=True, cmax_value=cmax_v)
+            res_a = calibrate_capped_nested_bags_e25b(bags_a, saturate_on_f_lt_k=True)
             cal_capped_res[arm_name] = res_a
             cal_bag_80_widths[arm_name] = bags_wid_diag
             arm_fold_cal[arm_name].append({
@@ -1721,13 +1904,14 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
         milp_cal = cal_capped_res["E25B_MILP_CAPPED_NESTED"]
         cmax_is_inf = bool(int(milp_cal["m_eff"]) < MIN_M_EFF)
         cmax_st = "REFUSED_INSUFFICIENT_M_EFF" if cmax_is_inf else "SATURATED_AT_CMAX"
+        cmax_tag = encode_threshold_tagged(math.inf, cmax_st)
         arm_fold_cal["SATURATION_MILP_CMAX"].append({
             "fold": int(f), "cal_state": cmax_st, "m_eff": int(milp_cal["m_eff"]), "dedup_participants": int(milp_cal["m_eff"]),
-            "effective_threshold_tagged": encode_threshold_tagged(1.0, cmax_st, cmax_value=1.0),
+            "effective_threshold_tagged": cmax_tag,
             "is_infinite": cmax_is_inf, "saturated_at_cmax": (not cmax_is_inf),
         })
 
-        # Evaluate HELD once per participant (report_units ONLY applied here to match E19 pop.scale!)
+        # Evaluate HELD once per participant (report_units ONLY applied at reporting time!)
         residual_h, _ = pop_s.residualize(held)
         stim_h = pd.Series(True, index=held.index)
         held_sessions_by_pid: dict[str, tuple[pd.DataFrame, pd.DataFrame]] = {}
@@ -1743,20 +1927,26 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
             sup_h, q_h = held_sessions_by_pid[pid]
             fixed_sup = _audit_support_prefix_strict(sup_h, K)
             if live_c2_audit is None:
-                live_c2_audit = audit_live_c2_prefix_invariance(pop_s, sup_h, q_h, residual_h, tau, tau_raw, tau_stop, float(cal_capped_res["E25B_MILP_CAPPED_NESTED"]["effective_threshold"]), matched_scales["E25B_MILP_CAPPED_NESTED"], report_units)
+                c2_cal = cal_capped_res["E25B_SIMPLE_QUANTILE_CAPPED"]
+                live_c2_audit = audit_live_c2_prefix_invariance(
+                    pop_s, sup_h, q_h, residual_h, tau, tau_raw, tau_stop,
+                    c2_cal["effective_threshold"], matched_scales["E25B_SIMPLE_QUANTILE_CAPPED"], report_units,
+                    cal_res=c2_cal,
+                )
 
-            arm_session_records["E19_INCUMBENT"].append((pid, _eval_arm_session_e25b(rs["err"][K], sg, c, q_e19, report_units, fixed_sup, q_keys)))
-            arm_session_records["B_SIMPLE_UNCAPPED"].append((pid, _eval_arm_session_e25b(rs["err"][K], sg, c * w_simple, q_bs, report_units, fixed_sup, q_keys)))
+            arm_session_records["E19_INCUMBENT"].append((pid, _eval_arm_session_e25b(rs["err"][K], sg, c, q_e19, op_units, fixed_sup, q_keys, report_units=report_units)))
+            arm_session_records["B_SIMPLE_UNCAPPED"].append((pid, _eval_arm_session_e25b(rs["err"][K], sg, c * w_simple, q_bs, op_units, fixed_sup, q_keys, report_units=report_units)))
             for arm_name, sc_v in matched_scales.items():
                 cr = cal_capped_res[arm_name]
                 arm_session_records[arm_name].append((pid, _eval_arm_session_e25b(
-                    rs["err"][K], sg, sc_v, float(cr["effective_threshold"]), report_units, fixed_sup, q_keys,
+                    rs["err"][K], sg, sc_v, cr["effective_threshold"], op_units, fixed_sup, q_keys,
                     caps_b=matched_caps[arm_name], saturate_cmax=bool(cr["saturated_at_cmax"]), is_refused=bool(cr["is_infinite"]),
-                    budget_W=W_fit,
+                    budget_W=W_fit, report_units=report_units, effective_threshold_tagged=cr["effective_threshold_tagged"], cal_state=cr["cal_state"],
                 )))
             arm_session_records["SATURATION_MILP_CMAX"].append((pid, _eval_arm_session_e25b(
-                rs["err"][K], sg, matched_scales["E25B_MILP_CAPPED_NESTED"], (math.inf if cmax_is_inf else 1.0), report_units, fixed_sup, q_keys,
-                caps_b=matched_caps["E25B_MILP_CAPPED_NESTED"], saturate_cmax=(not cmax_is_inf), is_refused=cmax_is_inf, budget_W=W_fit,
+                rs["err"][K], sg, matched_scales["E25B_MILP_CAPPED_NESTED"], None, op_units, fixed_sup, q_keys,
+                caps_b=matched_caps["E25B_MILP_CAPPED_NESTED"], saturate_cmax=(not cmax_is_inf), is_refused=cmax_is_inf,
+                budget_W=W_fit, report_units=report_units, effective_threshold_tagged=cmax_tag, cal_state=cmax_st,
             )))
 
     sha_cf = hashlib.sha256("\n".join(sorted(verify_keys_cf)).encode()).hexdigest()
@@ -1794,7 +1984,7 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
 
     diagnostic_comparisons = {
         f"{arm_name}_vs_E19": build_matched_comparison(arms_out[arm_name], e19_summ, arm_vecs[arm_name], e19_vecs, boot_indices)
-        for arm_name in ("B_SIMPLE_UNCAPPED", "EQUAL_COORD_CAPPED", "EQUAL_MOD_CAPPED", "LAGRANGIAN_CAPPED", "SATURATION_MILP_CMAX")
+        for arm_name in ("B_SIMPLE_UNCAPPED", "EQUAL_COORD_CAPPED", "EQUAL_MOD_CAPPED", "E25B_MILP_CAPPED_NESTED", "SATURATION_MILP_CMAX")
     }
     diagnostic_comparisons["MILP_vs_SIMPLE_QUANTILE_CAPPED"] = build_matched_comparison(
         arms_out["E25B_MILP_CAPPED_NESTED"], arms_out["E25B_SIMPLE_QUANTILE_CAPPED"],
@@ -1802,15 +1992,19 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
     )
 
     nc_inv_comp = build_matched_comparison(arms_out["NC_INVERTED_CAPPED"], e19_summ, arm_vecs["NC_INVERTED_CAPPED"], e19_vecs, boot_indices)
-    nc_inv_wid, milp_wid = arms_out["NC_INVERTED_CAPPED"]["wid"], arms_out["E25B_MILP_CAPPED_NESTED"]["wid"]
+    nc_inv_wid = arms_out["NC_INVERTED_CAPPED"]["wid"]
+    simp_wid = arms_out["E25B_SIMPLE_QUANTILE_CAPPED"]["wid"]
+    milp_wid = arms_out["E25B_MILP_CAPPED_NESTED"]["wid"]
+    ref_wid = simp_wid if simp_wid is not None else milp_wid
+    ref_cov = arms_out["E25B_SIMPLE_QUANTILE_CAPPED"]["useful_coverage"] if simp_wid is not None else arms_out["E25B_MILP_CAPPED_NESTED"]["useful_coverage"]
     milp_fit_f = sum(int(r["allocators"]["E25B_MILP_CAPPED_NESTED"]["fit_feasible_bags"]) for r in milp_matched_table_by_fold)
     inv_fit_f = sum(int(r["allocators"]["NC_INVERTED_CAPPED"]["fit_feasible_bags"]) for r in milp_matched_table_by_fold)
-    if nc_inv_wid is not None and milp_wid is not None:
-        nc_inv_passed = bool((float(nc_inv_wid) > float(milp_wid)) or (float(arms_out["E25B_MILP_CAPPED_NESTED"]["useful_coverage"]) > float(arms_out["NC_INVERTED_CAPPED"]["useful_coverage"]) + 0.05))
+    if nc_inv_wid is not None and ref_wid is not None:
+        nc_inv_passed = bool((float(nc_inv_wid) > float(ref_wid)) or (float(ref_cov) > float(arms_out["NC_INVERTED_CAPPED"]["useful_coverage"]) + 0.05))
         nc_inv_mode = "held_matched_budget_width_or_coverage_comparison"
-    elif milp_wid is not None and nc_inv_wid is None:
+    elif ref_wid is not None and nc_inv_wid is None:
         nc_inv_passed = True
-        nc_inv_mode = "nc_inverted_refused_all_infeasible_while_milp_finite"
+        nc_inv_mode = "nc_inverted_refused_all_infeasible_while_primary_finite"
     else:
         mean_r = float(np.mean(nc_inv_bag_80_ratios)) if nc_inv_bag_80_ratios else 0.0
         nc_inv_passed = bool((mean_r > 1.0) or (milp_fit_f > inv_fit_f))
@@ -1862,6 +2056,7 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
             "width_holm_significant": bool(cmp_n["width_holm_rejected"]),
             "stricter_no_selective_refusal": bool(cmp_n["matched_population_audit"]["stricter_no_selective_refusal"]),
             "query_no_selective_refusal": bool(not cmp_n["query_level_matched_audit"]["query_selective_refusal_flag"]),
+            "zero_caps_budget_violations": bool(int(arm_n["caps_budget_violations"]) == 0),
             "nc_inverted_beaten": bool(nc_beat),
         }
         checks["passed_all"] = all(checks.values())
