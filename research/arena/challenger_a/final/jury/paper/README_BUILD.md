@@ -7,6 +7,7 @@ The authoritative entry point for the whole release is `research/arena/challenge
 
 ```
 python figures/make_figures.py      # committed JSON only -> fig1..fig4 (.png 300 dpi, .pdf, .svg), FIGURE_VALUES.json, SOURCES.json
+python -B ../../leviathan/figures/make_key_figures.py   # -> figures/figK2_*, figK3_*, figK_paper_panel (paper Fig. 5)
 python paper/build_paper.py         # FIGURE_VALUES.json -> HTML -> PDF (headless Edge) -> preview/page-N.png
 python slides/build_deck.py         # FIGURE_VALUES.json -> PPTX (python-pptx) -> PDF (LibreOffice headless) -> preview/slide-NN.png
 python -B demo/build_demo.py        # committed JSON only -> demo/index.html (single offline file)
@@ -49,8 +50,9 @@ the paper uses Linux Libertine G and Noto Sans; the deck uses Cambria and Calibr
 | Microsoft Edge (headless PDF) | 158.0.4370.45 |
 | LibreOffice (headless PDF) | 26.8.3.1 |
 
-## Status at this build (5 December 2026)
+## Status at this build (5 December 2026; key figures added 6 December 2026)
 
+- **Key figures (6 December 2026, post-deadline):** paper Figure 5 (`figK_paper_panel`: E30C modality gain, measured; budget guarantee, mathematical) and deck slide 10 (`figK3_bounded_personalization`: mathematical plus synthetic) and backup B8 (`figK2_modality_robustness`: measured). E32A is frozen and not run. All 5 paper pages and slides 10 and B8 were re-rendered and inspected; the paper stays at 5 pages.
 - **E27C: executed once on the organiser mount and strict-scored** (`score_e27c/1`: scored, decision class
   scientific, no problems). Labels: `same_horizon_physiology_gain_excluded` (P vs T, full population) and
   `temporal_order_gain_excluded` (P vs O, both clips usable). The paper, deck slide 8, Fig. 3a and the demo show the

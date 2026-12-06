@@ -250,8 +250,8 @@ Opening (about 1 minute). PhysioTrust asks one question: when is individual phys
 change a prediction, and when should we stop collecting it?
 Every population we analysed had been seen by the team before, so all results are explanatory, not independent
 confirmation. Say this early.
-Slide count: 12 content slides and 7 backup slides. This number is our choice; it is not an official requirement.
-Check the organiser's time limit before presenting and cut slides 10-11 first if time is short.
+Slide count: 13 content slides and 8 backup slides. This number is our choice; it is not an official requirement.
+Check the organiser's time limit before presenting and cut slide 10 first (post-deadline), then slides 11-12, if time is short.
 Numbers in this deck are parsed from committed JSON by figures/make_figures.py (backup B4).""")
     s.shapes.title.top = Inches(1.7)
     s.shapes.title.height = Inches(1.6)
@@ -511,7 +511,38 @@ Established decision theory (Chow 1970; Howard 1966; Raiffa and Schlaifer 1961),
                                        f"(margin 0.005; outcome-aware oracle {bp.s(o['mean'], 4)}, not a power bound): {e28['label']}."]],
              size=12, space=2)
 
-    # 10 ------------------------------------------------------------------------------------------ limitations
+    # 10 ------------------------------------------------------------------------------------------ bounded personalisation
+    import json  # noqa: PLC0415
+    KV = json.loads(bp.KEYV.read_text(encoding="utf-8"))
+    ex = KV["K3"]["anchor_example"]
+    gen = KV["K3"]["generator"]["signal_by_modality"]
+    s = d.slide("How far should a system personalise?", kicker="Bounded personalisation · post-deadline",
+                tag=("Maths + synthetic · E32A not run", ORANGE), notes=f"""
+Two evidence classes on one slide, and neither is a measured HABS result.
+Panel a is mathematics (LEVIATHAN T2, T5, T6): if every personal correction stays within r of a fixed reference, the
+extra loss against that reference is at most r for every outcome and every observed target mask, because the
+equal-modality weights sum to 1; the bound is attained, so it is tight. It is not an absolute-error guarantee and it
+does not cover a wrong reference: an anchor off by {ex['anchor_error']:g} with r = {ex['budget']:g} can cost {ex['worst_excess']:g}.
+Panel b is one declared synthetic training set (80 sessions; personal signal
+{', '.join(f'{m} {v}' for m, v in gen.items())}). These are training values, not held-out evidence, and not physiology.
+The question it motivates, whether budgeted modality-wise pooling (PPC_T) keeps more of the personal gain than one
+global clip (CLIP_T), is frozen as E32A and has NOT been run on HABS data. Dispatch is suspended until the exposed
+team key is rotated and the organisers allow it.""")
+    picture(s, FIG / "figK3_bounded_personalization.png", 0.6, 1.55, w=9.3,
+            alt="Key figure 3: exact budget guarantee (mathematical) and a synthetic robustness-versus-value frontier")
+    box(s, 10.15, 1.75, 2.6, 4.45, name="budget card")
+    text(s, 10.35, 1.9, 2.25, 4.2, [
+        [("A budget is a contract", {"bold": True, "font": HEAD, "size": 17})],
+        [("Corrections within r ⇒ extra loss ≤ r", {"bold": True})],
+        "for every outcome and every observed mask; the bound is attained.",
+        [("Not covered: ", {"bold": True, "color": ORANGE}),
+         f"a wrong reference (off by {ex['anchor_error']:g}, r = {ex['budget']:g} → {ex['worst_excess']:g})."],
+        [("Panel b is synthetic training data, not physiology.", {"size": 12, "color": MUTED})]],
+         size=13, space=7)
+    text(s, 0.6, 6.4, 12.2, 0.45, [[("E32A (PPC_T vs CLIP_T) is frozen and has not been run.", {"bold": True}),
+                                    ("  No HABS result on this slide.", {"color": MUTED})]], size=13)
+
+    # 11 ------------------------------------------------------------------------------------------ limitations
     s = d.slide("What these results do not show", kicker="Limitations", notes="""
 Read these as the boundaries of every claim in the deck.
 Exposed populations: every analysed population had been seen before; there is no independent external confirmation.
@@ -534,7 +565,7 @@ invariance. No attention, engagement or purchase metric is validated; no ranking
         text(s, x + 0.28, y + 0.22, 3.3, 0.45, [[(head, {"bold": True})]], size=17, font=HEAD, color=INK)
         text(s, x + 0.28, y + 0.78, 3.3, 1.35, body, size=15)
 
-    # 11 ------------------------------------------------------------------------------------------ 4 weeks
+    # 12 ------------------------------------------------------------------------------------------ 4 weeks
     s = d.slide("With four more weeks", kicker="Next steps", notes=f"""
 Aligned with final/jury/TEAM_BRIEFING.md section 6. None of these has been run.
 Week 1: {'longer-horizon physiology needs longer stimuli: E27C excluded within-window time order at 10 s, so a new protocol with clips of 30 s or more would be needed (organiser data collection, not reanalysis).' if state == 'result' else 'run E27C only if its freeze is independently accepted, scored with the strict scorer, and with fresh owner approval; report it whatever the sign.'}
@@ -561,7 +592,7 @@ The protected cohort-1 reserve is not used for any of this.""")
         text(s, x + 0.3, 4.0, 2.3, 2.1, body, size=15)
     text(s, 0.6, 6.45, 12.1, 0.5, "Proposals only — nothing on this slide has been run.", size=14, color=MUTED)
 
-    # 12 ------------------------------------------------------------------------------------------ take-home
+    # 13 ------------------------------------------------------------------------------------------ take-home
     s = d.slide("Minimum sufficient evidence", kicker="Take-home", dark=True, notes=f"""
 Close on three statements, each tied to its evidence.
 1. Validate jointly, guarantee per session: E16 showed marginal calibration hides joint failure; E19 met its frozen
@@ -786,6 +817,20 @@ shrink-plus-trim mixture at matched clean cost) is frozen and tested on syntheti
 suspended until the exposed team key is rotated.""")
         picture(s, f5, 1.0, 1.55, w=11.0)
         text(s, 0.6, 6.45, 12.2, 0.4, [[("Successor E31C is frozen and tested locally but not run.", {"color": MUTED})]], size=12)
+
+    # B8 ------------------------------------------------------------------------------------------ modality heterogeneity
+    k2 = KV["K2"]
+    g = k2["clean_gain_pct"]
+    s = d.slide("Personal calibration helps EEG most, EDA least (E30C)", kicker="Backup", backup=True, notes=f"""
+Measured aggregates of the E30C organiser receipt (109 held sessions of an exposed population; synthetic
+perturbations of real support). Post hoc and descriptive: chosen after the receipt was seen, no interval, and nothing
+here selects a method. Clean MAE reduction of PERSONAL over POP: EEG {g['EEG']:.2f}%, ECG {g['ECG']:.2f}%,
+EDA {g['EDA']:.2f}%, respiration {g['Respiration']:.2f}%. Per-modality means do not recombine into the equal-modality
+endpoint. Panel b: worst-condition regret over CLEAN, SPIKE, SHIFT and SCALE3; fixed half shrinkage is the most
+robust arm ({k2['max_regret']['FIXED_SHRINK']:.3f}) and the operational personal rule is {k2['max_regret']['PERSONAL']:.3f}.
+Sources: leviathan/MODALITY_HETEROGENEITY.json, dominion/E30C_REGRET_ANALYSIS.json.""")
+    picture(s, FIG / "figK2_modality_robustness.png", 0.9, 1.5, w=11.5,
+            alt="Key figure 2: personal-calibration gain by modality and worst-condition regret by arm, E30C aggregates")
     return d
 
 

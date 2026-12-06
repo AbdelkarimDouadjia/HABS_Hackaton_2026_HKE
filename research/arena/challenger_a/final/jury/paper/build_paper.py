@@ -17,6 +17,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FIG = HERE.parent / "figures"
+KEYV = HERE.parents[2] / "leviathan/figures/KEY_FIGURE_VALUES.json"  # LEVIATHAN key-figure values (Fig. 5)
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 MINUS = "\u2212"
 
@@ -42,7 +43,7 @@ def pr(t, d=3):
     return f"{m:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
 
 
-def later_status(j: dict) -> str:
+def later_status(j: dict, headline: bool = True) -> str:
     """Summarise an optional later-campaign file using only fields it provides (nothing computed or invented)."""
     parts = []
     for k in ("status", "evidence_class", "label"):
@@ -52,7 +53,7 @@ def later_status(j: dict) -> str:
         parts.append(f"label {j['decision']['label']}")
     if j.get("n_prediction_checks") is not None and j.get("n_prediction_mismatches") is not None:
         parts.append(f"{j['n_prediction_mismatches']} of {j['n_prediction_checks']} predeclared predictions not met")
-    if isinstance(j.get("headline"), str):
+    if headline and isinstance(j.get("headline"), str):
         parts.append(j["headline"])
     return "; ".join(parts) or "file present, no status field"
 
@@ -115,7 +116,7 @@ def text(V):
         if isinstance(j, dict) and key == "e30c" and "regret_max_POP" in V:
             later.append(f"{name}: label {html.escape(str(j.get('label')))}, summarised in §7")
         elif isinstance(j, dict):
-            later.append(f"{name}: " + html.escape(later_status(j)) + f" (file <span class='mono'>{key}/…</span>)")
+            later.append(f"{name}: " + html.escape(later_status(j, headline=False)) + f" (file <span class='mono'>{key}/…</span>)")
         else:
             later.append(f"{name}: not yet run, nothing reported")
     e27_txt += "<p><i>Later analyses at build time.</i> " + "; ".join(later) + ".</p>"
@@ -130,14 +131,33 @@ def text(V):
         K30 = V["e30c"]["contrasts_worse_minus_better"]
         ci = lambda k: f"{s(K30[k]['mean'], 4)} [{s(K30[k]['ci95'][0], 4)}, {s(K30[k]['ci95'][1], 4)}]"
         cost = K30["CLEAN_PERSONAL_minus_GATE_TRIM"]
-        rob = ("<p><i>Robustness (E30C, 109 E19 sessions).</i> A stability gate cut the harm of a +4 spike on one "
-               f"support value per coordinate by {ci('SPIKE_PERSONAL_minus_GATE_TRIM')} at a clean cost of "
-               f"{-cost['mean']:.4f} [{-cost['ci95'][1]:.4f}, {-cost['ci95'][0]:.4f}]; always trimming one value did better. "
-               "No rule wins everywhere: fixed half shrinkage has the smallest worst-condition regret "
-               f"({mr['FIXED_SHRINK']:.3f} vs {mr['PERSONAL']:.3f} for the personal rule) but wins only above "
+        KV = json.loads(KEYV.read_text(encoding="utf-8"))
+        g = KV["K2"]["clean_gain_pct"]
+        ex = KV["K3"]["anchor_example"]
+        rob = ("<figure class=\"col\"><img src=\"../figures/figK_paper_panel.svg\">"
+               "<figcaption><b>Figure 5.</b> Post-deadline. (a) Clean MAE reduction of the personal rule over the "
+               "population prior per modality (E30C, measured aggregates of an exposed population, descriptive). "
+               "(b) <i>Mathematical</i>: attainable extra loss against a fixed reference under a correction radius r; "
+               "the cross is an anchor error the budget does not cover. Sources: "
+               "<span class='mono'>leviathan/MODALITY_HETEROGENEITY.json</span>; "
+               "<span class='mono'>leviathan/LEVIATHAN_MATHEMATICS.md</span> (T2, T5, T6).</figcaption></figure>"
+               "<p><i>Robustness and bounded personalisation (post-deadline: E30C and LEVIATHAN).</i> On the 109 E19 "
+               "sessions with synthetic perturbations of real support (E30C), personal calibration lowered clean MAE by "
+               f"{g['EEG']:.2f}% for EEG but only {g['EDA']:.2f}% for EDA (Fig. 5a; descriptive, post hoc). A stability gate cut the harm of a +4 spike on one support value per coordinate by "
+               f"{ci('SPIKE_PERSONAL_minus_GATE_TRIM')} at a clean cost of {-cost['mean']:.4f} "
+               f"[{-cost['ci95'][1]:.4f}, {-cost['ci95'][0]:.4f}]; always trimming one value did better. No rule wins "
+               f"everywhere: fixed half shrinkage has the smallest worst-condition regret ({mr['FIXED_SHRINK']:.3f} vs "
+               f"{mr['PERSONAL']:.3f} for the personal rule) but wins only above "
                f"{100 * be('PERSONAL', 'FIXED_SHRINK', 'SHIFT'):.1f}% coherent shifts or "
                f"{100 * be('PERSONAL', 'FIXED_SHRINK', 'SPIKE'):.1f}% spikes (hypothetical shares). Contrary to our earlier "
-               "claim, the gate width can react to a coherent shift (0 → 1/18).</p>")
+               "claim, the gate width can react to a coherent shift (0 → 1/18). A correction budget gives a precise "
+               "restriction instead: if every personal correction stays within r of a fixed reference, the extra loss "
+               "against that reference is at most r for every outcome and every observed target mask, and the bound "
+               "is attained (Fig. 5b). It is not an absolute-error "
+               f"guarantee and does not cover a wrong reference: an anchor off by {ex['anchor_error']:g} with "
+               f"r = {ex['budget']:g} can cost {ex['worst_excess']:g}. Whether budgeted, modality-wise pooling keeps more "
+               "of the personal gain than one global rule is frozen as E32A and has <b>not</b> been run.</p>")
+
     return dict(
         rob=rob,
         cf_cov=f"{cf['cov']:.3f}", cf_cov_ci=f"[{cf['cov_ci95'][0]:.3f}, {cf['cov_ci95'][1]:.3f}]",
@@ -233,12 +253,13 @@ ul { margin: 0 0 1.3mm 0; padding-left: 4mm; }
 li { margin: 0 0 0.6mm 0; }
 figure { column-span: all; margin: 2.2mm 0 2.6mm 0; break-inside: avoid; }
 figure img { width: 100%; display: block; }
+figure.col { column-span: none; margin: 1.4mm 0 1.8mm 0; }
 figcaption { font-size: 8pt; line-height: 1.22; margin-top: 1mm; text-align: left; }
 figcaption b { font-family: "Noto Sans", sans-serif; }
 .mono { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 7.4pt; }
 .box { border: 0.6pt solid #888; padding: 1.4mm 2mm; margin: 1.2mm 0 1.6mm 0; break-inside: avoid; background: #f4f4f4; }
-.refs { font-size: 7.6pt; line-height: 1.2; }
-.refs p { margin: 0 0 0.6mm 0; text-align: left; }
+.refs { font-size: 7.2pt; line-height: 1.15; }
+.refs p { margin: 0 0 0.3mm 0; text-align: left; }
 .small { font-size: 8pt; }
 sub, sup { font-size: 70%; line-height: 0; }
 """
@@ -252,7 +273,7 @@ def build_html(V, S):
 <h1>PhysioTrust — Minimum Sufficient Evidence Engine for individual physiological predictions</h1>
 <p class="sub">When does additional individual physiological evidence justify changing a Neuro-AI prediction, and how
 much evidence is needed before the prediction becomes trustworthy?</p>
-<div class="byline">HABS Neuro-AI Hackathon 2026 · Team 30 · <b>Draft for team review, built 5 December 2026; not
+<div class="byline">HABS Neuro-AI Hackathon 2026 · Team 30 · <b>Draft for team review, built 6 December 2026; not
 submitted.</b> Author list, order and speaking roles to be confirmed by the team.</div>
 <div class="abstract"><b>Abstract.</b> Personal physiological prediction is easy to over-claim. Using the HABS
 multimodal EEG–emotion release, frozen protocols written before each outcome, and organiser-mounted re-execution, we
@@ -419,6 +440,21 @@ c = 0.35, measured decision loss falls from {t['dl_r0']} (R0) to {t['dl_rt']} (R
 {t['dl_red']} (Fig. 4c). Estimating V(X) itself would need calibrated predictive distributions of q, which we have not
 validated, so only the bound is used operationally.</p>
 
+<h2>7  Discussion and limitations</h2>
+<p>Taken together, the evidence supports an ordered policy for a HABS-style system: (1) validate the measurement
+first (Part I); (2) use a shared prediction plus personal history for ordering, since history carries a small,
+scale-invariant residue and static physiology adds none detectable (Parts II–III); (3) report confidence and ordering
+separately; (4) request more evidence only while the current decision risk exceeds its cost; (5) guarantee
+sufficiency at the session level, not per coordinate (Part IV); (6) cap personal corrections with a declared budget,
+whose worst-case price is exact (below).</p>
+<p><i>Limitations.</i>
+All populations are exposed, so results are explanatory. Ordering effects are small (≤ 1 pt), and several are
+labelled <span class="mono">inconclusive</span>, not supported. E19 covers physiological coordinates, not arousal
+ordering. The physiology negatives are bounded by their frozen feature sets and by 10-s clips. Uncertainty intervals
+are conditional on fitted predictions. No result validates proprietary attention, engagement or purchase metrics, and
+no ranking against other teams is implied. Stimulus identity can masquerade as affect in EEG [10], which is why every
+interval resamples videos as well as participants.</p>
+
 <figure><img src="{fig('fig4_evidence_sufficiency.svg')}">
 <figcaption><b>Figure 4.</b> Evidence sufficiency. (a) E19 Stage C, exploratory: mean usable calibration slots under a
 fixed budget of 10 and under the frozen adaptive stop; no CI reported. (b) <i>Mathematical illustration</i> of
@@ -428,35 +464,17 @@ loss against the share of pairs decided for R0, RC and RT on E25C (exposed label
 <span class="mono">e25c/E25C_PART_L_RESULTS.json</span>.</figcaption>
 </figure>
 
-<h2>7  Discussion and limitations</h2>
-<p>Taken together, the evidence supports an ordered policy for a HABS-style system: (1) validate the measurement
-first (Part I); (2) use a shared prediction plus personal history for ordering, since history carries a small,
-scale-invariant residue and static physiology adds none detectable (Parts II–III); (3) report confidence and ordering
-separately; (4) request more evidence only while the current decision risk exceeds its cost; (5) guarantee
-sufficiency at the session level, not per coordinate (Part IV).</p>
-<p><i>Limitations.</i>
-All populations are exposed, so results are explanatory. Ordering effects are small (≤ 1 pt), and several are
-labelled <span class="mono">inconclusive</span>, not supported. E19 covers physiological coordinates, not arousal
-ordering. The physiology negatives are bounded by their frozen feature sets and by 10-s clips. Uncertainty intervals
-are conditional on fitted predictions. No result validates proprietary attention, engagement or purchase metrics, and
-no ranking against other teams is implied. Stimulus identity can masquerade as affect in EEG [10], which is why every
-interval resamples videos as well as participants.</p>
 {t['rob']}
-<p><i>Data use.</i> No cohort-1 reserve or masked organiser target was used; eye streams are excluded; only
-aggregates leave the approved environment (no raw signal, participant row or stimulus file).</p>
-<p><i>AI assistance and verification.</i> AI coding agents (mainly Claude Code; earlier branches used Cursor and Codex; see
-<span class="mono">final/jury/AI_PROVENANCE.md</span>) drafted protocols, code, analyses, figures and this text under written research rules. Team members set the question and approved every external action. Independent agent
-auditors reviewed each candidate before organiser execution and caught real errors. (i) The claim that a
-consistency-only arm “never reorders” was refuted by the fold-0 witness above and replaced by a provably
-order-preserving arm. (ii) E26C passed its software tests on synthetic 30-s clips, but a referee flagged the 10-s
-clip duration; the outcome-blind audit confirmed zero eligible trials and E26C was never dispatched. (iii) A module
-hash mismatch was traced to line-ending conversion, not a code change. Passing tests did not establish feasibility;
-independent checks did. The team must verify every claim before submission.</p>
-<p><i>Reproducibility.</i> Private repository <span class="mono">AbdelkarimDouadjia/HABS_Hackaton_2026_HKE</span>, branch
-<span class="mono">research/arena-claude-20261205</span>. Frozen protocols are in
-<span class="mono">physiotrust/FREEZE_E*.md</span>, with strict scorers and SHA-256-pinned receipts. Figures and text are
-rebuilt by <span class="mono">final/jury/figures/make_figures.py</span> and <span class="mono">paper/build_paper.py</span>
-from committed JSON sources listed in <span class="mono">FIGURE_VALUES.json</span>.</p>
+<p><i>AI assistance and verification.</i> AI coding agents (mainly Claude Code; earlier Cursor and Codex; see
+<span class="mono">final/jury/AI_PROVENANCE.md</span>) drafted protocols, code, analyses, figures and this text under
+written research rules; team members set the question and approved every external action. Independent agent auditors
+caught real errors (the refuted “never reorders” claim, E26C's zero eligible trials, scorer gaps found before any
+run); passing tests did not establish feasibility. The team must verify every claim before submission.</p>
+<p><i>Data use and reproducibility.</i> No cohort-1 reserve or masked organiser target was used, eye streams are
+excluded, and only aggregates leave the approved environment. Private repository <span class="mono">AbdelkarimDouadjia/HABS_Hackaton_2026_HKE</span>, branch
+<span class="mono">research/arena-claude-20261205</span>; frozen protocols <span class="mono">physiotrust/FREEZE_E*.md</span>
+with strict scorers and SHA-256-pinned receipts; figures and text rebuilt from committed JSON
+(<span class="mono">FIGURE_VALUES.json</span>, <span class="mono">KEY_FIGURE_VALUES.json</span>).</p>
 
 <h2>References</h2>
 <div class="refs">

@@ -8,8 +8,8 @@ Where any older file disagrees with the files listed below, the files below and 
 
 | What | File | Built by |
 |---|---|---|
-| Paper (5 pages, 4 figures) | [PhysioTrust_paper_draft.pdf](../final/jury/paper/PhysioTrust_paper_draft.pdf) | [build_paper.py](../final/jury/paper/build_paper.py) |
-| Slide deck (12 content + 7 backup slides) | [PhysioTrust_jury_deck.pptx](../final/jury/slides/PhysioTrust_jury_deck.pptx) ([PDF](../final/jury/slides/PhysioTrust_jury_deck.pdf)) | [build_deck.py](../final/jury/slides/build_deck.py) |
+| Paper (5 pages, 5 figures) | [PhysioTrust_paper_draft.pdf](../final/jury/paper/PhysioTrust_paper_draft.pdf) | [build_paper.py](../final/jury/paper/build_paper.py) |
+| Slide deck (13 content + 8 backup slides) | [PhysioTrust_jury_deck.pptx](../final/jury/slides/PhysioTrust_jury_deck.pptx) ([PDF](../final/jury/slides/PhysioTrust_jury_deck.pdf)) | [build_deck.py](../final/jury/slides/build_deck.py) |
 | Offline demo (single HTML file) | [index.html](../final/jury/demo/index.html) | [build_demo.py](../final/jury/demo/build_demo.py), tests [test_demo.py](../final/jury/demo/test_demo.py) |
 | Narration (10 min + 5 min Q&A) and live-demo sequence | [NARRATION_AND_DEMO.md](../final/jury/NARRATION_AND_DEMO.md) | hand-written |
 | Every number, with its source key | [FIGURE_VALUES.json](../final/jury/figures/FIGURE_VALUES.json), inputs and hashes [SOURCES.json](../final/jury/figures/SOURCES.json) | [make_figures.py](../final/jury/figures/make_figures.py) |
