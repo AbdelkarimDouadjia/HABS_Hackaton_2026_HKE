@@ -14,9 +14,12 @@ Chromium, headless). Load caveat: the run shared the CPU with other jobs, so lat
    support 0 and return to the budget-0 prior; the interval limit is stated.
 4. **Individual vs joint uncertainty:** ten 80/90% intervals from `/api/predict`; E16 marginal 91.19% vs joint 52.32%
    read from `/api/evidence`; E19 explained as a session-adequacy rate, a different event.
+   A "Four different questions" panel (recorded receipts) separates marginal coverage (91.19%), joint coverage
+   (52.32%), interval width (NEXUS 33% narrower) and decision usefulness (22.7% vs 20.1% supported; review 2.6 points
+   lower, short of the 20% gate; at 30% action NEXUS erred more, 18.7% vs 16.5%).
 5. **Decision:** `/api/decide` (budget 5 and 0 → INDETERMINATE/EXPLORATORY on a synthetic instance; eye field →
    REFUSED 422) and `/api/mode sequential_preonset` (REFUSED 422). Engine errors get a separate ENGINE ERROR state.
-   A dashed, labelled **illustrative sandbox** applies the frozen study's direction rule by hand to the scene-4 forecast.
+   A dashed, labelled **illustrative sandbox** applies the frozen study's direction rule by hand to the scene-4 forecast. It states that the rule is not a validated product feature (no_decision_gain).
 6. **Evidence:** live registry checks (17.31%, E16), recorded receipts (E19, C1 boundary), negatives, the decision
    study result (`no_decision_gain`), and the startup commands.
 
@@ -38,7 +41,7 @@ Chromium, headless). Load caveat: the run shared the CPU with other jobs, so lat
 
 ## Demonstration sequence (90–120 s, reproducible)
 Press **T** (or the Tour button) on `/jury`; the timings are in `TOUR` in `jury.html`. Recorded run: 104 s,
-`video/nexus_jury_tour.webm` (1440 × 900, 9.3 MB, sha256 `e6b07493…`).
+`video/nexus_jury_tour.webm` (1440 × 900, 9.5 MB, sha256 `3ae7e338…`, re-recorded 6 Dec 21:21 from the final page).
 
 | t (s) | Action |
 |---|---|
@@ -80,3 +83,11 @@ predates these wording fixes).
 - Screen-reader output was not listened to (ARIA roles and live regions were checked in code only).
 - Colour contrast was not machine-measured for the new page; the palette reuses the Nexus tokens checked earlier.
 - Latency on an uncontended machine was not benchmarked.
+
+## Final acceptance (6 Dec, 21:2x, after the four-questions panel and sandbox wording)
+- Browser acceptance rerun: 34/34 passed, including the re-recorded tour video (`JURY_QA_RESULTS.json`).
+- New panel checked visually at 1440 px and 390 px; there is no horizontal overflow at either width.
+- Unit tests: `physiotrust.tests.test_modes` and `final/jury/demo/test_demo`, 29 tests OK. Earlier today:
+  `release/test_verify_release` and `physiotrust/tests/test_hardening_and_gateway` exited 0 with no failures.
+- `release/scan_identifiers.py`: no identifier or credential pattern. No token, SAS or key pattern appears in the
+  diff since `a5a843e`.

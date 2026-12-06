@@ -164,6 +164,11 @@
    "check": "mobile 390px: no horizontal overflow on scenes 1, 2, 5, 6",
    "pass": true,
    "detail": "[True, True, True, True]"
+  },
+  {
+   "check": "tour completes within 90-120 s",
+   "pass": true,
+   "detail": "103.8 s, 9500403 bytes"
   }
  ],
  "parity": [
@@ -234,25 +239,16 @@
    "identical": true
   }
  ],
- "started": "2026-12-06 19:50:45",
- "finished": "2026-12-06 19:51:54",
- "summary": {
-  "passed": 33,
-  "total": 33
- },
+ "started": "2026-12-06 21:18:33",
  "video": {
   "file": "jury\\video\\nexus_jury_tour.webm",
-  "tour_seconds": 104.0,
-  "bytes": 9337476,
-  "sha256": "e6b07493ca7e3324a7fdcdbca90f07b3514a3273ec91a7c82eee3b94cc0db509",
-  "recorded_in_run_started": "2026-12-06 19:29:30",
-  "note": "recorded before the independent audit text fixes (wording only; same engine responses)"
+  "tour_seconds": 103.8,
+  "bytes": 9500403,
+  "sha256": "3ae7e3383f6e890fe809cd0f98f8ac6b30a34d17eec4e2a4fe2d47d6d00e6ca5"
  },
- "previous_run": {
-  "started": "2026-12-06 19:29:30",
-  "summary": {
-   "passed": 34,
-   "total": 34
-  }
+ "finished": "2026-12-06 21:21:23",
+ "summary": {
+  "passed": 34,
+  "total": 34
  }
 }

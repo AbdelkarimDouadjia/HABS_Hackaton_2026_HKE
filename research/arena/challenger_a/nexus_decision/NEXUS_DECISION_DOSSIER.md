@@ -91,3 +91,12 @@ action (review difference −0.4 [−2.3, +1.4]). Equal-modality − Global risk
 - The Day-1 cache was exposed by earlier work, so this is development evidence, not independent confirmation.
 - The question "does calibrated uncertainty reduce review at matched decision risk?" now has a measured answer for
   this frozen construction: **not by the pre-registered margin, and not through personal session scales.**
+
+## Independent audit
+See `NEXUS_DECISION_AUDIT.md` (read-only; nothing rerun or reselected). The audit covers three points:
+- **Reference choice.** The pooled calibration-side reference choice does not change the decision. Against any of the
+  three simple references, the NEXUS relative review reduction is at most 11.4%, below the 20% gate. The
+  shuffled-control gate fails independently.
+- **Denominator.** Rates are fractions of observed coordinates. The number of missing coordinates was not recorded.
+- **Shuffled control.** The shuffled-scale control cut review more than NEXUS against equal-coordinate intervals
+  (−4.9 vs −2.6 points). The small gain therefore reflects calibration flexibility, not session-specific information.
