@@ -1,0 +1,7 @@
+F:\Hackathon_Habs\HABS_Hackaton_2026_HKE\.venv\Lib\site-packages\pyedflib\edfwriter.py:133: UserWarning: Physical minimum for channel 23 (GSR) is -2500000.0, which has 10 chars, however, EDF+ can only save 8 chars, will be truncated to -2500000, some loss of precision is to be expected
+  warnings.warn('Physical minimum for channel {} ({}) is {}, which has {} chars, '
+F:\Hackathon_Habs\HABS_Hackaton_2026_HKE\.venv\Lib\site-packages\pyedflib\edfwriter.py:140: UserWarning: Physical maximum for channel 23 (GSR) is 2500000.0, which has 9 chars, however, EDF+ can only save 8 chars, will be truncated to 2500000., some loss of precision is to be expected.
+  warnings.warn('Physical maximum for channel {} ({}) is {}, which has {} chars, '
+run job_status completed elapsed 489.359 wall 489.5
+frame rows 960 ids 60
+exit=0 elapsed=663s

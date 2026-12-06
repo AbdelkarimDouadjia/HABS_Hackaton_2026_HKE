@@ -1,0 +1,24 @@
+test_budget_larger_than_support_reaches_prior (physiotrust.tests.test_reference_stability.EdgeCases.test_budget_larger_than_support_reaches_prior) ... ok
+test_budget_zero_is_point (physiotrust.tests.test_reference_stability.EdgeCases.test_budget_zero_is_point) ... ok
+test_coherent_shift_width_change_is_bounded_not_zero (physiotrust.tests.test_reference_stability.EdgeCases.test_coherent_shift_width_change_is_bounded_not_zero)
+Corrected 6 Dec 2026 (was test_coherent_shift_is_invisible, tolerance 0.5): with a fixed prior a coherent ... ok
+test_duplicate_slots_outer_budget (physiotrust.tests.test_reference_stability.EdgeCases.test_duplicate_slots_outer_budget) ... ok
+test_invalid_budget (physiotrust.tests.test_reference_stability.EdgeCases.test_invalid_budget) ... ok
+test_large_offset_stability (physiotrust.tests.test_reference_stability.EdgeCases.test_large_offset_stability) ... ok
+test_midpoint_minimises_worst_distance (physiotrust.tests.test_reference_stability.EdgeCases.test_midpoint_minimises_worst_distance) ... ok
+test_min_support_fallback (physiotrust.tests.test_reference_stability.EdgeCases.test_min_support_fallback) ... ok
+test_negative_residuals (physiotrust.tests.test_reference_stability.EdgeCases.test_negative_residuals) ... ok
+test_strict_rows_outer_bound (physiotrust.tests.test_reference_stability.EdgeCases.test_strict_rows_outer_bound) ... ok
+test_zero_support (physiotrust.tests.test_reference_stability.EdgeCases.test_zero_support) ... ok
+test_matches_frozen_correction (physiotrust.tests.test_reference_stability.Equivalence.test_matches_frozen_correction) ... ok
+test_matches_operational_eb_rules (physiotrust.tests.test_reference_stability.Equivalence.test_matches_operational_eb_rules) ... ok
+test_budget_monotone (physiotrust.tests.test_reference_stability.Exhaustive.test_budget_monotone) ... ok
+test_envelope_equals_brute_force (physiotrust.tests.test_reference_stability.Exhaustive.test_envelope_equals_brute_force) ... ok
+test_exact_rational_normal (physiotrust.tests.test_reference_stability.Exhaustive.test_exact_rational_normal)
+Integer data: the closed form equals exact rational arithmetic over every subset. ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 19.897s
+
+OK
+exit=0

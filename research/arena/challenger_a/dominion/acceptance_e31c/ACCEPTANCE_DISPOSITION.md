@@ -95,7 +95,36 @@ changed. The scorer file's LF SHA-256 is `1952b84240da88debc97c84485a9e9a68605cd
   - M01 and M02, which now score with `disclosures: ["population_differs_from_e19"]`, checked directly.
 - **Witnesses:** all 17 LEVIATHAN witnesses are rejected, and the genuine fixture scores.
 - **Tests:** 28 E31C tests pass (660 s), including the 25 V3 reproducers and a "never raises" sweep.
-- **Re-acceptance:** a fresh independent review of `/4` is requested at the commit containing this section.
+- **Re-acceptance:** done; see the next section.
+
+## Independent re-acceptance of `/4` (V4, 6 December 2026, before any E31C outcome)
+
+- **Reviewer and scope.** A fresh read-only agent reviewed revision `42708e0` in its own detached worktree, using a
+  synthetic fixture only. Archive: `../../leviathan/acceptance_v4/ACCEPTANCE_V4.md`, with logs.
+- **Verdict:** GO_WITH_FIXES. No BLOCKER and no MAJOR.
+- **Claims C1–C8 pass.**
+  - Run-code manifest `38f0a3a1…51e2de` and protocol pin `fdf8e123…` are unchanged.
+  - The scorer hash `1952b842…` matches.
+  - Its own V3 reproducers are refused.
+  - 0 exceptions in 241 hostile cases.
+  - The fixture still scores.
+  - Original suite 53/57 caught; v3 suite 37 caught, 0 exceptions; witnesses 17/17.
+  - 28 E31C tests and 16 reference-stability tests pass.
+  - The V3-08 disclosure is consistent with the frozen protocol text.
+- **C9 fails partly:** 4 of 74 new attacks fail open.
+
+| Finding | Severity | Disposition (proposed; owner decides) |
+|---|---|---|
+| V4-01: the grid tolerance (1e-9) lets a 5e-10 off-grid weight flip prediction P1 | MINOR | **Open.** V4-04 shows that an *on*-grid weight change flips the label too, so a tighter tolerance does not change the threat class (a coherent forged receipt, V3-10). Candidate for `/5`: snap weights to the 0.001 grid before deriving labels. |
+| V4-02: sessions are not bounded by recordings planned | MINOR | **Open.** Candidate for `/5`: sessions ≤ recordings planned. |
+| V4-03: `analysis_wall_seconds` is not type-checked | MINOR | **Open.** Candidate for `/5`: require a finite non-negative number when present. |
+| V4-04…V4-12 | NOTE | Recorded. V4-09 (re-reading the receipt file after the checksum) and V4-11 (a parity mismatch exits 0, shown only in `disclosures`) deserve a look in any `/5`. |
+
+**Not done:** a `/5`. Every gap needs forged receipt bytes, and a mounted receipt is bound to the organiser provenance
+record, the code manifest and the protocol pin. The owner chooses one of two paths:
+
+1. Accept V4-01…03 as documented gaps (GO at `/4`).
+2. Ask for `/5` before any run. That needs a new scorer hash and another independent check.
 
 ## Still blocking a run (unchanged)
 

@@ -12,7 +12,7 @@ Written 2026-12-05 by an AI agent (Claude Code), from `git` metadata and committ
 
 | Tool | Role | Evidence in the repository |
 |---|---|---|
-| **Claude Code** (Anthropic; model recorded in trailers as "Claude Opus 5.5") | Code, tests, analyses, freezes, audits, documents, the VoI module and the offline demo | branches `research/claude-h100-*` (3), `docs/claude-handoff-20261123`, `research/apex-claude-response-20261129`, `research/arena-claude-20261205`; 35 commits carry a `Co-Authored-By` trailer naming the model (§3) |
+| **Claude Code** (Anthropic; model recorded in trailers as "Claude Opus 5.5") | Code, tests, analyses, freezes, audits, documents, the VoI module and the offline demo | branches `research/claude-h100-*` (3), `docs/claude-handoff-20261123`, `research/apex-claude-response-20261129`, `research/arena-claude-20261205`; 52 commits carry a `Co-Authored-By` trailer naming the model (§3) |
 | **`habs-evidence-auditor`** (a read-only Claude Code subagent; tools Read, Grep, Glob only) | Independent checks of claims, leakage and provenance before a result is accepted | definition in the main checkout `.claude/agents/habs-evidence-auditor.md` (not committed); audit records `e24c/AUDIT_E24C.md`, `e25c/PART_L_DECISION_E25C.md` (round 1 verdict NOT_GRANTED, then resolved) |
 | **Claude Code forks** (parallel workstreams of one session, 2026-12-05) | Paper and figures; jury package (this file, VoI, demo, matrix, briefing); competitor ledger | `final/jury/`, `final/competitors/`; no separate commits yet |
 | **Cursor** (historical) | Earlier research branches | 11 branches named `cursor/…` (for example `cursor/jury-ship-package-72d5`) |
@@ -50,6 +50,41 @@ mixture's training objective worse than its own nested sub-model until a nesting
 converted a file's line endings and produced a 1,951-line diff, reverted before commit; (5) a status command twice
 showed the team identifier unmasked inside the agent session (not written anywhere).
 
+**LEVIATHAN work, 6 December 2026 (Claude, challenger A; post-deadline release B).**
+
+*AI helped with:*
+
+- bounded-personalization proofs T1–T8 and their witnesses (`leviathan/LEVIATHAN_MATHEMATICS.md`);
+- two hardenings of the E31C scorer (`score_e31c/3`, then `/4`);
+- an optimiser certificate;
+- the frozen E32A successor design and engine;
+- a latency and causality study;
+- the safety-frontier demo panel;
+- the defense, criteria and design notes (`leviathan/LEVIATHAN_DEFENSE.md`, `LEVIATHAN_CRITERIA.md`,
+  `HABS_DESIGN_RECOMMENDATION.md`).
+
+*AI failed, and the checks caught it:*
+
+1. An independent AI reviewer showed that `/3` still scored impossible receipts.
+   - `/4` addresses V3-01…07 and V3-09; the plausible-value case D07 stays accepted, by a documented choice.
+   - V3-08, which was over-strict, became a disclosure for the owner to decide.
+   - A further independent review of `/4` returned GO_WITH_FIXES: 3 MINOR gaps, 4 of 74 new attacks fail open
+     (`leviathan/acceptance_v4/`).
+2. A fixed pooling price over-fitted. Synthetic train/test operating characteristics caught it before the freeze.
+3. A dense exact linear program needed about 5 GiB (agent-reported). It was rebuilt as a sparse problem.
+4. Wrong statements were made and corrected:
+   - "five of six" problems converged (correct: six of eight);
+   - a demo text said a bound was attained when it was not;
+   - display rounding showed a value above its own bound.
+5. An archived review contained a machine-specific path. It was redacted before commit.
+6. An independent evidence audit of the LEVIATHAN defense, criteria and design notes found 3 major and 18 minor
+   errors, including:
+   - a wrong release label;
+   - an unverified basis for which commit is release A;
+   - a false "exactly the E32A arms" claim.
+
+   They were corrected before commit.
+
 **Confidentiality incident:** a template identifier was masked. No further detail is recorded here, by design.
 
 ## 3. Git authorship and trailers
@@ -66,6 +101,13 @@ showed the team identifier unmasked inside the agent session (not written anywhe
 - From `42ab32d` (6 December 2026) the owner asked for no optional automated trailer. Project-local, git-ignored
   settings (`.claude/settings.local.json`: `"attribution": {"commit": "", "pr": ""}`) implement this. Commits from
   then on are still AI-assisted; this file remains the disclosure.
+- **Re-checked on 6 December 2026 (LEVIATHAN §32).**
+  - Claude Code version: 2.1.332 (`claude --version`).
+  - Both local checkouts set `attribution` to empty strings; the research worktree also sets `sessionUrl: false`.
+  - The settings files are git-ignored through the user's global ignore file.
+  - The 4 commits from `42ab32d` to `42708e0` carry no trailer (`git log 42ab32d..42708e0 --format='%(trailers:key=Co-Authored-By,valueonly)'` prints nothing).
+  - The history still holds 52 trailers, unchanged.
+  - No history was rewritten.
 
 ## 4. Decisions reserved for humans
 

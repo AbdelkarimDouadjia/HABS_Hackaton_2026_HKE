@@ -19,7 +19,7 @@ Branch `research/arena-claude-20261205`. This is post-deadline research (release
 |---|---|---|---|
 | 1 | IDs reserved before use (E32A, E32B, L-T1…8, L-W1…17) | record | `RESERVED_IDS.md` |
 | 2 | Five-way security and eligibility record. Items 1 and 3–5 are open; item 2 is partly evidenced (agent-reported key rebind). A commit date is not hand-in proof. Repository confirmed private (live API). | record | `SECURITY_RESOLUTION_RECORD.md` |
-| 3–4 | Scorer hardened twice before any outcome. `/3`: 17 witnesses. `/4`: an independent review returned GO_WITH_FIXES, and V3-01…09 were fixed. Run code and protocol pin are unchanged. | replayed | `acceptance_v3/`, `../dominion/acceptance_e31c/ACCEPTANCE_DISPOSITION.md` |
+| 3–4 | Scorer hardened twice before any outcome. `/3`: 17 witnesses. `/4`: V3-01…07 and V3-09 fixed; V3-08 turned into a disclosure. A fresh independent review of `/4` returned GO_WITH_FIXES (no BLOCKER or MAJOR; 3 MINOR gaps, all needing forged receipt bytes; `acceptance_v4/`). Run code and protocol pin are unchanged. | replayed | `acceptance_v3/`, `../dominion/acceptance_e31c/ACCEPTANCE_DISPOSITION.md` |
 | 5 | E31C question and decision rules unchanged; **not run** (blocked) | proposed | `physiotrust/FREEZE_E31C.md` |
 | 6 | Practical-margin limitation recorded for E31C. The successor uses an absolute 0.005 margin. | record | disposition C5; `e32a/E32A_DESIGN.md` §5 |
 | 7 | Modality heterogeneity re-derived exactly from the pinned E30C receipt: EEG 10.00%, ECG 2.94%, EDA 0.38%, respiration 2.25% clean gain | measured aggregates, descriptive | `MODALITY_HETEROGENEITY.json` |
@@ -29,11 +29,16 @@ Branch `research/arena-claude-20261205`. This is post-deadline research (release
 | 16, 23 | Three papers checked against publication records: result, assumptions, applicability, overlap, consequence, falsification | record | `LITERATURE.md` |
 | 18–19 | Training-only frontier on one synthetic set; historical benchmarks unchanged | synthetic | `e32a/SYNTHETIC_FRONTIER.json` |
 | 20 | Acquisition versus correction budget: declared as an E32A secondary; acquisition budget k implemented in the synthetic generator and the causality test | proposed | `E32A_DESIGN.md` §6 |
-| 21 | CUDA study: **not justified.** E32A is a small LP and grid problem (seconds on CPU). No GPU job was run. | decision | — |
+| 21 | CUDA study: **not justified.** E32A is a small LP and grid problem: about 39–140 s per synthetic replicate on CPU. (`E32A_DESIGN.md` §8 says "per fold"; that file is frozen and was left as is.) No GPU job was run. | decision | — |
+| 25 | Concrete experimental-design recommendation for bounded, modality-aware personalization. No endorsement claimed, and no HABS metric validated. | proposed | `HABS_DESIGN_RECOMMENDATION.md` |
 | 24 | Competitor heads refreshed (public metadata only); all match the brief; five teams have post-deadline head commits | record | `COMPETITOR_REFRESH.md` |
 | 26 | Demo panel "PhysioTrust: personalization safety frontier": synthetic, labelled; self-check 400/400 and ratio 8; browser-checked at desktop and 375 px | synthetic / mathematical | `../final/jury/demo/` |
+| 29 | Criterion-to-evidence closure with every column §29 asks for. Article 6 names come from the owner's brief: the primary text was not found, so no weights are given. Research-guide weights are verified in the guidelines PDF. Format: 2–5 pages and at least 2 figures; pitch 10 + 5 min. | record | `LEVIATHAN_CRITERIA.md` |
 | 27 | Component latency: median 9.13 ms, p95 15.50 ms on the CPU, idle; E32A pooling step 0.014 ms; process peak working set about 156 MiB (whole Python process). Causality: 0 failures, and the early-slot negative control is detected. Not comparable with DOMINION's 22.4 ms end-to-end figure, which includes parsing and the decision step. | measured locally on synthetic features | `LATENCY_CAUSALITY.json` |
 | 28 | Historical results untouched: C1 31 IDs and 1,088 queries, 1.2433428687714332 → 1.2105637272637702; E30C benchmarks | — | not edited |
+| 30 | Two new key figures. K2 (modality gain and arm robustness) uses measured E30C aggregates. K3 pairs a mathematical budget guarantee with a synthetic frontier of robustness against retained value. Evidence class is shown by badge text, colour and border style. The build is deterministic and value-checked (`--check`). Key figure 1, forecasting performance, already exists in the jury figures. **The paper and deck are not yet updated with K2 and K3.** | measured / mathematical / synthetic | `figures/` |
+| 31 | Answers to all 17 defense questions, with an evidence class for each. Not reviewed or rehearsed by a person. | record | `LEVIATHAN_DEFENSE.md` |
+| 32 | Attribution re-checked: Claude Code 2.1.332; empty `attribution` in both local checkouts; no trailers since `42ab32d`; 52 historical trailers kept; no history rewritten | record | `../final/jury/AI_PROVENANCE.md` §2–3 |
 
 ## Key synthetic finding behind E32A (not a physiological result)
 
@@ -72,6 +77,9 @@ Branch `research/arena-claude-20261205`. This is post-deadline research (release
 1. **Owner → organisers:** the key exposure, revocation and a replacement; then post-deadline run permission,
    amendment rules and presentation eligibility. Each needs its own answer (`SECURITY_RESOLUTION_RECORD.md`).
 2. **Owner:** accept V3-08 (E19 parity disclosed rather than blocking), or ask for it to block before any E31C run.
-3. **Owner:** after the key is rotated and permission given, approve or reject one E31C dispatch at the commit that
-   holds `score_e31c/4`, once the fresh `/4` review is in.
-4. **Owner:** any merge into `main`, and any submission.
+3. **Owner:** accept V4-01…03 as documented gaps, or ask for a `/5`.
+4. **Owner:** after the key is rotated and permission given, approve or reject one E31C dispatch at the commit
+   that holds the accepted scorer.
+5. **Owner:** decide which commit is release A. This clone's reflogs suggest the remote `main` was `a03e78d` at
+   the deadline, not `ac3a79a` (`LEVIATHAN_DEFENSE.md` question 12).
+6. **Owner:** any merge into `main`, and any submission.

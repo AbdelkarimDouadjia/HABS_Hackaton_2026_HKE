@@ -21,7 +21,7 @@ T6  missingness         (A) fixed requested coordinates and fixed weights: bound
                         (B) retrospective score over observed coordinates with any nonnegative weights summing to 1
                         (the equal-modality score is one such scheme for every mask): bound max_{j observed} |d_j|
                         <= max_j r_j. A weighted budget computed under the full mask does NOT bound (B): a mask that
-                        keeps only the largest correction attains max_j |d_j|, up to J times the full-mask budget.
+                        keeps only the largest correction attains max_j |d_j|, up to 1/min_j a_j times the full-mask budget.
 T7  max-regret difference
                         min_e [R_e(S) - R_e(M)] <= MaxRegret(S) - MaxRegret(M) <= max_e [R_e(S) - R_e(M)];
                         with simultaneous bounds L <= D_{a,e,b} <= U: max L <= MaxRegret(a) <= max U.

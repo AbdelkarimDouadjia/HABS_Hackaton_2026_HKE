@@ -110,8 +110,9 @@ for every observed mask M. Hence:
   - full-mask weights for the HABS layout of 4/2/2/2 coordinates per modality, and one EDA correction d = 1, give a full-mask weighted
     budget of 1/8;
   - the mask that keeps only that EDA coordinate scores an excess of 1;
-  - that is 8 times the full-mask budget, and in general up to J times;
-  - brute force over all 1,023 masks confirms that this is the worst mask.
+  - that is 8 times the full-mask budget;
+  - brute force over all 1,023 masks confirms that this is the worst mask *for that correction*;
+  - for one EEG coordinate (full-mask weight 1/16) the ratio is 16, which exceeds J = 10. In general the ratio can reach 1 / min_j a_j. (Corrected 6 December 2026 after an evidence audit; the earlier text said "up to J times".)
 - **Rule.** Under contract (B), declare budgets per coordinate (a uniform r, or modality radii r_m) and report the
   bound as the maximum radius over observed coordinates. Never choose the budget from which targets turn out to be
   observed. Never drop coordinates to meet it.

@@ -1,0 +1,9 @@
+# test_leviathan + test_e32a + make_freeze --check + key figures --check
+Ran 14 tests in 35.340s
+
+OK
+Ran 12 tests in 42.763s
+
+OK
+E32A freeze OK
+key figure values OK

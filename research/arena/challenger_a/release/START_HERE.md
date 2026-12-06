@@ -22,6 +22,7 @@ Where any older file disagrees with the files listed below, the files below and 
 | Value-of-information mathematics | [VOI_MATH.md](../final/jury/voi/VOI_MATH.md), [voi.py](../final/jury/voi/voi.py), tests [test_voi.py](../final/jury/voi/test_voi.py) | — |
 | Hand-in vs post-deadline releases (A vs B), rubric | [ELIGIBILITY.md](ELIGIBILITY.md), [MANIFEST_A_HANDIN_CANDIDATE.txt](MANIFEST_A_HANDIN_CANDIDATE.txt) | [make_eligibility_manifests.py](make_eligibility_manifests.py) |
 | DOMINION analyses (regret, mathematics, latency, source recovery, E31C status) | [DOMINION_STATUS.md](../dominion/DOMINION_STATUS.md) | — |
+| LEVIATHAN (bounded-personalization theorems, scorer `/4`, E32A frozen design, defense answers, criteria closure; post-deadline, nothing run) | [LEVIATHAN_STATUS.md](../leviathan/LEVIATHAN_STATUS.md) | — |
 | Credential incident summary (no secret values) | [SECURITY_INCIDENT_SUMMARY.md](../final/omega/SECURITY_INCIDENT_SUMMARY.md) | — |
 
 ## How to verify the release

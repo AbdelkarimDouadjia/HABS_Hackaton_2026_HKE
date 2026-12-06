@@ -1,7 +1,7 @@
 # PhysioTrust release manifest (final/jury + release)
 # Text: sha256 over LF-normalised bytes; binary (.png/.pdf/.pptx): raw bytes. Paths relative to the repo root.
 # Regenerate: python -B research/arena/challenger_a/release/make_release_manifest.py
-0b1909923ccb2c555663ac5a3bec2d3bef5b6950f24501a0383475749f938a69  research/arena/challenger_a/final/jury/AI_PROVENANCE.md
+38af70d4e7b191895270a036a7902d82936c609558a15be81a71e9782fba1345  research/arena/challenger_a/final/jury/AI_PROVENANCE.md
 b0a042dfbd0451233b0022ffa3b63ba202237b9da7d4cf40db9b616440ccf334  research/arena/challenger_a/final/jury/CRITERIA_MATRIX.md
 cc3b27b111fcecc6d0549e1c4607e38acf81d8322696e4127828c93a98e81ccf  research/arena/challenger_a/final/jury/NARRATION_AND_DEMO.md
 0f373350a6057830b233e0413ce89200f7980b92bce544a3e2e8f364334b061a  research/arena/challenger_a/final/jury/TEAM_BRIEFING.md
@@ -62,9 +62,9 @@ bcc9aed208fd2e4e11f296d9633823d866c4eadd3bcc1ae8556a7ec98a493882  research/arena
 8766c8b947ba534e4f20d5428846ee830625056d284de954fce697c2fa1534dc  research/arena/challenger_a/final/jury/voi/voi.py
 edba1a54b113b1f77bb49d70e14baafc77a0602942f969e2d45827354b880a5c  research/arena/challenger_a/final/jury/voi/voi_test_vectors.json
 20df0fb68a8c7ceb09b24162b85f20b9ca048f13cf59afdfc38f26252b65bebb  research/arena/challenger_a/release/CLAIMS.json
-2fba035793cb44310120bd6252d256b43ab015ef8d7bef42de862263812d26eb  research/arena/challenger_a/release/ELIGIBILITY.md
+cd8a1ccd671b728d27a3605a723cfead20f992c23fefe9f74e56f00feaf72fba  research/arena/challenger_a/release/ELIGIBILITY.md
 b3d6cb43ff3187607dafef2dc963d1d0247a0b1f89341dab16740832719c7d0f  research/arena/challenger_a/release/MANIFEST_A_HANDIN_CANDIDATE.txt
-5380d446b0ed9d0df45f874dee6cda1d1bd500ff5868daa73e6752b35edb7976  research/arena/challenger_a/release/START_HERE.md
+dcdec4508bcc10854bf1d762656d2ae49703dcd88eb89964f467d760d2df8922  research/arena/challenger_a/release/START_HERE.md
 0226d33ed337e678a7afef0a4806662efe1e29220e680218ebf40ec9c3d4a9d7  research/arena/challenger_a/release/make_eligibility_manifests.py
 b2e5c8bf68ed6eded7f8305f807e25ab6a02267a8eb93395b9e784a5483c2b19  research/arena/challenger_a/release/make_release_manifest.py
 33b746f6b93d237a4230af7ff3c8092055a9d39d9b42be7216c060b7296266de  research/arena/challenger_a/release/scan_identifiers.py
