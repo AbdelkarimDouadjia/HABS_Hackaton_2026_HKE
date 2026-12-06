@@ -17758,9 +17758,9 @@
     ]
   },
   "campaign_e25b": "E25-B",
-  "code_e25b_sha": "e5906768e5a0bbb7534b2b69a66d9b4184e4a5d6",
-  "code_manifest_e25b_sha256": "b8df752cd04cf17d786ce8c28c70b633521035421a3e91b5f4d001200526478c",
-  "protocol_e25b_lf_sha256": "d3bda1bc061d26edc40c0d13c11c080894cb8d69ea9e29cff412e0fc5a257851",
+  "code_e25b_sha": "983baa202e61bc25ee8db285bd15231fc97923d2",
+  "code_manifest_e25b_sha256": "5ca33344f743a96affd5554768256b4f65c0fee3ae91db217b0f50fb90ab9c8f",
+  "protocol_e25b_lf_sha256": "083c828d5af256eb81db0c7367b3e6fe763a947c00cf5f70a3bdf7a74f307d4d",
   "route_e25b_lf_sha256": "d1b0d7c3f17320c595f4b38f184e90c640f26828b11995b16aa18ab6c662f116",
   "mounted_e25b_status": "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER",
   "local_e25b_60bdf": {
@@ -24787,5 +24787,11 @@
       "per_query_predictions_stored_locally": false,
       "aggregate_only_parity_note": "Mounted 47458157945 receipt stores aggregate E19 metrics, fold thresholds, and query_key_sha256 only; per-query predictions and residual vectors are not stored locally, so exact mounted paired comparison against E19 requires running E25B.process on the organizer mount."
     }
+  },
+  "campaign_e25b_r1": {
+    "code_e25b_sha": "e5906768e5a0bbb7534b2b69a66d9b4184e4a5d6",
+    "code_manifest_e25b_sha256": "b8df752cd04cf17d786ce8c28c70b633521035421a3e91b5f4d001200526478c",
+    "protocol_e25b_lf_sha256": "d3bda1bc061d26edc40c0d13c11c080894cb8d69ea9e29cff412e0fc5a257851",
+    "scorer_revision": "score_e25b/1"
   }
 }
