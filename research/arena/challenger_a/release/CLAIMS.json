@@ -1074,6 +1074,169 @@
      "text": "Sensitivity is not identification"
     }
    ]
+  },
+  {
+   "id": "NEXUS-DECISION-VALUE",
+   "campaign": "Decision-value test (frozen 6 Dec 2026, run once)",
+   "evidence_class": "measured",
+   "population": "100 previously exposed local Day-1 participants (cohorts 2 and 4); no untouched population",
+   "endpoint": "per query and coordinate: is the session above or below the population expectation; incorrect supported-decision rate, supported-decision rate and review burden, participant-balanced",
+   "comparator": "always-review, point-only, global, equal-coordinate (reference, chosen on CAL), equal-modality, E19 shape, shuffled-scale control; multipliers chosen on CAL only",
+   "value": -0.026,
+   "uncertainty": [
+    -0.0463,
+    -0.0057
+   ],
+   "revisions": [
+    "4e6a1e6",
+    "b26ffb1"
+   ],
+   "receipt": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json",
+   "scorer": "research/arena/challenger_a/nexus_decision/decision_study.py (frozen; FREEZE_NEXUS_DECISION.md)",
+   "horizon": "retrospective decision proxy on exposed development data",
+   "limits": [
+    "label no_decision_gain: review reduction 2.6 points (about 3.3% relative) against a frozen 20% gate; NEXUS did not act more than its shuffled-scale control",
+    "point-only acts on 84.8% of eligible coordinates with 31.5% wrong-direction decisions",
+    "intervals 33% narrower (mean half-width 0.837 vs 1.252) without better decisions; at a matched 30% action rate NEXUS 18.7% error vs GLOBAL 16.5%",
+    "risk and action targets matched on calibration data, not exactly on held data",
+    "reference chosen on CAL pooled across folds (direction of any bias unknown); excluded-entry count not recorded; one shuffle (seed 20261206 + fold, freeze text says 20261206)",
+    "attempt 1 failed (MemoryError, no outcome); attempt 2 ran the identical frozen code with 2 workers",
+    "no real review or acquisition saving, no validated decision policy, no independent confirmation"
+   ],
+   "checks": [
+    {
+     "type": "equals",
+     "path": [
+      "decision"
+     ],
+     "expected": "no_decision_gain"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "participants"
+     ],
+     "expected": 100
+    },
+    {
+     "type": "equals",
+     "path": [
+      "risk",
+      "reference"
+     ],
+     "expected": "EQ_COORD"
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "nexus_vs_ref",
+      "review",
+      "diff"
+     ],
+     "expected": -0.026,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "POINT",
+      "action"
+     ],
+     "expected": 0.8484,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "POINT",
+      "risk"
+     ],
+     "expected": 0.3146,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "EQ_COORD",
+      "action"
+     ],
+     "expected": 0.2006,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "NEXUS",
+      "action"
+     ],
+     "expected": 0.2266,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "NEXUS",
+      "half_width"
+     ],
+     "expected": 0.8374,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "EQ_COORD",
+      "half_width"
+     ],
+     "expected": 1.2523,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "nexus_vs_shuf",
+      "action",
+      "diff"
+     ],
+     "expected": -0.0227,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "action",
+      "held",
+      "NEXUS",
+      "risk"
+     ],
+     "expected": 0.187,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "action",
+      "held",
+      "GLOBAL",
+      "risk"
+     ],
+     "expected": 0.1646,
+     "tol": 5e-05
+    }
+   ]
   }
  ]
 }

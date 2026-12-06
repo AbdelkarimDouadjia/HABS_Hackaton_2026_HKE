@@ -270,6 +270,10 @@ def collect(D):
         put("ndec_point_risk", rk["held"]["POINT"]["risk"], f"{src}:risk.held.POINT.risk")
         put("ndec_review", [rk["nexus_vs_ref"]["review"]["diff"], *rk["nexus_vs_ref"]["review"]["ci95"]],
             f"{src}:risk.nexus_vs_ref.review(diff, ci95)")
+        put("ndec_held", {p: [v["action"], v["risk"], v["half_width"]] for p, v in rk["held"].items()},
+            f"{src}:risk.held.*.(action, risk, half_width)")
+        put("ndec_act", {p: [v["action"], v["risk"]] for p, v in n["action"]["held"].items()},
+            f"{src}:action.held.*.(action, risk)")
         put("ndec_shuf_action", [rk["nexus_vs_shuf"]["action"]["diff"], *rk["nexus_vs_shuf"]["action"]["ci95"]],
             f"{src}:risk.nexus_vs_shuf.action(diff, ci95)")
     fz = REPO / "physiotrust/FREEZE_E27C.md"

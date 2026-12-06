@@ -141,9 +141,11 @@ Short answers; the long ones are in `ascent/jury/TECHNICAL_DEFENSE.md` (§ numbe
 18. **How much did AI do, and how do you know it is right?** AI wrote much of the code and text; we accepted results
     only after tests, independent audits and strict scorers. Section 5 lists the mistakes we caught.
 19. **Does calibrated uncertainty make better decisions?** We tested it once, frozen before outcomes, on exposed Day-1
-    data (100 participants). Acting on every point forecast got the direction wrong 31% of the time, so calibrated
-    margins are needed. Our personal-scale policy cut review only 2.6 points [0.6, 4.6] against equal-coordinate
-    intervals (gate: 20% relative), and a shuffled-scale control acted more often. Verdict: no_decision_gain.
+    data (100 participants). The point-only policy acted on 84.8% of coordinates and got the direction wrong 31.5% of
+    the time, so calibrated margins are needed. Our personal-scale intervals were 33% narrower, yet cut review only
+    2.6 points [0.6, 4.6] against equal-coordinate intervals (gate: 20% relative); a shuffled-scale control acted more
+    often at higher error; at a matched 30% action rate the personal scales erred more (18.7%) than one global width
+    (16.5%). Targets were matched on calibration data. Verdict: no_decision_gain.
     (`nexus_decision/NEXUS_DECISION_DOSSIER.md`)
 20. **Always-review has zero errors, so why not use it?** It makes no automated decision, so its error rate is
     undefined, not zero. It only moves all the work to people.

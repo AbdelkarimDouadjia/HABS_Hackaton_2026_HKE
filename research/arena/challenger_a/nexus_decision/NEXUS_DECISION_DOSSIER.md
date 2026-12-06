@@ -71,8 +71,8 @@ action (review difference −0.4 [−2.3, +1.4]). Equal-modality − Global risk
 [0.4, 3.7] more review. At matched action the simplest per-coordinate scales and the E19 shape beat NEXUS.
 
 ## What we learn
-1. **Point forecasts should not be acted on directly.** Acting on every personalised forecast decides 85% of
-   coordinates and gets the direction wrong 31% of the time. At a 10% error target only about 20% of coordinate
+1. **Point forecasts should not be acted on directly.** The point-only policy acts on 84.8% of
+   coordinates and gets the direction wrong 31.5% of the time. At a 10% error target only about 20% of coordinate
    directions are decidable with any calibrated rule.
 2. **Personal session scales did not show a decision benefit.** At matched risk the shuffled control acted on 2.3
    points more coordinates [0.7, 3.9] at 1.3 points higher error [0.3, 2.4], so neither dominates; NEXUS failed the

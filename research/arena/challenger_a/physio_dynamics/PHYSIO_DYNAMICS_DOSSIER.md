@@ -299,13 +299,16 @@ transformations used for fitting. The Day-1 cache was already exposed; everythin
   policy either supports the sign of M18's forecast or sends the coordinate to review. Multipliers were chosen on
   CAL only. Attempt 1 failed (MemoryError, no outcome); attempt 2 ran the identical frozen code with 2 workers
   (`RUN_FAILED_NO_RESULT.md`, addendum). 100 participants, exposed development, participant bootstrap.
-  - Acting on every point forecast: 84.8% of coordinates acted on, **31.5% wrong direction**.
+  - Point-only policy (acts wherever the forecast is nonzero): 84.8% of eligible coordinates acted on, **31.5% wrong
+    direction**.
   - Matched risk (target 10%): reference EQ_COORD acts on 20.1% (risk 12.0%); E19 shape 21.6% (10.9%); NEXUS
     22.7% (11.6%). NEXUS review burden is 2.6 points lower than the reference [0.6, 4.6], far from the frozen
     20% relative reduction, and NEXUS acts on 2.3 points **less** than its shuffled-scale control [0.7, 3.9]
     (the shuffled control has higher risk, 12.9%). **Decision: `no_decision_gain`.**
-  - Matched action (30%, secondary): NEXUS has 2.2 points **higher** risk than the reference GLOBAL [0.7, 3.7];
-    the E19 shape has 1.7 points lower risk [0.7, 2.8]. Exploratory only; not a selection.
+  - Matched action (30%, secondary): NEXUS 18.7% error vs GLOBAL 16.5% (+2.2 points [0.7, 3.7]); equal-modality
+    13.8%, equal-coordinate 14.4%, E19 shape 14.8% [E19 vs GLOBAL −1.7 points, 0.7–2.8]. NEXUS intervals were 33%
+    narrower at matched risk (mean half-width 0.837 vs 1.252), yet no better for decisions. Targets were matched on
+    CAL, so HELD rates differ from 10% and 30%. Exploratory only; not a selection.
   - Reading: calibrated intervals cut wrong supported decisions from about 31% to 10–13%, but only by sending
     about 77–87% of coordinates to review. Personal scales did not beat simple references by the frozen margin.
     No real review or acquisition savings are claimed.
@@ -314,7 +317,7 @@ transformations used for fitting. The Day-1 cache was already exposed; everythin
     (the freeze names 20261206), and the reference is chosen on the mean of per-fold CAL action rates.
   - A second independent read-only audit (another session) confirmed every number and the label, and asked that
     these limits be stated: (a) pooling the reference choice across folds is not specified in the freeze; the bias is
-    conservative against NEXUS and the HELD ranking agrees; the matched-action reference (GLOBAL) has no frozen rule
+    of unknown direction (participants hold different roles across folds), though the HELD ranking agrees; the matched-action reference (GLOBAL) has no frozen rule
     and was a near-tie on CAL. (b) Denominators are matched across policies (finite y and p only); excluded entries
     are neither review nor error, and their count was not recorded. (c) The shuffled control is one permutation; at
     matched risk it acts 2.3 points more at 1.3 points higher error, so neither policy dominates.

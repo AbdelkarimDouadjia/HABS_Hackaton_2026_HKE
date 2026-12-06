@@ -511,6 +511,65 @@ Established decision theory (Chow 1970; Howard 1966; Raiffa and Schlaifer 1961),
                                        f"(margin 0.005; outcome-aware oracle {bp.s(o['mean'], 4)}, not a power bound): {e28['label']}."]],
              size=12, space=2)
 
+
+    # 9b ------------------------------------------------------------------------------------------ decision test
+    if "ndec_held" in V:
+        Hd, Ad = V["ndec_held"], V["ndec_act"]
+        P = lambda x: f"{100 * x:.1f}%"
+        nar = 1 - Hd["NEXUS"][2] / Hd["EQ_COORD"][2]
+        s = d.slide("Narrower intervals did not mean better decisions", kicker="Part IV · Decision test",
+                    tag=("Frozen, run once · exposed Day 1", BLUE), notes=f"""
+Even if a forecast is more precise, does it help a researcher decide? The decision: will this session's response lie
+above or below the population expectation for a clip? A direction is supported only when the whole interval lies on
+one side of the reference; otherwise the coordinate goes to review. Left panel: an illustration, not data.
+Frozen before outcomes and run once on 100 previously studied Day-1 participants (exposed development evidence).
+Our personal-scale intervals were {100 * nar:.0f}% narrower than equal-coordinate intervals at matched risk, but review
+fell by only {bp.pt(V['ndec_review'], 1)}, far from the pre-registered 20% relative reduction; a shuffled-scale control
+acted more often at higher error; at a matched 30% action rate several simpler rules erred less (NEXUS
+{P(Ad['NEXUS'][1])}, global {P(Ad['GLOBAL'][1])}, equal-modality {P(Ad['EQ_MOD'][1])}). Verdict
+{V['ndec_label']}: not promoted. Risk and action targets were matched on calibration data, so held rates differ.
+Limits: reference chosen on CAL pooled across folds; excluded-entry count not recorded; one shuffle. No real review or
+acquisition saving is claimed. Receipt: research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json.""")
+        # left: threshold illustration (not data)
+        box(s, 0.6, 1.75, 5.9, 4.35, name="illustration card")
+        text(s, 0.85, 1.9, 5.4, 0.4, [[("Illustration, not data", {"bold": True, "color": MUTED})]], size=13)
+        ref_x = 3.75
+        box(s, ref_x - 0.02, 2.35, 0.04, 2.95, fill=INK, shape=MSO_SHAPE.RECTANGLE, name="population reference")
+        text(s, ref_x - 1.3, 5.3, 2.6, 0.35, "population expectation", size=12, color=MUTED, align=PP_ALIGN.CENTER)
+        rows = [("Wide interval", 1.95, 5.75, MUTED, "review"),
+                ("33% narrower", 2.85, 5.15, BLUE, "still review"),
+                ("Clears the reference", 4.45, 6.25, GREEN, "supports: above")]
+        for i, (lab, x0, x1, col, out) in enumerate(rows):
+            y = 2.6 + i * 0.95
+            text(s, 0.85, y - 0.42, 3.0, 0.35, [[(lab, {"bold": True})]], size=13)
+            box(s, x0 * 0.85 + 0.25, y, (x1 - x0) * 0.85, 0.16, fill=col, name=f"interval {i + 1}", radius=0.5)
+            text(s, 4.45, y - 0.42, 2.0, 0.35, [[(out, {"color": col, "bold": True})]], size=13, align=PP_ALIGN.RIGHT)
+        # right: measured result
+        text(s, 6.9, 1.75, 5.9, 1.2, [[(f"{100 * nar:.0f}% narrower intervals", {"bold": True, "font": HEAD,
+                                                                                    "size": 24, "color": INK})],
+                                       [(f"→ only {-100 * V['ndec_review'][0]:.1f} points less review "
+                                         f"(95% CI {-100 * V['ndec_review'][2]:.1f} to {-100 * V['ndec_review'][1]:.1f})",
+                                         {"size": 18})]],
+             size=18, space=4)
+        tab = [("Policy", "decides", "wrong")]
+        for k, lab in (("POINT", "Point forecast only"), ("EQ_COORD", "Equal-coordinate intervals"),
+                       ("NEXUS", "Personal scales (proposed)"), ("NEXUS_SHUF", "Shuffled scales (control)")):
+            tab.append((lab, P(Hd[k][0]), P(Hd[k][1])))
+        for i, (a, b_, c_) in enumerate(tab):
+            y = 3.15 + i * 0.42
+            st = {"bold": True, "color": MUTED} if i == 0 else ({"bold": True} if "proposed" in a else {})
+            text(s, 6.9, y, 3.6, 0.4, [[(a, st)]], size=14)
+            text(s, 10.4, y, 1.1, 0.4, [[(b_, st)]], size=14, align=PP_ALIGN.RIGHT)
+            text(s, 11.6, y, 1.1, 0.4, [[(c_, st)]], size=14, align=PP_ALIGN.RIGHT)
+        text(s, 6.9, 5.35, 5.9, 0.8, [[("At a matched 30% action rate: ", {"bold": True}),
+                                       f"personal scales {P(Ad['NEXUS'][1])} wrong vs one global width "
+                                       f"{P(Ad['GLOBAL'][1])}."],
+                                      [("Verdict: no decision gain; policy not promoted.", {"bold": True, "color": VERM})]],
+             size=14, space=4)
+        text(s, 0.6, 6.3, 12.2, 0.5, "Error target 10% matched on calibration data; held rates differ. 100 exposed "
+             "Day-1 participants, participant bootstrap. No real review or acquisition saving is claimed.",
+             size=12, color=MUTED)
+
     # 10 ------------------------------------------------------------------------------------------ bounded personalisation
     import json  # noqa: PLC0415
     KV = json.loads(bp.KEYV.read_text(encoding="utf-8"))
@@ -573,8 +632,8 @@ Week 2: test the VoI acquisition rule on a held-out cohort with predeclared cost
 predictions and a matched comparison against random acquisition. An earlier guided-acquisition test (A1) failed and
 the nested E28C evidence-use policy excluded a 0.005 decision-loss gain on the exposed mount, so a future benefit would need new
 evidence or a better-specified policy, shown on a held-out cohort, not assumed.
-{('A frozen decision-value test on local Day 1 (exposed, exploratory) found no decision gain: acting on every point '
-  'forecast gave ' + bp.s(100 * V['ndec_point_risk'], 1, False) + '% wrong-direction decisions; personal uncertainty scales '
+{('A frozen decision-value test on local Day 1 (exposed, exploratory) found no decision gain: the point-only policy '
+  'acted on 84.8% of coordinates and gave ' + bp.s(100 * V['ndec_point_risk'], 1, False) + '% wrong-direction decisions; personal uncertainty scales '
   'changed review burden by ' + bp.pt(V['ndec_review'], 1) + ' against equal-coordinate intervals at matched risk '
   '(the gate needed 20% less) and did not beat a shuffled-scale control (' + bp.pt(V['ndec_shuf_action'], 1) + ' in '
   'supported decisions).') if 'ndec_label' in V else ''}

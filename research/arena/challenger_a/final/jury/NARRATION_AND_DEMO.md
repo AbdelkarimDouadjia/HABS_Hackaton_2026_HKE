@@ -21,13 +21,34 @@ Deck: `final/jury/slides/PhysioTrust_jury_deck.pptx` (13 content slides + 8 back
 | 3:55 | 6 Part III | 0:50 | Static clip physiology adds nothing detectable beyond personal history (E24C, organiser-scored): −0.003 pt [−0.207, +0.179]. Scope: this frozen feature set and 10-s clips. |
 | 4:45 | 7 Process | 0:45 | We stopped our own experiment: E26C passed synthetic tests, but clips last about 10 s and 0 of 4,941 trials reached 12 s. An independent check, not the tests, caught it. |
 | 5:30 | 8 E27C | 0:50 | The redesigned same-horizon test ran once on the organiser mount and was strict-scored. Both labels exclude a 1-pt gain: P − T −0.04 pt [−0.37, +0.23]; time order P − O +0.11 pt [−0.31, +0.57]. Physiology reverses 2.22% of history's orderings, 1.09% correctly and 1.13% incorrectly: slightly more harmful than helpful. |
-| 6:20 | 9 Decision rule | 0:40 | Evidence is worth at most the current decision risk r(p) = min(p, 1 − p, c). If the acquisition cost exceeds r(p), no physiology can pay. Textbook decision theory, applied here. |
-| 7:00 | **Live demo** | 1:00 | See the sequence below. |
-| 8:00 | 10 Bounded personalisation | 0:30 | Post-deadline, and not a HABS result. A declared correction budget r caps the extra loss against a fixed reference at r, for every outcome; it cannot fix a wrong reference. The test of budgeted pooling (E32A) is frozen and has not been run. |
-| 8:30 | 11 Limitations | 0:30 | Exposed populations; effects ≤ 1 pt; negatives bounded by frozen feature sets and 10-s clips; intervals conditional on fitted predictions; no attention, engagement or purchase metric is validated. |
-| 9:00 | 12 Four more weeks | 0:25 | Longer stimuli for temporal physiology; a held-out test of the value rule against random acquisition; a confirmatory E19 run. Proposals only. |
-| 9:25 | 13 Take-home | 0:25 | Validate jointly and guarantee per session; personal history first; collect more only while it can change the decision. |
-| 9:50 | (buffer) | 0:10 | |
+| 6:20 | 9 Decision rule | 0:30 | Evidence is worth at most the current decision risk r(p) = min(p, 1 − p, c). If the acquisition cost exceeds r(p), no physiology can pay. Textbook decision theory, applied here. |
+| 6:50 | 10 Decision test | 0:50 | Does better uncertainty make decisions more useful? A direction is supported only when the whole interval clears the population expectation. Frozen and run once on 100 exposed Day-1 participants: our personal intervals were 33% narrower, yet review fell by only 2.6 points (gate: 20% less) and simpler rules erred less at a matched action rate. Not promoted. See the spoken text below. |
+| 7:40 | **Live demo** | 1:00 | See the sequence below. |
+| 8:40 | 11 Bounded personalisation | 0:20 | Post-deadline, and not a HABS result. A declared correction budget r caps the extra loss against a fixed reference at r; it cannot fix a wrong reference. The test (E32A) is frozen and has not been run. |
+| 9:00 | 12 Limitations | 0:25 | Exposed populations; effects ≤ 1 pt; negatives bounded by frozen feature sets and 10-s clips; no attention, engagement or purchase metric is validated; no decision gain shown. |
+| 9:25 | 13 Four more weeks | 0:20 | Longer stimuli; a prospective test of the decision question on a new population with explicit research decisions and real measurement costs; a confirmatory E19 run. Proposals only. |
+| 9:45 | 14 Take-home | 0:15 | Validate jointly and guarantee per session; personal history first; better prediction, better uncertainty and better decisions are different achievements. |
+
+## Spoken text for slide 10 (about 50 s; the owner's wording, checked against the receipt)
+
+At this point we could personalise physiological forecasts, estimate their uncertainty, and check how reliable
+several measurements were together. Then we asked: even if a prediction is more precise, does it help a researcher
+make a better decision?
+
+Imagine a researcher who wants to know whether a participant's response to a video will be above or below the
+population's expected response. With the predicted value alone, deciding is easy. With its uncertainty, it is not:
+if the interval crosses the population reference, the evidence does not support a direction. Here, the second
+interval is narrower, yet both still cross the line, so the decision has not changed.
+
+We tested this with a frozen protocol on 100 previously studied participants. Our personal-uncertainty intervals
+were about 33% narrower than the equal-coordinate reference, which sounded encouraging. But review fell by only 2.6
+percentage points, far below our predefined 20% target, and at similar action rates several simpler rules made
+fewer wrong decisions. So we did not promote the policy. Better prediction, better uncertainty and better decisions
+are related, but they are not the same achievement.
+
+(Then go to the live demo. Say that the demo runs on a synthetic participant and is separate from the measured
+result. If asked: targets were matched on calibration data, so held rates are not exactly 10% or 30%; no real review
+saving is claimed.)
 
 ## Live-demo sequence (1:00, inside the talk)
 
@@ -58,8 +79,9 @@ choose "Present recorded evidence" and say that the views are recorded responses
    the time on real data; all ten together only 52%. That is why we validate jointly."
 2. **(0:25) Scene 5 (press 5).** Click the budget-5 request: "Indeterminate, because the instance is synthetic; the
    gateway will not let it support a real decision." Click the eye-tracking request: "Refused before any forecast."
-3. **(0:15) Scene 6 (press 6).** "Our frozen decision study: calibrated margins are necessary, since point forecasts
-   are wrong 31% of the time, but our personal-scale policy did not cut review by its pre-registered 20%."
+3. **(0:15) Scene 6 (press 6).** "Our frozen decision study: acting on point forecasts alone was wrong 31.5% of
+   the time, so margins are necessary; but 33% narrower personal intervals did not cut review by the
+   pre-registered 20%, so the policy was not promoted."
 
 For a recorded presentation, press **T**: the guided tour runs all six scenes in about 104 s
 (`research/arena/challenger_a/nexus_product/jury/video/nexus_jury_tour.webm`). Timings are machine-measured, not
@@ -69,11 +91,11 @@ rehearsed by a person.
 
 | Likely question | Backup / source |
 |---|---|
-| How were folds and uncertainty computed? | Slide 14 (B1); paper §2 |
-| Why could the consistency arm reorder? | Slide 15 (B2); `ascent/math/DECISION_MATH_RESULTS.json` |
-| Pupil populations vs eye-free pipeline; information time | Slide 16 (B3) |
-| Is every number traceable? | Slide 17 (B4); `figures/FIGURE_VALUES.json`; `release/CLAIMS.json` |
-| Data use and AI assistance | Slide 18 (B5); `final/jury/AI_PROVENANCE.md` |
+| How were folds and uncertainty computed? | Slide 15 (B1); paper §2 |
+| Why could the consistency arm reorder? | Slide 16 (B2); `ascent/math/DECISION_MATH_RESULTS.json` |
+| Pupil populations vs eye-free pipeline; information time | Slide 17 (B3) |
+| Is every number traceable? | Slide 18 (B4); `figures/FIGURE_VALUES.json`; `release/CLAIMS.json` |
+| Data use and AI assistance | Slide 19 (B5); `final/jury/AI_PROVENANCE.md` |
 | Did you use the GPU? | No CUDA use is claimed: E27C computed on CPU although an H100 was visible |
 | Does this show physiology carries no affective information? | No. Bounded by the frozen feature sets, 10-s clips and these estimands |
 | Team mastery questions | `final/jury/TEAM_BRIEFING.md` §8 (23 questions) and §9 |
