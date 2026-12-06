@@ -1,0 +1,255 @@
+{
+ "label": "R3",
+ "query_key_sha256": "6e337fdca084a08556c01e86d3e87d7da7ce255325c44404511b08c9e86fe608",
+ "sessions": 60,
+ "queries": 300,
+ "arms": {
+  "E19_INCUMBENT": {
+   "wid": 150237.95882653812,
+   "isc": 150238.12520358321,
+   "session_fraction_ge80_rate": 0.9333333333333333,
+   "ci95": [
+    0.8666666666666667,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.9233333333333333,
+   "useful_and_covered_numerator": 277,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.9233333333333332,
+   "worst_modality_cov": 0.96,
+   "min_m_eff": 15
+  },
+  "B_SIMPLE_UNCAPPED": {
+   "wid": 9813.001319949979,
+   "isc": 9813.167696995079,
+   "session_fraction_ge80_rate": 0.9333333333333333,
+   "ci95": [
+    0.8666666666666667,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.9233333333333333,
+   "useful_and_covered_numerator": 277,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.9233333333333332,
+   "worst_modality_cov": 0.96,
+   "min_m_eff": 15
+  },
+  "EQUAL_COORD_CAPPED": {
+   "wid": 9.031785382816196,
+   "isc": 9.16801885410821,
+   "session_fraction_ge80_rate": 0.95,
+   "ci95": [
+    0.8833333333333333,
+    1.0
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.92,
+   "useful_and_covered_numerator": 276,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.9199999999999999,
+   "worst_modality_cov": 0.9666666666666667,
+   "min_m_eff": 15
+  },
+  "EQUAL_MOD_CAPPED": {
+   "wid": 10.654558374384788,
+   "isc": 10.685437282492568,
+   "session_fraction_ge80_rate": 0.9833333333333333,
+   "ci95": [
+    0.95,
+    1.0
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.9766666666666667,
+   "useful_and_covered_numerator": 293,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.9766666666666666,
+   "worst_modality_cov": 0.995,
+   "min_m_eff": 15
+  },
+  "E25B_SIMPLE_QUANTILE_CAPPED": {
+   "wid": 3621.727567955865,
+   "isc": 3622.135824662293,
+   "session_fraction_ge80_rate": 0.9166666666666666,
+   "ci95": [
+    0.85,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.9166666666666666,
+   "useful_and_covered_numerator": 275,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.9166666666666666,
+   "worst_modality_cov": 0.9566666666666667,
+   "min_m_eff": 15
+  },
+  "LAGRANGIAN_CAPPED": {
+   "wid": 3601.8708100868344,
+   "isc": 3602.370726449499,
+   "session_fraction_ge80_rate": 0.9166666666666666,
+   "ci95": [
+    0.85,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.9166666666666666,
+   "useful_and_covered_numerator": 275,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.9166666666666666,
+   "worst_modality_cov": 0.95,
+   "min_m_eff": 15
+  },
+  "E25B_MILP_CAPPED_NESTED": {
+   "wid": 2553.730545027796,
+   "isc": 2553.866564263663,
+   "session_fraction_ge80_rate": 0.8666666666666667,
+   "ci95": [
+    0.7666666666666667,
+    0.9333333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.8633333333333333,
+   "useful_and_covered_numerator": 259,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.8633333333333333,
+   "worst_modality_cov": 0.9733333333333334,
+   "min_m_eff": 15
+  },
+  "SATURATION_MILP_CMAX": {
+   "wid": 2553.730545027796,
+   "isc": 2553.866564263663,
+   "session_fraction_ge80_rate": 0.8666666666666667,
+   "ci95": [
+    0.7666666666666667,
+    0.9333333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.8633333333333333,
+   "useful_and_covered_numerator": 259,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.8633333333333333,
+   "worst_modality_cov": 0.9733333333333334,
+   "min_m_eff": 15
+  },
+  "NC_INVERTED_CAPPED": {
+   "wid": 3760.4996374612338,
+   "isc": 3761.9257881823232,
+   "session_fraction_ge80_rate": 0.5833333333333334,
+   "ci95": [
+    0.45,
+    0.7
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate": 0.74,
+   "useful_and_covered_numerator": 222,
+   "useful_and_covered_denominator": 300,
+   "useful_and_covered_rate_participant_balanced": 0.7400000000000001,
+   "worst_modality_cov": 0.8566666666666667,
+   "min_m_eff": 15
+  }
+ },
+ "primary_advancement": {
+  "E25B_SIMPLE_QUANTILE_CAPPED": {
+   "useful_validity_ci_lo_ge_0p85": true,
+   "finite_availability_ge_0p70": true,
+   "min_m_eff_ge_9": true,
+   "worst_modality_parity": true,
+   "width_margin_le_0p85": true,
+   "width_holm_significant": true,
+   "stricter_no_selective_refusal": true,
+   "query_no_selective_refusal": true,
+   "zero_caps_budget_violations": true,
+   "nc_inverted_beaten": true,
+   "query_key_sets_exactly_equal": true,
+   "not_wider_than_valid_simple_comparator": false,
+   "passed_all": false
+  },
+  "LAGRANGIAN_CAPPED": {
+   "useful_validity_ci_lo_ge_0p85": true,
+   "finite_availability_ge_0p70": true,
+   "min_m_eff_ge_9": true,
+   "worst_modality_parity": true,
+   "width_margin_le_0p85": true,
+   "width_holm_significant": true,
+   "stricter_no_selective_refusal": true,
+   "query_no_selective_refusal": true,
+   "zero_caps_budget_violations": true,
+   "nc_inverted_beaten": true,
+   "query_key_sets_exactly_equal": true,
+   "not_wider_than_valid_simple_comparator": false,
+   "passed_all": false
+  }
+ },
+ "primary_width_ratio_vs_e19": {
+  "E25B_SIMPLE_QUANTILE_CAPPED": {
+   "ratio": 0.02410660791882458,
+   "ci95": [
+    0.019677234901869983,
+    0.030442635335840507
+   ],
+   "p_raw": 0.000999000999000999,
+   "valid_clusters": 60
+  },
+  "LAGRANGIAN_CAPPED": {
+   "ratio": 0.02397443920444557,
+   "ci95": [
+    0.019557396300037916,
+    0.030276999478494746
+   ],
+   "p_raw": 0.000999000999000999,
+   "valid_clusters": 60
+  }
+ },
+ "decision": {
+  "decision": "NEGATIVE_RESULT",
+  "selected_arm": "E19_INCUMBENT",
+  "advancing_arms": [],
+  "mounted": false,
+  "problems": []
+ },
+ "simple_comparator_amendment": {
+  "simple_comparator_valid": {
+   "EQUAL_COORD_CAPPED": true,
+   "EQUAL_MOD_CAPPED": true
+  },
+  "ratios": {
+   "E25B_SIMPLE_QUANTILE_CAPPED__vs__EQUAL_COORD_CAPPED": {
+    "ratio": 400.9979660108549,
+    "ci95": [
+     350.6334602394666,
+     450.62500983322025
+    ],
+    "tier": "no_statistically_supported_improvement",
+    "keys_equal": true
+   },
+   "E25B_SIMPLE_QUANTILE_CAPPED__vs__EQUAL_MOD_CAPPED": {
+    "ratio": 339.9228237054912,
+    "ci95": [
+     296.26912475107224,
+     382.3335813073778
+    ],
+    "tier": "no_statistically_supported_improvement",
+    "keys_equal": true
+   },
+   "LAGRANGIAN_CAPPED__vs__EQUAL_COORD_CAPPED": {
+    "ratio": 398.79942419133715,
+    "ci95": [
+     348.6492437167295,
+     448.2127988188627
+    ],
+    "tier": "no_statistically_supported_improvement",
+    "keys_equal": true
+   },
+   "LAGRANGIAN_CAPPED__vs__EQUAL_MOD_CAPPED": {
+    "ratio": 338.059137086929,
+    "ci95": [
+     294.5467430049416,
+     380.4267786553772
+    ],
+    "tier": "no_statistically_supported_improvement",
+    "keys_equal": true
+   }
+  }
+ }
+}

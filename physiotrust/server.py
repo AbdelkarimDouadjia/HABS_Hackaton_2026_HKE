@@ -13,6 +13,9 @@ GET  /api/evidence      aggregate evidence registry
 GET  /api/demo          synthetic demonstration requests and failure cases
 POST /api/predict       run the engine on a request (JSON); refusals return HTTP 422 with a stable error code
 POST /api/decide        run the Evidence-to-Decision Gateway on a request (+ optional policy); REFUSE returns HTTP 422
+GET  /api/designer/schema  nexus_designer/1 contract (states, fields, rules)
+GET  /api/designer/demo    nexus_designer/1 machine-readable demonstration decisions
+POST /api/designer        nexus_designer/1 decision; measured states only via the server-side evidence registry
 """
 from __future__ import annotations
 
@@ -38,7 +41,10 @@ SEED = 20261125
 
 
 class App:
-    def __init__(self, people: int = 40, seed: int = SEED):
+    def __init__(self, people: int = 40, seed: int = SEED, registry: str | None = None):
+        from . import nexus_designer_api as NX
+        # Evidence registry is server configuration only (CLI flag); requests can never supply receipts.
+        self.designer = NX.NexusDesigner(NX.EvidenceRegistry.from_config(registry) if registry else NX.EvidenceRegistry())
         t = time.perf_counter()
         self.train = synthetic.cohort(n_people=people, seed=seed)
         self.engine = E.Engine()
@@ -148,7 +154,9 @@ def make_handler(app: App):
                       "/api/demo": lambda: app.demo,
                       "/api/evidence": lambda: json.loads((HERE / "evidence.json").read_text(encoding="utf-8")),
                       "/api/planner": lambda: {"ledger": EP.campaign_status_ledger(),
-                                               "examples": EP.researcher_workflow_examples()}}
+                                               "examples": EP.researcher_workflow_examples()},
+                      "/api/designer/schema": lambda: __import__("physiotrust.nexus_designer_api", fromlist=["schema"]).schema(),
+                      "/api/designer/demo": lambda: __import__("physiotrust.nexus_designer_api", fromlist=["demo"]).demo()}
             if self.path in ("/", "/index.html"):
                 return self._send(200, (HERE / "studio" / "index.html").read_bytes(), "text/html; charset=utf-8")
             if self.path in routes:
@@ -156,7 +164,7 @@ def make_handler(app: App):
             self._send(404, {"error": "NOT_FOUND"})
 
         def do_POST(self):
-            if self.path not in ("/api/predict", "/api/decide"):
+            if self.path not in ("/api/predict", "/api/decide", "/api/designer"):
                 return self._send(404, {"error": "NOT_FOUND"})
             try:
                 length = int(self.headers.get("Content-Length") or 0)
@@ -170,6 +178,9 @@ def make_handler(app: App):
                 request = json.loads(self.rfile.read(length), parse_constant=_reject_constant)
             except (ValueError, UnicodeDecodeError):
                 return self._send(400, {"error": "INVALID_JSON", "message": "request body is not valid JSON"})
+            if self.path == "/api/designer":
+                out = app.designer.evaluate(request)
+                return self._send(422 if out["status"] == "refused" else 200, out)
             try:
                 if self.path == "/api/decide":
                     decision = app.decide(request)
@@ -183,8 +194,8 @@ def make_handler(app: App):
     return Handler
 
 
-def serve(port=8765, people=40):
-    app = App(people=people)
+def serve(port=8765, people=40, registry=None):
+    app = App(people=people, registry=registry)
     httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
     print(f"PhysioTrust studio: http://127.0.0.1:{httpd.server_address[1]}/  (engine fitted on synthetic data in "
           f"{app.fit_seconds} s)", flush=True)
@@ -195,5 +206,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--people", type=int, default=40)
+    parser.add_argument("--evidence-registry", default=None, help="server-side nexus_designer evidence registry JSON")
     args = parser.parse_args()
-    serve(args.port, args.people)
+    serve(args.port, args.people, args.evidence_registry)

@@ -1,0 +1,4528 @@
+{
+ "evidence_class": "Synthetic (write_release n_people=60 seed=42), local replay, not organizer data",
+ "code_sha": "fe88c837e1e7324dd9ad70283ab7fd8ed2b7b8aa",
+ "targets": [
+  "clean_0_1_relative",
+  "clean_2_2_relative",
+  "clean_1_3_relative",
+  "clean_2_2_change",
+  "heart_rate_change",
+  "rr_mad",
+  "eda_rise",
+  "eda_late_change",
+  "resp_log_amplitude",
+  "resp_late_amp_ratio"
+ ],
+ "modality_of_coord": [
+  "EEG",
+  "EEG",
+  "EEG",
+  "EEG",
+  "ECG",
+  "ECG",
+  "EDA",
+  "EDA",
+  "Respiration",
+  "Respiration"
+ ],
+ "parity_vs_recorded_RESULTS": {
+  "E19_INCUMBENT": {
+   "replayed": 150237.95882653812,
+   "recorded": 150237.95882653812,
+   "abs_diff": 0.0
+  },
+  "B_SIMPLE_UNCAPPED": {
+   "replayed": 9813.001319949979,
+   "recorded": 9813.001319949979,
+   "abs_diff": 0.0
+  },
+  "EQUAL_COORD_CAPPED": {
+   "replayed": 9.031785382816196,
+   "recorded": 9.031785382816196,
+   "abs_diff": 0.0
+  },
+  "EQUAL_MOD_CAPPED": {
+   "replayed": 10.654558374384788,
+   "recorded": 10.654558374384788,
+   "abs_diff": 0.0
+  },
+  "E25B_SIMPLE_QUANTILE_CAPPED": {
+   "replayed": 3621.727567955865,
+   "recorded": 3621.727567955865,
+   "abs_diff": 0.0
+  },
+  "LAGRANGIAN_CAPPED": {
+   "replayed": 3601.8708100868344,
+   "recorded": 3601.8708100868344,
+   "abs_diff": 0.0
+  },
+  "E25B_MILP_CAPPED_NESTED": {
+   "replayed": 2553.730545027796,
+   "recorded": 2553.730545027796,
+   "abs_diff": 0.0
+  },
+  "SATURATION_MILP_CMAX": {
+   "replayed": 2553.730545027796,
+   "recorded": 2553.730545027796,
+   "abs_diff": 0.0
+  },
+  "NC_INVERTED_CAPPED": {
+   "replayed": 3760.4996374612338,
+   "recorded": 3760.4996374612338,
+   "abs_diff": 0.0
+  }
+ },
+ "query_key_parity": {
+  "replayed": "6e337fdca084a08556c01e86d3e87d7da7ce255325c44404511b08c9e86fe608",
+  "recorded": "6e337fdca084a08556c01e86d3e87d7da7ce255325c44404511b08c9e86fe608"
+ },
+ "arm_table": {
+  "E19_INCUMBENT": {
+   "wid": 150237.95882653812,
+   "isc": 150238.12520358321,
+   "session_fraction_ge80_rate": 0.9333333333333333,
+   "ci95": [
+    0.8666666666666667,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.9233333333333332,
+   "worst_modality_cov": 0.96,
+   "wid_by_modality": {
+    "EEG": 263564.38167238,
+    "ECG": 24.922705039194625,
+    "EDA": 80962.8312373886,
+    "Respiration": 143073.2768455027
+   },
+   "cov_by_modality": {
+    "EEG": 1.0,
+    "ECG": 0.96,
+    "EDA": 1.0,
+    "Respiration": 1.0
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 350973.71953193186,
+    "clean_2_2_relative": 219808.201289358,
+    "clean_1_3_relative": 226123.01583189287,
+    "clean_2_2_change": 257352.59003633744,
+    "heart_rate_change": 37.81017460815743,
+    "rr_mad": 12.035235470231818,
+    "eda_rise": 68079.67032456295,
+    "eda_late_change": 93845.99215021427,
+    "resp_log_amplitude": 1845.128430441771,
+    "resp_late_amp_ratio": 284301.4252605636
+   },
+   "infinite_cal_folds": 0
+  },
+  "B_SIMPLE_UNCAPPED": {
+   "wid": 9813.001319949979,
+   "isc": 9813.167696995079,
+   "session_fraction_ge80_rate": 0.9333333333333333,
+   "ci95": [
+    0.8666666666666667,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.9233333333333332,
+   "worst_modality_cov": 0.96,
+   "wid_by_modality": {
+    "EEG": 16472.77385452375,
+    "ECG": 24.922705039194625,
+    "EDA": 7152.456382819267,
+    "Respiration": 8942.079802843919
+   },
+   "cov_by_modality": {
+    "EEG": 1.0,
+    "ECG": 0.96,
+    "EDA": 1.0,
+    "Respiration": 1.0
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 21935.85747074574,
+    "clean_2_2_relative": 13738.012580584875,
+    "clean_1_3_relative": 14132.688489493305,
+    "clean_2_2_change": 16084.536877271086,
+    "heart_rate_change": 37.81017460815743,
+    "rr_mad": 12.035235470231818,
+    "eda_rise": 6714.619331676163,
+    "eda_late_change": 7590.293433962372,
+    "resp_log_amplitude": 115.32052690261068,
+    "resp_late_amp_ratio": 17768.839078785226
+   },
+   "infinite_cal_folds": 0
+  },
+  "EQUAL_COORD_CAPPED": {
+   "wid": 9.031785382816196,
+   "isc": 9.16801885410821,
+   "session_fraction_ge80_rate": 0.95,
+   "ci95": [
+    0.8833333333333333,
+    1.0
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.9199999999999999,
+   "worst_modality_cov": 0.9666666666666667,
+   "wid_by_modality": {
+    "EEG": 8.174477860823494,
+    "ECG": 13.2400057443684,
+    "EDA": 7.4393036995500434,
+    "Respiration": 8.130661748515541
+   },
+   "cov_by_modality": {
+    "EEG": 0.9983333333333333,
+    "ECG": 0.9666666666666667,
+    "EDA": 1.0,
+    "Respiration": 0.995
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 8.222753868438312,
+    "clean_2_2_relative": 8.443573887986197,
+    "clean_1_3_relative": 8.147727264366141,
+    "clean_2_2_change": 7.883856422503321,
+    "heart_rate_change": 9.599352752782643,
+    "rr_mad": 16.88065873595416,
+    "eda_rise": 7.495594183042413,
+    "eda_late_change": 7.383013216057673,
+    "resp_log_amplitude": 8.19485094044426,
+    "resp_late_amp_ratio": 8.066472556586818
+   },
+   "infinite_cal_folds": 0
+  },
+  "EQUAL_MOD_CAPPED": {
+   "wid": 10.654558374384788,
+   "isc": 10.685437282492568,
+   "session_fraction_ge80_rate": 0.9833333333333333,
+   "ci95": [
+    0.95,
+    1.0
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.9766666666666666,
+   "worst_modality_cov": 0.995,
+   "wid_by_modality": {
+    "EEG": 5.913304191263447,
+    "ECG": 18.763475495135562,
+    "EDA": 10.960927924413378,
+    "Respiration": 11.721780069848098
+   },
+   "cov_by_modality": {
+    "EEG": 0.9966666666666667,
+    "ECG": 0.995,
+    "EDA": 1.0,
+    "Respiration": 1.0
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 5.936882567554901,
+    "clean_2_2_relative": 6.009955940307374,
+    "clean_1_3_relative": 6.023281833370591,
+    "clean_2_2_change": 5.68309642382092,
+    "heart_rate_change": 13.595301568524107,
+    "rr_mad": 23.931649421747018,
+    "eda_rise": 11.094679877412245,
+    "eda_late_change": 10.82717597141451,
+    "resp_log_amplitude": 11.86199875202568,
+    "resp_late_amp_ratio": 11.581561387670517
+   },
+   "infinite_cal_folds": 0
+  },
+  "E25B_SIMPLE_QUANTILE_CAPPED": {
+   "wid": 3621.727567955865,
+   "isc": 3622.135824662293,
+   "session_fraction_ge80_rate": 0.9166666666666666,
+   "ci95": [
+    0.85,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.9166666666666666,
+   "worst_modality_cov": 0.9566666666666667,
+   "wid_by_modality": {
+    "EEG": 5766.453478965192,
+    "ECG": 6.056554654010285,
+    "EDA": 2896.180807257076,
+    "Respiration": 3673.4935199378588
+   },
+   "cov_by_modality": {
+    "EEG": 1.0,
+    "ECG": 0.9566666666666667,
+    "EDA": 1.0,
+    "Respiration": 1.0
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 7160.4706399373,
+    "clean_2_2_relative": 4653.724144680102,
+    "clean_1_3_relative": 5267.313599859707,
+    "clean_2_2_change": 5984.305531383653,
+    "heart_rate_change": 9.030075320367652,
+    "rr_mad": 3.08303398765292,
+    "eda_rise": 2746.565516610745,
+    "eda_late_change": 3045.796097903407,
+    "resp_log_amplitude": 48.10592139966657,
+    "resp_late_amp_ratio": 7298.88111847605
+   },
+   "infinite_cal_folds": 0
+  },
+  "LAGRANGIAN_CAPPED": {
+   "wid": 3601.8708100868344,
+   "isc": 3602.370726449499,
+   "session_fraction_ge80_rate": 0.9166666666666666,
+   "ci95": [
+    0.85,
+    0.9833333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.9166666666666666,
+   "worst_modality_cov": 0.95,
+   "wid_by_modality": {
+    "EEG": 5378.050311312964,
+    "ECG": 4.228334932030275,
+    "EDA": 3714.2876845476426,
+    "Respiration": 3534.7374083285695
+   },
+   "cov_by_modality": {
+    "EEG": 1.0,
+    "ECG": 0.95,
+    "EDA": 1.0,
+    "Respiration": 1.0
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 5896.83167015138,
+    "clean_2_2_relative": 4681.761875530865,
+    "clean_1_3_relative": 5180.83491094026,
+    "clean_2_2_change": 5752.772788629351,
+    "heart_rate_change": 6.633816632917959,
+    "rr_mad": 1.8228532311425913,
+    "eda_rise": 3566.334420167461,
+    "eda_late_change": 3862.240948927825,
+    "resp_log_amplitude": 58.00411399721433,
+    "resp_late_amp_ratio": 7011.4707026599235
+   },
+   "infinite_cal_folds": 0
+  },
+  "E25B_MILP_CAPPED_NESTED": {
+   "wid": 2553.730545027796,
+   "isc": 2553.866564263663,
+   "session_fraction_ge80_rate": 0.8666666666666667,
+   "ci95": [
+    0.7666666666666667,
+    0.9333333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.8633333333333333,
+   "worst_modality_cov": 0.9733333333333334,
+   "wid_by_modality": {
+    "EEG": 6376.187487610679,
+    "ECG": 7.80274084915002,
+    "EDA": 4.628827098864152,
+    "Respiration": 3.8461819696090953
+   },
+   "cov_by_modality": {
+    "EEG": 0.9825,
+    "ECG": 0.9733333333333334,
+    "EDA": 0.9883333333333333,
+    "Respiration": 0.995
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 13098.89577493443,
+    "clean_2_2_relative": 12396.512376191373,
+    "clean_1_3_relative": 4.823011698126624,
+    "clean_2_2_change": 4.518787618791959,
+    "heart_rate_change": 6.868143785716078,
+    "rr_mad": 8.73733791258396,
+    "eda_rise": 4.589853802047801,
+    "eda_late_change": 4.667800395680501,
+    "resp_log_amplitude": 0.06161041660001328,
+    "resp_late_amp_ratio": 7.630753522618176
+   },
+   "infinite_cal_folds": 0
+  },
+  "SATURATION_MILP_CMAX": {
+   "wid": 2553.730545027796,
+   "isc": 2553.866564263663,
+   "session_fraction_ge80_rate": 0.8666666666666667,
+   "ci95": [
+    0.7666666666666667,
+    0.9333333333333333
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.8633333333333333,
+   "worst_modality_cov": 0.9733333333333334,
+   "wid_by_modality": {
+    "EEG": 6376.187487610679,
+    "ECG": 7.80274084915002,
+    "EDA": 4.628827098864152,
+    "Respiration": 3.8461819696090953
+   },
+   "cov_by_modality": {
+    "EEG": 0.9825,
+    "ECG": 0.9733333333333334,
+    "EDA": 0.9883333333333333,
+    "Respiration": 0.995
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 13098.89577493443,
+    "clean_2_2_relative": 12396.512376191373,
+    "clean_1_3_relative": 4.823011698126624,
+    "clean_2_2_change": 4.518787618791959,
+    "heart_rate_change": 6.868143785716078,
+    "rr_mad": 8.73733791258396,
+    "eda_rise": 4.589853802047801,
+    "eda_late_change": 4.667800395680501,
+    "resp_log_amplitude": 0.06161041660001328,
+    "resp_late_amp_ratio": 7.630753522618176
+   },
+   "infinite_cal_folds": 0
+  },
+  "NC_INVERTED_CAPPED": {
+   "wid": 3760.4996374612338,
+   "isc": 3761.9257881823232,
+   "session_fraction_ge80_rate": 0.5833333333333334,
+   "ci95": [
+    0.45,
+    0.7
+   ],
+   "finite_availability": 1.0,
+   "useful_and_covered_rate_participant_balanced": 0.7400000000000001,
+   "worst_modality_cov": 0.8566666666666667,
+   "wid_by_modality": {
+    "EEG": 6734.31901742769,
+    "ECG": 0.07449794371118823,
+    "EDA": 1270.1062556758764,
+    "Respiration": 4063.679398831204
+   },
+   "cov_by_modality": {
+    "EEG": 1.0,
+    "ECG": 0.8566666666666667,
+    "EDA": 1.0,
+    "Respiration": 1.0
+   },
+   "width_by_coordinate": {
+    "clean_0_1_relative": 9416.001199608198,
+    "clean_2_2_relative": 5007.841806716527,
+    "clean_1_3_relative": 5736.453521931214,
+    "clean_2_2_change": 6776.979541454821,
+    "heart_rate_change": 0.055381783629478216,
+    "rr_mad": 0.09361410379289824,
+    "eda_rise": 921.1560846724893,
+    "eda_late_change": 1619.0564266792633,
+    "resp_log_amplitude": 42.82913114555729,
+    "resp_late_amp_ratio": 8084.529666516849
+   },
+   "infinite_cal_folds": 0
+  }
+ },
+ "folds": [
+  {
+   "fold": 0,
+   "q_fit_ref": 5495.459643604604,
+   "W_fit": 3226.5676947153943,
+   "tau_stop": 0.561494644740224,
+   "c": [
+    1.0834418432400805,
+    0.8952945367228313,
+    0.8170833071123296,
+    0.7730534282504484,
+    0.00024740912497371186,
+    8.072824180630999e-05,
+    0.513046109339437,
+    0.6419448066281142,
+    0.9405732629818837,
+    0.757816767540737
+   ],
+   "bar_sig": [
+    0.8314015720866348,
+    0.5311658720227481,
+    0.725191768306507,
+    0.7663615557664005,
+    0.3459704098851383,
+    0.10669832843515947,
+    0.3733561116643825,
+    0.409524084801425,
+    0.004808866588468606,
+    0.7932552556984669
+   ],
+   "w_star": [
+    0.4848565834218124,
+    0.7469812721319082,
+    0.6112120490701997,
+    0.6595248698604123,
+    6.354026296026348,
+    1.0462571815652908,
+    1.4916514157986445,
+    1.2104693595970757,
+    0.858629170776377,
+    0.6645683610196218
+   ],
+   "w_simple": [
+    0.5374905371263449,
+    0.5374905371263449,
+    0.5374905371263449,
+    0.5374905371263449,
+    8.599848594021518,
+    8.599848594021518,
+    0.8303104739625188,
+    0.6753873738698987,
+    0.5374905371263449,
+    0.5374905371263449
+   ],
+   "b_ref": [
+    2760.143145388541,
+    2244.9551786723123,
+    2288.8270325583685,
+    2469.3136722924787,
+    3.4372058358759316,
+    0.05695389431736224,
+    1805.7136098443368,
+    2011.0959997715556,
+    24.543859723888254,
+    2524.751815595297
+   ],
+   "matched_scales": {
+    "EQUAL_COORD_CAPPED": [
+     1940.438774139806,
+     3037.2505696085186,
+     2224.6306671752404,
+     2105.1210557454583,
+     4663.068867344191,
+     15120.047999047043,
+     4321.032378888473,
+     3939.4113978423657,
+     335481.0988573195,
+     2033.7512241720847
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1212.7742338373787,
+     1898.281606005324,
+     1390.3941669845253,
+     1315.7006598409114,
+     5828.836084180238,
+     18900.059998808803,
+     5401.290473610591,
+     4924.264247302957,
+     419351.37357164937,
+     2542.189030215106
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     0.8381710462804897,
+     0.6926167410426458,
+     0.6321110585618266,
+     0.5980487137636035,
+     0.003062405853086182,
+     0.000999246249479556,
+     0.6131308133450379,
+     0.6240319915197388,
+     0.7276452177436221,
+     0.5862613456380679
+    ],
+    "LAGRANGIAN_CAPPED": [
+     0.5253139104496163,
+     0.6687682519739679,
+     0.4994111624011822,
+     0.5098479616620225,
+     0.0015720440859598342,
+     8.446250274499118e-05,
+     0.7652859553661573,
+     0.7770545189758019,
+     0.807603640848566,
+     0.5036210471577354
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.6559544432564617,
+     30328.8718877804,
+     2.5815433902788483,
+     3.3236957341999336,
+     6.603523087313887,
+     33.90984149974676,
+     7.714156585909887,
+     7.100813569068015,
+     5.713675436403133,
+     5.042074293366593
+    ],
+    "NC_INVERTED_CAPPED": [
+     2.2345614771152125,
+     1.1985501780622054,
+     1.3368246067061498,
+     1.1721368875961635,
+     3.893737819883362e-05,
+     7.715908022302279e-05,
+     0.3439450423239448,
+     0.5303271838634527,
+     1.095435951857322,
+     1.1403142430344528
+    ]
+   },
+   "matched_caps": {
+    "EQUAL_COORD_CAPPED": [
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1008.3024045985607,
+     1008.3024045985607,
+     1008.3024045985607,
+     1008.3024045985607,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     3829.548012662494,
+     2021.7486922046685,
+     2519.1282425298377,
+     2518.6875417242704,
+     5.822449429436884,
+     0.5859143915455138,
+     1257.999389422712,
+     1404.3984002664245,
+     19.229430884741525,
+     2555.6904000608406
+    ],
+    "LAGRANGIAN_CAPPED": [
+     2760.143145388541,
+     2244.9551786723123,
+     2288.827032558368,
+     2469.3136722924787,
+     3.437205835875931,
+     0.05695389431736223,
+     1805.7136098443373,
+     2011.0959997715554,
+     24.543859723888257,
+     2524.751815595297
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.03956627160054,
+     16109.661683739087,
+     1.8721140161562932,
+     2.54715263375561,
+     2.2846235892039592,
+     3.6181234055241807,
+     2.8801275076855033,
+     2.907954178218119,
+     0.027476302903472805,
+     3.9996519328351834
+    ],
+    "NC_INVERTED_CAPPED": [
+     5335.326682252267,
+     1828.2864970558653,
+     2784.1021411739657,
+     2579.704205098074,
+     0.03868686421742683,
+     0.02364299690163816,
+     368.7824000445195,
+     623.7078427950846,
+     15.128211465518705,
+     2597.738163830557
+    ]
+   },
+   "matched_cmax": {
+    "EQUAL_COORD_CAPPED": 1.0,
+    "EQUAL_MOD_CAPPED": 1.0,
+    "E25B_SIMPLE_QUANTILE_CAPPED": 6319.778590145294,
+    "LAGRANGIAN_CAPPED": 6319.778590145294,
+    "E25B_MILP_CAPPED_NESTED": 1.0,
+    "NC_INVERTED_CAPPED": 6319.778590145294
+   },
+   "cal_err_over_sigma_quantiles": {
+    "q50": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "q80": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "q95": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "q99": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "cal_err_over_sigma_zero_share": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "cal_records": {
+    "E19_INCUMBENT": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 460092.69574418024,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 53500.092555586336,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "EQUAL_COORD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.0032477343339782625,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.0032477343339782625
+    },
+    "EQUAL_MOD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.002748586631896135,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.002748586631896135
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 2995.8604121032117
+    },
+    "LAGRANGIAN_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 5836.057997987003
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 12,
+     "max_finite_cal_score_diagnostic": 1.3619357017516438
+    },
+    "NC_INVERTED_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 9,
+     "max_finite_cal_score_diagnostic": 11.953458426937162
+    },
+    "SATURATION_MILP_CMAX": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    }
+   },
+   "held": {}
+  },
+  {
+   "fold": 1,
+   "q_fit_ref": 5495.459643604604,
+   "W_fit": 3226.5676947153943,
+   "tau_stop": 0.561494644740224,
+   "c": [
+    1.0834418432400805,
+    0.8952945367228313,
+    0.8170833071123296,
+    0.7730534282504484,
+    0.00024740912497371186,
+    8.072824180630999e-05,
+    0.513046109339437,
+    0.6419448066281142,
+    0.9405732629818837,
+    0.757816767540737
+   ],
+   "bar_sig": [
+    0.8314015720866348,
+    0.5311658720227481,
+    0.725191768306507,
+    0.7663615557664005,
+    0.3459704098851383,
+    0.10669832843515947,
+    0.3733561116643825,
+    0.409524084801425,
+    0.004808866588468606,
+    0.7932552556984669
+   ],
+   "w_star": [
+    0.4848565834218124,
+    0.7469812721319082,
+    0.6112120490701997,
+    0.6595248698604123,
+    6.354026296026348,
+    1.0462571815652908,
+    1.4916514157986445,
+    1.2104693595970757,
+    0.858629170776377,
+    0.6645683610196218
+   ],
+   "w_simple": [
+    0.5374905371263449,
+    0.5374905371263449,
+    0.5374905371263449,
+    0.5374905371263449,
+    8.599848594021518,
+    8.599848594021518,
+    0.8303104739625188,
+    0.6753873738698987,
+    0.5374905371263449,
+    0.5374905371263449
+   ],
+   "b_ref": [
+    2760.143145388541,
+    2244.9551786723123,
+    2288.8270325583685,
+    2469.3136722924787,
+    3.4372058358759316,
+    0.05695389431736224,
+    1805.7136098443368,
+    2011.0959997715556,
+    24.543859723888254,
+    2524.751815595297
+   ],
+   "matched_scales": {
+    "EQUAL_COORD_CAPPED": [
+     1940.438774139806,
+     3037.2505696085186,
+     2224.6306671752404,
+     2105.1210557454583,
+     4663.068867344191,
+     15120.047999047043,
+     4321.032378888473,
+     3939.4113978423657,
+     335481.0988573195,
+     2033.7512241720847
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1212.7742338373787,
+     1898.281606005324,
+     1390.3941669845253,
+     1315.7006598409114,
+     5828.836084180238,
+     18900.059998808803,
+     5401.290473610591,
+     4924.264247302957,
+     419351.37357164937,
+     2542.189030215106
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     0.8381710462804897,
+     0.6926167410426458,
+     0.6321110585618266,
+     0.5980487137636035,
+     0.003062405853086182,
+     0.000999246249479556,
+     0.6131308133450379,
+     0.6240319915197388,
+     0.7276452177436221,
+     0.5862613456380679
+    ],
+    "LAGRANGIAN_CAPPED": [
+     0.5253139104496163,
+     0.6687682519739679,
+     0.4994111624011822,
+     0.5098479616620225,
+     0.0015720440859598342,
+     8.446250274499118e-05,
+     0.7652859553661573,
+     0.7770545189758019,
+     0.807603640848566,
+     0.5036210471577354
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.6559544432564617,
+     30328.8718877804,
+     2.5815433902788483,
+     3.3236957341999336,
+     6.603523087313887,
+     33.90984149974676,
+     7.714156585909887,
+     7.100813569068015,
+     5.713675436403133,
+     5.042074293366593
+    ],
+    "NC_INVERTED_CAPPED": [
+     2.2345614771152125,
+     1.1985501780622054,
+     1.3368246067061498,
+     1.1721368875961635,
+     3.893737819883362e-05,
+     7.715908022302279e-05,
+     0.3439450423239448,
+     0.5303271838634527,
+     1.095435951857322,
+     1.1403142430344528
+    ]
+   },
+   "matched_caps": {
+    "EQUAL_COORD_CAPPED": [
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1008.3024045985607,
+     1008.3024045985607,
+     1008.3024045985607,
+     1008.3024045985607,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     3829.548012662494,
+     2021.7486922046685,
+     2519.1282425298377,
+     2518.6875417242704,
+     5.822449429436884,
+     0.5859143915455138,
+     1257.999389422712,
+     1404.3984002664245,
+     19.229430884741525,
+     2555.6904000608406
+    ],
+    "LAGRANGIAN_CAPPED": [
+     2760.143145388541,
+     2244.9551786723123,
+     2288.827032558368,
+     2469.3136722924787,
+     3.437205835875931,
+     0.05695389431736223,
+     1805.7136098443373,
+     2011.0959997715554,
+     24.543859723888257,
+     2524.751815595297
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.03956627160054,
+     16109.661683739087,
+     1.8721140161562932,
+     2.54715263375561,
+     2.2846235892039592,
+     3.6181234055241807,
+     2.8801275076855033,
+     2.907954178218119,
+     0.027476302903472805,
+     3.9996519328351834
+    ],
+    "NC_INVERTED_CAPPED": [
+     5335.326682252267,
+     1828.2864970558653,
+     2784.1021411739657,
+     2579.704205098074,
+     0.03868686421742683,
+     0.02364299690163816,
+     368.7824000445195,
+     623.7078427950846,
+     15.128211465518705,
+     2597.738163830557
+    ]
+   },
+   "matched_cmax": {
+    "EQUAL_COORD_CAPPED": 1.0,
+    "EQUAL_MOD_CAPPED": 1.0,
+    "E25B_SIMPLE_QUANTILE_CAPPED": 6319.778590145294,
+    "LAGRANGIAN_CAPPED": 6319.778590145294,
+    "E25B_MILP_CAPPED_NESTED": 1.0,
+    "NC_INVERTED_CAPPED": 6319.778590145294
+   },
+   "cal_err_over_sigma_quantiles": {
+    "q50": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "q80": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "q95": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "q99": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "cal_err_over_sigma_zero_share": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "cal_records": {
+    "E19_INCUMBENT": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 26235.605043757965,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 3112.4384810578645,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "EQUAL_COORD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.0031951036820807265,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.0031951036820807265
+    },
+    "EQUAL_MOD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.005006758884577895,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.005006758884577895
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 2702.347789616388,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 2702.347789616388
+    },
+    "LAGRANGIAN_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 3047.0348872999552,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 3047.0348872999552
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 1.118844548505656
+    },
+    "NC_INVERTED_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 10,
+     "max_finite_cal_score_diagnostic": 20.220942396508114
+    },
+    "SATURATION_MILP_CMAX": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    }
+   },
+   "held": {}
+  },
+  {
+   "fold": 2,
+   "q_fit_ref": 5495.459643604604,
+   "W_fit": 3226.5676947153943,
+   "tau_stop": 0.561494644740224,
+   "c": [
+    1.0834418432400805,
+    0.8952945367228313,
+    0.8170833071123296,
+    0.7730534282504484,
+    0.00024740912497371186,
+    8.072824180630999e-05,
+    0.513046109339437,
+    0.6419448066281142,
+    0.9405732629818837,
+    0.757816767540737
+   ],
+   "bar_sig": [
+    0.8314015720866348,
+    0.5311658720227481,
+    0.725191768306507,
+    0.7663615557664005,
+    0.3459704098851383,
+    0.10669832843515947,
+    0.3733561116643825,
+    0.409524084801425,
+    0.004808866588468606,
+    0.7932552556984669
+   ],
+   "w_star": [
+    0.4848565834218124,
+    0.7469812721319082,
+    0.6112120490701997,
+    0.6595248698604123,
+    6.354026296026348,
+    1.0462571815652908,
+    1.4916514157986445,
+    1.2104693595970757,
+    0.858629170776377,
+    0.6645683610196218
+   ],
+   "w_simple": [
+    0.5374905371263449,
+    0.5374905371263449,
+    0.5374905371263449,
+    0.5374905371263449,
+    8.599848594021518,
+    8.599848594021518,
+    0.8303104739625188,
+    0.6753873738698987,
+    0.5374905371263449,
+    0.5374905371263449
+   ],
+   "b_ref": [
+    2760.143145388541,
+    2244.9551786723123,
+    2288.8270325583685,
+    2469.3136722924787,
+    3.4372058358759316,
+    0.05695389431736224,
+    1805.7136098443368,
+    2011.0959997715556,
+    24.543859723888254,
+    2524.751815595297
+   ],
+   "matched_scales": {
+    "EQUAL_COORD_CAPPED": [
+     1940.438774139806,
+     3037.2505696085186,
+     2224.6306671752404,
+     2105.1210557454583,
+     4663.068867344191,
+     15120.047999047043,
+     4321.032378888473,
+     3939.4113978423657,
+     335481.0988573195,
+     2033.7512241720847
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1212.7742338373787,
+     1898.281606005324,
+     1390.3941669845253,
+     1315.7006598409114,
+     5828.836084180238,
+     18900.059998808803,
+     5401.290473610591,
+     4924.264247302957,
+     419351.37357164937,
+     2542.189030215106
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     0.8381710462804897,
+     0.6926167410426458,
+     0.6321110585618266,
+     0.5980487137636035,
+     0.003062405853086182,
+     0.000999246249479556,
+     0.6131308133450379,
+     0.6240319915197388,
+     0.7276452177436221,
+     0.5862613456380679
+    ],
+    "LAGRANGIAN_CAPPED": [
+     0.5253139104496163,
+     0.6687682519739679,
+     0.4994111624011822,
+     0.5098479616620225,
+     0.0015720440859598342,
+     8.446250274499118e-05,
+     0.7652859553661573,
+     0.7770545189758019,
+     0.807603640848566,
+     0.5036210471577354
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.6559544432564617,
+     30328.8718877804,
+     2.5815433902788483,
+     3.3236957341999336,
+     6.603523087313887,
+     33.90984149974676,
+     7.714156585909887,
+     7.100813569068015,
+     5.713675436403133,
+     5.042074293366593
+    ],
+    "NC_INVERTED_CAPPED": [
+     2.2345614771152125,
+     1.1985501780622054,
+     1.3368246067061498,
+     1.1721368875961635,
+     3.893737819883362e-05,
+     7.715908022302279e-05,
+     0.3439450423239448,
+     0.5303271838634527,
+     1.095435951857322,
+     1.1403142430344528
+    ]
+   },
+   "matched_caps": {
+    "EQUAL_COORD_CAPPED": [
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971,
+     1613.2838473576971
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1008.3024045985607,
+     1008.3024045985607,
+     1008.3024045985607,
+     1008.3024045985607,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213,
+     2016.6048091971213
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     3829.548012662494,
+     2021.7486922046685,
+     2519.1282425298377,
+     2518.6875417242704,
+     5.822449429436884,
+     0.5859143915455138,
+     1257.999389422712,
+     1404.3984002664245,
+     19.229430884741525,
+     2555.6904000608406
+    ],
+    "LAGRANGIAN_CAPPED": [
+     2760.143145388541,
+     2244.9551786723123,
+     2288.827032558368,
+     2469.3136722924787,
+     3.437205835875931,
+     0.05695389431736223,
+     1805.7136098443373,
+     2011.0959997715554,
+     24.543859723888257,
+     2524.751815595297
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.03956627160054,
+     16109.661683739087,
+     1.8721140161562932,
+     2.54715263375561,
+     2.2846235892039592,
+     3.6181234055241807,
+     2.8801275076855033,
+     2.907954178218119,
+     0.027476302903472805,
+     3.9996519328351834
+    ],
+    "NC_INVERTED_CAPPED": [
+     5335.326682252267,
+     1828.2864970558653,
+     2784.1021411739657,
+     2579.704205098074,
+     0.03868686421742683,
+     0.02364299690163816,
+     368.7824000445195,
+     623.7078427950846,
+     15.128211465518705,
+     2597.738163830557
+    ]
+   },
+   "matched_cmax": {
+    "EQUAL_COORD_CAPPED": 1.0,
+    "EQUAL_MOD_CAPPED": 1.0,
+    "E25B_SIMPLE_QUANTILE_CAPPED": 6319.778590145294,
+    "LAGRANGIAN_CAPPED": 6319.778590145294,
+    "E25B_MILP_CAPPED_NESTED": 1.0,
+    "NC_INVERTED_CAPPED": 6319.778590145294
+   },
+   "cal_err_over_sigma_quantiles": {
+    "q50": [
+     0.8420357560367306,
+     1.018532416593992,
+     0.7150723868040493,
+     0.9976609857993856,
+     0.0001877885547505881,
+     0.00027792745774373996,
+     0.4624692599292367,
+     0.6354494045147479,
+     1.0242312505409756,
+     0.8215057645682038
+    ],
+    "q80": [
+     1.4507231680436075,
+     1.8767517091612957,
+     1.686283029340341,
+     1.5202775071209986,
+     2.9650827945009164,
+     0.0004827265783081897,
+     1.4314142779789711,
+     1.3794346293138238,
+     1.9074660472024554,
+     1.4745150363767199
+    ],
+    "q95": [
+     2.2327710049913865,
+     2.545409914562176,
+     2.996537907826127,
+     2.5711369786129077,
+     14.414867960310627,
+     23.973887354997956,
+     2.2305778769851243,
+     2.3904990592847755,
+     2.5631313213693563,
+     2.42833214684912
+    ],
+    "q99": [
+     3.6024309058218034,
+     3.0008576931582,
+     4.456549470083345,
+     3.92709609167422,
+     20.78505201701673,
+     37.14563108407885,
+     4.412117739786495,
+     4.013660124923914,
+     3.504580023030014,
+     3.0467599235786227
+    ]
+   },
+   "cal_err_over_sigma_zero_share": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_records": {
+    "E19_INCUMBENT": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 229957.9182776603,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 27167.552038978538,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "EQUAL_COORD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.0017010672008459446,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.0017010672008459446
+    },
+    "EQUAL_MOD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.0018333028904154855,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.0018333028904154855
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 5156.12489422078
+    },
+    "LAGRANGIAN_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 9971.152315132922
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 1.503072494330834
+    },
+    "NC_INVERTED_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 6,
+     "max_finite_cal_score_diagnostic": 12.689801963842218
+    },
+    "SATURATION_MILP_CMAX": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    }
+   },
+   "held": {
+    "E19_INCUMBENT": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      902962.8265636456,
+      520158.63850395026,
+      565514.6861531279,
+      543446.0298034921,
+      104.05094245318763,
+      20.949720292370234,
+      149695.65894170012,
+      216466.5611067777,
+      4703.949402858517,
+      651473.2708086971
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.0,
+      0.04,
+      0.04,
+      0.09333333333333334,
+      0.18666666666666668,
+      0.4666666666666667,
+      0.05333333333333334,
+      0.013333333333333334,
+      0.04,
+      0.06666666666666667
+     ]
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      56435.17666022785,
+      32509.91490649689,
+      35344.6678845705,
+      33965.37686271826,
+      104.05094245318763,
+      20.949720292370234,
+      14453.030442003557,
+      17000.157693263314,
+      293.9968376786573,
+      40717.07942554357
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.04,
+      0.08,
+      0.12,
+      0.21333333333333335,
+      0.17333333333333334,
+      0.08,
+      0.02666666666666667,
+      0.02666666666666667,
+      0.09333333333333334,
+      0.14666666666666667
+     ]
+    },
+    "EQUAL_COORD_CAPPED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      11.415616468208778,
+      12.456202535608307,
+      10.868525471941675,
+      10.44621939828578,
+      13.843225465228139,
+      27.697531354001015,
+      8.899702440929602,
+      9.376907310533527,
+      11.843313548985284,
+      12.341426946423868
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.16,
+      0.02666666666666667,
+      0.14666666666666667,
+      0.29333333333333333,
+      0.04,
+      0.05333333333333334,
+      0.0,
+      0.013333333333333334,
+      0.0,
+      0.26666666666666666
+     ]
+    },
+    "EQUAL_MOD_CAPPED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      6.038211486986356,
+      6.5886223003548645,
+      5.74883148308673,
+      5.525455602154278,
+      14.644556998540857,
+      29.300835824092065,
+      9.414872277679741,
+      9.919700717442558,
+      12.528877807802717,
+      13.055825090345287
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.2,
+      0.09333333333333334,
+      0.21333333333333335,
+      0.36,
+      0.02666666666666667,
+      0.05333333333333334,
+      0.0,
+      0.0,
+      0.0,
+      0.05333333333333334
+     ]
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      8123.2755030656035,
+      4035.0350833624857,
+      5440.637031566046,
+      4862.7302489170315,
+      11.796424879639135,
+      1.2462383666621188,
+      2512.728832673834,
+      2856.972531614105,
+      36.19550516175984,
+      5643.665919441943
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.04,
+      0.08,
+      0.12,
+      0.21333333333333335,
+      0.17333333333333334,
+      0.08,
+      0.02666666666666667,
+      0.02666666666666667,
+      0.09333333333333334,
+      0.14666666666666667
+     ]
+    },
+    "LAGRANGIAN_CAPPED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      5854.84321485258,
+      4480.513795530655,
+      4943.24858177163,
+      4767.406075348567,
+      6.96386304941924,
+      0.12114078311319797,
+      3606.7335875970034,
+      4091.179560370012,
+      46.198840030696424,
+      5575.345032553682
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.05333333333333334,
+      0.02666666666666667,
+      0.08,
+      0.14666666666666667,
+      0.17333333333333334,
+      0.38666666666666666,
+      0.0,
+      0.02666666666666667,
+      0.04,
+      0.06666666666666667
+     ]
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      6.447558341714207,
+      32151.894211987008,
+      4.043260947042922,
+      4.917686674343365,
+      4.628703241635976,
+      7.695738948122724,
+      5.752768635014518,
+      5.915661260213311,
+      0.05171856980738176,
+      8.832329339435892
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.10666666666666667,
+      0.0,
+      0.29333333333333333,
+      0.29333333333333333,
+      0.06666666666666667,
+      0.05333333333333334,
+      0.0,
+      0.0,
+      0.08,
+      0.10666666666666667
+     ]
+    },
+    "NC_INVERTED_CAPPED": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      11317.34826028719,
+      3648.9204551005114,
+      6012.909129914603,
+      4980.532703473449,
+      0.07838053264359775,
+      0.05028859209956144,
+      736.6062156832638,
+      1268.8110256176615,
+      28.47579106581224,
+      5736.5189236126525
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.0,
+      0.013333333333333334,
+      0.0,
+      0.013333333333333334,
+      0.4533333333333333,
+      0.4266666666666667,
+      0.08,
+      0.0,
+      0.0,
+      0.013333333333333334
+     ]
+    },
+    "SATURATION_MILP_CMAX": {
+     "report_units": [
+      1.0606049951855672,
+      0.997907182757313,
+      1.0798650381733401,
+      0.9653301904983522,
+      1.0130122230001077,
+      1.063498682268936,
+      0.9987003387286656,
+      1.0171517323973442,
+      0.9411486324975127,
+      1.1041372459096745
+     ],
+     "mean_full_width_rep_by_coord": [
+      6.447558341714207,
+      32151.894211987008,
+      4.043260947042922,
+      4.917686674343365,
+      4.628703241635976,
+      7.695738948122724,
+      5.752768635014518,
+      5.915661260213311,
+      0.05171856980738176,
+      8.832329339435892
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.10666666666666667,
+      0.0,
+      0.29333333333333333,
+      0.29333333333333333,
+      0.06666666666666667,
+      0.05333333333333334,
+      0.0,
+      0.0,
+      0.08,
+      0.10666666666666667
+     ]
+    }
+   }
+  },
+  {
+   "fold": 3,
+   "q_fit_ref": 3690.678533291044,
+   "W_fit": 1677.0215206733071,
+   "tau_stop": 0.5272013630093371,
+   "c": [
+    0.8086313255092796,
+    0.9196594846855085,
+    0.7708945244767473,
+    0.9012638684180786,
+    0.00024122275235366415,
+    0.00021100377537368854,
+    0.4976425933997088,
+    0.5818717387482016,
+    0.7765669743075867,
+    0.8055859998298807
+   ],
+   "bar_sig": [
+    0.8160106213476412,
+    0.5372031089627565,
+    0.7027062968536417,
+    0.8509276187057448,
+    0.4233350653253273,
+    0.1824732451934737,
+    0.30849766705492476,
+    0.3706616346435144,
+    0.004391871720287266,
+    0.8879307017040659
+   ],
+   "w_star": [
+    0.538138018067745,
+    0.538138018067745,
+    0.538138018067745,
+    0.538138018067745,
+    8.61020828908392,
+    8.61020828908392,
+    0.8408755262798672,
+    0.6178320638034345,
+    0.5753103067069097,
+    0.538138018067745
+   ],
+   "w_simple": [
+    0.5268297912437961,
+    0.5268297912437961,
+    0.5268297912437961,
+    0.5268297912437961,
+    8.429276659900738,
+    8.429276659900738,
+    0.9272488042370595,
+    0.709906493242445,
+    0.5268297912437961,
+    0.5268297912437961
+   ],
+   "b_ref": [
+    1507.1070698746096,
+    1128.400592838218,
+    1237.275861616639,
+    1751.6297571884302,
+    3.7318160502868487,
+    1.407042250232324,
+    547.9049202289593,
+    565.5609343292626,
+    8.327886109250056,
+    1633.7617228806455
+   ],
+   "matched_scales": {
+    "EQUAL_COORD_CAPPED": [
+     1027.5733408369774,
+     1560.8821809606955,
+     1193.2592095603447,
+     985.4078559725475,
+     1980.725975752255,
+     4595.253180528427,
+     2718.0457095235192,
+     2262.200028182294,
+     190923.32694129957,
+     944.3425694453762
+    ],
+    "EQUAL_MOD_CAPPED": [
+     642.233338023111,
+     975.5513631004349,
+     745.7870059752156,
+     615.8799099828423,
+     2475.907469690319,
+     5744.066475660535,
+     3397.5571369044,
+     2827.750035227868,
+     238654.1586766245,
+     1180.4282118067206
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     0.4906597367756721,
+     0.5580291864093306,
+     0.46776187432925154,
+     0.5468671302894803,
+     0.002341898730665363,
+     0.0020485193411140285,
+     0.5314633995389673,
+     0.4757600238851335,
+     0.4712037923616997,
+     0.4888119000061665
+    ],
+    "LAGRANGIAN_CAPPED": [
+     0.4351552588570573,
+     0.4949037323858632,
+     0.4148476515411935,
+     0.4850043519065737,
+     0.002076978141831157,
+     0.0018167864557505345,
+     0.41845547762425805,
+     0.3594990172196943,
+     0.4467669841673546,
+     0.43351645333157474
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     2.5918667969423663,
+     15569.541827810177,
+     3.0504743602820352,
+     3.003854525889509,
+     8.773417871381076,
+     25.14543246805667,
+     4.507979995842597,
+     3.690310395401119,
+     5.325312808742237,
+     3.6064494691112863
+    ],
+    "NC_INVERTED_CAPPED": [
+     1.5026467158235284,
+     1.7089658299699142,
+     1.4325219527227329,
+     1.6747820041672292,
+     2.8015902084446433e-05,
+     2.450623356477921e-05,
+     0.5918148142583463,
+     0.9417959553056254,
+     1.3498228091074451,
+     1.4969877109267296
+    ]
+   },
+   "matched_caps": {
+    "EQUAL_COORD_CAPPED": [
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534,
+     838.5107603366534
+    ],
+    "EQUAL_MOD_CAPPED": [
+     524.0692252104085,
+     524.0692252104085,
+     524.0692252104085,
+     524.0692252104085,
+     1048.138450420817,
+     1048.138450420817,
+     1048.138450420817,
+     1048.138450420817,
+     1048.138450420817,
+     1048.138450420817
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     1477.686997708995,
+     1106.373208363282,
+     1213.1231349357386,
+     1717.43638440556,
+     3.6589676775979916,
+     1.3795755324593477,
+     605.1060067519718,
+     650.8363529020036,
+     7.637735993500256,
+     1601.869239095425
+    ],
+    "LAGRANGIAN_CAPPED": [
+     1507.1070698746098,
+     1128.4005928382182,
+     1237.275861616639,
+     1751.6297571884302,
+     3.7318160502868496,
+     1.4070422502323245,
+     547.9049202289596,
+     565.5609343292629,
+     8.32788610925006,
+     1633.761722880646
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     2.114990835423261,
+     8364.006275025306,
+     2.1435875413607706,
+     2.556062778653634,
+     3.7140954277075013,
+     4.588368664239638,
+     1.3907013118477105,
+     1.367856483501333,
+     0.02338809072639858,
+     3.20227720776824
+    ],
+    "NC_INVERTED_CAPPED": [
+     1595.8240538777736,
+     1194.8247370447198,
+     1310.1090298876081,
+     1854.7407519241135,
+     0.015435516371312739,
+     0.0058198001712652355,
+     237.61290562354503,
+     454.32513718727733,
+     7.715404816713755,
+     1729.9343276882412
+    ]
+   },
+   "matched_cmax": {
+    "EQUAL_COORD_CAPPED": 1.0,
+    "EQUAL_MOD_CAPPED": 1.0,
+    "E25B_SIMPLE_QUANTILE_CAPPED": 4244.2803132847,
+    "LAGRANGIAN_CAPPED": 4244.2803132847,
+    "E25B_MILP_CAPPED_NESTED": 1.0,
+    "NC_INVERTED_CAPPED": 4244.2803132847
+   },
+   "cal_err_over_sigma_quantiles": {
+    "q50": [
+     0.6236337253287874,
+     0.6227515338212372,
+     0.7361982310044695,
+     0.8579044978175292,
+     0.0002729692361586662,
+     0.00013191647476111946,
+     0.46439557599532255,
+     0.47319355766217225,
+     0.9287821221685997,
+     1.0961487183401835
+    ],
+    "q80": [
+     1.5818547045294915,
+     1.4216131053541379,
+     1.5303026745859616,
+     1.57311743557419,
+     1.5964129081100809,
+     0.0003034177217726182,
+     1.0641597256220552,
+     1.0415348387638923,
+     2.0345832517935674,
+     1.591757442436943
+    ],
+    "q95": [
+     2.129460837358722,
+     2.03062808015066,
+     2.2612196502775577,
+     2.5628669381248987,
+     6.49447248241875,
+     0.00046299946384046627,
+     2.0938991030711542,
+     2.136143838293641,
+     3.152459259918663,
+     2.4607255522698073
+    ],
+    "q99": [
+     3.476940797097691,
+     2.4787074806772034,
+     3.1321020840795715,
+     3.894790957281511,
+     9.420834684363646,
+     16.14099988824385,
+     3.0766335752525387,
+     2.9738810825627606,
+     3.7589041188178816,
+     3.5559441463944332
+    ]
+   },
+   "cal_err_over_sigma_zero_share": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_records": {
+    "E19_INCUMBENT": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 74067.07922176897,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 8568.270031240956,
+     "is_infinite": false,
+     "saturated_at_cmax": null,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    },
+    "EQUAL_COORD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.0013904884153367765,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.0013904884153367765
+    },
+    "EQUAL_MOD_CAPPED": {
+     "cal_state": "FINITE_RANK_Q",
+     "m_eff": 15,
+     "effective_threshold_tagged": 0.002029087170510306,
+     "is_infinite": false,
+     "saturated_at_cmax": false,
+     "k_rank": 15,
+     "feasible_bags_F": 15,
+     "max_finite_cal_score_diagnostic": 0.002029087170510306
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 7532.976237067719
+    },
+    "LAGRANGIAN_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 14,
+     "max_finite_cal_score_diagnostic": 9021.881663160659
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 11,
+     "max_finite_cal_score_diagnostic": 1.0497663684429175
+    },
+    "NC_INVERTED_CAPPED": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": 15,
+     "feasible_bags_F": 8,
+     "max_finite_cal_score_diagnostic": 25.64986015159138
+    },
+    "SATURATION_MILP_CMAX": {
+     "cal_state": "SATURATED_AT_CMAX",
+     "m_eff": 15,
+     "effective_threshold_tagged": {
+      "__physiotrust_saturated_finite__": true
+     },
+     "is_infinite": false,
+     "saturated_at_cmax": true,
+     "k_rank": null,
+     "feasible_bags_F": null,
+     "max_finite_cal_score_diagnostic": null
+    }
+   },
+   "held": {
+    "E19_INCUMBENT": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      35093.45710925178,
+      26528.262537315204,
+      33210.82303337196,
+      33267.839922339226,
+      4.753324500535162,
+      4.860484648503917,
+      9803.293659359866,
+      12585.129868889664,
+      203.51099143729556,
+      37227.833756090484
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.10666666666666667,
+      0.02666666666666667,
+      0.13333333333333333,
+      0.04,
+      0.2,
+      0.05333333333333334,
+      0.17333333333333334,
+      0.04,
+      0.2,
+      0.02666666666666667
+     ]
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      2193.3410693282362,
+      1658.0164085822,
+      2075.6764395857476,
+      2079.239995146201,
+      4.753324500535161,
+      4.860484648503914,
+      1078.395298907322,
+      1059.9089070982534,
+      12.71943696483097,
+      2326.7396097556552
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.14666666666666667,
+      0.05333333333333334,
+      0.16,
+      0.04,
+      0.17333333333333334,
+      0.05333333333333334,
+      0.02666666666666667,
+      0.06666666666666667,
+      0.21333333333333335,
+      0.06666666666666667
+     ]
+    },
+    "EQUAL_COORD_CAPPED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      5.431031125713867,
+      5.4833472123787885,
+      6.260562331125804,
+      4.429783836705077,
+      4.753324500535162,
+      12.891179792550526,
+      6.520863284030956,
+      5.958752019579737,
+      6.093429881730311,
+      5.3147066055719145
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.24,
+      0.05333333333333334,
+      0.13333333333333333,
+      0.17333333333333334,
+      0.12,
+      0.05333333333333334,
+      0.013333333333333334,
+      0.02666666666666667,
+      0.0,
+      0.18666666666666668
+     ]
+    },
+    "EQUAL_MOD_CAPPED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      5.3190494829613435,
+      5.370286871826254,
+      6.131476704811728,
+      4.338446766526231,
+      9.310632784707453,
+      25.250756853769552,
+      12.772821100275836,
+      11.671778752575054,
+      11.935580670279652,
+      10.410246882443625
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.32,
+      0.08,
+      0.17333333333333334,
+      0.25333333333333335,
+      0.06666666666666667,
+      0.02666666666666667,
+      0.0,
+      0.0,
+      0.0,
+      0.08
+     ]
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      2193.341069328236,
+      1656.0712258304377,
+      2040.6776249649477,
+      2079.2399951462007,
+      4.501137176667761,
+      2.4496715910484,
+      1033.0824162827976,
+      1047.1739662899745,
+      11.357738845918782,
+      2261.968266269413
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.06666666666666667,
+      0.2,
+      0.0,
+      0.2,
+      0.4666666666666667,
+      0.26666666666666666,
+      0.13333333333333333,
+      0.4,
+      0.13333333333333333
+     ],
+     "driver_coord_share": [
+      0.14666666666666667,
+      0.05333333333333334,
+      0.16,
+      0.04,
+      0.17333333333333334,
+      0.05333333333333334,
+      0.02666666666666667,
+      0.06666666666666667,
+      0.21333333333333335,
+      0.06666666666666667
+     ]
+    },
+    "LAGRANGIAN_CAPPED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      2193.341069328236,
+      1658.0164085822,
+      2048.911152032348,
+      2079.239995146201,
+      4.530128595856557,
+      2.4762235063661215,
+      923.180515496918,
+      895.3014854595273,
+      12.251396110286745,
+      2269.4330138684795
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.13333333333333333,
+      0.0,
+      0.2,
+      0.4666666666666667,
+      0.26666666666666666,
+      0.13333333333333333,
+      0.4,
+      0.13333333333333333
+     ],
+     "driver_coord_share": [
+      0.17333333333333334,
+      0.05333333333333334,
+      0.16,
+      0.05333333333333334,
+      0.17333333333333334,
+      0.05333333333333334,
+      0.02666666666666667,
+      0.08,
+      0.17333333333333334,
+      0.05333333333333334
+     ]
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      4.571297672808384,
+      17426.49892665625,
+      4.640972166597122,
+      4.754365799413907,
+      7.390480629660401,
+      9.504748143320592,
+      2.933577426741028,
+      2.8770972925893936,
+      0.03924429151031897,
+      5.621432135674876
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.3333333333333333,
+      0.0,
+      0.18666666666666668,
+      0.13333333333333333,
+      0.08,
+      0.013333333333333334,
+      0.013333333333333334,
+      0.06666666666666667,
+      0.08,
+      0.09333333333333334
+     ]
+    },
+    "NC_INVERTED_CAPPED": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      3449.1812737539367,
+      2489.430461072812,
+      2836.45030846568,
+      3449.882401703781,
+      0.030714311727150556,
+      0.012055643066226184,
+      501.22614417718285,
+      955.6102105177815,
+      12.946144227389794,
+      3036.810304455568
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.0,
+      0.0,
+      0.013333333333333334,
+      0.0,
+      0.6666666666666666,
+      0.32,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "SATURATION_MILP_CMAX": {
+     "report_units": [
+      1.0806897118051946,
+      1.0417554909476394,
+      1.0825245242027732,
+      0.9300174156751728,
+      0.9949233633749313,
+      1.0357437292907314,
+      1.054711533579926,
+      1.0516809794346347,
+      0.8389802307809417,
+      0.8777241586140845
+     ],
+     "mean_full_width_rep_by_coord": [
+      4.571297672808384,
+      17426.49892665625,
+      4.640972166597122,
+      4.754365799413907,
+      7.390480629660401,
+      9.504748143320592,
+      2.933577426741028,
+      2.8770972925893936,
+      0.03924429151031897,
+      5.621432135674876
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.3333333333333333,
+      0.0,
+      0.18666666666666668,
+      0.13333333333333333,
+      0.08,
+      0.013333333333333334,
+      0.013333333333333334,
+      0.06666666666666667,
+      0.08,
+      0.09333333333333334
+     ]
+    }
+   }
+  },
+  {
+   "fold": 4,
+   "q_fit_ref": 8285.498393821821,
+   "W_fit": 5246.776571064562,
+   "tau_stop": 0.5627808783149703,
+   "c": [
+    0.9063207314405244,
+    0.9083426151512746,
+    0.6804910439416131,
+    0.9455782581209324,
+    0.0001623280540558626,
+    0.00015378164218117152,
+    0.4940551827751778,
+    0.57810547479732,
+    0.8041115719610211,
+    0.8192227730325893
+   ],
+   "bar_sig": [
+    0.8233390679359177,
+    0.5799150546653999,
+    0.8225455944188191,
+    0.7579436600780498,
+    0.34626260361124783,
+    0.12619181388402417,
+    0.3583953345866027,
+    0.4185508466253426,
+    0.004341908196307883,
+    0.9313677150865338
+   ],
+   "w_star": [
+    0.5256901643149896,
+    0.6883632165075189,
+    0.7315407461453826,
+    0.6593324967369417,
+    6.6435287329838895,
+    0.6105971420868537,
+    1.5725426363133441,
+    1.3883075249440082,
+    0.9909001518690216,
+    0.6528868239582615
+   ],
+   "w_simple": [
+    0.5290270493172542,
+    0.5290270493172542,
+    0.5290270493172542,
+    0.5290270493172542,
+    8.464432789076067,
+    8.464432789076067,
+    0.8675158248324835,
+    0.7339383872375237,
+    0.5290270493172542,
+    0.5290270493172542
+   ],
+   "b_ref": [
+    3737.7217432861307,
+    3455.0012274684827,
+    3901.551941922341,
+    4502.517004934082,
+    3.55806983798875,
+    0.11290337444926113,
+    2653.1189050254484,
+    3200.792070412461,
+    32.96425928827441,
+    4746.544729773148
+   ],
+   "matched_scales": {
+    "EQUAL_COORD_CAPPED": [
+     3186.279368606938,
+     4523.745787296256,
+     3189.3530320174796,
+     3461.1916738800023,
+     7576.296886156331,
+     20788.894340985462,
+     7319.8170633506525,
+     6267.788744626658,
+     604201.6935694457,
+     2816.705199286987
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1991.4246053793363,
+     2827.34111706016,
+     1993.3456450109247,
+     2163.2447961750017,
+     9470.371107695413,
+     25986.11792623183,
+     9149.771329188316,
+     7834.735930783322,
+     755252.1169618072,
+     3520.881499108734
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     0.727750765910863,
+     0.7293742832464339,
+     0.5464157016874881,
+     0.7592734864206582,
+     0.0020855198221973155,
+     0.001975719261370059,
+     0.6505426042874883,
+     0.644005481907887,
+     0.6456796055435076,
+     0.6578134868199378
+    ],
+    "LAGRANGIAN_CAPPED": [
+     0.47644389423305084,
+     0.6252696442563827,
+     0.49780692603029797,
+     0.6234504737870428,
+     0.0010784310912894852,
+     9.389863122124647e-05,
+     0.7769228396055492,
+     0.8025881808724481,
+     0.7967942787758135,
+     0.5348597543995269
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     31833.94110277171,
+     3.7826909410715586,
+     2.881757789686555,
+     2.7250362539734057,
+     7.154146398913238,
+     39.07810568239883,
+     9.05065728486249,
+     8.06132004105187,
+     4.319562216526228,
+     3.3079601379223678
+    ],
+    "NC_INVERTED_CAPPED": [
+     1.7240587573509627,
+     1.3195687877685327,
+     0.930216187583864,
+     1.4341447794559352,
+     2.4434010987253486e-05,
+     0.0002518545069758892,
+     0.3141760174677595,
+     0.41641024370348745,
+     0.8114960628922272,
+     1.2547699585448542
+    ]
+   },
+   "matched_caps": {
+    "EQUAL_COORD_CAPPED": [
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281,
+     2623.388285532281
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1639.6176784576755,
+     1639.6176784576755,
+     1639.6176784576755,
+     1639.6176784576755,
+     3279.235356915351,
+     3279.235356915351,
+     3279.235356915351,
+     3279.235356915351,
+     3279.235356915351,
+     3279.235356915351
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     4964.551635406342,
+     3504.559738205404,
+     3723.9324001899704,
+     4768.192681021811,
+     5.983269291217818,
+     2.0657371231256993,
+     1931.775834629091,
+     2233.348135357233,
+     23.22824205775738,
+     5076.245182040852
+    ],
+    "LAGRANGIAN_CAPPED": [
+     3737.7217432861303,
+     3455.001227468483,
+     3901.551941922341,
+     4502.517004934082,
+     3.55806983798875,
+     0.11290337444926112,
+     2653.118905025449,
+     3200.792070412461,
+     32.96425928827441,
+     4746.544729773149
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     26210.127396282962,
+     2.193639423873826,
+     2.37037717408879,
+     2.0654239521819813,
+     2.4772133587037306,
+     4.9313370392135,
+     3.2437133458369654,
+     3.3740723281001017,
+     0.018755142592397078,
+     3.080927275254091
+    ],
+    "NC_INVERTED_CAPPED": [
+     6775.615903881542,
+     3652.703410702432,
+     3652.261505356763,
+     5188.572785093469,
+     0.040384838225669316,
+     0.15170465334995362,
+     537.4689382259028,
+     831.9316019140928,
+     16.818414286467796,
+     5578.318206370561
+    ]
+   },
+   "matched_cmax": {
+    "EQUAL_COORD_CAPPED": 1.0,
+    "EQUAL_MOD_CAPPED": 1.0,
+    "E25B_SIMPLE_QUANTILE_CAPPED": 9528.323152895093,
+    "LAGRANGIAN_CAPPED": 9528.323152895093,
+    "E25B_MILP_CAPPED_NESTED": 1.0,
+    "NC_INVERTED_CAPPED": 9528.323152895093
+   },
+   "cal_err_over_sigma_quantiles": {
+    "q50": [
+     0.7979428779820584,
+     0.8944958313648003,
+     0.6682958326850318,
+     0.6062408269840861,
+     8.691861883743412e-05,
+     6.04080036644558e-05,
+     0.4061720620975849,
+     0.5504550699922074,
+     0.8633579780619908,
+     0.905724541335211
+    ],
+    "q80": [
+     1.7366451946730481,
+     1.7635941426729274,
+     1.4066107315469867,
+     1.5618664140793475,
+     2.7892893679164854,
+     0.00015298314718347722,
+     0.9921820445305951,
+     1.1037202882915895,
+     1.8322376623388035,
+     1.7302811408550793
+    ],
+    "q95": [
+     2.8264943227000914,
+     2.186682387939854,
+     2.283562326534733,
+     2.410935631920723,
+     10.17913062081647,
+     22.957846306331014,
+     1.905815200069557,
+     1.827989128889296,
+     2.8669600131947743,
+     2.4051700712313053
+    ],
+    "q99": [
+     3.4563516144964153,
+     2.705159820915788,
+     3.2363449182973882,
+     3.068466029094295,
+     15.174326628511318,
+     35.36397593805543,
+     3.1381636269650444,
+     2.9036542249389843,
+     3.4758195630984803,
+     3.5707934644792823
+    ]
+   },
+   "cal_err_over_sigma_zero_share": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_records": {
+    "E19_INCUMBENT": null,
+    "B_SIMPLE_UNCAPPED": null,
+    "EQUAL_COORD_CAPPED": null,
+    "EQUAL_MOD_CAPPED": null,
+    "E25B_SIMPLE_QUANTILE_CAPPED": null,
+    "LAGRANGIAN_CAPPED": null,
+    "E25B_MILP_CAPPED_NESTED": null,
+    "NC_INVERTED_CAPPED": null,
+    "SATURATION_MILP_CMAX": null
+   },
+   "held": {
+    "E19_INCUMBENT": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      361672.6026994992,
+      268762.7161223741,
+      228489.7791966634,
+      360182.3729436324,
+      34.57143621366967,
+      16.679504019934164,
+      83624.7057311405,
+      109235.85628568796,
+      1543.1853748169908,
+      312389.85799919197
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.06666666666666667,
+      0.02666666666666667,
+      0.16,
+      0.05333333333333334,
+      0.22666666666666666,
+      0.06666666666666667,
+      0.14666666666666667,
+      0.04,
+      0.10666666666666667,
+      0.10666666666666667
+     ]
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      22604.5376687187,
+      16797.669757648386,
+      14280.611199791463,
+      22511.398308977023,
+      34.57143621366967,
+      16.679504019934164,
+      8570.657641980388,
+      9471.678751386124,
+      96.44908592606194,
+      19524.366124949498
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.09333333333333334,
+      0.02666666666666667,
+      0.18666666666666668,
+      0.06666666666666667,
+      0.2,
+      0.06666666666666667,
+      0.05333333333333334,
+      0.06666666666666667,
+      0.10666666666666667,
+      0.13333333333333333
+     ]
+    },
+    "EQUAL_COORD_CAPPED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      9.405689786836831,
+      9.901263665760466,
+      7.921730452150247,
+      9.752674501894823,
+      11.935865780130012,
+      16.679504019934164,
+      9.165000070538321,
+      8.760836747885486,
+      8.577422983349203,
+      7.945283662124228
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.17333333333333334,
+      0.04,
+      0.18666666666666668,
+      0.10666666666666667,
+      0.16,
+      0.04,
+      0.0,
+      0.02666666666666667,
+      0.0,
+      0.26666666666666666
+     ]
+    },
+    "EQUAL_MOD_CAPPED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      6.3355368412195014,
+      6.66934825097498,
+      5.335963258754982,
+      6.569260735522982,
+      16.079653719325165,
+      22.47014617884819,
+      12.346823446789942,
+      11.802346289118788,
+      11.555256561785313,
+      10.703656721865197
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.22666666666666666,
+      0.08,
+      0.26666666666666666,
+      0.18666666666666668,
+      0.08,
+      0.04,
+      0.0,
+      0.013333333333333334,
+      0.0,
+      0.10666666666666667
+     ]
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      9921.38934704363,
+      6976.9351732823625,
+      7670.103531787583,
+      9704.932105272586,
+      10.922846388440831,
+      3.9738658775707023,
+      3550.3206759098825,
+      4212.138930109743,
+      48.0158030349721,
+      9606.20157357124
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.09333333333333334,
+      0.02666666666666667,
+      0.18666666666666668,
+      0.06666666666666667,
+      0.2,
+      0.06666666666666667,
+      0.05333333333333334,
+      0.06666666666666667,
+      0.10666666666666667,
+      0.13333333333333333
+     ]
+    },
+    "LAGRANGIAN_CAPPED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      7469.635811939166,
+      6878.273274919928,
+      8035.942684583816,
+      9164.189612059987,
+      6.4954873979582075,
+      0.21719262444566415,
+      4876.043449403543,
+      6036.757401825473,
+      68.14141927933521,
+      8982.28194601144
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.18666666666666668,
+      0.05333333333333334,
+      0.14666666666666667,
+      0.08,
+      0.2,
+      0.08,
+      0.05333333333333334,
+      0.013333333333333334,
+      0.05333333333333334,
+      0.13333333333333333
+     ]
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      52379.529478467055,
+      4.367133448197805,
+      4.882214922515676,
+      4.203856799728648,
+      4.522313750482568,
+      9.486430665136782,
+      5.961469416901038,
+      6.3635674085908605,
+      0.03876932358334046,
+      5.830295302581432
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.0,
+      0.05333333333333334,
+      0.26666666666666666,
+      0.2,
+      0.16,
+      0.02666666666666667,
+      0.0,
+      0.013333333333333334,
+      0.10666666666666667,
+      0.17333333333333334
+     ]
+    },
+    "NC_INVERTED_CAPPED": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      13540.703851079516,
+      7271.86203330302,
+      7522.484530014478,
+      10560.551968257776,
+      0.07372514304319999,
+      0.2918347831711931,
+      987.7890849634396,
+      1569.0395205897444,
+      34.76585381414632,
+      10556.316176669407
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.013333333333333334,
+      0.02666666666666667,
+      0.08,
+      0.04,
+      0.48,
+      0.02666666666666667,
+      0.24,
+      0.02666666666666667,
+      0.05333333333333334,
+      0.013333333333333334
+     ]
+    },
+    "SATURATION_MILP_CMAX": {
+     "report_units": [
+      0.9992230996537497,
+      0.9954082244942806,
+      1.0298392542512724,
+      1.0176740700831794,
+      0.9127824485915482,
+      0.9618517847899697,
+      0.918926671580287,
+      0.9430099283280784,
+      1.0335651513269937,
+      0.9461916464906809
+     ],
+     "mean_full_width_rep_by_coord": [
+      52379.529478467055,
+      4.367133448197805,
+      4.882214922515676,
+      4.203856799728648,
+      4.522313750482568,
+      9.486430665136782,
+      5.961469416901038,
+      6.3635674085908605,
+      0.03876932358334046,
+      5.830295302581432
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.0,
+      0.05333333333333334,
+      0.26666666666666666,
+      0.2,
+      0.16,
+      0.02666666666666667,
+      0.0,
+      0.013333333333333334,
+      0.10666666666666667,
+      0.17333333333333334
+     ]
+    }
+   }
+  },
+  {
+   "fold": 5,
+   "q_fit_ref": 9942.455407586625,
+   "W_fit": 4609.770134868295,
+   "tau_stop": 0.5698045211866154,
+   "c": [
+    0.8333608389312257,
+    0.8490696479115617,
+    0.6464232740702753,
+    0.8224998387140804,
+    0.0001262117075526446,
+    0.00017312137772500398,
+    0.5050254893292603,
+    0.568043700030692,
+    0.7644988754214033,
+    0.9869147112179504
+   ],
+   "bar_sig": [
+    0.8147093202612168,
+    0.5478285945032635,
+    0.6860359253720071,
+    0.7046768616264649,
+    0.3428402379346861,
+    0.13774404942191154,
+    0.463500011724013,
+    0.5198734769722692,
+    0.008400368380061907,
+    0.895470219188365
+   ],
+   "w_star": [
+    0.5131072013794076,
+    0.5131072013794076,
+    0.5142682067946868,
+    0.5131072013794076,
+    8.209715222070521,
+    8.209715222070521,
+    1.0083469516571792,
+    0.7096570920574544,
+    0.5816519144202065,
+    0.5131072013794076
+   ],
+   "w_simple": [
+    0.5402715407523293,
+    0.5402715407523293,
+    0.5402715407523293,
+    0.5402715407523293,
+    8.644344652037269,
+    8.644344652037269,
+    0.8161397672068285,
+    0.6593238171572219,
+    0.5402715407523293,
+    0.5402715407523293
+   ],
+   "b_ref": [
+    3983.22991696759,
+    2728.899962419258,
+    2607.62425294142,
+    3400.3641994113445,
+    4.061729667201395,
+    2.23842800532269,
+    2698.7616460596387,
+    2396.180050735873,
+    42.710026064279326,
+    5184.780462069547
+   ],
+   "matched_scales": {
+    "EQUAL_COORD_CAPPED": [
+     2829.088866560581,
+     4207.310627011122,
+     3359.714822783238,
+     3270.8397181003525,
+     6722.91292678792,
+     16733.10082800208,
+     4972.783191225831,
+     4433.550026167412,
+     274379.0466266625,
+     2573.9382706922916
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1768.180541600363,
+     2629.5691418819515,
+     2099.8217642395234,
+     2044.27482381272,
+     8403.6411584849,
+     20916.3760350026,
+     6215.978989032288,
+     5541.937532709265,
+     342973.8082833281,
+     3217.422838365364
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     0.5121199886250554,
+     0.5217734240884259,
+     0.39724242404815063,
+     0.505445646553985,
+     0.0012409613740737501,
+     0.0017021950415618157,
+     0.4688181161355061,
+     0.42599750881870413,
+     0.46980267981729223,
+     0.6064824828234424
+    ],
+    "LAGRANGIAN_CAPPED": [
+     0.4276034478031965,
+     0.43566375081610037,
+     0.33243493798647084,
+     0.4220305903775959,
+     0.0010361621766984594,
+     0.0014212772099747857,
+     0.5092409126743349,
+     0.4031162403253378,
+     0.44467223446095416,
+     0.5063930454732087
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     3.0504572057951655,
+     2.8693455071861425,
+     3.8212657708124462,
+     2.8946253076078934,
+     15.154098739902086,
+     29.991981245040286,
+     4.447285812699577,
+     3.660557976442521,
+     5.628528330986314,
+     5.284302466594678
+    ],
+    "NC_INVERTED_CAPPED": [
+     1.6241456691523075,
+     1.6547607315371373,
+     1.256976934466317,
+     1.6029785520509547,
+     1.537345743897966e-05,
+     2.1087379165064648e-05,
+     0.5008449606549317,
+     0.8004481409236769,
+     1.3143580489775564,
+     1.923408419458519
+    ]
+   },
+   "matched_caps": {
+    "EQUAL_COORD_CAPPED": [
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475,
+     2304.8850674341475
+    ],
+    "EQUAL_MOD_CAPPED": [
+     1440.553167146342,
+     1440.553167146342,
+     1440.553167146342,
+     1440.553167146342,
+     2881.106334292684,
+     2881.106334292684,
+     2881.106334292684,
+     2881.106334292684,
+     2881.106334292684,
+     2881.106334292684
+    ],
+    "E25B_SIMPLE_QUANTILE_CAPPED": [
+     4148.280009654256,
+     2841.975331182513,
+     2709.5435393458633,
+     3541.262525137048,
+     4.230032494809735,
+     2.331180057665228,
+     2160.4677443119954,
+     2201.9039589106264,
+     39.23805513375801,
+     5399.618298112934
+    ],
+    "LAGRANGIAN_CAPPED": [
+     3983.2299169675885,
+     2728.8999624192575,
+     2607.6242529414194,
+     3400.3641994113445,
+     4.061729667201395,
+     2.2384280053226897,
+     2698.761646059638,
+     2396.1800507358726,
+     42.710026064279326,
+     5184.780462069546
+    ],
+    "E25B_MILP_CAPPED_NESTED": [
+     2.48523591661931,
+     1.5719095163460381,
+     2.6215255991716924,
+     2.039775477349671,
+     5.195434817673758,
+     4.131216946877873,
+     2.0613170263262908,
+     1.903027002871747,
+     0.04728171141790005,
+     4.731935488019154
+    ],
+    "NC_INVERTED_CAPPED": [
+     4618.643213128765,
+     3164.2198802147636,
+     3009.961348915347,
+     3942.797518385134,
+     0.018397130508757926,
+     0.010138698417306146,
+     810.2887503342271,
+     1452.5049225675937,
+     38.53885186107303,
+     6011.867653105645
+    ]
+   },
+   "matched_cmax": {
+    "EQUAL_COORD_CAPPED": 1.0,
+    "EQUAL_MOD_CAPPED": 1.0,
+    "E25B_SIMPLE_QUANTILE_CAPPED": 11433.823718724618,
+    "LAGRANGIAN_CAPPED": 11433.823718724618,
+    "E25B_MILP_CAPPED_NESTED": 1.0,
+    "NC_INVERTED_CAPPED": 11433.823718724618
+   },
+   "cal_err_over_sigma_quantiles": {
+    "q50": [
+     0.9671412524871276,
+     0.952072751005321,
+     0.8118351672173124,
+     0.7788584312245815,
+     0.00019400636840209186,
+     0.00011879041117031768,
+     0.7499493287133362,
+     0.9489269768165146,
+     0.5027328434337519,
+     0.5083353896809647
+    ],
+    "q80": [
+     1.5871116395235043,
+     2.0518241742699455,
+     1.749956085514379,
+     1.788821747082918,
+     2.95830821097384,
+     0.00033509574563033763,
+     1.79971209452106,
+     1.9806927904552094,
+     0.9719817548531059,
+     1.234694721171418
+    ],
+    "q95": [
+     2.9037423912728637,
+     2.8632570320904813,
+     2.9411624876929316,
+     2.846653716940905,
+     9.305559529786965,
+     19.868629024440608,
+     5.063196381412283,
+     4.329903321480804,
+     1.3111927345215957,
+     2.3082492954945155
+    ],
+    "q99": [
+     3.4002902260926975,
+     3.5534674309798957,
+     4.247821352074893,
+     3.9301175092011325,
+     10.13373695947713,
+     29.99284978513962,
+     6.252847049040156,
+     5.403013487326125,
+     2.006460252775463,
+     2.646171160745875
+    ]
+   },
+   "cal_err_over_sigma_zero_share": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "cal_records": {
+    "E19_INCUMBENT": null,
+    "B_SIMPLE_UNCAPPED": null,
+    "EQUAL_COORD_CAPPED": null,
+    "EQUAL_MOD_CAPPED": null,
+    "E25B_SIMPLE_QUANTILE_CAPPED": null,
+    "LAGRANGIAN_CAPPED": null,
+    "E25B_MILP_CAPPED_NESTED": null,
+    "NC_INVERTED_CAPPED": null,
+    "SATURATION_MILP_CMAX": null
+   },
+   "held": {
+    "E19_INCUMBENT": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      104165.99175533076,
+      63783.187993791726,
+      77276.77494440816,
+      92514.1174758867,
+      7.86499526523725,
+      5.651232920118987,
+      29195.0229660514,
+      37096.42133950171,
+      929.8679526542804,
+      136114.73847827554
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.06666666666666667,
+      0.06666666666666667,
+      0.17333333333333334,
+      0.10666666666666667,
+      0.30666666666666664,
+      0.08,
+      0.09333333333333334,
+      0.04,
+      0.0,
+      0.06666666666666667
+     ]
+    },
+    "B_SIMPLE_UNCAPPED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      6510.3744847081725,
+      3986.449249611983,
+      4829.798434025509,
+      5782.132342242918,
+      7.86499526523725,
+      5.651232920118985,
+      2756.39394381339,
+      2829.4283841018073,
+      58.11674704089253,
+      8507.171154892221
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.12,
+      0.08,
+      0.22666666666666666,
+      0.13333333333333333,
+      0.25333333333333335,
+      0.04,
+      0.013333333333333334,
+      0.05333333333333334,
+      0.0,
+      0.08
+     ]
+    },
+    "EQUAL_COORD_CAPPED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      6.638678092993782,
+      5.933482138197228,
+      7.540090802246835,
+      6.906747953127612,
+      7.86499526523725,
+      10.254419777330948,
+      5.396810936670761,
+      5.435556786231941,
+      6.2652373477122465,
+      6.664473012227263
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.25333333333333335,
+      0.05333333333333334,
+      0.08,
+      0.13333333333333333,
+      0.14666666666666667,
+      0.04,
+      0.013333333333333334,
+      0.02666666666666667,
+      0.0,
+      0.25333333333333335
+     ]
+    },
+    "EQUAL_MOD_CAPPED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      6.054732459052413,
+      5.411566338073399,
+      6.876855886828927,
+      6.299222591080198,
+      14.346362771522974,
+      18.704858830278255,
+      9.844202684903447,
+      9.914878126521627,
+      11.428279968235044,
+      12.156516856027977
+     ],
+     "saturated_cell_share_by_coord": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "driver_coord_share": [
+      0.3466666666666667,
+      0.08,
+      0.18666666666666668,
+      0.2,
+      0.08,
+      0.02666666666666667,
+      0.013333333333333334,
+      0.0,
+      0.0,
+      0.06666666666666667
+     ]
+    },
+    "E25B_SIMPLE_QUANTILE_CAPPED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      8403.876640311732,
+      5946.85509624512,
+      5917.836211120255,
+      7290.319776198794,
+      8.899892836722882,
+      4.662360115330457,
+      3890.130141576464,
+      4066.898963599804,
+      96.85463855601553,
+      11683.688714621601
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.12,
+      0.08,
+      0.22666666666666666,
+      0.13333333333333333,
+      0.25333333333333335,
+      0.04,
+      0.013333333333333334,
+      0.05333333333333334,
+      0.0,
+      0.08
+     ]
+    },
+    "LAGRANGIAN_CAPPED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      8069.50658448554,
+      5710.244023090674,
+      5695.237225373245,
+      7000.255471962651,
+      8.545787488437835,
+      4.476856010645379,
+      4859.380128172379,
+      4425.725348056286,
+      105.42480056853904,
+      11218.82281820609
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.12,
+      0.08,
+      0.22666666666666666,
+      0.13333333333333333,
+      0.25333333333333335,
+      0.04,
+      0.0,
+      0.05333333333333334,
+      0.0,
+      0.09333333333333334
+     ]
+    },
+    "E25B_MILP_CAPPED_NESTED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      5.034765256138407,
+      3.289232674032071,
+      5.725598756350779,
+      4.199241201681916,
+      10.931077521085365,
+      8.262433893755746,
+      3.7115997295346186,
+      3.514875621328443,
+      0.11670948149901195,
+      10.238957312780503
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.26666666666666666,
+      0.25333333333333335,
+      0.06666666666666667,
+      0.21333333333333335,
+      0.05333333333333334,
+      0.02666666666666667,
+      0.0,
+      0.08,
+      0.0,
+      0.04
+     ]
+    },
+    "NC_INVERTED_CAPPED": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      9356.771413312143,
+      6621.154277389766,
+      6573.970119330094,
+      8116.951092384277,
+      0.03870714710396456,
+      0.0202773968346123,
+      1459.0028938660707,
+      2682.764949991866,
+      95.12873547488084,
+      13008.473261329773
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.0,
+      0.013333333333333334,
+      0.0,
+      0.0,
+      0.6266666666666667,
+      0.3333333333333333,
+      0.02666666666666667,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "SATURATION_MILP_CMAX": {
+     "report_units": [
+      1.0129350743866692,
+      1.0462538205373344,
+      1.092035637218241,
+      1.0293390739107453,
+      1.0519887078459897,
+      1.0,
+      0.9002981303049454,
+      0.9234959924437094,
+      1.2341926508060763,
+      1.081899503776483
+     ],
+     "mean_full_width_rep_by_coord": [
+      5.034765256138407,
+      3.289232674032071,
+      5.725598756350779,
+      4.199241201681916,
+      10.931077521085365,
+      8.262433893755746,
+      3.7115997295346186,
+      3.514875621328443,
+      0.11670948149901195,
+      10.238957312780503
+     ],
+     "saturated_cell_share_by_coord": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "driver_coord_share": [
+      0.26666666666666666,
+      0.25333333333333335,
+      0.06666666666666667,
+      0.21333333333333335,
+      0.05333333333333334,
+      0.02666666666666667,
+      0.0,
+      0.08,
+      0.0,
+      0.04
+     ]
+    }
+   }
+  }
+ ],
+ "pairwise_common_key": {
+  "LAGRANGIAN_CAPPED__vs__EQUAL_COORD_CAPPED": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 398.79942419133715,
+    "ci95": [
+     348.6492437167295,
+     448.2127988188627
+    ],
+    "p_raw": 1.0,
+    "valid_clusters": 60
+   },
+   "tier": "no_statistically_supported_improvement",
+   "matched_query_level": {
+    "candidate": 3601.8708100868344,
+    "baseline": 9.031785382816194,
+    "ratio": 398.7994241913372
+   },
+   "common_finite_queries": 300
+  },
+  "LAGRANGIAN_CAPPED__vs__EQUAL_MOD_CAPPED": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 338.059137086929,
+    "ci95": [
+     294.5467430049416,
+     380.4267786553772
+    ],
+    "p_raw": 1.0,
+    "valid_clusters": 60
+   },
+   "tier": "no_statistically_supported_improvement",
+   "matched_query_level": {
+    "candidate": 3601.8708100868344,
+    "baseline": 10.654558374384788,
+    "ratio": 338.059137086929
+   },
+   "common_finite_queries": 300
+  },
+  "EQUAL_COORD_CAPPED__vs__E19_INCUMBENT": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 6.011653415262466e-05,
+    "ci95": [
+     5.211482507437395e-05,
+     7.117220868706707e-05
+    ],
+    "p_raw": 0.000999000999000999,
+    "valid_clusters": 60
+   },
+   "tier": "confidence_supported_ge_15pct",
+   "matched_query_level": {
+    "candidate": 9.031785382816194,
+    "baseline": 150237.95882653812,
+    "ratio": 6.011653415262464e-05
+   },
+   "common_finite_queries": 300
+  },
+  "EQUAL_MOD_CAPPED__vs__E19_INCUMBENT": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 7.091788558367155e-05,
+    "ci95": [
+     5.78648438248676e-05,
+     8.8976269480713e-05
+    ],
+    "p_raw": 0.000999000999000999,
+    "valid_clusters": 60
+   },
+   "tier": "confidence_supported_ge_15pct",
+   "matched_query_level": {
+    "candidate": 10.654558374384788,
+    "baseline": 150237.95882653812,
+    "ratio": 7.091788558367155e-05
+   },
+   "common_finite_queries": 300
+  },
+  "EQUAL_MOD_CAPPED__vs__EQUAL_COORD_CAPPED": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 1.1796735554252726,
+    "ci95": [
+     1.1085609536869898,
+     1.2549780781327065
+    ],
+    "p_raw": 1.0,
+    "valid_clusters": 60
+   },
+   "tier": "no_statistically_supported_improvement",
+   "matched_query_level": {
+    "candidate": 10.654558374384788,
+    "baseline": 9.031785382816194,
+    "ratio": 1.1796735554252729
+   },
+   "common_finite_queries": 300
+  },
+  "LAGRANGIAN_CAPPED__vs__E19_INCUMBENT": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 0.02397443920444557,
+    "ci95": [
+     0.019557396300037916,
+     0.030276999478494746
+    ],
+    "p_raw": 0.000999000999000999,
+    "valid_clusters": 60
+   },
+   "tier": "confidence_supported_ge_15pct",
+   "matched_query_level": {
+    "candidate": 3601.8708100868344,
+    "baseline": 150237.95882653812,
+    "ratio": 0.02397443920444557
+   },
+   "common_finite_queries": 300
+  },
+  "E25B_SIMPLE_QUANTILE_CAPPED__vs__E19_INCUMBENT": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 0.02410660791882458,
+    "ci95": [
+     0.019677234901869983,
+     0.030442635335840507
+    ],
+    "p_raw": 0.000999000999000999,
+    "valid_clusters": 60
+   },
+   "tier": "confidence_supported_ge_15pct",
+   "matched_query_level": {
+    "candidate": 3621.7275679558657,
+    "baseline": 150237.95882653812,
+    "ratio": 0.024106607918824585
+   },
+   "common_finite_queries": 300
+  },
+  "B_SIMPLE_UNCAPPED__vs__E19_INCUMBENT": {
+   "key_sets_equal": true,
+   "n_keys": 300,
+   "width_ratio": {
+    "ratio": 0.06531639138734495,
+    "ci95": [
+     0.06510627098410297,
+     0.06557132580500631
+    ],
+    "p_raw": 0.000999000999000999,
+    "valid_clusters": 60
+   },
+   "tier": "confidence_supported_ge_15pct",
+   "matched_query_level": {
+    "candidate": 9813.001319949977,
+    "baseline": 150237.95882653812,
+    "ratio": 0.06531639138734494
+   },
+   "common_finite_queries": 300
+  }
+ },
+ "decision_replayed": {
+  "decision": "PROVISIONALLY_STRONG_LOCAL_ONLY",
+  "selected_arm": "LAGRANGIAN_CAPPED",
+  "advancing_arms": [
+   "E25B_SIMPLE_QUANTILE_CAPPED",
+   "LAGRANGIAN_CAPPED"
+  ],
+  "mounted": false,
+  "problems": []
+ }
+}

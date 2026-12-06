@@ -52,7 +52,21 @@ details{margin:.5rem 0}summary{cursor:pointer;color:var(--soft)}
 textarea{width:100%;min-height:14rem;font-size:.8rem;font-family:Consolas,monospace}
 @media (max-width:760px){.shell{grid-template-columns:minmax(0,1fr)}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule)}
 nav button{display:inline-block;width:auto}main{padding:1rem}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.states{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.6rem;margin:.75rem 0 1.25rem}
+.state{--c:var(--band);border-left:6px solid var(--c);background:var(--panel);padding:.6rem .85rem;border-radius:4px;font-size:.9rem}
+.state b{color:var(--c)}.state .ic{display:inline-block;width:1.4rem;height:1.4rem;line-height:1.4rem;text-align:center;border-radius:50%;
+background:var(--c);color:var(--paper);font-weight:700;margin-right:.4rem;font-family:system-ui,sans-serif}
+.state.big{font-size:1rem;padding:1rem 1.2rem;animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.s-HISTORICAL_ASSURANCE{--c:#2F7F86}.s-HYPOTHETICAL_DESIGN_FEASIBILITY{--c:#6B4FA0}.s-SENSOR_AVAILABILITY_GATED{--c:#9A5B00}
+.s-INSUFFICIENT_CALIBRATION{--c:#B4561B}.s-UNSUPPORTED_REQUEST{--c:#A3312F}.s-MEASURED_ASSURANCE_IMPROVEMENT{--c:#2D6A3E}
+.s-ACQUISITION_RECOMMENDATION_UNPROVEN{--c:#3C6A9E}.s-VERIFIED_ACQUISITION_IMPROVEMENT{--c:#1E5631}
+@media (prefers-color-scheme:dark){.s-HISTORICAL_ASSURANCE{--c:#5FB5BC}.s-HYPOTHETICAL_DESIGN_FEASIBILITY{--c:#B39DDB}.s-SENSOR_AVAILABILITY_GATED{--c:#E0A040}
+.s-INSUFFICIENT_CALIBRATION{--c:#F08A4B}.s-UNSUPPORTED_REQUEST{--c:#E07A76}.s-MEASURED_ASSURANCE_IMPROVEMENT{--c:#79C08B}
+.s-ACQUISITION_RECOMMENDATION_UNPROVEN{--c:#8DB6E8}.s-VERIFIED_ACQUISITION_IMPROVEMENT{--c:#A5D6A7}}
+input.num{font:inherit;font-size:.95rem;width:6rem;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:.3rem .5rem}
+fieldset{border:1px solid var(--rule);border-radius:3px;padding:.3rem .6rem}legend{font-size:.85rem;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -67,6 +81,7 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <button data-s="rest">Resting recording</button>
   <button data-s="general">Generalization map</button>
   <button data-s="decide">Decision lab</button>
+  <button data-s="designer">Study designer</button>
   <button data-s="evidence">Evidence</button>
 </nav>
 <main>
@@ -150,6 +165,33 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <div id="decideout"></div>
   <h3>Should you collect more calibration clips?</h3>
   <div id="acqout"></div>
+</section>
+
+<section id="designer">
+  <h2>Study designer</h2>
+  <p class="lead">Plan a calibration study and see, in plain words, what kind of answer you would get. Each answer has one
+  of eight states. Only two of them are measured results, and a measured improvement is accepted only from an organizer-run
+  receipt that this server checks itself.</p>
+  <div id="dstates" class="states" aria-label="The eight answer states"></div>
+  <h3>Try an example</h3>
+  <div class="row" id="dexamples"></div>
+  <h3>Or describe your own study</h3>
+  <div class="row">
+    <div><label for="dkind">Question</label><br><select id="dkind">
+      <option value="design_feasibility">Is this design feasible?</option>
+      <option value="historical_benchmark">What did the frozen method achieve?</option>
+      <option value="acquisition_plan">Suggest a data-collection plan</option>
+      <option value="assurance_claim">Claim a measured improvement</option></select></div>
+    <div><label for="dm">Calibration people</label><br><input id="dm" class="num" type="number" min="0" value="26"></div>
+    <div><label for="df">Of which usable</label><br><input id="df" class="num" type="number" min="0" value="26"></div>
+    <div><label for="da">Target assurance</label><br><input id="da" class="num" type="number" min="0.5" max="0.99" step="0.01" value="0.90"></div>
+  </div>
+  <div class="row">
+    <fieldset><legend>Sensors you want</legend><span id="dreq"></span></fieldset>
+    <fieldset><legend>Sensors you have</legend><span id="dav"></span></fieldset>
+    <button class="act" id="drun">Check</button>
+  </div>
+  <div id="dout" aria-live="polite"></div>
 </section>
 
 <section id="evidence">
@@ -346,6 +388,25 @@ function decideView(){const P=decisionPolicies(),p=P.find(x=>x.id===$("#policy")
   const a=claim("REL-H100-B5").acquisition;
   $("#acqout").innerHTML=`<p>Going from 5 to 10 calibration slots lowered the mean error by ${f(a.mean_gain_5_to_10_percent,1)}% on H100 (an average; no interval is recorded for it). Using the reliability score to choose <i>who</i> gets the extra clips was tested and failed: the gain over random choice was ${f(a.guided_at_half.value,4)} (95% interval ${f(a.guided_at_half.id_ci95[0],4)} to ${f(a.guided_at_half.id_ci95[1],4)}), ${a.guided_share_of_oracle_at_half==null?"":Math.round(100*a.guided_share_of_oracle_at_half)+"% of what a perfect choice would gain; "}the correlation between score and gain was ${f(a.spearman_score_vs_gain,3)}. PhysioTrust therefore refuses to target extra calibration: the passport marks it unsupported.</p>`;}
 
+const DICON={HISTORICAL_ASSURANCE:"H",HYPOTHETICAL_DESIGN_FEASIBILITY:"?",SENSOR_AVAILABILITY_GATED:"S",INSUFFICIENT_CALIBRATION:"C",
+  UNSUPPORTED_REQUEST:"!",MEASURED_ASSURANCE_IMPROVEMENT:"M",ACQUISITION_RECOMMENDATION_UNPROVEN:"A",VERIFIED_ACQUISITION_IMPROVEMENT:"V"};
+const dname=s=>s.toLowerCase().replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+function dCard(d){const det=Object.entries(d.details||{}).filter(([k,v])=>typeof v!=="object").map(([k,v])=>`<b>${esc(k.replace(/_/g," "))}</b>${esc(typeof v==="number"?(Number.isInteger(v)?v:v.toFixed(4)):v)}`).join("");
+  return `<div class="state big s-${esc(d.state)}"><span class="ic" aria-hidden="true">${DICON[d.state]||"·"}</span><b>${esc(dname(d.state))}</b>
+  <span class="small"> · ${esc(d.status)} · ${d.measured?"measured":"not a measured result"}</span><p>${esc(d.plain_language)}</p>
+  ${d.reasons.length?`<p class="small">Why: ${d.reasons.map(esc).join(", ")}</p>`:""}${d.warnings.length?`<p class="small warn">${d.warnings.map(esc).join(" ")}</p>`:""}
+  ${det?`<div class="meta">${det}</div>`:""}${d.evidence?`<p class="small">Evidence: ${esc(JSON.stringify(d.evidence))}</p>`:""}</div>`}
+async function dPost(body){const r=await j("/api/designer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});$("#dout").innerHTML=dCard(r.body)}
+async function designerInit(){const [sc,dm]=await Promise.all([j("/api/designer/schema"),j("/api/designer/demo")]);
+  $("#dstates").innerHTML=Object.entries(sc.body.states).map(([k,v])=>`<div class="state s-${esc(k)}"><span class="ic" aria-hidden="true">${DICON[k]}</span><b>${esc(dname(k))}</b><br><span class="small">${esc(v)}</span></div>`).join("");
+  const box=(id,on)=>sc.body.modalities.map(m=>`<label><input type="checkbox" name="${id}" value="${esc(m)}" ${on?"checked":""}> ${esc(m)}</label> `).join("");
+  $("#dreq").innerHTML=box("dreq",true);$("#dav").innerHTML=box("dav",true);
+  const ex=dm.body.cases;$("#dexamples").innerHTML=Object.keys(ex).map(k=>`<button class="act" data-k="${esc(k)}">${esc(k.replace(/_/g," "))}</button>`).join("");
+  $("#dexamples").querySelectorAll("button").forEach(b=>b.onclick=()=>dPost(ex[b.dataset.k].request));
+  $("#drun").onclick=()=>{const v=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+    dPost({request_kind:$("#dkind").value,m_eff:Number($("#dm").value),feasible_bags_F_cal:Number($("#df").value),
+      target_assurance:Number($("#da").value),requested_modalities:v("dreq"),available_modalities:v("dav")})};}
+
 function evView(){let h=`<table><thead><tr><th>Claim</th><th>Status</th><th>Statement</th><th>Source</th></tr></thead><tbody>`;
   for(const c of EV.claims)h+=`<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(c.wording)}${c.protocol?`<br><span class="small">Protocol: ${esc(c.protocol)}</span>`:""}${c.limitations?`<br><span class="small">Limits: ${esc(c.limitations.join(" "))}</span>`:""}</td><td class="small">${esc(c.source.file)}<br>sha256 ${esc(c.source.sha256.slice(0,12))}…</td></tr>`;
   $("#evview").innerHTML=h+"</tbody></table>";}
@@ -364,7 +425,7 @@ let CAP;
   $("#runjson").onclick=()=>{try{runReq(JSON.parse($("#req").value))}catch(e){$("#out").innerHTML=`<div class="refusal"><b>The request is not valid JSON.</b> ${esc(e.message)}</div>`}};
   const rows=await Promise.all(DEMO.failures.map(x=>j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x.request)})));
   $("#fails").innerHTML=DEMO.failures.map((x,i)=>{const r=rows[i];return `<tr><td>${esc(x.label)}</td><td>${r.status===200?"Accepted. "+r.body.warnings.map(esc).join(" "):`<b>${esc(r.body.error)}</b>: ${esc(r.body.message)}`}</td></tr>`}).join("");
-  budgetView();relView();restView();genView();decisionPolicies().forEach(p=>$("#policy").add(new Option(p.label,p.id)));$("#policy").value="half";$("#policy").onchange=decideView;decideView();evView();runReq(DEMO.cases[$("#case").value].request);})();
+  budgetView();relView();restView();genView();decisionPolicies().forEach(p=>$("#policy").add(new Option(p.label,p.id)));$("#policy").value="half";$("#policy").onchange=decideView;decideView();evView();designerInit();runReq(DEMO.cases[$("#case").value].request);})();
 </script>
 </body>
 </html>

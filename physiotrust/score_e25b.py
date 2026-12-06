@@ -1,4 +1,4 @@
-"""100% Fail-Closed Receipt & Decision Scorer for Campaign E25-B (`score_e25b/2`).
+"""100% Fail-Closed Receipt & Decision Scorer for Campaign E25-B (`score_e25b/3`).
 
 Enforces PZ-1 through PZ-3, P0-A through P0-H, and Priority Two non-MILP Holm gating:
   - Recomputes every advancement gate from raw validated receipt numbers.
@@ -23,7 +23,7 @@ from typing import Any
 
 from . import receipt_contract as RC
 
-SCORER_REVISION = "score_e25b/2"
+SCORER_REVISION = "score_e25b/3"
 FREEZE_PATH = Path(__file__).resolve().parent / "FREEZE_E25B.md"
 PINNED_PROTOCOL_LF_SHA256 = hashlib.sha256(FREEZE_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
@@ -181,6 +181,7 @@ def _validate_comparison_node(ck: _E25Checker, cmp_name: str, cmp_node: Any, *, 
 def _recompute_advancement_checks(
     arm_node: dict[str, Any], cmp_node: dict[str, Any], *,
     e19_worst: float, recomputed_w_holm: float, nc_inv_node: dict[str, Any], nc_inv_passed: bool,
+    simple_gate: bool = False,
 ) -> dict[str, bool]:
     """P0-E: Strictly gates validity on session_fraction_useful_ge80_ci95[0] >= 0.85!"""
     useful_ci_lo = float(arm_node["session_fraction_useful_ge80_ci95"][0])
@@ -206,9 +207,41 @@ def _recompute_advancement_checks(
         "query_no_selective_refusal": bool(int(qma["candidate_only_unavailable_queries"]) == 0),
         "zero_caps_budget_violations": bool(int(arm_node["caps_budget_violations"]) == 0),
         "nc_inverted_beaten": bool(nc_beat),
+        "query_key_sets_exactly_equal": bool(qma.get("query_key_sets_exactly_equal") is True
+                                             and _is_exact_int(qma.get("query_key_symmetric_difference_count"))
+                                             and int(qma["query_key_symmetric_difference_count"]) == 0),
+        "not_wider_than_valid_simple_comparator": bool(simple_gate),
     }
     checks["passed_all"] = all(checks.values())
     return checks
+
+
+def _recompute_simple_gate(arm_name: str, arms: dict[str, Any], amendment: Any, e19_worst: float) -> bool:
+    """R3: recompute simple-comparator validity from arm nodes; ratios come from the stored comparisons."""
+    from . import campaign_e25b as C25B
+
+    if not isinstance(amendment, dict) or not isinstance(amendment.get("comparisons"), dict):
+        return False
+    cmps = amendment["comparisons"]
+    expected = {f"{p}__vs__{s}" for p in C25B.PRIMARY_HOLM_ARMS for s in C25B.SIMPLE_COMPARATOR_ARMS}
+    if set(cmps) != expected:
+        return False
+    for node in cmps.values():  # exact types; key equality must hold for every simple comparison
+        if not isinstance(node, dict) or not isinstance(node.get("width_ratio"), dict):
+            return False
+        r = node["width_ratio"].get("ratio")
+        if r is not None and not _is_exact_finite_float(r):
+            return False
+        qa = node.get("query_level_matched_audit")
+        if not isinstance(qa, dict) or qa.get("query_key_sets_exactly_equal") is not True or qa.get("query_key_symmetric_difference_count") != 0:
+            return False
+    try:
+        valid = {s: C25B.simple_comparator_valid(arms[s], e19_worst) for s in C25B.SIMPLE_COMPARATOR_ARMS}
+        if amendment.get("simple_comparator_valid") != valid:
+            return False
+        return C25B.not_wider_than_valid_simple(arm_name, cmps, valid)
+    except (KeyError, TypeError, ValueError):
+        return False
 
 
 def score(
@@ -254,6 +287,15 @@ def score(
         ok_excl = isinstance(excl, dict) and excl.get("fixture") is True
     ck.require(ok_excl, "cohort_exclusion_proof_failed")
 
+    if mode == "organizer_mount":
+        # R3: the scored dict must be the exact on-disk receipt, and SHA256SUMS is mandatory.
+        if receipt_path is None or sha256sums_path is None:
+            ck.require(False, "mounted_requires_receipt_path_and_sha256sums")
+        else:
+            try:
+                ck.require(RC.strict_load_json(Path(receipt_path)) == receipt, "receipt_dict_differs_from_receipt_file")
+            except (OSError, ValueError, TypeError):
+                ck.require(False, "receipt_file_unreadable")
     if sha256sums_path is not None:
         ck.problems.extend(verify_sha256sums(Path(sha256sums_path), (C25B.REPORT, C25B.COVERAGE)))
 
@@ -316,6 +358,7 @@ def score(
                     arms[arm_name], cmps[arm_name],
                     e19_worst=e19_worst, recomputed_w_holm=recomputed_holm[arm_name],
                     nc_inv_node=nc_inv_node, nc_inv_passed=nc_inv_ok,
+                    simple_gate=_recompute_simple_gate(arm_name, arms, analysis.get("simple_comparator_amendment"), e19_worst),
                 )
                 stored_adv = cmps[arm_name].get("advancement_checks", {})
                 if not isinstance(stored_adv, dict) or any(stored_adv.get(k) is not v for k, v in recomp.items()):
@@ -324,16 +367,17 @@ def score(
                     recomputed_advancing.append(arm_name)
 
     if mode == "organizer_mount":
-        if provenance_path is None:
+        if provenance_path is None or receipt_path is None:
             ck.require(False, "missing_external_provenance")
         else:
-            prov_doc = RC.strict_load_json(Path(provenance_path))
-            rec_sha = hashlib.sha256(Path(receipt_path).read_bytes()).hexdigest() if receipt_path is not None else None
-            ck.problems.extend(RC.verify_trusted_provenance(
-                prov_doc, expected_campaign="E25B", expected_protocol_lf_sha256=PINNED_PROTOCOL_LF_SHA256,
+            # R3-W4: the R2 call passed a loaded dict positionally plus a non-existent keyword and raised TypeError.
+            pres = RC.verify_trusted_provenance(
+                receipt_path, receipt, provenance_path,
+                expected_campaign="E25B", expected_protocol_lf_sha256=PINNED_PROTOCOL_LF_SHA256,
                 expected_code_sha256=expected_manifest["sha256"], expected_scorer_revision=SCORER_REVISION,
-                expected_receipt_sha256=rec_sha,
-            ))
+            )
+            if not pres["verified"]:
+                ck.problems.extend(pres["problems"])
 
     if ck.problems:
         return {"status": "refused", "decision": "NO_GO_TECHNICAL", "problems": ck.problems, "scorer_revision": SCORER_REVISION}

@@ -1,0 +1,44 @@
+{
+ "W1_useful_cert_defect": {
+  "useful_joint": true,
+  "useful_cert": false,
+  "issued_cert": false,
+  "within_budget": true,
+  "wid_q_finite": false,
+  "formal_joint": true,
+  "useful_joint_strict": false,
+  "useful_cells": 9,
+  "abst_cells": 0,
+  "reproduced": true
+ },
+ "W2_paired_efficiency_mask": {
+  "point_ratio": 2.0,
+  "boot_ci95": [
+   1.3333333333333333,
+   1.3333333333333333
+  ],
+  "n_pairs": 2,
+  "reproduced": true
+ },
+ "W3_key_intersection": {
+  "all_eligible_query_keys_count": 1,
+  "flags": {
+   "query_selective_refusal_flag": false
+  },
+  "reproduced": true
+ },
+ "W4_scorer_mounted_provenance_call": {
+  "verify_trusted_provenance_params": [
+   "receipt_path",
+   "receipt",
+   "provenance_path",
+   "expected_campaign",
+   "expected_protocol_lf_sha256",
+   "expected_code_sha256",
+   "expected_scorer_revision"
+  ],
+  "scorer_passes_expected_receipt_sha256_kw": true,
+  "reproduced": true,
+  "call_result": "TypeError: verify_trusted_provenance() got an unexpected keyword argument 'expected_receipt_sha256'"
+ }
+}

@@ -84,7 +84,8 @@ class UnitsP0AToHE25B(unittest.TestCase):
         sup_a = C25B._audit_support_prefix_strict(pd.DataFrame(), 5)
         held_res = C25B._eval_arm_session_e25b(err, sig, sc, 1.0, u, sup_a, caps_b=caps, req_mask=req)
 
-        self.assertEqual(cal_res["statuses"], ["EXCLUDED_EMPTY_REQ", "EXCLUDED_ALL_MISSING", "MEASUREMENT_INVALID_INF", "FINITE", "FINITE"])
+        # R3-W1: q3's requested-but-unobserved coordinate has an invalid scale -> MEASUREMENT_INVALID_INF (was FINITE in R2)
+        self.assertEqual(cal_res["statuses"], ["EXCLUDED_EMPTY_REQ", "EXCLUDED_ALL_MISSING", "MEASUREMENT_INVALID_INF", "MEASUREMENT_INVALID_INF", "FINITE"])
         self.assertEqual(cal_res["statuses"], held_res["statuses_obs_explicit"])
         np.testing.assert_array_equal(cal_res["eligible_mask"], held_res["eligible_obs_explicit"])
         # Both CAL score<=1.0 acceptance and HELD useful_joint agree identically on every row!

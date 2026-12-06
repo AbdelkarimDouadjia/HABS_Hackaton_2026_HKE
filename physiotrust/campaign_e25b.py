@@ -565,7 +565,9 @@ def classify_query_eligibility_e25b(
         has_any_obs = eval_mask.any(axis=1)
         all_missing = has_req & (~has_any_obs)
         eligible = has_req & has_any_obs
-        meas_invalid = eligible & np.any(eval_mask & (~meas), axis=1)
+        # R3-W1: scale validity is a prediction-time property, checked on EVERY requested coordinate
+        # (after the empty/all-missing exclusions), so CAL feasibility and the HELD certificate agree.
+        meas_invalid = eligible & np.any(req & (~meas), axis=1)
         active_ok = eligible & (~meas_invalid)
         statuses = []
         for q in range(n_q):
@@ -1237,15 +1239,19 @@ def _eval_arm_session_e25b(
     cell_hit = eval_obs_mask & meas_ok & np.isfinite(hw_op) & (err_arr <= hw_op + 1e-12)
     formal_cell_hit = eval_obs_mask & meas_ok & np.where(np.isinf(hw_op) & eval_meas_ok[:, None], True, np.isfinite(hw_op) & (err_arr <= hw_op + 1e-12))
 
-    # Observed-subset explicit: excluded if ~eligible_obs_explicit (identical to CAL)
+    # Observed-subset explicit: eligibility and measurement validity identical to CAL (R3-W1).
     not_refused_vec = np.full(n_q, not refused_flag, dtype=bool)
+    # R3-W1: a useful outcome requires the prediction-time operational certificate (useful_cert):
+    # every REQUESTED coordinate must carry a valid scale and a finite interval. A retrospective
+    # observed subset (eval_obs_mask) must not manufacture a certificate that was never issued.
+    useful_gate = eval_meas_ok & not_refused_vec & within_budget & useful_cert
     formal_joint_obs = eligible_obs_explicit & eval_meas_ok & np.all(np.where(eval_obs_mask, formal_cell_hit, True), axis=1)
-    useful_joint_obs = eligible_obs_explicit & eval_meas_ok & not_refused_vec & within_budget & np.all(np.where(eval_obs_mask, cell_hit, True), axis=1)
+    useful_joint_obs = eligible_obs_explicit & useful_gate & np.all(np.where(eval_obs_mask, cell_hit, True), axis=1)
 
     # Strict complete required: identical to CAL strict_complete_required
     strict_ok = elig_strict["active_ok"]
     formal_joint_strict = strict_ok & np.all(np.where(req_j, formal_cell_hit, True), axis=1)
-    useful_joint_strict = strict_ok & not_refused_vec & within_budget & np.all(np.where(req_j, cell_hit, True), axis=1)
+    useful_joint_strict = strict_ok & not_refused_vec & within_budget & useful_cert & np.all(np.where(req_j, cell_hit, True), axis=1)
 
     wid_cells = np.where(pred_int_finite & useful_cert[:, None], 2.0 * hw_rep, np.nan)
     isc_cells = np.where(
@@ -1264,8 +1270,8 @@ def _eval_arm_session_e25b(
     useful_cov_obs = float(useful_joint_obs[eligible_obs_explicit].mean()) if n_elig_obs > 0 else 0.0
     useful_cov_strict = float(useful_joint_strict.mean()) if n_q > 0 else 0.0
 
-    stat_miscov_cell = eval_obs_mask & eval_meas_ok[:, None] & not_refused_vec[:, None] & within_budget[:, None] & (~cell_hit)
-    abst_cell = eval_obs_mask & (~(eval_meas_ok[:, None] & not_refused_vec[:, None] & within_budget[:, None]))
+    stat_miscov_cell = eval_obs_mask & useful_gate[:, None] & (~cell_hit)
+    abst_cell = eval_obs_mask & (~useful_gate[:, None])
 
     return {
         "n_queries": n_q,
@@ -1278,7 +1284,7 @@ def _eval_arm_session_e25b(
         "excluded_empty_req": excluded_empty_req,
         "excluded_all_missing": excluded_all_missing,
         "formal_cell": formal_cell_hit,
-        "useful_cell": eval_obs_mask & eval_meas_ok[:, None] & not_refused_vec[:, None] & within_budget[:, None] & cell_hit,
+        "useful_cell": eval_obs_mask & useful_gate[:, None] & cell_hit,
         "stat_miscov_cell": stat_miscov_cell,
         "abst_cell": abst_cell,
         "formal_joint": formal_joint_obs,
@@ -1404,6 +1410,8 @@ def _aggregate_arm(
 
         for r in recs:
             for qi, qk in enumerate(r["q_keys"]):
+                if qk in q_wid_map:
+                    raise RuntimeError("duplicate query key across sessions")  # R3-W3: keys must be unique
                 q_wid_map[qk] = float(r["wid_q"][qi])
                 q_isc_map[qk] = float(r["isc_q"][qi])
                 q_coord_fin_map[qk] = np.asarray(r["coord_finite_q"][qi], dtype=bool)
@@ -1591,7 +1599,7 @@ def _paired_efficiency_stats(num: np.ndarray, den: np.ndarray, boot_indices: np.
     for b in range(boot_indices.shape[0]):
         idx = boot_indices[b]
         nb, db = num[idx], den[idx]
-        vb = np.isfinite(nb) & np.isfinite(db) & (db > 0.0)
+        vb = valid[idx]  # R3-W2: identical eligibility for point estimate and bootstrap draws
         if vb.any() and float(np.mean(db[vb])) > 0.0:
             draws.append(float(np.mean(nb[vb]) / float(np.mean(db[vb]))))
     if draws:
@@ -1622,6 +1630,8 @@ def _paired_efficiency_stats(num: np.ndarray, den: np.ndarray, boot_indices: np.
 def build_query_level_matched_audit(cand_vecs: dict[str, Any], base_vecs: dict[str, Any]) -> dict[str, Any]:
     cw, bw = cand_vecs["q_wid_map"], base_vecs["q_wid_map"]
     ccf, bcf = cand_vecs["q_coord_fin_map"], base_vecs["q_coord_fin_map"]
+    # R3-W3: report exact key-set equality; an intersection alone can silently drop queries.
+    key_sym_diff = set(cw.keys()) ^ set(bw.keys())
     all_keys = sorted(set(cw.keys()) & set(bw.keys()))
     common: list[str] = []
     c_only_un = b_only_un = both_un = 0
@@ -1651,6 +1661,8 @@ def build_query_level_matched_audit(cand_vecs: dict[str, Any], base_vecs: dict[s
     mpc = float(np.mean(num_p[vp])) if vp.any() else None
     mpb = float(np.mean(den_p[vp])) if vp.any() else None
     return {
+        "query_key_sets_exactly_equal": bool(not key_sym_diff),
+        "query_key_symmetric_difference_count": int(len(key_sym_diff)),
         "all_eligible_query_keys_count": len(all_keys),
         "common_finite_query_keys_count": len(common),
         "candidate_only_unavailable_queries": int(c_only_un),
@@ -1661,6 +1673,33 @@ def build_query_level_matched_audit(cand_vecs: dict[str, Any], base_vecs: dict[s
         "matched_participant_level_width": {"candidate": mpc, "baseline": mpb, "ratio": (float(mpc / mpb) if (mpc is not None and mpb is not None and mpb > 0) else None)},
         "query_selective_refusal_flag": bool(c_only_un > 0),
     }
+
+
+SIMPLE_COMPARATOR_ARMS = ("EQUAL_COORD_CAPPED", "EQUAL_MOD_CAPPED")
+
+
+def simple_comparator_valid(arm_node: dict[str, Any], e19_worst: float) -> bool:
+    """R3: the validity gates a simple matched-budget comparator must meet to bind a primary arm."""
+    ci = arm_node.get("session_fraction_useful_ge80_ci95") or [None, None]
+    return bool(
+        ci[0] is not None and float(ci[0]) >= 0.85
+        and float(arm_node["finite_availability"]) >= 0.70
+        and int(arm_node["min_m_eff"]) >= MIN_M_EFF
+        and float(arm_node["worst_modality_cov"]) >= float(e19_worst) - 0.02
+        and int(arm_node["caps_budget_violations"]) == 0
+        and arm_node.get("wid") is not None
+    )
+
+
+def not_wider_than_valid_simple(arm_name: str, cmps: dict[str, Any], simple_valid: dict[str, bool]) -> bool:
+    """R3: False when any valid simple comparator is narrower (ratio > 1.0) or the ratio is unavailable."""
+    for s, ok in simple_valid.items():
+        if not ok:
+            continue
+        r = cmps[f"{arm_name}__vs__{s}"]["width_ratio"]["ratio"]
+        if r is None or not math.isfinite(float(r)) or float(r) > 1.0:
+            return False
+    return True
 
 
 def build_matched_comparison(
@@ -2035,6 +2074,13 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
 
     # P0-E: Gate strictly on session_fraction_useful_ge80_ci95[0] >= 0.85!
     e19_worst = float(e19_summ["worst_modality_cov"])
+    # R3 pre-mounted amendment: a primary arm cannot be promoted while a VALID simple matched-budget
+    # comparator (same validity gates, same keys, same reporting unit) is at least as narrow.
+    simple_comparator_comparisons = {
+        f"{p}__vs__{s}": build_matched_comparison(arms_out[p], arms_out[s], arm_vecs[p], arm_vecs[s], boot_indices)
+        for p in PRIMARY_HOLM_ARMS for s in SIMPLE_COMPARATOR_ARMS
+    }
+    simple_valid = {s: simple_comparator_valid(arms_out[s], e19_worst) for s in SIMPLE_COMPARATOR_ARMS}
     for arm_name in PRIMARY_HOLM_ARMS:
         arm_n = arms_out[arm_name]
         cmp_n = comparisons[arm_name]
@@ -2058,6 +2104,9 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
             "query_no_selective_refusal": bool(not cmp_n["query_level_matched_audit"]["query_selective_refusal_flag"]),
             "zero_caps_budget_violations": bool(int(arm_n["caps_budget_violations"]) == 0),
             "nc_inverted_beaten": bool(nc_beat),
+            "query_key_sets_exactly_equal": bool(cmp_n["query_level_matched_audit"]["query_key_sets_exactly_equal"]),
+            "not_wider_than_valid_simple_comparator": not_wider_than_valid_simple(
+                arm_name, simple_comparator_comparisons, simple_valid),
         }
         checks["passed_all"] = all(checks.values())
         cmp_n["advancement_checks"] = checks
@@ -2079,6 +2128,13 @@ def analyse(frame: pd.DataFrame, *, mounted: bool = False) -> dict[str, Any]:
         "arms": arms_out,
         "comparisons_vs_e19": comparisons,
         "diagnostic_prior_art_comparisons": diagnostic_comparisons,
+        "simple_comparator_amendment": {
+            "revision": "E25B-R3",
+            "rule": "primary arm advances only if width ratio <= 1.0 against every simple matched-budget comparator that passes the same validity gates",
+            "simple_comparator_arms": list(SIMPLE_COMPARATOR_ARMS),
+            "simple_comparator_valid": simple_valid,
+            "comparisons": simple_comparator_comparisons,
+        },
         "negative_controls": negative_controls,
         "incumbent_e19_parity_check": incumbent_e19_parity_check,
         "selection_safety_audit": {
@@ -2155,6 +2211,8 @@ def run(data_dir, out_dir, *, mounted: bool, workers: int = WORKERS) -> dict[str
         "protocol_file": "physiotrust/FREEZE_E25B.md",
         "protocol_lf_sha256": protocol_sha,
         "code_manifest": manifest,
+        # R3-W4: top-level code digest that RC.verify_trusted_provenance binds to the provenance record
+        "code_sha256": manifest["sha256"],
         "device": "cpu",
         "versions": cloud._versions(),
     }

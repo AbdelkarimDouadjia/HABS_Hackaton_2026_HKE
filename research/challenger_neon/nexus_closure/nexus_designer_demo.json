@@ -1,0 +1,310 @@
+{
+  "contract": "nexus_designer/1",
+  "registry_entries": [],
+  "cases": {
+    "historical": {
+      "request": {
+        "request_kind": "historical_benchmark"
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "HISTORICAL_ASSURANCE",
+        "status": "accepted",
+        "plain_language": "What the frozen E19 method achieved on the organizers' data (aggregate numbers only).",
+        "measured": true,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "mounted_e19_aggregate"
+        ],
+        "warnings": [
+          "Historical aggregate of the frozen E19 method; not a new result and not a per-person promise."
+        ],
+        "details": {
+          "workflow_run_id": "47458157945",
+          "sessions": 109,
+          "queries": 4195,
+          "session_fraction_ge80_rate": 0.908256880733945,
+          "useful_and_covered_rate_participant_balanced": 0.9102367966955798,
+          "worst_modality_cov": 0.9409445527741173,
+          "wid": 10.07769923149687,
+          "isc": 10.913442684441595
+        },
+        "evidence": null
+      }
+    },
+    "design_ok": {
+      "request": {
+        "request_kind": "design_feasibility",
+        "m_eff": 26,
+        "feasible_bags_F_cal": 26,
+        "budget_W": 20.0,
+        "caps_b": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "HYPOTHETICAL_DESIGN_FEASIBILITY",
+        "status": "accepted",
+        "plain_language": "Arithmetic check of a planned design. Nothing has been measured for it.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "design_arithmetic_only"
+        ],
+        "warnings": [
+          "Feasibility arithmetic, not a measured result."
+        ],
+        "details": {
+          "m_eff": 26,
+          "k_rank": 25,
+          "feasible_bags_F_cal": 26,
+          "cal_state_if_observed": "FINITE_RANK_Q",
+          "diagnostic_calibration_plugin_bound": 0.9259259259259259,
+          "diagnostic_label": "computed from F_cal; the theorem conditions on F_all, so this is not a guarantee",
+          "personal_support_k": 5,
+          "declared_caps_width": 2.0,
+          "budget_W": 20.0,
+          "within_budget": true
+        },
+        "evidence": null
+      }
+    },
+    "sensor_missing": {
+      "request": {
+        "request_kind": "design_feasibility",
+        "m_eff": 26,
+        "feasible_bags_F_cal": 26,
+        "requested_modalities": [
+          "EEG",
+          "EDA"
+        ],
+        "available_modalities": [
+          "EEG"
+        ]
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "SENSOR_AVAILABILITY_GATED",
+        "status": "gated",
+        "plain_language": "A requested sensor is missing or its scale is unusable, so no interval is issued for it.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "missing_requested_modalities"
+        ],
+        "warnings": [
+          "No certificate is issued for a request with a missing or invalid requested sensor."
+        ],
+        "details": {
+          "missing_modalities": [
+            "EDA"
+          ],
+          "missing_policy": "observed_subset_explicit",
+          "certificate_issued": false
+        },
+        "evidence": null
+      }
+    },
+    "insufficient_cal": {
+      "request": {
+        "request_kind": "design_feasibility",
+        "m_eff": 8,
+        "feasible_bags_F_cal": 8
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "INSUFFICIENT_CALIBRATION",
+        "status": "refused",
+        "plain_language": "Too few calibration people (or none feasible) to back the requested assurance.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "k_rank_exceeds_m_eff"
+        ],
+        "warnings": [],
+        "details": {
+          "m_eff": 8,
+          "k_rank": 9,
+          "min_m_eff_for_target": 9
+        },
+        "evidence": null
+      }
+    },
+    "unknown_modality": {
+      "request": {
+        "request_kind": "design_feasibility",
+        "requested_modalities": [
+          "EMG"
+        ]
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "UNSUPPORTED_REQUEST",
+        "status": "refused",
+        "plain_language": "The request is malformed or asks for something the method cannot promise.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "unknown_modality"
+        ],
+        "warnings": [],
+        "details": {
+          "detail": "EMG"
+        },
+        "evidence": null
+      }
+    },
+    "omega_not_normalized": {
+      "request": {
+        "request_kind": "design_feasibility",
+        "m_eff": 26,
+        "feasible_bags_F_cal": 26,
+        "omega": [
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "UNSUPPORTED_REQUEST",
+        "status": "refused",
+        "plain_language": "The request is malformed or asks for something the method cannot promise.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "omega_not_normalized"
+        ],
+        "warnings": [],
+        "details": {
+          "detail": ""
+        },
+        "evidence": null
+      }
+    },
+    "injected_receipt_rejected": {
+      "request": {
+        "request_kind": "assurance_claim",
+        "verified_scoring_receipt": {
+          "status": "scored"
+        }
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "UNSUPPORTED_REQUEST",
+        "status": "refused",
+        "plain_language": "The request is malformed or asks for something the method cannot promise.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "unknown_fields"
+        ],
+        "warnings": [],
+        "details": {
+          "detail": "verified_scoring_receipt"
+        },
+        "evidence": null
+      }
+    },
+    "unregistered_evidence": {
+      "request": {
+        "request_kind": "assurance_claim",
+        "evidence_id": "e25b-mounted"
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "UNSUPPORTED_REQUEST",
+        "status": "refused",
+        "plain_language": "The request is malformed or asks for something the method cannot promise.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "unknown_or_missing_evidence_id"
+        ],
+        "warnings": [
+          "Measured claims are only accepted for receipts registered on the server."
+        ],
+        "details": {},
+        "evidence": null
+      }
+    },
+    "acquisition_plan": {
+      "request": {
+        "request_kind": "acquisition_plan",
+        "m_eff": 26,
+        "feasible_bags_F_cal": 26,
+        "personal_support_k": 7
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "ACQUISITION_RECOMMENDATION_UNPROVEN",
+        "status": "advisory_unproven",
+        "plain_language": "A suggested data-collection plan. Its benefit has not been measured.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "no_measured_acquisition_evidence"
+        ],
+        "warnings": [],
+        "details": {
+          "m_eff": 26,
+          "k_rank": 25,
+          "feasible_bags_F_cal": 26,
+          "cal_state_if_observed": "FINITE_RANK_Q",
+          "diagnostic_calibration_plugin_bound": 0.9259259259259259,
+          "diagnostic_label": "computed from F_cal; the theorem conditions on F_all, so this is not a guarantee",
+          "personal_support_k": 7
+        },
+        "evidence": null
+      }
+    },
+    "acquisition_claim": {
+      "request": {
+        "request_kind": "acquisition_claim"
+      },
+      "decision": {
+        "contract": "nexus_designer/1",
+        "state": "UNSUPPORTED_REQUEST",
+        "status": "refused",
+        "plain_language": "The request is malformed or asks for something the method cannot promise.",
+        "measured": false,
+        "unconditional_per_person_guarantee": false,
+        "pac_certified": false,
+        "reasons": [
+          "no_acquisition_evaluation_scorer_registered"
+        ],
+        "warnings": [
+          "An interval-width promotion does not establish an acquisition improvement."
+        ],
+        "details": {},
+        "evidence": null
+      }
+    }
+  }
+}

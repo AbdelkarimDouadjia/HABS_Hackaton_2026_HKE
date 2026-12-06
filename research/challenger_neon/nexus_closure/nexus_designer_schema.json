@@ -1,0 +1,48 @@
+{
+  "contract": "nexus_designer/1",
+  "states": {
+    "HISTORICAL_ASSURANCE": "What the frozen E19 method achieved on the organizers' data (aggregate numbers only).",
+    "HYPOTHETICAL_DESIGN_FEASIBILITY": "Arithmetic check of a planned design. Nothing has been measured for it.",
+    "SENSOR_AVAILABILITY_GATED": "A requested sensor is missing or its scale is unusable, so no interval is issued for it.",
+    "INSUFFICIENT_CALIBRATION": "Too few calibration people (or none feasible) to back the requested assurance.",
+    "UNSUPPORTED_REQUEST": "The request is malformed or asks for something the method cannot promise.",
+    "MEASURED_ASSURANCE_IMPROVEMENT": "Narrower intervals at preserved assurance, verified from an organizer-run receipt.",
+    "ACQUISITION_RECOMMENDATION_UNPROVEN": "A suggested data-collection plan. Its benefit has not been measured.",
+    "VERIFIED_ACQUISITION_IMPROVEMENT": "A measured gain in data collection. Requires an acquisition evaluation; none exists yet."
+  },
+  "request_kinds": [
+    "acquisition_claim",
+    "acquisition_plan",
+    "assurance_claim",
+    "design_feasibility",
+    "historical_benchmark",
+    "sensor_check"
+  ],
+  "fields": [
+    "available_modalities",
+    "budget_W",
+    "caps_b",
+    "contract",
+    "evidence_id",
+    "feasible_bags_F_cal",
+    "m_eff",
+    "missing_policy",
+    "omega",
+    "personal_support_k",
+    "request_kind",
+    "requested_modalities",
+    "requires_unconditional_per_person_guarantee",
+    "target_assurance",
+    "valid_measurement_scales",
+    "within_session_coverage"
+  ],
+  "modalities": [
+    "EEG",
+    "ECG",
+    "EDA",
+    "Respiration"
+  ],
+  "coordinates": 10,
+  "omega_rule": "10 non-negative values summing to 1 within 1e-09",
+  "evidence_rule": "evidence_id resolves only in the server registry; request-supplied receipts are rejected"
+}
