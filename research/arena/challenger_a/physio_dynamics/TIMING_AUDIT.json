@@ -1,0 +1,148 @@
+{
+ "population": {
+  "exclusion_evidence": {
+   "policy": "pinned_release_non_c1_v1",
+   "source_metadata_sha256": {
+    "participants_train.csv": "07377e3eb5e972c6a283c0ec2a38665c561426a24cdcfddf50d54665dd92a9b5",
+    "labels_train.csv": "c981a6836dfcd6af2b4c68ca3fab0283453f934522217b7b5c66e03119430fcd"
+   },
+   "observed_recorded_codes": 383,
+   "labeled_codes_before_cohort_exclusion": 317,
+   "c1_recorded_codes_excluded": 113,
+   "ambiguous_recorded_codes_excluded": 37,
+   "masked_recorded_codes_excluded": 29,
+   "mixed_cohort_recorded_codes_excluded": 0,
+   "c1_mixed_codes_excluded": 0,
+   "invalid_code_rows": {},
+   "non_c1_codes_passing_table_checks": 211,
+   "session_identity_sidecars_checked": 100,
+   "session_identity_sidecars_missing": 0,
+   "additional_codes_excluded_for_conflicting_session_metadata": 0,
+   "frozen_protection_proof_passed": true,
+   "protected_codes_proved_excluded_in_local_audit": 36,
+   "eligible_cohorts_after_metadata_filter": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ]
+  },
+  "inventory": {
+   "all_label_rows": 29514,
+   "reserved_label_rows_excluded": 10619,
+   "invalid_labels_or_day_marker": 2,
+   "prospective_rows_without_valid_ratings": 17,
+   "excluded_mixed_masked_id_rows": 0,
+   "reserved_codes_expected": 172,
+   "reserved_codes_present_in_labels": 132,
+   "reserved_sessions_present_in_labels": 244,
+   "reserved_mounted_triplets_excluded": 61,
+   "masked_recorded_ids": 0,
+   "eligible_label_rows": 18893,
+   "eligible_label_ids": 211,
+   "eligible_label_sessions": 365,
+   "eligible_videos": 252,
+   "eligible_themes": 84,
+   "eligible_cohorts": 4,
+   "labeled_sessions_by_day": {
+    "1": 207,
+    "2": 130,
+    "3": 28
+   },
+   "labeled_rows_by_cohort": {
+    "2": 11032,
+    "3": 2742,
+    "4": 4811,
+    "5": 308
+   },
+   "available_recordings_by_day": {
+    "1": 100
+   },
+   "missing_preprocessed_triplet_sessions": 265,
+   "available_recordings": 100,
+   "available_ids": 100,
+   "available_bytes": 29036063420,
+   "available_sessions_by_cohort": {
+    "2": 68,
+    "4": 32
+   },
+   "preprocessed_folders": 161,
+   "mounted_emotion_video_recorded_ids": 161,
+   "mounted_emotion_video_sessions": 161,
+   "mounted_session_keys_by_day": {
+    "1": 161
+   },
+   "duplicate_mounted_session_keys": 0
+  },
+  "eligible_recordings": 100
+ },
+ "cohorts": {
+  "2": 68,
+  "4": 32
+ },
+ "trials": 4941,
+ "metadata_event_types": {
+  "artefact": 607,
+  "emotion_video": 5204
+ },
+ "metadata_event_type_before_onset": {
+  "artefact": 90,
+  "emotion_video": 4851
+ },
+ "to_prev_video_end": {
+  "q05_q25_q50_q75_q95": [
+   9.27,
+   12.961,
+   16.239,
+   20.758,
+   38.372
+  ],
+  "share_ge_2s": 0.9818,
+  "share_ge_4s": 0.9818,
+  "share_ge_6s": 0.9818,
+  "share_ge_8s": 0.9739,
+  "share_ge_10s": 0.9271
+ },
+ "to_last_annotation": {
+  "q05_q25_q50_q75_q95": [
+   9.244,
+   12.81,
+   15.951,
+   20.036,
+   29.672
+  ],
+  "share_ge_2s": 0.9818,
+  "share_ge_4s": 0.9818,
+  "share_ge_6s": 0.9818,
+  "share_ge_8s": 0.9735,
+  "share_ge_10s": 0.9249
+ },
+ "to_last_metadata_event_end": {
+  "q05_q25_q50_q75_q95": [
+   19.945,
+   23.246,
+   26.377,
+   30.668,
+   43.062
+  ],
+  "share_ge_2s": 1.0,
+  "share_ge_4s": 1.0,
+  "share_ge_6s": 1.0,
+  "share_ge_8s": 1.0,
+  "share_ge_10s": 1.0
+ },
+ "clean_gap": {
+  "q05_q25_q50_q75_q95": [
+   9.244,
+   12.81,
+   15.951,
+   20.036,
+   29.672
+  ],
+  "share_ge_2s": 0.9818,
+  "share_ge_4s": 0.9818,
+  "share_ge_6s": 0.9818,
+  "share_ge_8s": 0.9735,
+  "share_ge_10s": 0.9249
+ }
+}
