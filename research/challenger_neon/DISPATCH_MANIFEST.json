@@ -1,57 +1,61 @@
 {
-  "campaign": "E23-B",
+  "campaign": "E24-B",
   "challenger_id": "CHALLENGER_B",
   "codename": "Neon",
   "candidate_branch": "research/arena-neon-20261205",
-  "candidate_base_commit": "ac9fe519d0d923fc72fbe7a8f1822f4250c73179",
-  "overlay_target_commit": "8d4fc6926620e4c4604f9667959eefa94f22c161",
+  "candidate_base_commit": "5c5bc35979a4157733b9817bba3f6a92b67fa345",
+  "overlay_target_commit": "327ff800b6a26a9add529f9258da78399140969f",
   "code_e22b_sha": "840b5b6f47928c2ba3ae5d48d074ef464bc8dd70",
   "code_e23b_sha": "b5b25cca757268860fb9e4ce38d82320846e9fdc",
+  "code_e24b_sha": "53737fcae09b736747c37df9fe64546027060953",
   "contract_version": "physiotrust.receipt_contract/1",
   "provenance_version": "physiotrust.trusted_provenance/1",
-  "scorer_revision": "score_e23b/1",
+  "scorer_revision": "score_e24b/1",
   "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d179fd71641495a6a1e814087e0bbce32e hand-in fallback intact)",
   "process_py_blob_sha1": "99297dc090678a7376b8bf4d65a500e08d6db8e7",
-  "route_patch_file": "dispatch/route_e23b.patch",
-  "route_patch_lf_sha256": "2f947e92b420bdf369683a65bcf862d30d42deeb34cde58e916c8aa46b89de03",
-  "entrypoint": "physiotrust.campaign_e23b:process",
-  "scorer": "physiotrust.score_e23b:score",
-  "protocol_file": "physiotrust/FREEZE_E23B.md",
-  "protocol_lf_sha256": "af5221b02cd17c202d28ccbd5db338760be3f7370983ab40cf02e83316e2d838",
-  "code_manifest_sha256": "be4c2f4477d6189d5bc139f5243ec7ccb1696c5e2a69e2e5d2882d306e50a5e9",
+  "route_patch_file": "dispatch/route_e24b.patch",
+  "route_patch_lf_sha256": "cb23a05c43e632b9f10805380cdba2f79410fa2386d699a2af4b662288b4baee",
+  "entrypoint": "physiotrust.campaign_e24b:process",
+  "scorer": "physiotrust.score_e24b:score",
+  "protocol_file": "physiotrust/FREEZE_E24B.md",
+  "protocol_lf_sha256": "fa46bf5a5452eef3ae9560d1cb2545bbb7acfec91b5942ce09856963e58482cb",
+  "code_manifest_sha256": "702b7cec1eca21016b83eeceb72465b4840f96a47bac3149b6aa7ceb665f2cb1",
   "device": "cpu",
   "wall_budget_seconds": 3300,
-  "arena_gpu_budget_ledger": "2.0 / 40.0 GPUh across 23 OK jobs (0 GPUh used by CPU E23-B)",
+  "arena_gpu_budget_ledger": "2.1 / 40.0 GPUh across 24 HABS jobs / 25 workflows (0 GPUh used by CPU E24-B)",
+  "primary_holm_family_endpoint": "width_ratio",
   "primary_holm_arms": [
-    "E23B_FIT_SELECTOR",
-    "E23B_USEFUL_CERT"
+    "E24B_CAPPED_NESTED",
+    "E24B_FIT_SELECTOR_CAPPED"
   ],
   "diagnostic_arms": [
     "E19_INCUMBENT",
     "B_SIMPLE_QUANTILE_BOX",
-    "C1_LAGRANGIAN_TAIL_BOX",
-    "C2_ADAPTIVE_TAIL_ASSURED"
+    "E24B_DISCARD_CAP",
+    "E24B_SATURATION_CMAX"
   ],
   "negative_controls": [
     "NC_INVERTED_TAIL_WEIGHTS",
     "NC_CAUSAL_PERTURBATION",
     "NC_SMALL_M8_ABSTENTION",
-    "NC_CAL_SELECTION_LEAKAGE"
+    "NC_CAL_SELECTION_LEAKAGE",
+    "NC_FUTURE_MASK_INVARIANCE"
   ],
   "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Cohort 1 excluded before outcome access; eye streams blocked by raw/guard.py",
   "expected_artifacts": [
-    "physiotrust_e23b_study.json",
-    "PHYSIOTRUST_E23B_COVERAGE.json",
+    "physiotrust_e24b_study.json",
+    "PHYSIOTRUST_E24B_COVERAGE.json",
     "SHA256SUMS.txt"
   ],
-  "rollback_plan": "git apply -R dispatch/route_e23b.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py on origin/main 8d4fc6926620e4c4604f9667959eefa94f22c161",
+  "rollback_plan": "git apply -R dispatch/route_e24b.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py on origin/main 327ff800b6a26a9add529f9258da78399140969f",
   "rollback_verified_via_git_index_file": true,
   "overlay_collisions_with_origin_main": 0,
   "dispatch_authorized": false,
   "mounted_e22b_status": "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER",
-  "mounted_e23b_status": "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER",
+  "mounted_e23b_status": "SUPERSEDED_BY_E24B_FOR_MOUNTED_QUEUE",
+  "mounted_e24b_status": "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER",
   "blockers": [
-    "Requires @e22-verifier BREAKTHROUGH_CLEAR sign-off",
+    "Requires @e22-verifier SUPREMACY_CLEAR sign-off",
     "Requires designated dispatch owner authorization for mounted HABS execution"
   ]
 }
