@@ -767,20 +767,74 @@
   {
    "id": "E28C",
    "campaign": "E28C",
-   "evidence_class": "untested",
-   "population": "n/a",
-   "endpoint": "evidence-use policy decision loss",
-   "comparator": "T_ONLY / P_ALWAYS / RANDOM / UNCERTAINTY / VALUE",
-   "value": null,
-   "uncertainty": null,
-   "revisions": [],
-   "receipt": null,
-   "scorer": "n/a",
-   "horizon": "n/a",
-   "limits": [
-    "not yet run: no result exists"
+   "evidence_class": "measured",
+   "population": "full operational population: 203 participants, 200,423 untied pairs, 6,733 with differing T/P decisions",
+   "endpoint": "decision-loss reduction (abstention cost 0.35), participant-balanced",
+   "comparator": "VALUE_USE (nested learned evidence-use policy) vs T_ONLY; also RANDOM/UNCERTAINTY matched, P_ALWAYS, ORACLE bound",
+   "value": -0.0004759686447221542,
+   "uncertainty": {
+    "ci95": [
+     -0.0019775756677666376,
+     0.0009287613072034194
+    ],
+    "method": "crossed participant x video bootstrap, 1000 draws"
+   },
+   "revisions": [
+    "a5543289b1393bd07725634a057cbcfcd7a1aadb",
+    "31246e0"
    ],
-   "checks": []
+   "receipt": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
+   "scorer": "score_e28c/1 (SCORE_E28C.json: scored, scientific)",
+   "horizon": "same <=10-s clip horizon (E27C predictions)",
+   "limits": [
+    "exposed population (same mount as E27C): explanatory, not independent confirmation",
+    "USE conditions on post-recording signal quality: retrospective conditional, not pre-video",
+    "a negative applies to this frozen linear value model, not to every possible policy",
+    "no distribution-free risk guarantee; bootstrap intervals conditional on fitted policies",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "VALUE_USE_vs_T_ONLY",
+      "mean"
+     ],
+     "expected": -0.0004759686447221542,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "VALUE_USE_vs_T_ONLY",
+      "ci95",
+      0
+     ],
+     "expected": -0.0019775756677666376,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "VALUE_USE_vs_T_ONLY",
+      "ci95",
+      1
+     ],
+     "expected": 0.0009287613072034194,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "label"
+     ],
+     "expected": "value_use_gain_excluded"
+    }
+   ]
   }
  ]
 }

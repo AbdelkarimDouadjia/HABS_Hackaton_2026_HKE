@@ -61,8 +61,14 @@ missing it cannot read the PDFs, and the release fails).
   (`same_horizon_physiology_gain_excluded`, `temporal_order_gain_excluded`). Computed on CPU; no CUDA use is claimed.
   Organiser permission for this December run was asserted by the owner and has not been seen by the agents; whether
   December results are eligible for judging is **unverified**.
-- **E28C (evidence-use policy):** not yet run when this release was built; every jury file says so.
-- **E29C (reference-integrity witnesses):** synthetic only; its files were being written by a parallel worker when
-  this release was built. Rebuild the paper, deck and demo and re-run the verifier once it is committed.
+- **E28C (evidence-use policy):** executed once on the organiser mount (run 47589365513, 6 December 2026) and
+  strict-scored (`e28c/SCORE_E28C.json`: scored, scientific). Label `value_use_gain_excluded`: a nested learned
+  policy for when to use physiology changed decision loss by −0.0005 [−0.0020, +0.0009] against history alone
+  (margin 0.005; the unattainable oracle bound was +0.0079, so the margin was reachable); safety label
+  `value_use_noninferior_to_T`; acquire label `value_acquire_gain_excluded`. Decision record
+  [PART_M_DECISION_E28C.md](../e28c/PART_M_DECISION_E28C.md). Same exposed population and owner-asserted permission
+  as E27C; CPU only.
+- **E29C (reference-integrity witnesses):** synthetic interventions only, committed; 2 of 28 frozen predictions
+  were not met and are reported as such ([E29C_REPORT.md](../e29c/E29C_REPORT.md)).
 - All populations are exposed: results are explanatory, not independent confirmations. No ranking against other
   teams is claimed.

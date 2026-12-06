@@ -1,0 +1,117 @@
+{
+  "status": "final",
+  "stage0": {
+    "stage0_passed": true,
+    "stop_reasons": [],
+    "eye_access_violations": 0,
+    "eligible_recordings": 322,
+    "eligible_participants": 203,
+    "eligible_videos": 252,
+    "eligible_themes": 84,
+    "sessions_by_day": {
+      "1": 188,
+      "2": 109,
+      "3": 25
+    },
+    "sampling_rate_histogram_hz": {
+      "1000.0": 324
+    },
+    "eeg_channel_count_histogram": {
+      "62": 324
+    },
+    "physical_units_verified": {
+      "uV_verified": 324
+    },
+    "reference_declarations": {
+      "header_declared": 324
+    },
+    "trial_accounting": {
+      "declared_trials": 17010,
+      "matched_marker_trials": 14601,
+      "unmatched_marker_trials": 2409,
+      "valid_prerate_trials": 14600,
+      "usable_trial_coverage_fraction": 0.8583186360964139
+    },
+    "exclusion_counts": {
+      "zero_valid_trials_in_recording": 2,
+      "trial_short_or_outside_recording": 1
+    },
+    "prerate_window_policy": "cropped at most end - 0.05s strictly before rating screen"
+  },
+  "inventory": {
+    "all_label_rows": 29514,
+    "reserved_label_rows_excluded": 10619,
+    "invalid_labels_or_day_marker": 19,
+    "excluded_mixed_masked_id_rows": 0,
+    "reserved_codes_expected": 172,
+    "reserved_codes_present_in_labels": 132,
+    "reserved_sessions_present_in_labels": 244,
+    "reserved_mounted_triplets_excluded": 135,
+    "masked_recorded_ids": 0,
+    "eligible_label_rows": 18876,
+    "eligible_label_ids": 211,
+    "eligible_label_sessions": 360,
+    "eligible_videos": 252,
+    "eligible_themes": 84,
+    "eligible_cohorts": 4,
+    "labeled_sessions_by_day": {
+      "1": 207,
+      "2": 128,
+      "3": 25
+    },
+    "labeled_rows_by_cohort": {
+      "2": 11032,
+      "3": 2725,
+      "4": 4811,
+      "5": 308
+    },
+    "available_recordings_by_day": {
+      "1": 190,
+      "2": 109,
+      "3": 25
+    },
+    "missing_preprocessed_triplet_sessions": 36,
+    "available_recordings": 324,
+    "available_ids": 205,
+    "available_bytes": 84318834576,
+    "available_sessions_by_cohort": {
+      "2": 188,
+      "3": 73,
+      "4": 49,
+      "5": 14
+    },
+    "preprocessed_folders": 354,
+    "mounted_emotion_video_recorded_ids": 354,
+    "mounted_emotion_video_sessions": 596,
+    "mounted_session_keys_by_day": {
+      "1": 292,
+      "2": 276,
+      "3": 28
+    },
+    "duplicate_mounted_session_keys": 0
+  },
+  "extraction": {
+    "counts": {
+      "aligned_windows": 14600,
+      "eye_access_violations": 0,
+      "valid_e20_trials": 14565,
+      "e27_valid_eda_rows": 10097,
+      "e27_valid_ecg_rows": 13591,
+      "e27_valid_rsp_rows": 14600,
+      "e27_temporal_complete_rows": 9877,
+      "missing_marker_or_metadata_event": 2309,
+      "short_or_outside_recording": 1,
+      "timed_out_recordings": 0,
+      "attempted_recordings": 322,
+      "unattempted_recordings": 0
+    },
+    "recordings_planned": 322,
+    "workers": 8,
+    "wall_seconds": 121.827,
+    "median_recording_seconds": 2.848954515036894,
+    "unresolved_recording_manifest_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "eye_access_violations": 0,
+    "recordings_without_violation_report": 0,
+    "complete": true
+  }
+}

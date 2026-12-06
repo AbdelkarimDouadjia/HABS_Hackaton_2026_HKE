@@ -83,13 +83,15 @@
   },
   "e28c": {
    "path": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
-   "present": false
+   "present": true,
+   "sha256": "c918b70bc14f6bbc11ea61392df39e60cfd1b815fb1f2a360fb97dc9c1fd5222",
+   "tracked_at_HEAD": false
   },
   "e29c": {
    "path": "research/arena/challenger_a/e29c/E29C_SUMMARY.json",
    "present": true,
    "sha256": "c510db2044c2819fc6b0650afdd6ab3c0ecce9351ca5f72f52818d68628805f0",
-   "tracked_at_HEAD": false
+   "tracked_at_HEAD": true
   }
  }
 }

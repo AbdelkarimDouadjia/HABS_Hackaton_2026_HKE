@@ -1,0 +1,32 @@
+{
+ "schema_version": "physiotrust.trusted_provenance/1",
+ "provenance_source": "organizer_artifact_retrieval",
+ "campaign_id": "E28C",
+ "execution_revision": "a5543289b1393bd07725634a057cbcfcd7a1aadb",
+ "protocol_lf_sha256": "874d05295b6b7aa162e40848fa7ca8bebb8fa49427cfc032c13bc9261d45bbe8",
+ "code_sha256": "445f40e1c3f7539dd1df8c1e9eaf4a210b502f7e9de40c48619dc0fae9e5a677",
+ "scorer_revision": "score_e28c/1",
+ "authorized_population_scope": "pinned_release_non_c1_v1",
+ "organizer_job_id": "<TEAM_KEY>--20261206T004520-f5692e",
+ "organizer_workflow_run_id": "47589365513",
+ "github_jobs": {
+  "build your image": "145891851153",
+  "run on a GPU": "145892181385"
+ },
+ "workflow_created_at": "2026-12-06T00:44:25Z",
+ "workflow_completed_by": "2026-12-06T00:51:39Z",
+ "habs_status_elapsed": "0:05:54",
+ "revert_commit": "7487b87c47660bf844382572198df7dfd3ebe36e",
+ "required_stages_completed": true,
+ "sha256sums_verified": true,
+ "artifact_sha256": {
+  "receipt": "18092c2bdf482618b7b49a204dac40bc7e2103aabbc0d317c85aba3a116ab21f",
+  "coverage": "81663319b5b5af6ff1bb26a45b843bb49544812093213d15589c30608b94ea67",
+  "sha256sums": "ee905b26378cf3bb8a114eaad2d4dc3646e68f0581418eea38a140c05c42e62d"
+ },
+ "device_note": "receipt device field as declared by the run; workflow job name run on a GPU is not evidence of CUDA use",
+ "organizer_permission_note": "owner-asserted in chat 2026-12-05; document not seen by agent (DISPATCH_AUTHORIZATION_E28C.md)",
+ "independent_validation_decision": "GO_TECHNICAL",
+ "independent_validation_note": "read-only habs-evidence-auditor: GO_TECHNICAL_WITH_DISCLOSURES on cbd6f04 and on v2 31246e0, 2026-12-05/06 (research/arena/challenger_a/e28c/AUDIT_E28C.md); technical provenance only; disclosures r1-r5",
+ "revert_tree_equals_327ff80_tree": true
+}

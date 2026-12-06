@@ -1,0 +1,73 @@
+{
+ "status": "scored",
+ "problems": [],
+ "scorer": "score_e28c/1",
+ "receipt_sha256": "18092c2bdf482618b7b49a204dac40bc7e2103aabbc0d317c85aba3a116ab21f",
+ "derived": {
+  "status": "decided",
+  "label": "value_use_gain_excluded",
+  "label_safety": "value_use_noninferior_to_T",
+  "label_acquire": "value_acquire_gain_excluded"
+ },
+ "decision_class": "scientific",
+ "trusted_provenance": true,
+ "primary": {
+  "VALUE_USE_vs_T_ONLY": [
+   -0.0004759686447221542,
+   -0.0019775756677666376,
+   0.0009287613072034194
+  ],
+  "VALUE_USE_vs_RANDOM_USE": [
+   -4.727948517627931e-05,
+   -0.001125071496673089,
+   0.0012314390374146395
+  ],
+  "VALUE_USE_vs_UNCERTAINTY_USE": [
+   0.0003994270511411507,
+   -0.00125891090571889,
+   0.002822384092240452
+  ],
+  "VALUE_USE_vs_P_ALWAYS": [
+   0.0005067058639892088,
+   -0.001446664551312888,
+   0.002825746763573798
+  ],
+  "VALUE_USE_vs_MAXCONF_USE": [
+   0.00043124290879657193,
+   -0.0012412541533467572,
+   0.0026998815826053788
+  ],
+  "VALUE_ACQ_vs_T_ONLY": [
+   -0.00011422160528207448,
+   -0.0005996547429490862,
+   0.0003885466807427242
+  ],
+  "VALUE_ACQ_vs_UNCERTAINTY_ACQ": [
+   0.000343897574715771,
+   -0.0005056552710200771,
+   0.00176440387556438
+  ],
+  "VALUE_ACQ_vs_RANDOM_ACQ": [
+   0.00012927926085112948,
+   -0.0005464743514760231,
+   0.000988762154245
+  ],
+  "P_ALWAYS_vs_T_ONLY": [
+   -0.000982674508711363,
+   -0.004182215967814935,
+   0.0013536123534279663
+  ],
+  "ORACLE_USE_vs_T_ONLY": [
+   0.007891607411089074,
+   0.006306318031989978,
+   0.010102004634117104
+  ]
+ },
+ "e27c_reproduction": {
+  "values": {
+   "T": 0.2647225340448286,
+   "P": 0.26570520855353996
+  },
+  "matches_e27c_receipt": true
+ }
+}

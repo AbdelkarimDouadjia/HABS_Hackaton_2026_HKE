@@ -100,14 +100,23 @@ class Claims(unittest.TestCase):
         self.assertTrue(any("unknown evidence_class" in x for x in f))
         self.assertTrue(any("receipt missing" in x for x in f))
 
+    @staticmethod
+    def _as_untested(reg, cid="E28C"):
+        """Turn one claim back into an 'untested' placeholder (E28C has since run, so no real claim is untested)."""
+        c = next(c for c in reg["claims"] if c["id"] == cid)
+        c.update({"evidence_class": "untested", "value": None, "uncertainty": None, "receipt": None, "checks": [],
+                  "revisions": []})
+        return c
+
     def test_untested_with_present_result_fails(self):
         reg = copy.deepcopy(self.reg)
+        self._as_untested(reg)
         reg["optional_result_files"]["E28C"] = "research/arena/challenger_a/release/CLAIMS.json"  # exists
         self.assertTrue(any("marked untested" in f for f in claims_failures(reg)))
 
     def test_untested_with_value_fails(self):
         reg = copy.deepcopy(self.reg)
-        c = next(c for c in reg["claims"] if c["evidence_class"] == "untested")
+        c = self._as_untested(reg)
         c["value"] = 0.01
         self.assertTrue(any("untested claims must have no" in f for f in claims_failures(reg)))
 

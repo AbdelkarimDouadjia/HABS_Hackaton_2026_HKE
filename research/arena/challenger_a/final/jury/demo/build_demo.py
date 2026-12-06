@@ -57,6 +57,8 @@ def later_status(j: dict) -> str:
         parts.append(f"label {j['decision']['label']}")
     if j.get("n_prediction_checks") is not None and j.get("n_prediction_mismatches") is not None:
         parts.append(f"{j['n_prediction_mismatches']} of {j['n_prediction_checks']} predeclared predictions not met")
+    if isinstance(j.get("headline"), str):
+        parts.append(j["headline"])
     return "; ".join(parts) or "file present, no status field"
 
 

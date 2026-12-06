@@ -32,6 +32,13 @@ import build_paper as bp  # noqa: E402  (shared number formatting)
 
 SOFFICE = r"C:\Program Files\LibreOffice\program\soffice.exe"
 FIG = JURY / "figures"
+E28C_FILE = JURY.parent.parent / "e28c" / "E28C_RESULTS_FOR_JURY.json"
+
+
+def _e28c() -> dict | None:
+    """Optional E28C jury file; shown as given (nothing computed here)."""
+    import json  # noqa: PLC0415
+    return json.loads(E28C_FILE.read_text(encoding="utf-8")) if E28C_FILE.is_file() else None
 MINUS = "\u2212"
 
 INK = RGBColor(0x14, 0x21, 0x3D)
@@ -486,6 +493,14 @@ Established decision theory (Chow 1970; Howard 1966; Raiffa and Schlaifer 1961),
                                    f"decision loss {T['dl_r0']} (R0) → {T['dl_rt']} (RT); RT − RC reduction "
                                    f"{T['dl_red']}."],
                                   [("Panel b is an illustration, not data.", {"color": MUTED})]], size=14, space=4)
+    e28 = _e28c()
+    if e28:
+        v, o = e28["contrasts"]["VALUE_USE_vs_T_ONLY"], e28["contrasts"]["ORACLE_USE_vs_T_ONLY"]
+        text(s, 0.6, 6.3, 12.2, 0.5, [[("Measured (E28C, nested, organiser mount): ", {"bold": True}),
+                                       f"a learned policy for when to use physiology changed decision loss by "
+                                       f"{bp.s(v['mean'], 4)} [{bp.s(v['ci95'][0], 4)}, {bp.s(v['ci95'][1], 4)}] "
+                                       f"(margin 0.005; oracle bound {bp.s(o['mean'], 4)}): {e28['label']}."]],
+             size=12, space=2)
 
     # 10 ------------------------------------------------------------------------------------------ limitations
     s = d.slide("What these results do not show", kicker="Limitations", notes="""
@@ -515,8 +530,9 @@ invariance. No attention, engagement or purchase metric is validated; no ranking
 Aligned with final/jury/TEAM_BRIEFING.md section 6. None of these has been run.
 Week 1: {'longer-horizon physiology needs longer stimuli: E27C excluded within-window time order at 10 s, so a new protocol with clips of 30 s or more would be needed (organiser data collection, not reanalysis).' if state == 'result' else 'run E27C only if its freeze is independently accepted, scored with the strict scorer, and with fresh owner approval; report it whatever the sign.'}
 Week 2: test the VoI acquisition rule on a held-out cohort with predeclared costs, calibrated pre-posterior
-predictions and a matched comparison against random acquisition. An earlier guided-acquisition test failed, so the
-benefit must be shown, not assumed.
+predictions and a matched comparison against random acquisition. An earlier guided-acquisition test (A1) failed and
+the nested E28C evidence-use policy excluded a 0.005 decision-loss gain on the exposed mount, so any benefit must
+come from new, longer-horizon evidence and be shown on a held-out cohort, not assumed.
 Week 3: a confirmatory E19 run on a population never touched in development, same frozen rule.
 Week 4: write up design recommendations with HABS and check them against an operational cost.
 The protected cohort-1 reserve is not used for any of this.""")
