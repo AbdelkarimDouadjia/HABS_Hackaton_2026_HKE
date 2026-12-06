@@ -6,12 +6,18 @@ displayed row carries its source path and the LF-normalised sha256 of that file.
 The decision function in the page mirrors `final/jury/voi/voi.py` line for line. The page re-computes the
 `voi_test_vectors.json` vectors on load (self-check).
 
+The reference-stability panel is a SYNTHETIC illustration of `physiotrust/reference_stability.py`: the page's JavaScript
+envelope mirrors `envelope(kind='normal')` and `envelope(kind='laplace')`. At build time the Python module computes the
+'normal' envelope of the default synthetic example at every budget b; the page re-computes those numbers on load.
+
     python -B research/arena/challenger_a/final/jury/demo/build_demo.py
 """
 from __future__ import annotations
 
 import hashlib
 import json
+import sys
+import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -66,6 +72,60 @@ def pct(x, nd=2):
     return f"{100 * x:.{nd}f}%"
 
 
+# Default SYNTHETIC support values for the reference-stability panel (invented numbers, no participant data). One value
+# (2.6) is deliberately far from the rest. prior 0 and lambda 5 reproduce `correction` (physiotrust/method/calibration.py).
+RS_DEFAULT = {"values": [0.4, -0.2, 0.9, 0.1, 2.6, 0.3, -0.5, 0.6], "prior": 0.0, "lam": 5.0, "b": 2, "selected": 4}
+RS_MODULE = ROOT / "physiotrust/reference_stability.py"
+
+
+def load_reference_stability():
+    """Import physiotrust.reference_stability; return (module, laplace_available).
+
+    kind='normal' needs only numpy, but the module imports the vendored M18 file (pandas, scipy) for huber/laplace. When
+    those packages are missing (the minimal jury build environment), a placeholder that raises on any use stands in for
+    that single import, so the 'normal' code path that runs is the module's own and a laplace call fails loudly.
+    """
+    sys.dont_write_bytecode = True
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    try:
+        import physiotrust.reference_stability as rs
+        return rs, True
+    except ModuleNotFoundError as exc:
+        if exc.name not in ("pandas", "scipy"):
+            raise
+    ours = lambda: [k for k in sys.modules if k == "physiotrust" or k.startswith("physiotrust.")]  # noqa: E731
+    for k in ours():
+        del sys.modules[k]
+
+    def _unavailable(*_a, **_k):
+        raise RuntimeError("robust_rest_eb needs pandas and scipy; only kind='normal' is available here")
+
+    placeholder = types.ModuleType("physiotrust.method.robust_rest_eb")
+    placeholder.huber_eb_1d = placeholder.laplace_eb_1d = _unavailable
+    sys.modules[placeholder.__name__] = placeholder
+    try:
+        import physiotrust.reference_stability as rs
+    finally:
+        for k in ours():
+            del sys.modules[k]
+    return rs, False
+
+
+def refstab_data() -> dict:
+    """Python-module envelope (kind='normal') of the default synthetic example at every budget b = 0..n."""
+    import numpy as np
+    rs, _ = load_reference_stability()
+    v, prior, lam = np.array(RS_DEFAULT["values"], float), RS_DEFAULT["prior"], RS_DEFAULT["lam"]
+    per_b = []
+    for b in range(v.size + 1):
+        e = rs.envelope(v, b, prior=prior, lam=lam, kind="normal")
+        per_b.append({"b": b, "lower": e.lower, "upper": e.upper, "argmin_d": e.argmin_d, "argmax_d": e.argmax_d})
+    est = rs.estimate(v, prior=prior, lam=lam, kind="normal")
+    return {**RS_DEFAULT, "estimate": est, "python": per_b,
+            "function": "envelope(values, b, prior=0.0, lam=5.0, kind='normal')"}
+
+
 def build(out: Path | None = None) -> Path:
     src = {
         "ledger": ROOT / "EMPIRICAL_SUPREMACY_ACCEPTANCE.json",
@@ -78,6 +138,7 @@ def build(out: Path | None = None) -> Path:
         "math": A / "ascent/math/DECISION_MATH_RESULTS.json",
         "voimath": A / "final/jury/voi/VOI_MATH.md",
         "vectors": A / "final/jury/voi/voi_test_vectors.json",
+        "refstab": RS_MODULE,
     }
     opt = {k: A / v for k, v in OPTIONAL.items() if (A / v).is_file()}
     led, ev, s24, r25, d26, j27, rc27, dm, vec = (load(src[k]) for k in (
@@ -94,6 +155,7 @@ def build(out: Path | None = None) -> Path:
     abst = a27["frozen"]["abstain_cost"]
     srcinfo = {k: {"path": REL(v), "sha256": sha_lf(v)} for k, v in {**src, **opt}.items()}
     red19 = 1 - e19["stage_c_adaptive_usable_support"] / e19["stage_c_fixed_k10_usable_support"]
+    refstab = refstab_data()
 
     def pt(c):
         return f"{100 * c['mean']:+.2f} pt [{100 * c['ci95'][0]:+.2f}, {100 * c['ci95'][1]:+.2f}]"
@@ -192,6 +254,14 @@ def build(out: Path | None = None) -> Path:
                    "final/jury/voi/voi.py on load (self-check below)."),
          "scope": "A demonstration of the decision function, not a prediction for any participant",
          "source": "vectors", "key": "vectors"},
+        {"id": "Reference stability", "status": "synthetic",
+         "title": "Deletion envelope of the personal correction (panel below)",
+         "value": (f"Synthetic support values only; the page reproduces the {len(refstab['python'])} envelopes that "
+                   "physiotrust/reference_stability.py gives for the default example (prior 0, lambda 5, b = 0.."
+                   f"{len(refstab['values'])}; self-check in the panel)."),
+         "scope": ("Illustration of an exact bound on deletions of support values: it does not bound replaced values, "
+                   "does not identify the true reference and does not detect coherent shifts; no HABS data"),
+         "source": "refstab", "key": refstab["function"]},
     ]
     if "e29c" in later:
         rows.append({"id": "E29C", "status": "synthetic", "title": "Reference-integrity witnesses (synthetic interventions)",
@@ -221,7 +291,8 @@ def build(out: Path | None = None) -> Path:
             "wr": e19["width_ratio_vs_stage_a_cf"]}
     data = {"voi": {"n_grid": vec["n_grid"], "half_width_sd": vec["half_width_sd"],
                     "degraded_factor": vec["degraded_factor"]},
-            "vectors": vec["vectors"], "rows": rows, "sources": srcinfo, "classes": CLASSES, "class_order": list(CLASSES), "acct": acct}
+            "vectors": vec["vectors"], "rows": rows, "sources": srcinfo, "classes": CLASSES, "class_order": list(CLASSES), "acct": acct,
+            "refstab": refstab}
     html = TEMPLATE.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":"), sort_keys=True))
     out = out or HERE / "index.html"
     out.write_text(html, encoding="utf-8", newline="\n")
@@ -297,6 +368,35 @@ th{font-size:.86rem;color:var(--muted);font-weight:600}
 .check.pass{color:var(--go);font-weight:700} .check.fail{color:var(--rej);font-weight:700}
 footer{max-width:72rem;margin:0 auto;padding:0 1.5rem 2rem;color:var(--muted);font-size:.85rem}
 .stack>*+*{margin-top:1.25rem}
+#rs{margin-top:1.25rem}
+.rs-grid{display:grid;grid-template-columns:minmax(15rem,20rem) minmax(0,1fr);gap:1.25rem;align-items:start}
+.rs-grid>*{min-width:0}
+@media (max-width:52rem){.rs-grid{grid-template-columns:1fr}}
+.rs-vals{display:grid;gap:.3rem;margin:.4rem 0}
+.rs-row{display:grid;grid-template-columns:2.2rem 1fr auto;gap:.4rem;align-items:center}
+.rs-row label{margin:0;font-weight:600}
+.rs-row input{width:100%;padding:.25rem .35rem;font:inherit;border:1px solid var(--rule);border-radius:.3rem}
+.rs-row input[aria-invalid=true]{border-color:var(--rej)}
+#rs input[type=number]{font-variant-numeric:tabular-nums}
+#rs-prior,#rs-lam{width:100%;padding:.25rem .35rem;font:inherit;border:1px solid var(--rule);border-radius:.3rem}
+button{font:inherit;padding:.3rem .7rem;border:1px solid var(--a);border-radius:.3rem;background:#fff;color:var(--a);cursor:pointer}
+button:hover{background:#eef1fa} button:disabled{opacity:.5;cursor:not-allowed}
+button.rs-rm{border-color:var(--rule);color:var(--muted);padding:.15rem .5rem;font-size:.85rem}
+.rs-btns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}
+.rs-formula{font-size:1.02rem;background:#f6f8f9;border:1px solid var(--rule);border-radius:.35rem;padding:.5rem .7rem;overflow-x:auto}
+.rs-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem;margin:.8rem 0}
+.rs-card{border:1px solid var(--rule);border-radius:.4rem;padding:.6rem .75rem}
+.rs-card h3{font-size:1rem;margin:0 0 .3rem}
+.rs-card dl{display:grid;grid-template-columns:auto 1fr;gap:.15rem .7rem;margin:.3rem 0;font-size:.92rem}
+.rs-card dd{font-size:.95rem;font-weight:600}
+.rs-rule{margin:.4rem 0 0;font-size:.9rem;padding:.35rem .5rem;border-left:4px solid var(--go);background:#eef6f3}
+.rs-rule.fallback{border-left-color:var(--rej);background:#f8eeed}
+.rs-dot{cursor:grab;fill:#2c46a0;stroke:#fff;stroke-width:2}
+.rs-dot.sel{fill:#8a4f0e}
+.rs-dot:focus{outline:none} .rs-dot:focus-visible{stroke:var(--focus);stroke-width:4}
+#rs-svg{touch-action:none;user-select:none;display:block}
+.rs-limits{margin:.4rem 0 0;padding-left:1.2rem;font-size:.92rem}
+.rs-tbl td,.rs-tbl th{padding:.25rem .4rem;font-size:.85rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:40rem){#ev thead{display:none} #ev tr,#ev th,#ev td{display:block;width:auto!important} #ev td{border-top:0;padding-top:0} .bar{grid-template-columns:6.5rem 1fr 3.2rem}}
 </style>
@@ -391,6 +491,87 @@ footer{max-width:72rem;margin:0 auto;padding:0 1.5rem 2rem;color:var(--muted);fo
     </section>
   </div>
 </div>
+
+<section id="rs" aria-labelledby="h-rs">
+  <h2 id="h-rs">Reference stability: how far can deleted support values move the personal correction?
+    <span class="badge synthetic">Synthetic illustration</span></h2>
+  <p class="synthetic" id="rs-synth"><strong>SYNTHETIC EXAMPLE.</strong> The support values below are invented numbers,
+  not measurements of any participant, session or sensor. Evidence class: synthetic illustration of
+  <code>physiotrust/reference_stability.py</code>. Nothing here is a HABS result.</p>
+  <p class="why">The personal correction is estimated from n support values r<sub>1</sub>..r<sub>n</sub> by shrinkage
+  towards a prior &pi;. If up to b support values can be deleted (a sensor fault, a rejected clip), the estimate can move.
+  Because the estimator is symmetric and nondecreasing in every value, the extreme cases are exact: deleting the d
+  largest values gives the lowest reachable estimate, deleting the d smallest the highest. Minimising and maximising over
+  d = 0..b gives the exact deletion envelope [L, U]; both ends are attained by real deletions.</p>
+  <div class="rs-grid">
+    <div>
+      <fieldset aria-describedby="rs-synth">
+        <legend>Synthetic support values <span class="badge synthetic">Synthetic</span></legend>
+        <span class="hint">Type a number, drag a dot in the chart, or focus a dot and use the arrow keys (Shift for steps
+        of 0.5). An empty field is excluded as missing.</span>
+        <div id="rs-vals" class="rs-vals" role="group" aria-label="Support values"></div>
+        <div class="rs-btns"><button type="button" id="rs-add">Add a value</button></div>
+        <label for="rs-prior">Prior &pi; (population prior)
+          <span class="hint">0 for the frozen correction.</span></label>
+        <input id="rs-prior" type="number" step="0.1" value="0">
+        <label for="rs-lam">Shrinkage &lambda;
+          <span class="hint">5 for the frozen correction; 0 gives the plain mean and the plain median.</span></label>
+        <input id="rs-lam" type="number" step="0.5" min="0" value="5">
+        <label for="rs-b">Deletion budget b <output class="v num" id="rs-bv" for="rs-b"></output>
+          <span class="hint">Number of support values that may be deleted (0..n).</span></label>
+        <input id="rs-b" type="range" min="0" max="8" step="1" value="2">
+        <div class="rs-btns">
+          <button type="button" id="rs-shift" aria-describedby="rs-shiftmsg">Coherent shift: add +1 to every value</button>
+          <button type="button" id="rs-reset">Reset synthetic example</button>
+        </div>
+      </fieldset>
+    </div>
+    <div>
+      <div id="rs-formula" class="rs-formula num" aria-live="polite"></div>
+      <svg id="rs-svg" viewBox="0 0 640 210" width="100%" role="group" aria-labelledby="rs-svg-title">
+        <title id="rs-svg-title">Support values, prior and deletion envelopes on one axis</title>
+      </svg>
+      <div class="rs-cards">
+        <div class="rs-card" aria-live="polite">
+          <h3>Shrinkage estimate (the correction)</h3>
+          <dl id="rs-main"></dl>
+          <p id="rs-rule-main" class="rs-rule"></p>
+        </div>
+        <div class="rs-card" aria-live="polite">
+          <h3>Robust alternative: shrunk median</h3>
+          <dl id="rs-rob"></dl>
+          <p id="rs-rule-rob" class="rs-rule"></p>
+        </div>
+      </div>
+      <p class="hint">Display rule used in this illustration (not the frozen operational rule): if the envelope contains
+      the prior &pi;, deleting b values could put the correction on the other side of the prior, so the display falls back
+      to the population prior; otherwise it keeps the estimate. The shrunk median is the module's
+      <code>kind='laplace'</code> estimator, argmin &Sigma;|r &minus; &theta;| + &lambda;/2 (&theta; &minus; &pi;)<sup>2</sup>,
+      with its own exact envelope from the same theorem.</p>
+      <p id="rs-shiftmsg" class="why" aria-live="polite"></p>
+      <p class="synthetic"><strong>Uncertainty.</strong> The envelope is not a confidence interval and has no coverage
+      probability. It says how far deletions alone could move the estimate computed from these values; sampling noise in
+      the support values, and the distance between the estimate and the true reference, are separate and not shown.</p>
+      <h3 class="hint" style="margin:.8rem 0 0">Limitations of the certificate</h3>
+      <ul class="rs-limits">
+        <li>It bounds deletions only, not replaced or corrupted values that stay in the support.</li>
+        <li>It does not identify the true reference and does not say which value is wrong.</li>
+        <li>It does not detect coherent shifts: when every value moves together the envelope stays as narrow as before
+        (try the coherent-shift button).</li>
+        <li>The midpoint (L + U)/2 minimises the worst-case distance to any reachable estimate, not prediction error.</li>
+      </ul>
+      <details style="margin-top:.8rem">
+        <summary>Precomputed check: Python module versus this page (default synthetic example)</summary>
+        <p class="why">At build time <code>physiotrust/reference_stability.py</code> computed
+        <code id="rs-fn"></code> for the default example at every b; the page recomputes each with its own JavaScript.</p>
+        <div style="overflow-x:auto"><table class="rs-tbl num" id="rs-tbl">
+          <thead><tr><th scope="col">b</th><th scope="col">L (Python)</th><th scope="col">U (Python)</th><th scope="col">L (page)</th><th scope="col">U (page)</th><th scope="col">largest |difference|</th></tr></thead>
+          <tbody></tbody></table></div>
+      </details>
+      <p id="rs-chk" class="check" aria-live="polite">Running&hellip;</p>
+    </div>
+  </div>
+</section>
 </main>
 <footer>
   <p>Theory: expected value of sample information (Raiffa &amp; Schlaifer 1961; Howard 1966). Derivation and proofs:
@@ -525,8 +706,205 @@ function selfCheck(){
   el.textContent = (bad === 0 ? "Pass: " : "Fail: ") + `${ok} of ${DATA.vectors.length} reference vectors reproduced (largest deviation ${maxdev.toExponential(1)}).`;
   window.__selfcheck = {ok, bad, maxdev};
 }
+// ---- reference-stability mirror:begin (physiotrust/reference_stability.py: estimate, envelope; kinds normal, laplace) ----
+function rsSorted(values){ return values.filter(v => Number.isFinite(v)).sort((a, b) => a - b); }
+function rsNormal(r, prior, lam){
+  const den = r.length + lam;
+  if (r.length === 0 || !Number.isFinite(lam) || den <= 0) return prior;
+  let s = 0; for (const x of r) s += x - prior;
+  return prior + s/den;
+}
+function rsMedian(r){ const z = r.slice().sort((a, b) => a - b), n = z.length, h = Math.floor(n/2);
+  return n % 2 ? z[h] : (z[h-1] + z[h])/2; }
+function rsLaplace(r, prior, lam){  // robust_rest_eb.laplace_eb_1d: median of r and n + 1 grid points
+  const n = r.length;
+  if (n === 0 || !Number.isFinite(lam)) return prior;
+  if (lam <= 0) return rsMedian(r);
+  const z = r.slice(); for (let k = 0; k <= n; k++) z.push(prior + (n - 2*k)/lam);
+  z.sort((a, b) => a - b);
+  return z[n];
+}
+function rsEnvelope(values, budget, prior, lam, kind){
+  if (!Number.isInteger(budget) || budget < 0) throw new Error("budget must be a non-negative integer");
+  const r = rsSorted(values), n = r.length, D = Math.min(budget, n);
+  const f = kind === "laplace" ? rsLaplace : rsNormal;
+  const est = f(r, prior, lam), lows = [], ups = [];
+  if (kind === "normal"){
+    const c = r.map(x => x - prior), lo = [0], hi = [0];  // prefix sums of the smallest / largest j centred values
+    for (let j = 0; j < n; j++){ lo.push(lo[j] + c[j]); hi.push(hi[j] + c[n-1-j]); }
+    for (let d = 0; d <= D; d++){
+      const m = n - d, den = m + lam;
+      if (m === 0 || !Number.isFinite(lam) || den <= 0){ lows.push(prior); ups.push(prior); continue; }
+      lows.push(prior + lo[m]/den); ups.push(prior + hi[m]/den);
+    }
+  } else {
+    for (let d = 0; d <= D; d++){ lows.push(f(r.slice(0, n-d), prior, lam)); ups.push(f(r.slice(d), prior, lam)); }
+  }
+  let li = 0, ui = 0;
+  for (let d = 1; d <= D; d++){ if (lows[d] < lows[li]) li = d; if (ups[d] > ups[ui]) ui = d; }
+  return {n, budget, estimate: est, lower: Math.min(lows[li], est), upper: Math.max(ups[ui], est),
+          argmin_d: li, argmax_d: ui, lower_by_d: lows, upper_by_d: ups};
+}
+// ---- reference-stability mirror:end ----
+
+// ---- Reference stability panel (SYNTHETIC illustration) ----
+const RS = DATA.refstab, RS_MAX = 16, RS_W = 640, RS_L = 20, RS_R = 20;
+const rs = {values: RS.values.slice(), sel: RS.selected, drag: null, axis: null, shiftMsg: ""};
+function rsF(x, d=4){ const v = Math.abs(x) < 5e-13 ? 0 : x; return (v > 0 ? "+" : v < 0 ? "-" : "") + Math.abs(v).toFixed(d); }
+function rsParams(){
+  const pe = $("rs-prior"), le = $("rs-lam");
+  const pOk = pe.value.trim() !== "" && Number.isFinite(+pe.value), lOk = le.value.trim() !== "" && Number.isFinite(+le.value) && +le.value >= 0;
+  pe.setAttribute("aria-invalid", String(!pOk)); le.setAttribute("aria-invalid", String(!lOk));
+  return {prior: pOk ? +pe.value : RS.prior, lam: lOk ? +le.value : RS.lam, pOk, lOk};
+}
+function rsRound(v){ return Math.round(v*1e6)/1e6; }
+function rsBuildInputs(focusIdx){
+  const box = $("rs-vals"); box.innerHTML = "";
+  rs.values.forEach((v, i) => {
+    const row = document.createElement("div"); row.className = "rs-row";
+    row.innerHTML = `<label for="rs-v${i}">r<sub>${i+1}</sub></label><input id="rs-v${i}" type="number" step="0.1" inputmode="decimal" value="${Number.isFinite(v) ? v : ""}" data-i="${i}"><button type="button" class="rs-rm" data-i="${i}" aria-label="Remove value ${i+1}">Remove</button>`;
+    box.appendChild(row);
+  });
+  $("rs-add").disabled = rs.values.length >= RS_MAX;
+  if (focusIdx !== undefined){ const el = $("rs-v" + focusIdx) || $("rs-add"); el.focus(); }
+}
+function rsSyncInputs(){
+  rs.values.forEach((v, i) => { const el = $("rs-v" + i); if (el && el !== document.activeElement) el.value = Number.isFinite(v) ? v : ""; });
+}
+function rsCard(env, prior, n, b, label){
+  const mid = (env.lower + env.upper)/2, contains = env.lower <= prior && prior <= env.upper;
+  const dl = `<dt>Estimate (no deletion)</dt><dd class="num">${rsF(env.estimate)}</dd>
+    <dt>Envelope [L, U], b = ${b}</dt><dd class="num">[${rsF(env.lower)}, ${rsF(env.upper)}]</dd>
+    <dt>Width U &minus; L</dt><dd class="num">${(env.upper - env.lower).toFixed(4)}</dd>
+    <dt>Midpoint (L + U)/2</dt><dd class="num">${rsF(mid)}</dd>
+    <dt>L attained by</dt><dd>${env.argmin_d ? `deleting the ${env.argmin_d} largest` : "no deletion"}</dd>
+    <dt>U attained by</dt><dd>${env.argmax_d ? `deleting the ${env.argmax_d} smallest` : "no deletion"}</dd>`;
+  let rule, fb;
+  if (n === 0){ fb = true; rule = `No valid support value: the ${label} is the prior &pi; = ${rsF(prior)}.`; }
+  else if (contains){ fb = true; rule = `Fallback to the population prior &pi; = ${rsF(prior)}: the envelope contains &pi;, so deleting ${b} value${b === 1 ? "" : "s"} could put the ${label} on the other side of the prior.`; }
+  else { fb = false; rule = `Keep the estimate ${rsF(env.estimate)}: the envelope excludes &pi; = ${rsF(prior)}, so no deletion of ${b} value${b === 1 ? "" : "s"} moves the ${label} across the prior.`; }
+  return {dl, rule, fb};
+}
+function rsAxis(r, prior, envs){
+  const pts = r.concat([prior]); for (const e of envs) pts.push(e.lower, e.upper);
+  const lo = Math.min(-1, Math.floor((Math.min(...pts) - 0.5)*2)/2), hi = Math.max(3, Math.ceil((Math.max(...pts) + 0.5)*2)/2);
+  return {lo, hi};
+}
+function rsX(v){ const a = rs.axis; return RS_L + (v - a.lo)/(a.hi - a.lo)*(RS_W - RS_L - RS_R); }
+function rsInvX(x){ const a = rs.axis; return a.lo + (x - RS_L)/(RS_W - RS_L - RS_R)*(a.hi - a.lo); }
+function rsDraw(prior, env, rob){
+  const svg = $("rs-svg"), a = rs.axis, focused = document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("rs-dot") ? +document.activeElement.dataset.i : null;
+  const span = a.hi - a.lo, step = span > 10 ? 2 : span > 5 ? 1 : 0.5;
+  let g = `<title id="rs-svg-title">Support values, prior and deletion envelopes on one axis</title>`;
+  for (let t = Math.ceil(a.lo/step)*step; t <= a.hi + 1e-9; t += step){ const x = rsX(t).toFixed(1);
+    g += `<line x1="${x}" x2="${x}" y1="22" y2="182" stroke="#e1e6ea"/><text x="${x}" y="198" text-anchor="middle">${(+t.toFixed(2)).toString()}</text>`; }
+  const band = (e, y, h, fill, stroke, name) => {
+    const x0 = rsX(e.lower), x1 = rsX(e.upper), xe = rsX(e.estimate);
+    return `<rect x="${x0.toFixed(1)}" y="${y}" width="${Math.max(x1 - x0, 1.5).toFixed(1)}" height="${h}" fill="${fill}" stroke="${stroke}"><title>${name} envelope [${rsF(e.lower)}, ${rsF(e.upper)}]</title></rect>`
+      + `<line x1="${xe.toFixed(1)}" x2="${xe.toFixed(1)}" y1="${y - 4}" y2="${y + h + 4}" stroke="${stroke}" stroke-width="3"/>`
+      + `<text x="${RS_L}" y="${y - 6}" style="fill:${stroke}">${name}: envelope (band) and estimate (bar)</text>`;
+  };
+  g += band(env, 34, 22, "#dfe5f6", "#2c46a0", "shrinkage estimate");
+  g += band(rob, 88, 22, "#f3e6d6", "#8a4f0e", "shrunk median");
+  const xp = rsX(prior).toFixed(1);
+  g += `<line x1="${xp}" x2="${xp}" y1="22" y2="182" stroke="#a3261b" stroke-width="1.6" stroke-dasharray="5 4"/><text x="${(+xp + 4).toFixed(1)}" y="182" style="fill:#a3261b">prior &#960;</text>`;
+  g += `<text x="${RS_L}" y="136">synthetic support values (drag, or focus and use arrow keys)</text>`;
+  const order = rs.values.map((v, i) => [v, i]).filter(p => Number.isFinite(p[0])).sort((p, q) => p[0] - q[0]);
+  let lastX = -1e9, lane = 0;
+  for (const [v, i] of order){
+    const x = rsX(v); lane = (x - lastX < 14) ? (lane + 1) % 3 : 0; lastX = x;
+    g += `<circle class="rs-dot${i === rs.sel ? " sel" : ""}" data-i="${i}" cx="${x.toFixed(1)}" cy="${158 - lane*9}" r="8" tabindex="0" role="slider" aria-label="Support value ${i+1}" aria-valuemin="${a.lo}" aria-valuemax="${a.hi}" aria-valuenow="${v}" aria-valuetext="Support value ${i+1}: ${v.toFixed(2)}"><title>r${i+1} = ${v.toFixed(2)}</title></circle>`;
+  }
+  svg.innerHTML = g;
+  if (focused !== null){ const el = svg.querySelector(`.rs-dot[data-i="${focused}"]`); if (el) el.focus(); }
+}
+function rsCompute(){
+  const P = rsParams(), r = rsSorted(rs.values), n = r.length, bEl = $("rs-b");
+  bEl.max = String(n); if (+bEl.value > n) bEl.value = String(n);
+  const b = Math.min(+bEl.value, n);
+  return {P, r, n, b, env: rsEnvelope(rs.values, b, P.prior, P.lam, "normal"), rob: rsEnvelope(rs.values, b, P.prior, P.lam, "laplace")};
+}
+function rsRender(){
+  const {P, r, n, b, env, rob} = rsCompute();
+  $("rs-bv").textContent = `${b} of ${n}`;
+  let s = 0; for (const x of r) s += x - P.prior;
+  $("rs-formula").innerHTML = `Estimate b&#770; = &pi; + &Sigma;(r &minus; &pi;) / (n + &lambda;) = ${rsF(P.prior, 2)} + (${rsF(s)}) / (${n} + ${P.lam}) = <strong>${rsF(env.estimate)}</strong>`
+    + (n === 0 ? " (zero valid values: the estimate is the prior)" : "")
+    + (P.pOk && P.lOk ? "" : ` <span style="color:var(--rej)">(invalid prior or &lambda; field: using ${P.pOk ? "" : "&pi; = " + RS.prior + " "}${P.lOk ? "" : "&lambda; = " + RS.lam})</span>`);
+  const cm = rsCard(env, P.prior, n, b, "correction"), cr = rsCard(rob, P.prior, n, b, "shrunk median");
+  $("rs-main").innerHTML = cm.dl; $("rs-rob").innerHTML = cr.dl;
+  $("rs-rule-main").innerHTML = cm.rule; $("rs-rule-main").className = "rs-rule" + (cm.fb ? " fallback" : "");
+  $("rs-rule-rob").innerHTML = cr.rule; $("rs-rule-rob").className = "rs-rule" + (cr.fb ? " fallback" : "");
+  $("rs-shiftmsg").textContent = rs.shiftMsg;
+  rs.values.forEach((v, i) => { const el = $("rs-v" + i); if (el) el.setAttribute("aria-invalid", String(!Number.isFinite(v))); });
+  if (rs.drag === null) rs.axis = rsAxis(r, P.prior, [env, rob]);
+  rsDraw(P.prior, env, rob);
+}
+function rsSet(i, v){ rs.values[i] = rsRound(Math.min(Math.max(v, rs.axis.lo), rs.axis.hi)); rs.sel = i; rs.shiftMsg = ""; rsSyncInputs(); rsRender(); }
+function rsSvgValue(e){ const box = $("rs-svg").getBoundingClientRect(); return Math.round(rsInvX((e.clientX - box.left)/box.width*RS_W)*20)/20; }
+function rsInit(){
+  rsBuildInputs();
+  $("rs-fn").textContent = RS.function;
+  $("rs-vals").addEventListener("input", e => { const i = +e.target.dataset.i; if (!Number.isInteger(i)) return;
+    const t = e.target.value.trim(); rs.values[i] = t === "" ? NaN : +t; rs.sel = i; rs.shiftMsg = ""; rsRender(); });
+  $("rs-vals").addEventListener("click", e => { const bt = e.target.closest(".rs-rm"); if (!bt) return;
+    const i = +bt.dataset.i; rs.values.splice(i, 1); rs.sel = Math.min(rs.sel, rs.values.length - 1); rs.shiftMsg = "";
+    rsBuildInputs(Math.min(i, rs.values.length - 1)); rsRender(); });
+  $("rs-add").addEventListener("click", () => { if (rs.values.length >= RS_MAX) return; rs.values.push(0); rs.sel = rs.values.length - 1; rs.shiftMsg = "";
+    rsBuildInputs(rs.values.length - 1); rsRender(); });
+  for (const id of ["rs-prior", "rs-lam", "rs-b"]) $(id).addEventListener("input", () => { rs.shiftMsg = ""; rsRender(); });
+  $("rs-shift").addEventListener("click", () => {
+    const before = rsCompute();
+    rs.values = rs.values.map(v => Number.isFinite(v) ? rsRound(v + 1) : v);
+    const after = rsCompute(), wb = before.env.upper - before.env.lower, wa = after.env.upper - after.env.lower;
+    rs.shiftMsg = `Coherent shift +1 applied to all ${after.n} values. The estimate moved by ${rsF(after.env.estimate - before.env.estimate)} `
+      + `(n/(n + lambda) = ${(after.n/(after.n + after.P.lam)).toFixed(4)}), but the envelope width at b = ${after.b} went from ${wb.toFixed(4)} to `
+      + `${wa.toFixed(4)} (change ${rsF(wa - wb)}). For each deletion count the width is unchanged by a common shift; the total width changes `
+      + `only if the deletion count attaining L or U changes. A deletion certificate cannot see a fault that moves every value together.`;
+    rsSyncInputs(); rsRender(); });
+  $("rs-reset").addEventListener("click", () => { rs.values = RS.values.slice(); rs.sel = RS.selected; rs.shiftMsg = "";
+    $("rs-prior").value = String(RS.prior); $("rs-lam").value = String(RS.lam); $("rs-b").max = String(RS.values.length); $("rs-b").value = String(RS.b);
+    rsBuildInputs(); rsRender(); });
+  const svg = $("rs-svg");
+  svg.addEventListener("pointerdown", e => {
+    const dot = e.target.closest(".rs-dot");
+    if (dot) rs.sel = +dot.dataset.i; else if (!Number.isFinite(rs.values[rs.sel])) return;
+    if (rs.sel < 0 || rs.sel >= rs.values.length) return;
+    rs.drag = rs.sel; svg.setPointerCapture(e.pointerId); e.preventDefault();
+    rsSet(rs.drag, rsSvgValue(e));
+    const el = svg.querySelector(`.rs-dot[data-i="${rs.drag}"]`); if (el) el.focus();
+  });
+  svg.addEventListener("pointermove", e => { if (rs.drag !== null) rsSet(rs.drag, rsSvgValue(e)); });
+  const end = () => { if (rs.drag !== null){ rs.drag = null; rsRender(); } };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  svg.addEventListener("keydown", e => {
+    const dot = e.target.closest(".rs-dot"); if (!dot) return;
+    const i = +dot.dataset.i, st = e.shiftKey ? 0.5 : 0.1;
+    const delta = {ArrowRight: st, ArrowUp: st, ArrowLeft: -st, ArrowDown: -st}[e.key];
+    if (delta === undefined) return;
+    e.preventDefault(); rsSet(i, rs.values[i] + delta);
+  });
+  rsRender(); rsSelfCheck();
+}
+function rsSelfCheck(){
+  const tb = document.querySelector("#rs-tbl tbody"); let ok = 0, bad = 0, maxdev = 0;
+  for (const row of RS.python){
+    const e = rsEnvelope(RS.values, row.b, RS.prior, RS.lam, "normal");
+    const dev = Math.max(Math.abs(e.lower - row.lower), Math.abs(e.upper - row.upper));
+    maxdev = Math.max(maxdev, dev);
+    if (dev < 1e-12 && e.argmin_d === row.argmin_d && e.argmax_d === row.argmax_d) ok++; else bad++;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${row.b}</td><td>${rsF(row.lower, 6)}</td><td>${rsF(row.upper, 6)}</td><td>${rsF(e.lower, 6)}</td><td>${rsF(e.upper, 6)}</td><td>${dev.toExponential(1)}</td>`;
+    tb.appendChild(tr);
+  }
+  const el = $("rs-chk");
+  el.className = "check " + (bad === 0 ? "pass" : "fail");
+  el.textContent = (bad === 0 ? "Pass: " : "Fail: ") + `${ok} of ${RS.python.length} envelopes from physiotrust/reference_stability.py reproduced for the default synthetic example (largest deviation ${maxdev.toExponential(1)}).`;
+  window.__rscheck = {ok, bad, maxdev};
+}
+
 for (const id of ["p", "s", "c", "k", "q", "src"]) $(id).addEventListener("input", render);
-renderAccounting(); renderEvidence(); render(); selfCheck();
+renderAccounting(); renderEvidence(); render(); selfCheck(); rsInit();
 </script>
 </body>
 </html>
