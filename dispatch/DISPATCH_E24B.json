@@ -1,0 +1,65 @@
+{
+  "campaign": "E24-B",
+  "candidate_branch": "research/arena-neon-20261205",
+  "candidate_base_commit": "5c5bc35979a4157733b9817bba3f6a92b67fa345",
+  "overlay_target_commit": "327ff800b6a26a9add529f9258da78399140969f",
+  "contract_version": "physiotrust.receipt_contract/1",
+  "provenance_version": "physiotrust.trusted_provenance/1",
+  "scorer_revision": "score_e24b/1",
+  "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d179fd71641495a6a1e814087e0bbce32e hand-in fallback intact)",
+  "route_patch_file": "dispatch/route_e24b.patch",
+  "route_patch_lf_sha256": "cb23a05c43e632b9f10805380cdba2f79410fa2386d699a2af4b662288b4baee",
+  "entrypoint": "physiotrust.campaign_e24b:process",
+  "scorer": "physiotrust.score_e24b:score",
+  "protocol_file": "physiotrust/FREEZE_E24B.md",
+  "protocol_lf_sha256": "fa46bf5a5452eef3ae9560d1cb2545bbb7acfec91b5942ce09856963e58482cb",
+  "code_manifest_sha256": "702b7cec1eca21016b83eeceb72465b4840f96a47bac3149b6aa7ceb665f2cb1",
+  "device": "cpu",
+  "requirements_file": "requirements.txt",
+  "requirements_summary": [
+    "numpy==2.4.6",
+    "pandas==3.0.1",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "threadpoolctl==3.8.0",
+    "joblib==1.6.0",
+    "cloudpickle==3.1.2",
+    "narwhals==2.28.0",
+    "python-dateutil==4.0.0",
+    "tzdata==2026.6",
+    "pyedflib==0.1.42",
+    "mne==1.13.2"
+  ],
+  "primary_holm_arms": [
+    "E24B_CAPPED_NESTED",
+    "E24B_FIT_SELECTOR_CAPPED"
+  ],
+  "diagnostic_arms": [
+    "E19_INCUMBENT",
+    "B_SIMPLE_QUANTILE_BOX",
+    "E24B_DISCARD_CAP",
+    "E24B_SATURATION_CMAX"
+  ],
+  "negative_controls": [
+    "NC_INVERTED_TAIL_WEIGHTS",
+    "NC_CAUSAL_PERTURBATION",
+    "NC_SMALL_M8_ABSTENTION",
+    "NC_CAL_SELECTION_LEAKAGE",
+    "NC_FUTURE_MASK_INVARIANCE"
+  ],
+  "approved_data_scope": "Pinned non-C1 organizer mount release (cohort_filter.PINNED_TABLES); Cohort 1 excluded before outcome access; eye streams blocked by raw/guard.py",
+  "acceptance_rule": "Fixes P0 6.1-6.7: unit-consistent u_e=err*units, participant-balanced vs query-pooled vs coord-balanced parity, 100% fail-closed score_e24b recomputation, prediction-time req_mask invariance, honest +inf selector, capped nested feasibility score R(x,y) + C_max saturation + min(k,F)/(m+1) bound, 5 NCs, Holm over {E24B_CAPPED_NESTED, E24B_FIT_SELECTOR_CAPPED} strictly on width_ratio",
+  "wall_budget_seconds": 3300,
+  "expected_artifacts": [
+    "physiotrust_e24b_study.json",
+    "PHYSIOTRUST_E24B_COVERAGE.json",
+    "SHA256SUMS.txt"
+  ],
+  "rollback_plan": "git apply -R dispatch/route_e24b.patch restoring byte-identical a03e78d179fd71641495a6a1e814087e0bbce32e:process.py on origin/main 327ff800b6a26a9add529f9258da78399140969f",
+  "independent_review_status": "PENDING_VERIFIER_SIGN_OFF",
+  "dispatch_authorized": false,
+  "blockers": [
+    "Requires @e22-verifier SUPREMACY_CLEAR sign-off",
+    "Requires designated dispatch owner authorization (supersedes E23-B for mounted queue)"
+  ]
+}
