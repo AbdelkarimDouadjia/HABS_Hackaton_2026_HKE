@@ -141,6 +141,7 @@ def build(out: Path | None = None) -> Path:
         "refstab": RS_MODULE,
         "regret": A / "dominion/E30C_REGRET_ANALYSIS.json",
         "frontier": A / "leviathan/e32a/SYNTHETIC_FRONTIER.json",
+        "ndec": A / "nexus_decision/NEXUS_DECISION_RESULTS.json",
     }
     opt = {k: A / v for k, v in OPTIONAL.items() if (A / v).is_file()}
     led, ev, s24, r25, d26, j27, rc27, dm, vec = (load(src[k]) for k in (
@@ -285,6 +286,24 @@ def build(out: Path | None = None) -> Path:
                  "scope": ("Descriptive post hoc arithmetic on an exposed population (109 sessions); no interval; selects "
                            "no method; not an estimate of real corruption rates"),
                  "source": "regret", "key": "table, max_regret_ranking"})
+    nd = load(src["ndec"])
+    ndh, ndv = nd["risk"]["held"], nd["risk"]["nexus_vs_ref"]["review"]
+    ndsh, nda = nd["risk"]["nexus_vs_shuf"]["action"], nd["action"]["held"]
+    rows.append({"id": "NEXUS decision study", "status": "measured",
+                 "title": "Narrower intervals did not mean better decisions (not promoted)",
+                 "value": (f"Point only: {pct(ndh['POINT']['action'], 1)} action, {pct(ndh['POINT']['risk'], 1)} wrong. "
+                           f"Equal-coordinate reference: {pct(ndh['EQ_COORD']['action'], 1)} / {pct(ndh['EQ_COORD']['risk'], 1)}, "
+                           f"mean half-width {ndh['EQ_COORD']['half_width']:.4f}; NEXUS: {pct(ndh['NEXUS']['action'], 1)} / "
+                           f"{pct(ndh['NEXUS']['risk'], 1)}, half-width {ndh['NEXUS']['half_width']:.4f}. Review burden "
+                           f"{ndv['diff'] * 100:+.1f} pt [{ndv['ci95'][0] * 100:+.1f}, {ndv['ci95'][1] * 100:+.1f}] "
+                           f"(gate: 20% relative). Shuffled-scale control acted {-ndsh['diff'] * 100:.1f} pt more often at higher "
+                           f"error, so neither dominates. At a matched 30% action rate NEXUS erred {pct(nda['NEXUS']['risk'], 1)} "
+                           f"vs one global width {pct(nda['GLOBAL']['risk'], 1)}. Decision: {nd['decision']}"),
+                 "scope": (f"{nd['participants']} previously exposed Day-1 participants (development evidence); frozen protocol, "
+                           "run once (attempt 2 after a recorded MemoryError); targets matched on calibration data, so held "
+                           "rates are approximate; pooled calibration-side reference choice (bias direction not guaranteed), "
+                           "unrecorded exclusion count, a single shuffle. No review or acquisition saving is claimed"),
+                 "source": "ndec", "key": "risk.held; risk.nexus_vs_ref.review; risk.nexus_vs_shuf.action; action.held; decision"})
     if "e29c" in later:
         rows.append({"id": "E29C", "status": "synthetic", "title": "Reference-integrity witnesses (synthetic interventions)",
                      "value": "As given in its summary file: " + later_status(later["e29c"]) + ".",

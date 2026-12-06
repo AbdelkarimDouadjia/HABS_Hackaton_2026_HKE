@@ -63,6 +63,15 @@ class DemoBuild(unittest.TestCase):
             else:
                 self.assertIn(r["source"], self.data["sources"], r["id"])
 
+    def test_nexus_decision_row(self):
+        r = self.rows["NEXUS decision study"]
+        self.assertEqual(r["status"], "measured")
+        for frag in ("84.8% action, 31.5% wrong", "20.1% / 12.0%", "1.2523", "22.7% / 11.6%", "0.8374",
+                     "-2.6 pt [-4.6, -0.6]", "18.7% vs one global width 16.5%", "no_decision_gain"):
+            self.assertIn(frag, r["value"], frag)
+        self.assertIn("100 previously exposed", r["scope"])
+        self.assertIn("No review or acquisition saving is claimed", r["scope"])
+
     def test_no_stale_status(self):
         low = self.html.lower()
         for phrase in ("hypothesis", "not executed", "being frozen", "no e27c result", "no outcome exists"):
