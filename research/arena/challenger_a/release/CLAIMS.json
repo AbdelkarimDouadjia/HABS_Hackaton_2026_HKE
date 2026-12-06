@@ -1102,7 +1102,7 @@
     "reference chosen on CAL pooled across folds (direction of any bias unknown); excluded-entry count not recorded; one shuffle (seed 20261206 + fold, freeze text says 20261206)",
     "attempt 1 failed (MemoryError, no outcome); attempt 2 ran the identical frozen code with 2 workers",
     "no real review or acquisition saving, no validated decision policy, no independent confirmation",
-    "independent audit (NEXUS_DECISION_AUDIT.md): the decision holds under any of the three simple references (best NEXUS relative review reduction 11.4%, vs GLOBAL); the shuffled control cut review more than NEXUS (-4.9 vs -2.6 points vs EQ_COORD), so the small gain reflects calibration flexibility, not session-specific information; rates are over observed coordinates only"
+    "independent audit (NEXUS_DECISION_AUDIT.md): the decision holds under any of the three simple references (best NEXUS relative review reduction 11.4%, vs GLOBAL); the shuffled control cut review more than NEXUS (-4.9 vs -2.6 points vs EQ_COORD), so the small gain is consistent with calibration flexibility rather than session-specific information (one permutation, at higher error 12.9% vs 11.6%: neither dominates); rates are over observed coordinates only"
    ],
    "checks": [
     {

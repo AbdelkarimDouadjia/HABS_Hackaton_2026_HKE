@@ -99,4 +99,4 @@ See `NEXUS_DECISION_AUDIT.md` (read-only; nothing rerun or reselected). The audi
   shuffled-control gate fails independently.
 - **Denominator.** Rates are fractions of observed coordinates. The number of missing coordinates was not recorded.
 - **Shuffled control.** The shuffled-scale control cut review more than NEXUS against equal-coordinate intervals
-  (−4.9 vs −2.6 points). The small gain therefore reflects calibration flexibility, not session-specific information.
+  (−4.9 vs −2.6 points). The small gain is therefore consistent with calibration flexibility rather than session-specific information; with one permutation at higher error (12.9% vs 11.6%), neither dominates.
