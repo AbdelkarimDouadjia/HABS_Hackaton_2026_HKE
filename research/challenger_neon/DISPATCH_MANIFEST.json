@@ -9,9 +9,10 @@
   "code_e23b_sha": "b5b25cca757268860fb9e4ce38d82320846e9fdc",
   "code_e24b_sha": "53737fcae09b736747c37df9fe64546027060953",
   "code_e25b_sha": "e5906768e5a0bbb7534b2b69a66d9b4184e4a5d6",
+  "code_e25b_r2_sha": "983baa202e61bc25ee8db285bd15231fc97923d2",
   "contract_version": "physiotrust.receipt_contract/1",
   "provenance_version": "physiotrust.trusted_provenance/1",
-  "scorer_revision": "score_e25b/1",
+  "scorer_revision": "score_e25b/2",
   "process_py_default_route": "physiotrust.cloud:process (canonical a03e78d179fd71641495a6a1e814087e0bbce32e hand-in fallback intact)",
   "process_py_blob_sha1": "99297dc090678a7376b8bf4d65a500e08d6db8e7",
   "route_patch_file": "dispatch/route_e25b.patch",
@@ -19,22 +20,22 @@
   "entrypoint": "physiotrust.campaign_e25b:process",
   "scorer": "physiotrust.score_e25b:score",
   "protocol_file": "physiotrust/FREEZE_E25B.md",
-  "protocol_lf_sha256": "d3bda1bc061d26edc40c0d13c11c080894cb8d69ea9e29cff412e0fc5a257851",
-  "code_manifest_sha256": "b8df752cd04cf17d786ce8c28c70b633521035421a3e91b5f4d001200526478c",
+  "protocol_lf_sha256": "083c828d5af256eb81db0c7367b3e6fe763a947c00cf5f70a3bdf7a74f307d4d",
+  "code_manifest_sha256": "5ca33344f743a96affd5554768256b4f65c0fee3ae91db217b0f50fb90ab9c8f",
   "device": "cpu",
   "wall_budget_seconds": 3300,
   "arena_gpu_budget_ledger": "2.3 / 40.0 GPU-hours used across 27 verified workflows (0 GPUh used by CPU E25-B)",
   "primary_holm_family_endpoint": "width_ratio",
   "primary_holm_arms": [
-    "E25B_MILP_CAPPED_NESTED",
-    "E25B_SIMPLE_QUANTILE_CAPPED"
+    "E25B_SIMPLE_QUANTILE_CAPPED",
+    "LAGRANGIAN_CAPPED"
   ],
   "diagnostic_arms": [
     "E19_INCUMBENT",
     "B_SIMPLE_UNCAPPED",
     "EQUAL_COORD_CAPPED",
     "EQUAL_MOD_CAPPED",
-    "LAGRANGIAN_CAPPED",
+    "E25B_MILP_CAPPED_NESTED",
     "SATURATION_MILP_CMAX"
   ],
   "negative_controls": [
@@ -60,7 +61,7 @@
   "mounted_e24b_status": "SUPERSEDED_BY_E25B_FOR_MOUNTED_QUEUE",
   "mounted_e25b_status": "NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER",
   "blockers": [
-    "Requires @e22-verifier SINGULARITY_CLEAR sign-off",
+    "Requires @e22-verifier UAC_AUDIT_CLEAR sign-off on CODE_E25B_R2_SHA=983baa202e61bc25ee8db285bd15231fc97923d2",
     "Requires designated dispatch owner authorization for mounted HABS execution"
   ]
 }
