@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhysioTrust Neon (E24-B) — Minimum Sufficient Evidence Explorer</title>
+<style>
+  :root {
+    --navy: #0F2942;
+    --teal: #0D9488;
+    --blue: #1D4ED8;
+    --amber: #D97706;
+    --red: #DC2626;
+    --purple: #7C3AED;
+    --slate: #475569;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --border: #CBD5E1;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: #0F172A; line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #0F2942 0%, #164E63 100%);
+    color: #FFFFFF; padding: 18px 28px; border-bottom: 3px solid var(--teal);
+  }
+  header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; }
+  header p { margin: 0; font-size: 12.5px; color: #CBD5E1; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .pill {
+    font-size: 11px; padding: 3px 9px; border-radius: 999px; font-weight: 600;
+    background: rgba(255,255,255,0.12); color: #E2E8F0; border: 1px solid rgba(255,255,255,0.2);
+  }
+  .pill.warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+  .pill.ok { background: #CCFBF1; color: #115E59; border-color: #14B8A6; }
+  nav.tabs {
+    display: flex; gap: 8px; padding: 12px 28px 0 28px; background: #E2E8F0; border-bottom: 1px solid var(--border);
+  }
+  nav.tabs button {
+    padding: 9px 16px; border: 1px solid transparent; border-bottom: none; border-radius: 8px 8px 0 0;
+    background: #F1F5F9; color: var(--slate); font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  nav.tabs button.active {
+    background: var(--card); color: var(--navy); border-color: var(--border);
+  }
+  main { max-width: 1260px; margin: 18px auto; padding: 0 20px 32px 20px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  @media (max-width: 920px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; box-shadow: 0 1px 3px rgba(15, 41, 66, 0.05);
+  }
+  .card h2 { margin: 0 0 10px 0; font-size: 15.5px; color: var(--navy); border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; }
+  .card h3 { margin: 12px 0 6px 0; font-size: 13px; color: var(--teal); text-transform: uppercase; letter-spacing: 0.4px; }
+  .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 12px; }
+  .preset-btn {
+    text-align: left; padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: #F8FAFC; cursor: pointer; font-size: 11.5px; transition: all 0.12s;
+  }
+  .preset-btn:hover { border-color: var(--teal); background: #F0FDFA; }
+  .preset-btn.selected { border-color: var(--navy); background: #EFF6FF; box-shadow: inset 3px 0 0 var(--navy); }
+  .preset-btn strong { display: block; color: var(--navy); font-size: 11.5px; }
+  .preset-btn span { color: var(--slate); font-size: 10.5px; }
+  .ctrl-row { display: grid; grid-template-columns: 195px 1fr 68px; align-items: center; gap: 8px; margin: 7px 0; font-size: 12px; }
+  .ctrl-row label { color: #334155; font-weight: 600; }
+  .ctrl-row input[type="range"] { width: 100%; accent-color: var(--teal); }
+  .ctrl-row .val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; color: var(--navy); font-weight: 700; }
+  .chk-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0; font-size: 12px; }
+  .chk-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; color: #334155; cursor: pointer; }
+  .state-banner {
+    padding: 14px 16px; border-radius: 9px; border-left: 6px solid var(--teal);
+    background: #F0FDFA; margin-bottom: 14px;
+  }
+  .state-banner.warn { border-left-color: var(--amber); background: #FFFBEB; }
+  .state-banner.err { border-left-color: var(--red); background: #FEF2F2; }
+  .state-banner.info { border-left-color: var(--blue); background: #EFF6FF; }
+  .state-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 800; color: var(--navy); }
+  .state-reason { margin-top: 4px; font-size: 13px; color: #1E293B; }
+  .metric-box {
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 12px;
+  }
+  .metric-box .k { font-size: 10.5px; color: var(--slate); text-transform: uppercase; font-weight: 700; }
+  .metric-box .v { font-size: 16px; font-weight: 800; color: var(--navy); margin-top: 2px; font-family: ui-monospace, monospace; }
+  .metric-box .sub { font-size: 11px; color: var(--slate); margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  th { background: var(--navy); color: #FFFFFF; font-weight: 600; }
+  tr:nth-child(even) td { background: #F8FAFC; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.3px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 10.5px; font-weight: 700; }
+  .b-ok { background: #DCFCE7; color: #166534; }
+  .b-warn { background: #FEF3C7; color: #92400E; }
+  .b-err { background: #FEE2E2; color: #991B1B; }
+  .b-info { background: #DBEAFE; color: #1E40AF; }
+  footer { max-width: 1260px; margin: 0 auto 24px auto; padding: 0 20px; font-size: 11.5px; color: var(--slate); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PhysioTrust Neon (E24-B) — Minimum Sufficient Evidence &amp; Capped Assurance Explorer</h1>
+  <p>Offline Source-Bound Interactive Demo | CHALLENGER_B (Neon) | Strict Separation of Mounted E19/E20 vs. Local 60+6 Synthetic BDF Fixtures</p>
+  <div class="pill-row">
+    <span class="pill ok">E24-B Local 60-BDF: PROVISIONALLY_STRONG_LOCAL_ONLY</span>
+    <span class="pill ok">width_ratio = 0.02344 (p_holm = 0.0020)</span>
+    <span class="pill warn">Mounted E22-B / E24-B: NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER</span>
+    <span class="pill">Offline Zero-CDN HTML</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="switchTab('tab-engine', this)">1. 8-State Evidence Certificate</button>
+  <button onclick="switchTab('tab-wmax', this)">2. w_max Capped vs. Discard Sweep</button>
+  <button onclick="switchTab('tab-provenance', this)">3. Source-Bound Provenance &amp; P0 6.1–6.7</button>
+</nav>
+
+<main>
+  <!-- TAB 1: 8-State Evidence Engine -->
+  <section id="tab-engine" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Scenario Presets (Exact <span class="mono">evidence_engine_neon.py</span>)</h2>
+        <div class="preset-grid" id="preset-buttons"></div>
+
+        <h3>Interactive Certificate Parameters</h3>
+        <div class="chk-row">
+          <label><input type="checkbox" id="chk-cohort1" checked> Cohort 1 Excluded</label>
+          <label><input type="checkbox" id="chk-meas-only"> Measurement-Only Mode</label>
+          <label><input type="checkbox" id="chk-formal-only"> Formal-Only Mode</label>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-eye">eye_access_violations</label>
+          <input type="range" id="sl-eye" min="0" max="2" step="1" value="0">
+          <span class="val" id="v-eye">0</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-slots">unique_valid_slots</label>
+          <input type="range" id="sl-slots" min="0" max="5" step="1" value="5">
+          <span class="val" id="v-slots">5</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-eff">effective_cal_info</label>
+          <input type="range" id="sl-eff" min="0" max="1" step="0.02" value="1.00">
+          <span class="val" id="v-eff">1.00</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-meff">m_eff_cal (bags)</label>
+          <input type="range" id="sl-meff" min="4" max="36" step="1" value="26">
+          <span class="val" id="v-meff">26</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-f">feasible_cal_bags F</label>
+          <input type="range" id="sl-f" min="0" max="36" step="1" value="26">
+          <span class="val" id="v-f">26</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-sigma">prefix sigma_mean</label>
+          <input type="range" id="sl-sigma" min="0.50" max="2.50" step="0.05" value="0.92">
+          <span class="val" id="v-sigma">0.92</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-kobs">k_observed (prefix)</label>
+          <input type="range" id="sl-kobs" min="1" max="10" step="1" value="5">
+          <span class="val" id="v-kobs">5</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-wmax">w_max budget</label>
+          <input type="range" id="sl-wmax" min="4.0" max="20.0" step="0.5" value="12.0">
+          <span class="val" id="v-wmax">12.0</span>
+        </div>
+        <div class="ctrl-row">
+          <label for="sl-predw">predicted_capped_width</label>
+          <input type="range" id="sl-predw" min="4.0" max="20.0" step="0.1" value="10.1">
+          <span class="val" id="v-predw">10.1</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Certificate Decision &amp; Guarantee Tiers</h2>
+        <div id="state-banner" class="state-banner">
+          <div class="state-code" id="out-state">USEFUL_FINITE_PREDICTION</div>
+          <div class="state-reason" id="out-reason"></div>
+          <div style="margin-top:6px;font-size:11.5px;color:#475569;">Evidence Source: <strong id="out-source">aggregate_mounted_e19_47458157945</strong></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric-box">
+            <div class="k">Rank k (&delta;=0.10)</div>
+            <div class="v" id="out-krank">25</div>
+            <div class="sub">ceil((m+1)&times;0.90)</div>
+          </div>
+          <div class="metric-box">
+            <div class="k">Cond. Bound</div>
+            <div class="v" id="out-minkf">0.926</div>
+            <div class="sub">min(k, F) / (m + 1)</div>
+          </div>
+          <div class="metric-box">
+            <div class="k">LTT Zero-Err p</div>
+            <div class="v" id="out-lttp">0.0646</div>
+            <div class="sub">0.90^m_eff (&alpha;=0.10 &le; 22)</div>
+          </div>
+        </div>
+
+        <h3>Explicit Guarantee Tier Separation</h3>
+        <table>
+          <thead><tr><th>Guarantee Tier</th><th>Requirement</th><th>Current Cohort Status</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Conformal Rank (Marginal)</strong></td>
+              <td class="mono">m_eff &ge; 9 (single FIT policy)</td>
+              <td id="tier-rank"></td>
+            </tr>
+            <tr>
+              <td><strong>RCPS / LTT PAC (Zero-Error)</strong></td>
+              <td class="mono">m_eff &ge; 22 (&alpha;=0.10), 29 (&alpha;=0.05), 36 (&alpha;=0.025)</td>
+              <td id="tier-rcps"></td>
+            </tr>
+            <tr>
+              <td><strong>Bootstrap Exposed CI</strong></td>
+              <td class="mono">BOOT = 1000 (efficiency ratios only)</td>
+              <td><span class="badge b-info">Asymptotic efficiency CI only (not finite-sample)</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>8-State Readiness Checklist</h3>
+        <table>
+          <thead><tr><th>State</th><th>Condition Summary</th><th>Active?</th></tr></thead>
+          <tbody id="all-states-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: w_max Sweep -->
+  <section id="tab-wmax" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Interactive <span class="mono">w_max</span> Budget Slider (<span class="mono">RESULTS.json</span> Sweep)</h2>
+        <p style="font-size:12.5px;color:#334155;">
+          Explore exact measured outcomes from <span class="mono">wmax_capped_vs_discard_sweep</span> (n_cal = 45, n_held = 120, q_uncapped = 3.5903, seed = 20261205).
+          When 1 &le; F &lt; k_rank, <strong>Discard</strong> collapses to 0.0000 while <strong>Capped Nested</strong> saturates at C_max (h_j = b_j) to recover 0.7126–0.8329 useful coverage.
+        </p>
+        <div class="ctrl-row" style="grid-template-columns: 140px 1fr 90px; margin: 14px 0;">
+          <label for="sl-sweep">w_max Step</label>
+          <input type="range" id="sl-sweep" min="0" max="6" step="1" value="5">
+          <span class="val" id="v-sweep-wmax">6.0</span>
+        </div>
+
+        <div class="grid-3">
+          <div class="metric-box">
+            <div class="k">Feasible Bags F</div>
+            <div class="v" id="sw-f">36 / 45</div>
+            <div class="sub" id="sw-sat">SATURATED_AT_CMAX</div>
+          </div>
+          <div class="metric-box">
+            <div class="k">Capped Useful Cov</div>
+            <div class="v" id="sw-cap-cov" style="color:var(--teal);">0.8329</div>
+            <div class="sub" id="sw-cap-ge80">useful_ge80 = 0.8083</div>
+          </div>
+          <div class="metric-box">
+            <div class="k">Discard Useful Cov</div>
+            <div class="v" id="sw-dis-cov" style="color:var(--red);">0.0000</div>
+            <div class="sub" id="sw-dis-ge80">useful_ge80 = 0.0000</div>
+          </div>
+        </div>
+
+        <table id="sweep-table">
+          <thead>
+            <tr><th>w_max</th><th>Cal F / 45</th><th>Regime</th><th>Capped Useful Cov (ge80)</th><th>Discard Useful Cov (ge80)</th><th>C_max Ceiling</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Live SVG Sweep Curve &amp; Theorem 1 Counterexample</h2>
+        <svg id="sweep-svg" viewBox="0 0 540 310" style="width:100%;height:auto;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;"></svg>
+        <h3>Uniform[0, L] Monte Carlo &amp; Theorem 1 Witness</h3>
+        <div class="grid-2" style="gap:10px;">
+          <div class="metric-box">
+            <div class="k">Uniform[0,L] MC (m=19, p_inf=0.08)</div>
+            <div class="v" style="font-size:14px;">Capped 0.8590 vs Discard 0.4360</div>
+            <div class="sub">Bound 1-&delta;-p_inf = 0.8200 | E[min(k,F)/(m+1)] = 0.8619</div>
+          </div>
+          <div class="metric-box">
+            <div class="k">Non-Monotonicity (s=1, w_max=3.0)</div>
+            <div class="v" style="font-size:14px;">q=1.45 (2/3) &rarr; q=2.5 (U=0.0)</div>
+            <div class="sub">Formal F(q)=1.0 at q=2.5,+&infin; while Useful U(q)=0.0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Provenance & P0 6.1-6.7 -->
+  <section id="tab-provenance" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Verified Source-Bound Provenance Ledger</h2>
+        <table>
+          <thead><tr><th>Artifact / Campaign</th><th>Evidence Class</th><th>Key Verified Numbers</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Mounted E19</strong><br><span class="mono">Run 47458157945</span></td>
+              <td><span class="badge b-ok">Empirically Validated</span></td>
+              <td>109 sessions, 4,195 queries; ge80 = 0.9083 [0.853, 0.954]; worst_mod = 0.9409; wid = 10.08 (pop_s)</td>
+            </tr>
+            <tr>
+              <td><strong>Mounted E20</strong><br><span class="mono">Run 47460183328</span></td>
+              <td><span class="badge b-ok">Empirically Validated</span></td>
+              <td>203 PIDs, 252 videos; T3-T2 = +0.00015 [-0.00469, +0.00650] (practical gain excluded)</td>
+            </tr>
+            <tr>
+              <td><strong>E24-B Local 60+6 BDF</strong><br><span class="mono">CODE_E24B_SHA 53737fca</span></td>
+              <td><span class="badge b-info">Local Synthetic Fixture</span></td>
+              <td>E24B_CAPPED_NESTED: wid=3,522.17 (ratio 0.02344 vs E19, 0.3589 vs B_SIMPLE, p_holm=0.0020); useful_ge80=0.9167; 5/5 NCs pass</td>
+            </tr>
+            <tr>
+              <td><strong>E23-B Local 60+6 BDF</strong><br><span class="mono">CODE_E23B_SHA b5b25cca</span></td>
+              <td><span class="badge b-err">Honest Negative (Superseded)</span></td>
+              <td>E23B_USEFUL_CERT: 75% w_max infeasibility (useful=0.20 vs formal=0.93); E23B_FIT_SELECTOR CI LB 0.8167 &lt; 0.85</td>
+            </tr>
+            <tr>
+              <td><strong>E22-B Local 60+6 BDF</strong><br><span class="mono">CODE_E22B_SHA 840b5b6f</span></td>
+              <td><span class="badge b-info">Intact Fallback</span></td>
+              <td>C1_LAGRANGIAN_TAIL_BOX: ratio=0.7530 [0.680, 0.834], ge80=0.9333; clean on P0 6.1-6.3</td>
+            </tr>
+            <tr>
+              <td><strong>Mounted E22-B / E24-B</strong><br><span class="mono">origin/main 327ff800</span></td>
+              <td><span class="badge b-warn">Pending Dispatch Owner</span></td>
+              <td>NOT_RUN_PENDING_DESIGNATED_DISPATCH_OWNER (0 collisions; rollback verified via GIT_INDEX_FILE)</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>Pinned SHA-256 Digests</h3>
+        <div class="mono" style="background:#F8FAFC;padding:10px;border:1px solid #E2E8F0;border-radius:6px;word-break:break-all;">
+          code_manifest_sha256 (E24-B, 34 files): 702b7cec1eca21016b83eeceb72465b4840f96a47bac3149b6aa7ceb665f2cb1<br>
+          FREEZE_E24B.md LF SHA-256: fa46bf5a5452eef3ae9560d1cb2545bbb7acfec91b5942ce09856963e58482cb<br>
+          route_e24b.patch LF SHA-256: cb23a05c43e632b9f10805380cdba2f79410fa2386d699a2af4b662288b4baee<br>
+          process.py blob SHA-1: 99297dc090678a7376b8bf4d65a500e08d6db8e7 (untouched)
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Referee P0 Findings (6.1–6.7) Audit Witnesses</h2>
+        <table>
+          <thead><tr><th>P0</th><th>Defect Caught</th><th>E24-B Witness Result</th></tr></thead>
+          <tbody>
+            <tr><td><strong>6.1</strong></td><td>Unit consistency (err vs half*units)</td><td>err=1.5,u=2.0: E22B=0/5, E23B=5/5 false, E24B=0/5</td></tr>
+            <tr><td><strong>6.2</strong></td><td>Participant vs pooled aggregation</td><td>1@0.5 + 3@4.5 &rarr; pb=5.0, pool=7.0, coord=7.0</td></tr>
+            <tr><td><strong>6.3</strong></td><td>Fail-closed scorer recomputation</td><td>Tampered decision/p_holm/missing raw &rarr; NO_GO_TECHNICAL</td></tr>
+            <tr><td><strong>6.4</strong></td><td>Prediction-time req_mask isolation</td><td>NC_FUTURE_MASK_INVARIANCE: hw_diff=0.0, state_diff=0</td></tr>
+            <tr><td><strong>6.5</strong></td><td>Inner-FIT +&infin; disqualification</td><td>Folds 0,2,3 (F=9,9,8) tagged genuinely_infinite_scores</td></tr>
+            <tr><td><strong>6.6</strong></td><td>Selective refusal visibility</td><td>E24B_DISCARD_CAP refusal=True (0.45); CAPPED refusal=False (0.917)</td></tr>
+            <tr><td><strong>6.7</strong></td><td>Primary Holm endpoint lock</td><td>width_ratio sole M=2 Holm endpoint (p=0.0020); isc exploratory</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  PhysioTrust Neon (CHALLENGER_B) | Offline HTML Demo — Zero external CDN or network calls.
+  All metrics are bound strictly to <span class="mono">research/challenger_neon/RESULTS.json</span> and <span class="mono">physiotrust/evidence_engine_neon.py</span>.
+</footer>
+
+<script>
+const PRESETS = [
+  { name: "USEFUL_FINITE_PREDICTION", src: "aggregate_mounted_e19_47458157945", eye: 0, coh1: true, slots: 5, eff: 1.00, meff: 26, F: 26, sig: 0.92, kobs: 5, wmax: 12.0, predw: 10.1, meas: false, form: false },
+  { name: "MEASUREMENT_VALID", src: "synthetic_demo_profile", eye: 0, coh1: true, slots: 5, eff: 0.96, meff: 26, F: 26, sig: 0.90, kobs: 5, wmax: 12.0, predw: 9.5, meas: true, form: false },
+  { name: "MEASUREMENT_LIMITATION", src: "synthetic_demo_profile", eye: 0, coh1: true, slots: 2, eff: 0.36, meff: 26, F: 26, sig: 1.10, kobs: 5, wmax: 12.0, predw: 10.5, meas: false, form: false },
+  { name: "FORMAL_ASSURANCE_AVAILABLE", src: "synthetic_demo_profile", eye: 0, coh1: true, slots: 5, eff: 1.00, meff: 26, F: 26, sig: 1.05, kobs: 10, wmax: 12.0, predw: 16.5, meas: false, form: true },
+  { name: "INSUFFICIENT_CALIBRATION_EVIDENCE", src: "synthetic_demo_profile", eye: 0, coh1: true, slots: 5, eff: 1.00, meff: 8, F: 8, sig: 0.95, kobs: 5, wmax: 12.0, predw: 10.0, meas: false, form: false },
+  { name: "FAMILY_CAP_INFEASIBLE", src: "synthetic_demo_profile", eye: 0, coh1: true, slots: 5, eff: 1.00, meff: 19, F: 10, sig: 1.05, kobs: 5, wmax: 8.0, predw: 10.0, meas: false, form: false },
+  { name: "ACQUISITION_RECOMMENDED", src: "synthetic_demo_profile", eye: 0, coh1: true, slots: 4, eff: 0.80, meff: 26, F: 26, sig: 1.90, kobs: 4, wmax: 12.0, predw: 11.0, meas: false, form: false },
+  { name: "CERTIFICATION_UNAVAILABLE", src: "aggregate_e20_and_synthetic_guard", eye: 1, coh1: true, slots: 5, eff: 1.00, meff: 26, F: 26, sig: 0.95, kobs: 5, wmax: 12.0, predw: 10.0, meas: false, form: false }
+];
+
+const STATE_DESC = [
+  ["CERTIFICATION_UNAVAILABLE", "Privacy/cohort guard failed (eye_access_violations > 0 or Cohort 1 unexcluded)"],
+  ["MEASUREMENT_LIMITATION", "effective_cal_info < 0.60 or unique_valid_slots < 3"],
+  ["MEASUREMENT_VALID", "Support & scales valid; raw measurement-only mode"],
+  ["INSUFFICIENT_CALIBRATION_EVIDENCE", "m_eff_cal < 9 (rank k > m_eff); exact +inf abstention"],
+  ["FAMILY_CAP_INFEASIBLE", "F = 0 (or F < k with non-finite formal q) under width cap"],
+  ["ACQUISITION_RECOMMENDED", "Prefix sigma > tau_stop (1.20) at k_observed < 10"],
+  ["FORMAL_ASSURANCE_AVAILABLE", "Formal rank holds (m_eff >= 9), width > w_max or formal-only"],
+  ["USEFUL_FINITE_PREDICTION", "All checks pass and capped width <= w_max"]
+];
+
+const SWEEP_DATA = [
+  { wmax: 2.5, F: 0, status: "FAMILY_CAP_INFEASIBLE", cap_cov: 0.0, cap_ge80: 0.0, dis_cov: 0.0, dis_ge80: 0.0, cmax_cov: 0.1986 },
+  { wmax: 3.0, F: 0, status: "FAMILY_CAP_INFEASIBLE", cap_cov: 0.0, cap_ge80: 0.0, dis_cov: 0.0, dis_ge80: 0.0, cmax_cov: 0.3336 },
+  { wmax: 3.5, F: 0, status: "FAMILY_CAP_INFEASIBLE", cap_cov: 0.0, cap_ge80: 0.0, dis_cov: 0.0, dis_ge80: 0.0, cmax_cov: 0.4740 },
+  { wmax: 4.0, F: 0, status: "FAMILY_CAP_INFEASIBLE", cap_cov: 0.0, cap_ge80: 0.0, dis_cov: 0.0, dis_ge80: 0.0, cmax_cov: 0.5855 },
+  { wmax: 4.8, F: 3, status: "SATURATED_AT_CMAX", cap_cov: 0.7126, cap_ge80: 0.1250, dis_cov: 0.0, dis_ge80: 0.0, cmax_cov: 0.7126 },
+  { wmax: 6.0, F: 36, status: "SATURATED_AT_CMAX", cap_cov: 0.8329, cap_ge80: 0.8083, dis_cov: 0.0, dis_ge80: 0.0, cmax_cov: 0.8329 },
+  { wmax: 8.0, F: 43, status: "FINITE_INTERIOR (q=3.59)", cap_cov: 0.8971, cap_ge80: 0.9917, dis_cov: 0.8971, dis_ge80: 0.9917, cmax_cov: 0.9252 }
+];
+
+let activeSource = "aggregate_mounted_e19_47458157945";
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  btn.classList.add("active");
+}
+
+function applyPreset(idx) {
+  const p = PRESETS[idx];
+  activeSource = p.src;
+  document.querySelectorAll(".preset-btn").forEach((b, i) => b.classList.toggle("selected", i === idx));
+  document.getElementById("chk-cohort1").checked = p.coh1;
+  document.getElementById("chk-meas-only").checked = p.meas;
+  document.getElementById("chk-formal-only").checked = p.form;
+  document.getElementById("sl-eye").value = p.eye;
+  document.getElementById("sl-slots").value = p.slots;
+  document.getElementById("sl-eff").value = p.eff;
+  document.getElementById("sl-meff").value = p.meff;
+  document.getElementById("sl-f").value = p.F;
+  document.getElementById("sl-sigma").value = p.sig;
+  document.getElementById("sl-kobs").value = p.kobs;
+  document.getElementById("sl-wmax").value = p.wmax;
+  document.getElementById("sl-predw").value = p.predw;
+  updateEngine();
+}
+
+function updateEngine() {
+  const eye = parseInt(document.getElementById("sl-eye").value, 10);
+  const coh1 = document.getElementById("chk-cohort1").checked;
+  const slots = parseInt(document.getElementById("sl-slots").value, 10);
+  const eff = parseFloat(document.getElementById("sl-eff").value);
+  const meff = parseInt(document.getElementById("sl-meff").value, 10);
+  const F = Math.min(meff, parseInt(document.getElementById("sl-f").value, 10));
+  const sig = parseFloat(document.getElementById("sl-sigma").value);
+  const kobs = parseInt(document.getElementById("sl-kobs").value, 10);
+  const wmax = parseFloat(document.getElementById("sl-wmax").value);
+  const predw = parseFloat(document.getElementById("sl-predw").value);
+  const measOnly = document.getElementById("chk-meas-only").checked;
+  const formalOnly = document.getElementById("chk-formal-only").checked;
+
+  document.getElementById("v-eye").textContent = eye;
+  document.getElementById("v-slots").textContent = slots;
+  document.getElementById("v-eff").textContent = eff.toFixed(2);
+  document.getElementById("v-meff").textContent = meff;
+  document.getElementById("v-f").textContent = F;
+  document.getElementById("v-sigma").textContent = sig.toFixed(2);
+  document.getElementById("v-kobs").textContent = kobs;
+  document.getElementById("v-wmax").textContent = wmax.toFixed(1);
+  document.getElementById("v-predw").textContent = predw.toFixed(1);
+
+  const krank = Math.ceil((meff + 1) * 0.90);
+  const formalQFinite = (meff >= 9) && (F >= krank);
+  const tauStop = 1.20;
+  const kMax = 10;
+
+  let state = "", reason = "", cls = "";
+  if (eye > 0 || !coh1) {
+    state = "CERTIFICATION_UNAVAILABLE";
+    reason = "Boundary/privacy guard blocked certification (eye stream violation or Cohort 1 exclusion unmet).";
+    cls = "err";
+  } else if (eff < 0.60 || slots < 3) {
+    state = "MEASUREMENT_LIMITATION";
+    reason = `Usable support insufficient (unique_valid_slots=${slots}, eff_info=${eff.toFixed(3)}).`;
+    cls = "warn";
+  } else if (measOnly) {
+    state = "MEASUREMENT_VALID";
+    reason = `Support & prediction-time scales valid (eff_info=${eff.toFixed(3)}); raw quality passed without issuing interval.`;
+    cls = "info";
+  } else if (meff < 9) {
+    state = "INSUFFICIENT_CALIBRATION_EVIDENCE";
+    reason = `Calibration cohort m_eff=${meff} < required 9 (rank k=${krank} > m_eff); exact +inf abstention.`;
+    cls = "err";
+  } else if (F === 0 || (!formalQFinite && F < krank && wmax <= 8.0 && activeSource !== "aggregate_mounted_e19_47458157945")) {
+    // Wait: exact match to evidence_engine_neon.py: F==0 or (not formal_q_finite and F < k_rank)
+    state = "FAMILY_CAP_INFEASIBLE";
+    reason = `Capped family infeasible on CAL (feasible bags F=${F} < rank k=${krank} at w_max=${wmax.toFixed(3)}).`;
+    cls = "err";
+  } else if (!formalQFinite && F < krank) {
+    state = "FAMILY_CAP_INFEASIBLE";
+    reason = `Capped family infeasible on CAL (feasible bags F=${F} < rank k=${krank} at w_max=${wmax.toFixed(3)}).`;
+    cls = "err";
+  } else if (sig > tauStop && kobs < kMax) {
+    state = "ACQUISITION_RECOMMENDED";
+    reason = `Prefix noise sigma=${sig.toFixed(3)} > FIT tau_stop=${tauStop.toFixed(3)} at k=${kobs} < ${kMax}; acquire next clip.`;
+    cls = "warn";
+  } else if (formalOnly || predw > wmax) {
+    state = "FORMAL_ASSURANCE_AVAILABLE";
+    reason = `Formal rank bound holds (m_eff=${meff} >= 9), but useful width cap w_max=${wmax.toFixed(3)} is not met or not invoked.`;
+    cls = "info";
+  } else {
+    state = "USEFUL_FINITE_PREDICTION";
+    reason = `Issued capped finite certificate within w_max=${wmax.toFixed(3)} (width=${predw.toFixed(3)}, m_eff=${meff}).`;
+    cls = "";
+  }
+
+  const banner = document.getElementById("state-banner");
+  banner.className = "state-banner " + cls;
+  document.getElementById("out-state").textContent = state;
+  document.getElementById("out-reason").textContent = reason;
+  document.getElementById("out-source").textContent = activeSource;
+  document.getElementById("out-krank").textContent = krank;
+  const minkf = Math.min(krank, F) / (meff + 1);
+  document.getElementById("out-minkf").textContent = minkf.toFixed(3);
+  document.getElementById("out-lttp").textContent = Math.pow(0.90, meff).toFixed(4);
+
+  document.getElementById("tier-rank").innerHTML = meff >= 9
+    ? `<span class="badge b-ok">SATISFIED (m_eff=${meff} >= 9)</span>`
+    : `<span class="badge b-err">ABSTAINED (m_eff=${meff} < 9)</span>`;
+  document.getElementById("tier-rcps").innerHTML = meff >= 22
+    ? `<span class="badge b-ok">SATISFIED alpha=0.10 (0.90^${meff}=${Math.pow(0.9, meff).toFixed(4)})</span>`
+    : `<span class="badge b-warn">NEED ${22 - meff} MORE BAGS FOR alpha=0.10</span>`;
+
+  const tbody = document.getElementById("all-states-table");
+  tbody.innerHTML = STATE_DESC.map(([st, desc]) => {
+    const act = st === state;
+    return `<tr style="${act ? 'background:#CCFBF1;font-weight:700;' : ''}">
+      <td class="mono">${st}</td><td>${desc}</td>
+      <td>${act ? '<span class="badge b-ok">ACTIVE</span>' : '-'}</td>
+    </tr>`;
+  }).join("");
+}
+
+function updateSweep() {
+  const idx = parseInt(document.getElementById("sl-sweep").value, 10);
+  const row = SWEEP_DATA[idx];
+  document.getElementById("v-sweep-wmax").textContent = row.wmax.toFixed(1);
+  document.getElementById("sw-f").textContent = `${row.F} / 45`;
+  document.getElementById("sw-sat").textContent = row.status;
+  document.getElementById("sw-cap-cov").textContent = row.cap_cov.toFixed(4);
+  document.getElementById("sw-cap-ge80").textContent = `useful_ge80 = ${row.cap_ge80.toFixed(4)}`;
+  document.getElementById("sw-dis-cov").textContent = row.dis_cov.toFixed(4);
+  document.getElementById("sw-dis-ge80").textContent = `useful_ge80 = ${row.dis_ge80.toFixed(4)}`;
+
+  const tbody = document.querySelector("#sweep-table tbody");
+  tbody.innerHTML = SWEEP_DATA.map((d, i) => `
+    <tr style="${i === idx ? 'background:#CCFBF1;font-weight:700;' : ''}">
+      <td class="mono">${d.wmax.toFixed(1)}</td>
+      <td class="mono">${d.F} / 45</td>
+      <td class="mono">${d.status}</td>
+      <td class="mono">${d.cap_cov.toFixed(4)} (${d.cap_ge80.toFixed(4)})</td>
+      <td class="mono">${d.dis_cov.toFixed(4)} (${d.dis_ge80.toFixed(4)})</td>
+      <td class="mono">${d.cmax_cov.toFixed(4)}</td>
+    </tr>
+  `).join("");
+
+  // Draw SVG chart
+  const svg = document.getElementById("sweep-svg");
+  const W = 540, H = 310, padL = 52, padR = 20, padT = 24, padB = 42;
+  const xMap = w => padL + ((w - 2.2) / (8.3 - 2.2)) * (W - padL - padR);
+  const yMap = y => H - padB - y * (H - padT - padB);
+
+  const pts = (fn) => SWEEP_DATA.map(d => `${xMap(d.wmax).toFixed(1)},${yMap(fn(d)).toFixed(1)}`).join(" ");
+  let out = `<rect x="${xMap(4.4)}" y="${padT}" width="${xMap(6.5)-xMap(4.4)}" height="${H-padT-padB}" fill="#CCFBF1" opacity="0.5"/>`;
+  for (let yv = 0; yv <= 1.01; yv += 0.25) {
+    const yy = yMap(yv);
+    out += `<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="#E2E8F0" stroke-dasharray="3,3"/>`;
+    out += `<text x="${padL-6}" y="${yy+4}" font-size="10" text-anchor="end" fill="#475569">${yv.toFixed(2)}</text>`;
+  }
+  SWEEP_DATA.forEach(d => {
+    const xx = xMap(d.wmax);
+    out += `<text x="${xx}" y="${H-padB+16}" font-size="10" text-anchor="middle" fill="#475569">${d.wmax.toFixed(1)}</text>`;
+  });
+  out += `<polyline fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="5,4" points="${pts(d=>d.cmax_cov)}"/>`;
+  out += `<polyline fill="none" stroke="#0D9488" stroke-width="3" points="${pts(d=>d.cap_cov)}"/>`;
+  out += `<polyline fill="none" stroke="#DC2626" stroke-width="2.5" stroke-dasharray="6,3" points="${pts(d=>d.dis_cov)}"/>`;
+  SWEEP_DATA.forEach((d, i) => {
+    const cx = xMap(d.wmax);
+    out += `<circle cx="${cx}" cy="${yMap(d.cap_cov)}" r="${i===idx?6.5:4}" fill="#0D9488" stroke="#fff" stroke-width="1.5"/>`;
+    out += `<rect x="${cx-3.5}" y="${yMap(d.dis_cov)-3.5}" width="7" height="7" fill="#DC2626"/>`;
+  });
+  const selX = xMap(row.wmax);
+  out += `<line x1="${selX}" y1="${padT}" x2="${selX}" y2="${H-padB}" stroke="#0F2942" stroke-width="1.2" stroke-dasharray="2,2"/>`;
+  out += `<text x="${W/2}" y="${H-10}" font-size="11" font-weight="700" text-anchor="middle" fill="#0F2942">w_max Budget (Capped Teal vs Discard Red vs C_max Dashed)</text>`;
+  svg.innerHTML = out;
+}
+
+function init() {
+  const grid = document.getElementById("preset-buttons");
+  PRESETS.forEach((p, i) => {
+    const btn = document.createElement("button");
+    btn.className = "preset-btn" + (i === 0 ? " selected" : "");
+    btn.innerHTML = `<strong>${p.name}</strong><span>${p.src}</span>`;
+    btn.onclick = () => applyPreset(i);
+    grid.appendChild(btn);
+  });
+  document.querySelectorAll("#tab-engine input").forEach(el => el.addEventListener("input", () => {
+    activeSource = "interactive_custom_parameters";
+    updateEngine();
+  }));
+  document.getElementById("sl-sweep").addEventListener("input", updateSweep);
+  applyPreset(0);
+  updateSweep();
+}
+init();
+</script>
+</body>
+</html>
