@@ -3,7 +3,8 @@
  "note": "Each claim is checked by release/verify_release.py against its receipt. Untested claims must have no receipt and no value; if an untested campaign's result file appears, the verifier fails until the claim is updated.",
  "optional_result_files": {
   "E28C": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
-  "E29C": "research/arena/challenger_a/e29c/E29C_SUMMARY.json"
+  "E29C": "research/arena/challenger_a/e29c/E29C_SUMMARY.json",
+  "E30C": "research/arena/challenger_a/e30c/SCORE_E30C.json"
  },
  "claims": [
   {
@@ -836,6 +837,137 @@
       "label"
      ],
      "expected": "value_use_gain_excluded"
+    }
+   ]
+  },
+  {
+   "id": "ENVELOPE-THEOREM",
+   "campaign": "Reference stability",
+   "evidence_class": "classical-math",
+   "population": "none (theorem)",
+   "endpoint": "exact range of the personal reference correction when up to b support values are deleted",
+   "comparator": "exhaustive enumeration of all deletion subsets (tests)",
+   "value": "min_d L_d <= theta(r_S) <= max_d U_d for |S| >= n - b, attained; holds for the zero, normal, huber and laplace EB rules",
+   "uncertainty": null,
+   "revisions": [
+    "95fed4f"
+   ],
+   "receipt": "physiotrust/reference_stability.py",
+   "scorer": "proof in docstring + 16 unit tests (physiotrust/tests/test_reference_stability.py; >1,000 exhaustive comparisons, exact rationals)",
+   "horizon": "one coordinate, one session's support",
+   "limits": [
+    "bounds deletions, not replacements",
+    "does not identify the true reference",
+    "cannot see a coherent shift of all support values"
+   ],
+   "checks": [
+    {
+     "type": "text_contains",
+     "text": "THEOREM (deletion envelope)"
+    }
+   ]
+  },
+  {
+   "id": "E30C",
+   "campaign": "E30C",
+   "evidence_class": "measured",
+   "population": "E19 Day-2 held sessions: 109 sessions, 4,195 queries (E19 query-key parity confirmed), eye-free, non-C1",
+   "endpoint": "equal-modality normalised MAE of physiological response coordinates, one session per participant",
+   "comparator": "GATE_TRIM (deletion-envelope gate) vs PERSONAL (operational M18 rule) under a 4-unit single-clip spike in the support; also POP, FIXED_SHRINK, MEDIAN, TRIM1, GATE_SHRINK",
+   "value": 0.011345480795797839,
+   "uncertainty": {
+    "ci95": [
+     0.009595554348808396,
+     0.013329561947122186
+    ],
+    "method": "participant bootstrap, 1000 draws, conditional on fitted models"
+   },
+   "revisions": [
+    "fbf531fb7b141c0561310bd0c4ffb72cb84053dc",
+    "87bea58"
+   ],
+   "receipt": "research/arena/challenger_a/e30c/SCORE_E30C.json",
+   "scorer": "score_e30c/1 (SCORE_E30C.json: scored, scientific)",
+   "horizon": "same-session support (5 clips) to later clips of the session",
+   "limits": [
+    "exposed population (E19): explanatory, not independent confirmation; post-deadline research, not a hand-in result",
+    "perturbations are synthetic interventions on real support residuals; real corruptions may differ",
+    "always trimming one clip (TRIM1) beats the gate under the spike by 0.0064 [0.0044, 0.0084]",
+    "the gate costs 0.0017 [0.0006, 0.0028] on clean support (inside the 0.005 margin)",
+    "detection prediction F1 not met: 23% of spiked coordinates flagged; F5 not met",
+    "blind to a coherent shift (as predicted) and harmful under a x3 gain change (-0.0141 [-0.0222, -0.0059])",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "SPIKE_PERSONAL_minus_GATE_TRIM",
+      0
+     ],
+     "expected": 0.011345480795797839,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "SPIKE_PERSONAL_minus_GATE_TRIM",
+      1
+     ],
+     "expected": 0.009595554348808396,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "SPIKE_PERSONAL_minus_GATE_TRIM",
+      2
+     ],
+     "expected": 0.013329561947122186,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label"
+     ],
+     "expected": "gate_reduces_spike_harm"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label_clean"
+     ],
+     "expected": "gate_clean_noninferior"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label_robust"
+     ],
+     "expected": "gate_noninferiority_to_robust_not_shown"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "status"
+     ],
+     "expected": "scored"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "e19_key_parity",
+      "query_key_sha256_matches"
+     ],
+     "expected": true
     }
    ]
   }

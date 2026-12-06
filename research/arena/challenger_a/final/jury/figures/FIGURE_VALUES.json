@@ -1045,7 +1045,7 @@
    "label": "value_use_gain_excluded",
    "label_safety": "value_use_noninferior_to_T",
    "label_acquire": "value_acquire_gain_excluded",
-   "headline": "a nested policy that learns when to use same-horizon physiology instead of the history reference did not lower decision loss: reduction -0.0005 [-0.0020, +0.0009] (margin 0.005; the unattainable oracle bound was +0.0079, so the margin was reachable); it was non-inferior to history alone",
+   "headline": "a frozen nested policy that learns when to use same-horizon physiology instead of the history reference did not lower decision loss: reduction -0.0005 [-0.0020, +0.0009] (margin 0.005); an outcome-aware oracle choosing between the same two predictions reached +0.0079, so the margin was not excluded by construction (the oracle reads outcomes: this is reachability within that action family, not power or a learnable policy); the lower bound lies inside the -0.005 non-inferiority margin, a population-average statement and not an individual safety guarantee",
    "population": "full operational population: 203 participants, 200,423 untied pairs, 6,733 with differing T/P decisions",
    "decision_loss": {
     "T_ONLY": 0.2647225340448286,
@@ -1158,7 +1158,8 @@
     "no distribution-free risk guarantee; bootstrap intervals conditional on fitted policies",
     "organiser permission owner-asserted; judging eligibility of December runs unverified",
     "computed on CPU; no CUDA use claimed"
-   ]
+   ],
+   "wording_revision": "2026-12-06: oracle and non-inferiority wording narrowed after referee audit (e28c_closure/E28C_CLOSURE.md); numbers unchanged"
   },
   "source": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json"
  },
@@ -1375,6 +1376,176 @@
    "schema": "physiotrust.e29c_summary/1"
   },
   "source": "research/arena/challenger_a/e29c/E29C_SUMMARY.json"
+ },
+ "e30c": {
+  "value": {
+   "campaign": "E30C",
+   "status": "scored (strict score_e30c/1, scientific)",
+   "evidence_class": "measured",
+   "label": "gate_reduces_spike_harm",
+   "label_clean": "gate_clean_noninferior",
+   "label_robust": "gate_noninferiority_to_robust_not_shown",
+   "label_robust_clean": "gate_noninferior_to_strongest_robust",
+   "headline": "on exactly the E19 held sessions, an exact deletion-envelope gate reduced the harm of a 4-unit spike on one support clip by +0.0113 [+0.0096, +0.0133] against the operational personal rule, at a clean-support cost of +0.0017 [+0.0006, +0.0028] (inside the 0.005 margin); always trimming one clip did better under the spike (+0.0064 [+0.0044, +0.0084]), the gate flagged only 23% of spiked coordinates (prediction F1 not met), was blind to a coherent shift as predicted, and was harmful under a x3 gain change; personal calibration beat the population prior on clean support by +0.0338 [+0.0247, +0.0434]",
+   "population": {
+    "sessions": 109,
+    "queries": 4195,
+    "e19_key_parity": {
+     "query_key_sha256_matches": true,
+     "sessions_match": true,
+     "queries_match": true
+    }
+   },
+   "contrasts_worse_minus_better": {
+    "CLEAN_BESTROBUST_minus_GATE_TRIM": {
+     "mean": 0.0019258992357372544,
+     "ci95": [
+      -0.0009984861968872845,
+      0.005044237345375028
+     ]
+    },
+    "CLEAN_PERSONAL_minus_GATE_SHRINK": {
+     "mean": -0.0016593028086073702,
+     "ci95": [
+      -0.004044933137613763,
+      1.7114208971363867e-05
+     ]
+    },
+    "CLEAN_PERSONAL_minus_GATE_TRIM": {
+     "mean": -0.0017050287070515609,
+     "ci95": [
+      -0.0028019629980708008,
+      -0.0006303554223952212
+     ]
+    },
+    "CLEAN_POP_minus_GATE_TRIM": {
+     "mean": 0.032046250443391676,
+     "ci95": [
+      0.02250580052057615,
+      0.041648483490319015
+     ]
+    },
+    "CLEAN_POP_minus_PERSONAL": {
+     "mean": 0.03375127915044323,
+     "ci95": [
+      0.02473088272051155,
+      0.04335149747252948
+     ]
+    },
+    "CLEAN_TRIM1_minus_GATE_TRIM": {
+     "mean": 0.0019258992357372544,
+     "ci95": [
+      -0.0012354611051007514,
+      0.004981405666198985
+     ]
+    },
+    "SCALE3_PERSONAL_minus_GATE_TRIM": {
+     "mean": -0.014134093529035927,
+     "ci95": [
+      -0.022230527599152936,
+      -0.005943590093330171
+     ]
+    },
+    "SHIFT_PERSONAL_minus_GATE_TRIM": {
+     "mean": -0.0035102718453072514,
+     "ci95": [
+      -0.005079788539884051,
+      -0.0020821238620998576
+     ]
+    },
+    "SPIKE_BESTROBUST_minus_GATE_TRIM": {
+     "mean": -0.006378981065406473,
+     "ci95": [
+      -0.0083701420330281,
+      -0.004378104258036311
+     ]
+    },
+    "SPIKE_PERSONAL_minus_GATE_SHRINK": {
+     "mean": 0.008657790388008933,
+     "ci95": [
+      0.006171435262402815,
+      0.0114818034379215
+     ]
+    },
+    "SPIKE_PERSONAL_minus_GATE_TRIM": {
+     "mean": 0.011345480795797839,
+     "ci95": [
+      0.009595554348808396,
+      0.013329561947122186
+     ]
+    },
+    "SPIKE_TRIM1_minus_GATE_TRIM": {
+     "mean": -0.006378981065406473,
+     "ci95": [
+      -0.00834685760414362,
+      -0.00439318591020496
+     ]
+    }
+   },
+   "mae_equal_modality": {
+    "CLEAN": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 0.9779938815872742,
+     "FIXED_SHRINK": 0.9822050013384084,
+     "MEDIAN": 0.9905096221457916,
+     "TRIM1": 0.981624809530063,
+     "GATE_TRIM": 0.9796989102943257,
+     "GATE_SHRINK": 0.9796531843958813
+    },
+    "SPIKE": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 1.0020571219663028,
+     "FIXED_SHRINK": 0.989979177551809,
+     "MEDIAN": 1.0082553849121094,
+     "TRIM1": 0.9843326601050983,
+     "GATE_TRIM": 0.9907116411705046,
+     "GATE_SHRINK": 0.9933993315782935
+    },
+    "SHIFT": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 1.1463031775262518,
+     "FIXED_SHRINK": 1.0319922946396431,
+     "MEDIAN": 1.1926286788469496,
+     "TRIM1": 1.144881289408542,
+     "GATE_TRIM": 1.1498134493715593,
+     "GATE_SHRINK": 1.1431073469569382
+    },
+    "SCALE3": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 1.1795327489954774,
+     "FIXED_SHRINK": 1.0294691619877225,
+     "MEDIAN": 1.3000529114527553,
+     "TRIM1": 1.1874856189351368,
+     "GATE_TRIM": 1.1936668425245132,
+     "GATE_SHRINK": 1.135730383951493
+    }
+   },
+   "flag_rate_pooled": {
+    "CLEAN": 0.05784204671857619,
+    "SPIKE": 0.23081201334816462,
+    "SHIFT": 0.06229143492769744,
+    "SCALE3": 0.40155728587319245
+   },
+   "falsification": {
+    "F1_spike_flag_rate_ge_0.5": false,
+    "F2_clean_flag_rate_le_0.10": true,
+    "F3_shift_not_detected": true,
+    "F4_shift_gate_no_effect": true,
+    "F5_flagged_sessions_personal_worse": false
+   },
+   "margin": 0.005,
+   "execution_revision": "fbf531fb7b141c0561310bd0c4ffb72cb84053dc",
+   "candidate_revision": "87bea58",
+   "receipt": "research/arena/challenger_a/e30c/mounted/physiotrust_e30c_study.json",
+   "scorer": "research/arena/challenger_a/e30c/SCORE_E30C.json",
+   "caveats": [
+    "exposed E19 population: explanatory, not independent confirmation; post-deadline research, not a hand-in result",
+    "synthetic perturbations of real support residuals",
+    "bootstrap conditional on fitted models and comparator choice",
+    "computed on CPU; no CUDA use claimed"
+   ]
+  },
+  "source": "research/arena/challenger_a/e30c/E30C_RESULTS_FOR_JURY.json"
  },
  "e27c_freeze": {
   "value": {

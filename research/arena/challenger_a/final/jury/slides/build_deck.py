@@ -35,6 +35,15 @@ FIG = JURY / "figures"
 E28C_FILE = JURY.parent.parent / "e28c" / "E28C_RESULTS_FOR_JURY.json"
 
 
+E30C_FILE = JURY.parent.parent / "e30c" / "E30C_RESULTS_FOR_JURY.json"
+
+
+def _e30c() -> dict | None:
+    """Optional E30C jury file; shown as given (nothing computed here except sign and rounding)."""
+    import json  # noqa: PLC0415
+    return json.loads(E30C_FILE.read_text(encoding="utf-8")) if E30C_FILE.is_file() else None
+
+
 def _e28c() -> dict | None:
     """Optional E28C jury file; shown as given (nothing computed here)."""
     import json  # noqa: PLC0415
@@ -241,7 +250,7 @@ Opening (about 1 minute). PhysioTrust asks one question: when is individual phys
 change a prediction, and when should we stop collecting it?
 Every population we analysed had been seen by the team before, so all results are explanatory, not independent
 confirmation. Say this early.
-Slide count: 12 content slides and 5 backup slides. This number is our choice; it is not an official requirement.
+Slide count: 12 content slides and 6 backup slides. This number is our choice; it is not an official requirement.
 Check the organiser's time limit before presenting and cut slides 10-11 first if time is short.
 Numbers in this deck are parsed from committed JSON by figures/make_figures.py (backup B4).""")
     s.shapes.title.top = Inches(1.7)
@@ -714,6 +723,48 @@ final/jury/AI_PROVENANCE.md; the team writes its own contribution statement.""")
         badge(s, x + 0.3, 2.05, 0.6, "D" if i == 0 else "AI", col, size=16)
         text(s, x + 1.1, 2.12, 4.5, 0.5, [[(head, {"bold": True})]], size=20, font=HEAD, color=INK)
         text(s, x + 0.3, 2.95, 5.35, 3.5, items, size=15, space=10, bullets=True)
+
+    # B6 ------------------------------------------------------------------------------------------ E30C
+    e30 = _e30c()
+    if e30:
+        C = e30["contrasts_worse_minus_better"]
+
+        def ci(k, neg=False):
+            m, (lo, hi) = C[k]["mean"], C[k]["ci95"]
+            if neg:
+                m, lo, hi = -m, -hi, -lo
+            return f"{bp.s(m, 4)} [{bp.s(lo, 4)}, {bp.s(hi, 4)}]"
+        spike_flag = round(100 * e30["flag_rate_pooled"]["SPIKE"])
+        s = d.slide("One bad support clip: what an exact stability gate does (E30C)", kicker="Backup", backup=True,
+                    notes=f"""
+E30C reused exactly the E19 held sessions ({e30['population']['sessions']} sessions, {e30['population']['queries']:,} queries;
+query-key parity with E19 confirmed). Real support residuals were perturbed synthetically; query clips and targets
+were untouched. Endpoint: equal-modality normalised MAE; positive = the second arm is better; participant bootstrap.
+The gate uses the exact deletion envelope (physiotrust/reference_stability.py): if deleting one support clip can move
+the personal correction more than a training-only threshold, the most outlying clip is dropped.
+Frozen labels: {e30['label']}, {e30['label_clean']}, {e30['label_robust']}.
+Always trimming one clip did better under the spike; the gate is a middle option, not a dominant one.
+The gate flagged only {spike_flag}% of spiked coordinates (prediction F1 not met), and is blind to a coherent shift.
+Exposed population, explanatory; post-deadline research, not a hand-in result; CPU only.""")
+        for i, (head, items, col) in enumerate([
+                ("What it does", [f"Spike on 1 of 5 support clips: harm reduced by {ci('SPIKE_PERSONAL_minus_GATE_TRIM')} "
+                                  "against the operational personal rule.",
+                                  f"Clean support: cost {ci('CLEAN_PERSONAL_minus_GATE_TRIM', neg=True)}, inside the "
+                                  "0.005 margin.",
+                                  f"Personal calibration still beats the population prior on clean support: "
+                                  f"{ci('CLEAN_POP_minus_PERSONAL')}."], GREEN),
+                ("What it does not do", [f"Always trimming one clip did better under the spike: "
+                                         f"{ci('SPIKE_BESTROBUST_minus_GATE_TRIM', neg=True)}.",
+                                         f"It flagged only {spike_flag}% of spiked coordinates (prediction not met).",
+                                         "Blind to a coherent shift, as the theorem predicts; harmful under a ×3 gain "
+                                         f"change ({ci('SCALE3_PERSONAL_minus_GATE_TRIM')})."], MUTED)]):
+            x = 0.6 + i * 6.2
+            box(s, x, 1.8, 5.95, 4.2, name=f"{head} card")
+            text(s, x + 0.3, 2.0, 5.3, 0.5, [[(head, {"bold": True})]], size=20, font=HEAD, color=INK)
+            text(s, x + 0.3, 2.7, 5.35, 3.2, items, size=14, space=10, bullets=True)
+        text(s, 0.6, 6.15, 12.2, 0.5, [[(f"Exactly the E19 sessions ({e30['population']['sessions']}); synthetic perturbations "
+                                         "of real support; exposed population, explanatory; CPU only.",
+                                         {"color": MUTED})]], size=12)
     return d
 
 

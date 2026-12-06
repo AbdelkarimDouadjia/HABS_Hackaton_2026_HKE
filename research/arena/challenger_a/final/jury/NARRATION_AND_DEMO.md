@@ -6,7 +6,7 @@ recorded-presentation deliverable in `docs/Hackathon_Guidelines.pdf` gives no le
 
 **Status:** an AI-drafted script. It has **not** been rehearsed or timed by any person. Timings are estimates at
 about 140 spoken words per minute and must be checked in a human rehearsal. Speaker roles are for the team to decide.
-Deck: `final/jury/slides/PhysioTrust_jury_deck.pptx` (12 content slides + 5 backups). Demo:
+Deck: `final/jury/slides/PhysioTrust_jury_deck.pptx` (12 content slides + 6 backups). Demo:
 `final/jury/demo/index.html` (offline; open it in a browser before the talk).
 
 ## Talk plan: 10:00 total, 0:10 buffer

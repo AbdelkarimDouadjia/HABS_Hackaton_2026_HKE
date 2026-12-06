@@ -47,7 +47,8 @@ SOURCES = {
 OPTIONAL = {"e27c": f"{CA}/e27c/E27C_RESULTS_FOR_JURY.json",
             "e27c_receipt": f"{CA}/e27c/mounted/physiotrust_e27c_study.json",   # aggregates only (decision accounting)
             "e28c": f"{CA}/e28c/E28C_RESULTS_FOR_JURY.json",                    # optional: shown as "not yet run" if absent
-            "e29c": f"{CA}/e29c/E29C_SUMMARY.json"}                             # optional: shown as "not yet run" if absent
+            "e29c": f"{CA}/e29c/E29C_SUMMARY.json",                             # optional: shown as "not yet run" if absent
+            "e30c": f"{CA}/e30c/E30C_RESULTS_FOR_JURY.json"}                    # optional: shown as "not yet run" if absent
 
 # Okabe-Ito colour-blind-safe palette
 OI = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
@@ -231,7 +232,7 @@ def collect(D):
     else:
         put("e27c_decision_loss", None, f"{OPTIONAL['e27c_receipt']} (absent)")
         put("e27c_channels_P_vs_T", None, f"{OPTIONAL['e27c_receipt']} (absent)")
-    for k in ("e28c", "e29c"):
+    for k in ("e28c", "e29c", "e30c"):
         # Optional later campaigns: their files are passed through as given; nothing is computed or invented here.
         put(k, D.get(k), OPTIONAL[k] if k in D else f"{OPTIONAL[k]} (absent: not yet run)")
     fz = REPO / "physiotrust/FREEZE_E27C.md"

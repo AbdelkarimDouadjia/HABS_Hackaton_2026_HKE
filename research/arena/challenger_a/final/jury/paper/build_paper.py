@@ -109,7 +109,8 @@ def text(V):
                    "session that is distinct from both target clips, and a pair-level support gate computed before any "
                    "outcome is read.</p>")
     later = []
-    for key, name in (("e28c", "evidence-use policy (E28C)"), ("e29c", "reference-integrity witnesses (E29C)")):
+    for key, name in (("e28c", "evidence-use policy (E28C)"), ("e29c", "reference-integrity witnesses (E29C)"),
+                      ("e30c", "reference-stability gate on real held sessions (E30C)")):
         j = V.get(key)
         if isinstance(j, dict):
             later.append(f"{name}: " + html.escape(later_status(j)) + f" (file <span class='mono'>{key}/…</span>)")
