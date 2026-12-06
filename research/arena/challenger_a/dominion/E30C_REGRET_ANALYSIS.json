@@ -1,0 +1,410 @@
+{
+ "source": {
+  "receipt": "research/arena/challenger_a/e30c/mounted/physiotrust_e30c_study.json",
+  "receipt_sha256": "db9e12e5d1c6015426e1be4818359920b1594b25982fee472aec569d845c2ea9",
+  "endpoint": "equal-modality normalised MAE, participant-balanced"
+ },
+ "evidence_class": "descriptive post hoc on an exposed population; no interval; not a selection",
+ "arms": [
+  "POP",
+  "PERSONAL",
+  "FIXED_SHRINK",
+  "MEDIAN",
+  "TRIM1",
+  "GATE_TRIM",
+  "GATE_SHRINK"
+ ],
+ "conditions": [
+  "CLEAN",
+  "SPIKE",
+  "SHIFT",
+  "SCALE3"
+ ],
+ "min_mae_by_condition": {
+  "CLEAN": 0.9779938815872742,
+  "SPIKE": 0.9843326601050983,
+  "SHIFT": 1.0117451607377173,
+  "SCALE3": 1.0117451607377173
+ },
+ "best_arm_by_condition": {
+  "CLEAN": "PERSONAL",
+  "SPIKE": "TRIM1",
+  "SHIFT": "POP",
+  "SCALE3": "POP"
+ },
+ "table": {
+  "POP": {
+   "mae": {
+    "CLEAN": 1.0117451607377173,
+    "SPIKE": 1.0117451607377173,
+    "SHIFT": 1.0117451607377173,
+    "SCALE3": 1.0117451607377173
+   },
+   "regret": {
+    "CLEAN": 0.03375127915044307,
+    "SPIKE": 0.027412500632618908,
+    "SHIFT": 0.0,
+    "SCALE3": 0.0
+   },
+   "max_regret": 0.03375127915044307,
+   "argmax_regret": "CLEAN",
+   "worst_mae": 1.0117451607377173,
+   "argmax_mae": "CLEAN"
+  },
+  "PERSONAL": {
+   "mae": {
+    "CLEAN": 0.9779938815872742,
+    "SPIKE": 1.0020571219663028,
+    "SHIFT": 1.1463031775262518,
+    "SCALE3": 1.1795327489954774
+   },
+   "regret": {
+    "CLEAN": 0.0,
+    "SPIKE": 0.017724461861204466,
+    "SHIFT": 0.13455801678853452,
+    "SCALE3": 0.1677875882577602
+   },
+   "max_regret": 0.1677875882577602,
+   "argmax_regret": "SCALE3",
+   "worst_mae": 1.1795327489954774,
+   "argmax_mae": "SCALE3"
+  },
+  "FIXED_SHRINK": {
+   "mae": {
+    "CLEAN": 0.9822050013384084,
+    "SPIKE": 0.989979177551809,
+    "SHIFT": 1.0319922946396431,
+    "SCALE3": 1.0294691619877225
+   },
+   "regret": {
+    "CLEAN": 0.004211119751134196,
+    "SPIKE": 0.0056465174467106305,
+    "SHIFT": 0.020247133901925896,
+    "SCALE3": 0.017724001250005283
+   },
+   "max_regret": 0.020247133901925896,
+   "argmax_regret": "SHIFT",
+   "worst_mae": 1.0319922946396431,
+   "argmax_mae": "SHIFT"
+  },
+  "MEDIAN": {
+   "mae": {
+    "CLEAN": 0.9905096221457916,
+    "SPIKE": 1.0082553849121094,
+    "SHIFT": 1.1926286788469496,
+    "SCALE3": 1.3000529114527553
+   },
+   "regret": {
+    "CLEAN": 0.012515740558517452,
+    "SPIKE": 0.023922724807011075,
+    "SHIFT": 0.1808835181092323,
+    "SCALE3": 0.288307750715038
+   },
+   "max_regret": 0.288307750715038,
+   "argmax_regret": "SCALE3",
+   "worst_mae": 1.3000529114527553,
+   "argmax_mae": "SCALE3"
+  },
+  "TRIM1": {
+   "mae": {
+    "CLEAN": 0.981624809530063,
+    "SPIKE": 0.9843326601050983,
+    "SHIFT": 1.144881289408542,
+    "SCALE3": 1.1874856189351368
+   },
+   "regret": {
+    "CLEAN": 0.003630927942788853,
+    "SPIKE": 0.0,
+    "SHIFT": 0.1331361286708248,
+    "SCALE3": 0.17574045819741957
+   },
+   "max_regret": 0.17574045819741957,
+   "argmax_regret": "SCALE3",
+   "worst_mae": 1.1874856189351368,
+   "argmax_mae": "SCALE3"
+  },
+  "GATE_TRIM": {
+   "mae": {
+    "CLEAN": 0.9796989102943257,
+    "SPIKE": 0.9907116411705046,
+    "SHIFT": 1.1498134493715593,
+    "SCALE3": 1.1936668425245132
+   },
+   "regret": {
+    "CLEAN": 0.0017050287070514702,
+    "SPIKE": 0.006378981065406242,
+    "SHIFT": 0.13806828863384202,
+    "SCALE3": 0.1819216817867959
+   },
+   "max_regret": 0.1819216817867959,
+   "argmax_regret": "SCALE3",
+   "worst_mae": 1.1936668425245132,
+   "argmax_mae": "SCALE3"
+  },
+  "GATE_SHRINK": {
+   "mae": {
+    "CLEAN": 0.9796531843958813,
+    "SPIKE": 0.9933993315782935,
+    "SHIFT": 1.1431073469569382,
+    "SCALE3": 1.135730383951493
+   },
+   "regret": {
+    "CLEAN": 0.0016593028086071548,
+    "SPIKE": 0.009066671473195176,
+    "SHIFT": 0.1313621862192209,
+    "SCALE3": 0.1239852232137757
+   },
+   "max_regret": 0.1313621862192209,
+   "argmax_regret": "SHIFT",
+   "worst_mae": 1.1431073469569382,
+   "argmax_mae": "SHIFT"
+  }
+ },
+ "max_regret_ranking": [
+  "FIXED_SHRINK",
+  "POP",
+  "GATE_SHRINK",
+  "PERSONAL",
+  "TRIM1",
+  "GATE_TRIM",
+  "MEDIAN"
+ ],
+ "headline": {
+  "fixed_shrink_max_regret_reduction_vs_gate_trim": 0.888704118700625,
+  "fixed_shrink_worst_mae_reduction_vs_personal": 0.12508381346892128,
+  "fixed_shrink_clean_penalty_vs_personal": 0.004211119751134196,
+  "pop_worst_mae": 1.0117451607377173,
+  "fixed_shrink_worst_mae": 1.0319922946396431,
+  "pop_minus_personal_clean": 0.03375127915044307,
+  "pop_minus_personal_clean_relative": 0.033359466850163354
+ },
+ "recovery_under_spike": {
+  "POP": {
+   "recovery_of_degradation": 1.0,
+   "recovery_of_spike_loss": -0.40260740527105704
+  },
+  "FIXED_SHRINK": {
+   "recovery_of_degradation": 0.6769272927940381,
+   "recovery_of_spike_loss": 0.5019251033630489
+  },
+  "MEDIAN": {
+   "recovery_of_degradation": 0.2625364461810635,
+   "recovery_of_spike_loss": -0.2575822228501055
+  },
+  "TRIM1": {
+   "recovery_of_degradation": 0.8874694125818886,
+   "recovery_of_spike_loss": 0.7365783486355197
+  },
+  "GATE_TRIM": {
+   "recovery_of_degradation": 0.5423421491572412,
+   "recovery_of_spike_loss": 0.4714859934527327
+  },
+  "GATE_SHRINK": {
+   "recovery_of_degradation": 0.4287491224834334,
+   "recovery_of_spike_loss": 0.35979320538869103
+  }
+ },
+ "break_even": {
+  "PERSONAL_vs_GATE_TRIM_SPIKE": {
+   "c": 0.0017050287070514702,
+   "g": 0.011345480795798224,
+   "p_star": 0.13064843994628425,
+   "status": "crossing"
+  },
+  "PERSONAL_vs_TRIM1_SPIKE": {
+   "c": 0.003630927942788853,
+   "g": 0.017724461861204466,
+   "p_star": 0.17002396004543513,
+   "status": "crossing"
+  },
+  "GATE_TRIM_vs_TRIM1_SPIKE": {
+   "c": 0.0019258992357373828,
+   "g": 0.006378981065406242,
+   "p_star": 0.23189969823793566,
+   "status": "crossing"
+  },
+  "PERSONAL_vs_FIXED_SHRINK_SPIKE": {
+   "c": 0.004211119751134196,
+   "g": 0.012077944414493835,
+   "p_star": 0.2585243515720312,
+   "status": "crossing"
+  },
+  "PERSONAL_vs_FIXED_SHRINK_SHIFT": {
+   "c": 0.004211119751134196,
+   "g": 0.11431088288660862,
+   "p_star": 0.03553027840750628,
+   "status": "crossing"
+  },
+  "PERSONAL_vs_FIXED_SHRINK_SCALE3": {
+   "c": 0.004211119751134196,
+   "g": 0.1500635870077549,
+   "p_star": 0.027296242135890863,
+   "status": "crossing"
+  },
+  "PERSONAL_vs_POP_SHIFT": {
+   "c": 0.03375127915044307,
+   "g": 0.13455801678853452,
+   "p_star": 0.20053128356427782,
+   "status": "crossing"
+  },
+  "PERSONAL_vs_POP_SCALE3": {
+   "c": 0.03375127915044307,
+   "g": 0.1677875882577602,
+   "p_star": 0.16746784173437945,
+   "status": "crossing"
+  },
+  "FIXED_SHRINK_vs_POP_SHIFT": {
+   "c": 0.029540159399308874,
+   "g": 0.020247133901925896,
+   "p_star": 0.5933272817338767,
+   "status": "crossing"
+  },
+  "FIXED_SHRINK_vs_POP_SCALE3": {
+   "c": 0.029540159399308874,
+   "g": 0.017724001250005283,
+   "p_star": 0.625001248165348,
+   "status": "crossing"
+  }
+ },
+ "aggregate_mixture_upper_bound": {
+  "unconstrained": {
+   "weights": {
+    "POP": 0.32209049915141535,
+    "FIXED_SHRINK": 0.6779095008485846
+   },
+   "max_regret_upper_bound": 0.013725724437069875
+  },
+  "clean_capped": {
+   "cap": 0.9829938815872742,
+   "weights": {
+    "POP": 0.026705348410628778,
+    "FIXED_SHRINK": 0.973294651589371
+   },
+   "max_regret_upper_bound": 0.019706427136754967
+  },
+  "fixed_shrink_weight_needed_for_clean_cap_with_pop": 0.9732946515893118,
+  "note": "upper bounds on a deterministic mixture; illustrative only, never an evaluated candidate"
+ },
+ "worst_modality": {
+  "CLEAN": {
+   "POP": {
+    "modality": "EDA",
+    "mae": 1.6838557055261174
+   },
+   "PERSONAL": {
+    "modality": "EDA",
+    "mae": 1.6774098317356942
+   },
+   "FIXED_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.6717721788727369
+   },
+   "MEDIAN": {
+    "modality": "EDA",
+    "mae": 1.7123763598176405
+   },
+   "TRIM1": {
+    "modality": "EDA",
+    "mae": 1.6722614359305346
+   },
+   "GATE_TRIM": {
+    "modality": "EDA",
+    "mae": 1.677857172655394
+   },
+   "GATE_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.677466280483919
+   }
+  },
+  "SPIKE": {
+   "POP": {
+    "modality": "EDA",
+    "mae": 1.6838557055261174
+   },
+   "PERSONAL": {
+    "modality": "EDA",
+    "mae": 1.6911550884807307
+   },
+   "FIXED_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.6781211811885637
+   },
+   "MEDIAN": {
+    "modality": "EDA",
+    "mae": 1.7404561406996033
+   },
+   "TRIM1": {
+    "modality": "EDA",
+    "mae": 1.6945961815465023
+   },
+   "GATE_TRIM": {
+    "modality": "EDA",
+    "mae": 1.6918831250155106
+   },
+   "GATE_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.68997333955068
+   }
+  },
+  "SHIFT": {
+   "POP": {
+    "modality": "EDA",
+    "mae": 1.6838557055261174
+   },
+   "PERSONAL": {
+    "modality": "EDA",
+    "mae": 1.760983685516153
+   },
+   "FIXED_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.6986428696606064
+   },
+   "MEDIAN": {
+    "modality": "EDA",
+    "mae": 1.8298130307853768
+   },
+   "TRIM1": {
+    "modality": "EDA",
+    "mae": 1.7622359014691311
+   },
+   "GATE_TRIM": {
+    "modality": "EDA",
+    "mae": 1.7618398614373911
+   },
+   "GATE_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.7608775880210765
+   }
+  },
+  "SCALE3": {
+   "POP": {
+    "modality": "EDA",
+    "mae": 1.6838557055261174
+   },
+   "PERSONAL": {
+    "modality": "EDA",
+    "mae": 1.7045254936642789
+   },
+   "FIXED_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.6756268240684336
+   },
+   "MEDIAN": {
+    "modality": "EDA",
+    "mae": 1.8135760692730105
+   },
+   "TRIM1": {
+    "modality": "EDA",
+    "mae": 1.7152001736046893
+   },
+   "GATE_TRIM": {
+    "modality": "EDA",
+    "mae": 1.7057681465706926
+   },
+   "GATE_SHRINK": {
+    "modality": "EDA",
+    "mae": 1.7039177676183668
+   }
+  }
+ }
+}

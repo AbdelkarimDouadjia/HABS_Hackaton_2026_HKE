@@ -1,0 +1,357 @@
+"""Strict fail-closed scorer for Campaign E31C (FREEZE_E31C.md). Independent of the analysis module.
+
+    python -B -m physiotrust.verify.score_e31c BUNDLE_DIR --revision <40-hex> \
+        [--provenance TRUSTED_PROVENANCE_E31C.json] [--allow-fixture]
+
+Binding checks (identical to score_e30c): pinned protocol, protocol and code manifest bound to the execution revision,
+trusted external provenance, mounted exclusion proof, complete bundle with exact SHA256SUMS, exact-zero eye-access
+violations, complete extraction. Content checks: frozen constants (exact, also on the insufficient path); exact arm
+and condition sets; finite MAEs; regrets, max regrets, worst conditions and worst MAEs recomputed from the stored
+MAEs; every contrast mean equals the stored difference it names; interval ordering (lower <= mean <= upper for the
+smooth clean-cost contrasts; lower <= upper and lower <= one-sided upper <= upper for every contrast; a percentile
+interval of a difference of maxima need not contain the point estimate); fold weights non-negative, summing to 1,
+SHRINK_T without TRIM1 weight; numeric (never Boolean) finite PERSONAL / apply_eb parity <= 1e-9; slot accounting
+consistent; all labels and predictions re-derived from the stored numbers.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+
+from .. import receipt_contract as RC
+from .score_e23c import _SHA40, _git
+
+SCORER_REVISION = "score_e31c/1"
+PINNED_PROTOCOL_LF_SHA256 = "fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223"
+FREEZES = ("FREEZE_E19.md", "FREEZE_E31C.md")
+REPORT, COVERAGE, SUMS = "physiotrust_e31c_study.json", "PHYSIOTRUST_E31C_COVERAGE.json", "SHA256SUMS.txt"
+A0 = ("POP", "PERSONAL", "FIXED_SHRINK", "TRIM1")
+ARMS = A0 + ("SHRINK_T", "MIX_T", "CLEAN_FIT", "SELECTED")
+POOLS = ("CLEAN", "SLOT_SPIKE", "SHIFT", "SCALE3", "COORD_SPIKE")
+FAMILY = ("CLEAN", "SLOT_SPIKE", "SHIFT", "SCALE3")
+BASE = ("POP", "PERSONAL", "TRIM1")
+MAXREGRET = {"MAXREGRET_SHRINK_T_minus_MIX_T": ("SHRINK_T", "MIX_T"),
+             "MAXREGRET_PERSONAL_minus_SHRINK_T": ("PERSONAL", "SHRINK_T"),
+             "MAXREGRET_CLEAN_FIT_minus_MIX_T": ("CLEAN_FIT", "MIX_T")}
+CLEANC = {"CLEAN_MIX_T_minus_PERSONAL": ("MIX_T", "PERSONAL"), "CLEAN_SHRINK_T_minus_PERSONAL": ("SHRINK_T", "PERSONAL"),
+          "CLEAN_FIXED_SHRINK_minus_PERSONAL": ("FIXED_SHRINK", "PERSONAL")}
+CONTRASTS = set(MAXREGRET) | set(CLEANC)
+FROZEN = {"K": 5, "day": 2, "spike": 4.0, "shift": 1.0, "scale": 3.0, "eps_train": 0.0025, "margin": 0.005,
+          "practical_rel": 0.2, "tie": 1e-06, "n_boot": 2000, "seed_boot": 20261231, "family": list(FAMILY),
+          "a0": list(A0), "min_sessions": 30}
+MARGIN, PRACTICAL_REL, PARITY_TOL, TOL = 0.005, 0.2, 1e-9, 1e-9
+LABEL_KEYS = ("status", "label", "label_clean", "label_shrink", "label_fixed_clean", "label_negative_control",
+              "predictions")
+E19_QUERY_KEY_SHA256 = "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c"   # E19 mount receipt
+E19_SESSIONS, E19_QUERIES = 109, 4195
+
+
+def manifest_at_revision(rev: str) -> dict:
+    names = _git("ls-tree", "-r", "--name-only", rev, "physiotrust/").decode().splitlines()
+    sel = []
+    for n in names:
+        rel = n[len("physiotrust/"):]
+        parts = rel.split("/")
+        ok = (len(parts) == 1 and rel.endswith(".py")) or (len(parts) == 2 and parts[0] in {"method", "raw"}) \
+            or rel in set(FREEZES) | {"capabilities.json"}
+        if ok and Path(rel).suffix in {".py", ".json", ".md"}:
+            sel.append(rel)
+    d = {r: hashlib.sha256(_git("show", f"{rev}:physiotrust/{r}").replace(b"\r\n", b"\n")).hexdigest() for r in sel}
+    return {"files": d, "sha256": hashlib.sha256("".join(f"{k}\t{d[k]}\n" for k in sorted(d)).encode()).hexdigest()}
+
+
+def verify_bundle(bundle: Path) -> list[str]:
+    P: list[str] = []
+    sums = bundle / SUMS
+    if not sums.is_file():
+        return ["missing_sha256sums"]
+    listed: dict[str, str] = {}
+    for ln in sums.read_text(encoding="utf-8").splitlines():
+        if not ln.strip():
+            continue
+        if "  " not in ln:
+            P.append("malformed_sha256sums_line")
+            continue
+        h, name = ln.split("  ", 1)
+        if name.strip() in listed:
+            P.append(f"duplicate_listing:{name}")
+        listed[name.strip()] = h.strip()
+    if set(listed) != {REPORT, COVERAGE}:
+        P.append("bundle_listing_not_exact")
+    for name in (REPORT, COVERAGE):
+        p = bundle / name
+        if not p.is_file():
+            P.append(f"missing_mandatory_artifact:{name}")
+        elif listed.get(name) != hashlib.sha256(p.read_bytes()).hexdigest():
+            P.append(f"artifact_hash_mismatch:{name}")
+    return P
+
+
+def _ci(node: Any) -> tuple[float, float, float] | None:
+    if not isinstance(node, dict):
+        return None
+    m, ci = RC.exact_finite_float(node.get("mean"), lo=-100.0, hi=100.0), node.get("ci95")
+    if m is None or not (isinstance(ci, list) and len(ci) == 2):
+        return None
+    lo, hi = (RC.exact_finite_float(x, lo=-100.0, hi=100.0) for x in ci)
+    if lo is None or hi is None or lo > hi:
+        return None
+    return m, lo, hi
+
+
+def _num(x: Any) -> float | None:
+    return RC.exact_finite_float(x, lo=-100.0, hi=100.0)
+
+
+def _ci3(node: Any) -> tuple[float, float, float, float] | None:
+    """(mean, lo, hi, upper95_one_sided) with lo <= up <= hi, or None."""
+    base = _ci(node)
+    if base is None:
+        return None
+    up = _num(node.get("upper95_one_sided"))
+    if up is None or not base[1] <= up <= base[2]:
+        return None
+    return (*base, up)
+
+
+def derive_labels(T: dict[str, tuple], mr: dict[str, float], worst: dict[str, str], folds: dict) -> dict[str, Any]:
+    d, lo, hi, _ = T["MAXREGRET_SHRINK_T_minus_MIX_T"]
+    clean_ok = T["CLEAN_MIX_T_minus_PERSONAL"][3] <= MARGIN
+    trim_used = sum(1 for f in folds.values() if f["weights"]["MIX_T"]["TRIM1"] > 1e-9)
+    if trim_used == 0:
+        prim = "trim_component_not_selected"
+    elif lo > 0 and clean_ok and d >= PRACTICAL_REL * mr["SHRINK_T"]:
+        prim = "mixture_reduces_max_regret"
+    elif lo > 0 and clean_ok:
+        prim = "mixture_gain_below_practical_margin"
+    elif lo > 0:
+        prim = "mixture_gain_without_clean_safeguard"
+    elif hi < 0:
+        prim = "tuned_shrinkage_better"
+    else:
+        prim = "max_regret_difference_inconclusive"
+
+    def ni(k):
+        return "noninferior" if T[k][3] <= MARGIN else "noninferiority_not_shown"
+    s_vals = [f["weights"]["SHRINK_T"]["PERSONAL"] for f in folds.values()]
+    preds = {"P1_shrink_factor_between_0.3_and_0.9_all_folds": bool(all(0.3 < s < 0.9 for s in s_vals)),
+             "P2_shrink_reduces_max_regret_vs_personal": bool(T["MAXREGRET_PERSONAL_minus_SHRINK_T"][1] > 0),
+             "P3_shrink_worst_condition_coherent": worst["SHRINK_T"] in ("SHIFT", "SCALE3"),
+             "P4_negative_control_not_better": bool(T["MAXREGRET_CLEAN_FIT_minus_MIX_T"][0] >= 0),
+             "P5_trim_weight_positive_in_half_of_folds": bool(trim_used * 2 >= len(folds))}
+    return {"status": "decided", "label": prim, "label_clean": f"mix_clean_{ni('CLEAN_MIX_T_minus_PERSONAL')}",
+            "label_shrink": ("tuned_shrinkage_reduces_max_regret_vs_personal"
+                             if T["MAXREGRET_PERSONAL_minus_SHRINK_T"][1] > 0 else "tuned_shrinkage_gain_not_shown"),
+            "label_fixed_clean": f"fixed_shrink_clean_{ni('CLEAN_FIXED_SHRINK_minus_PERSONAL')}",
+            "label_negative_control": ("clean_fit_worse" if T["MAXREGRET_CLEAN_FIT_minus_MIX_T"][1] > 0
+                                       else "clean_fit_not_shown_worse"),
+            "predictions": preds}
+
+
+def _content(a: dict, P: list[str], mounted: bool) -> tuple[dict, dict]:
+    n0 = len(P)
+    mae = a.get("mae_equal_modality")
+    if not (isinstance(mae, dict) and set(mae) == set(POOLS)
+            and all(isinstance(mae[e], dict) and set(mae[e]) == set(ARMS) for e in POOLS)):
+        P.append("mae_structure_not_frozen")
+        return {}, {}
+    M = {e: {x: _num(mae[e][x]) for x in ARMS} for e in POOLS}
+    if any(v is None or v < 0 for e in POOLS for v in M[e].values()):
+        P.append("mae_not_finite_nonnegative")
+        return {}, {}
+    ref = {e: min(M[e][x] for x in A0) for e in FAMILY}
+    mr = {x: max(M[e][x] - ref[e] for e in FAMILY) for x in ARMS}
+    worst = {x: max(FAMILY, key=lambda e: M[e][x] - ref[e]) for x in ARMS}
+    smr, sreg = a.get("max_regret"), a.get("regret")
+    if not isinstance(smr, dict) or set(smr) != set(ARMS) or any(_num(smr[x]) is None or abs(smr[x] - mr[x]) > TOL
+                                                                  for x in ARMS):
+        P.append("max_regret_not_rederived")
+    if not isinstance(sreg, dict) or set(sreg) != set(ARMS) or any(
+            not isinstance(sreg[x], dict) or set(sreg[x]) != set(FAMILY) or _num(sreg[x][e]) is None
+            or abs(sreg[x][e] - (M[e][x] - ref[e])) > TOL for x in ARMS for e in FAMILY):
+        P.append("regret_not_rederived")
+    if a.get("worst_condition") != worst:
+        P.append("worst_condition_not_rederived")
+    wm = a.get("worst_mae")
+    if not isinstance(wm, dict) or set(wm) != set(ARMS) or any(
+            _num(wm[x]) is None or abs(wm[x] - max(M[e][x] for e in FAMILY)) > TOL for x in ARMS):
+        P.append("worst_mae_not_rederived")
+    C = a.get("contrasts")
+    if not isinstance(C, dict) or set(C) != CONTRASTS:
+        P.append("contrast_set_not_frozen")
+        return {}, {}
+    T: dict[str, tuple] = {}
+    for k in CONTRASTS:
+        t = _ci3(C[k])
+        if t is None:
+            P.append(f"contrast_malformed:{k}")
+            continue
+        T[k] = t
+        if k in MAXREGRET:
+            x, y = MAXREGRET[k]
+            if abs(t[0] - (mr[x] - mr[y])) > TOL:
+                P.append(f"contrast_not_max_regret_difference:{k}")
+        else:
+            x, y = CLEANC[k]
+            if abs(t[0] - (M["CLEAN"][x] - M["CLEAN"][y])) > TOL:
+                P.append(f"contrast_not_mae_difference:{k}")
+            if not t[1] <= t[0] <= t[2]:
+                P.append(f"interval_excludes_mean:{k}")
+    meta = a.get("meta") if isinstance(a.get("meta"), dict) else {}
+    par = meta.get("personal_parity_max_abs")
+    if isinstance(par, bool) or RC.exact_finite_float(par, lo=0.0, hi=1.0) is None or par > PARITY_TOL:
+        P.append("personal_parity_invalid")
+    folds = meta.get("folds")
+    if not isinstance(folds, dict) or len(folds) != 4:
+        P.append("folds_not_four")
+        folds = {}
+    for f in folds.values():
+        W = f.get("weights") if isinstance(f, dict) else None
+        if not isinstance(W, dict) or set(W) != {"SHRINK_T", "MIX_T", "CLEAN_FIT"}:
+            P.append("fold_weights_malformed")
+            folds = {}
+            break
+        for name, w in W.items():
+            vals = [_num(w.get(b)) if isinstance(w, dict) else None for b in BASE]
+            if not isinstance(w, dict) or set(w) != set(BASE) or any(v is None or v < 0 for v in vals) \
+                    or abs(sum(vals) - 1) > 1e-9:
+                P.append(f"fold_weights_not_simplex:{name}")
+        if isinstance(W.get("SHRINK_T"), dict) and (_num(W["SHRINK_T"].get("TRIM1")) or 0) != 0:
+            P.append("shrink_t_uses_trim")
+        if f.get("selected_arm") not in A0:
+            P.append("selected_arm_not_in_a0")
+    s = a.get("slot_accounting")
+    keys = ("sessions", "nominal_clips", "valid_clips", "physically_perturbed_slots", "affected_coordinate_sessions",
+            "unavailable_on_slot_but_observed_elsewhere", "coordinate_sessions_with_support")
+    if not isinstance(s, dict) or any(RC.exact_int(s.get(k)) is None or s[k] < 0 for k in keys):
+        P.append("slot_accounting_malformed")
+    else:
+        n = RC.exact_int(a.get("sessions"))
+        if s["sessions"] != n or s["nominal_clips"] != FROZEN["K"] * n or s["valid_clips"] > s["nominal_clips"] \
+                or s["physically_perturbed_slots"] > n \
+                or s["affected_coordinate_sessions"] > s["coordinate_sessions_with_support"]:
+            P.append("slot_accounting_inconsistent")
+    if len(P) > n0 or len(T) != len(CONTRASTS) or not folds:
+        return T, {}
+    return T, derive_labels(T, mr, worst, folds)
+
+
+def score(bundle_dir: str | Path, *, revision: str | None = None, provenance_path=None, allow_fixture: bool = False,
+          expected_manifest: dict | None = None, pinned_protocol: str | None = None) -> dict:
+    pin = pinned_protocol or PINNED_PROTOCOL_LF_SHA256
+    bundle = Path(bundle_dir)
+    receipt_path = bundle / REPORT
+    P = verify_bundle(bundle)
+    try:
+        r = RC.strict_load_json(receipt_path)
+    except (OSError, ValueError, TypeError, OverflowError) as err:
+        return {"status": "refused", "problems": sorted(set(P + [f"strict_json:{type(err).__name__}"]))}
+    if not isinstance(r, dict) or RC.has_nonfinite(r):
+        return {"status": "refused", "problems": sorted(set(P + ["receipt_not_object_or_nonfinite"]))}
+    if r.get("contract_version") != RC.CONTRACT_VERSION:
+        P.append("unsupported_contract_version")
+    mounted = r.get("mode") == "organizer_mount"
+    if not mounted and not (allow_fixture and r.get("mode") == "synthetic_fixture"):
+        P.append("mode_not_scorable")
+    if r.get("job_status") != "completed":
+        P.append("job_not_completed")
+    man = expected_manifest
+    if mounted:
+        man = None
+        if not isinstance(revision, str) or not _SHA40.fullmatch(revision):
+            P.append("missing_or_invalid_execution_revision")
+        else:
+            try:
+                proto = _git("show", f"{revision}:physiotrust/FREEZE_E31C.md").replace(b"\r\n", b"\n")
+                if hashlib.sha256(proto).hexdigest() != pin:
+                    P.append("protocol_at_revision_differs_from_pin")
+                man = manifest_at_revision(revision)
+            except subprocess.CalledProcessError:
+                P.append("revision_not_in_repository")
+    if r.get("protocol_lf_sha256") != pin:
+        P.append("receipt_protocol_hash_not_pinned")
+    if man is None:
+        P.append("code_binding_unavailable")
+    elif r.get("code_sha256") != man["sha256"] or r.get("code_files") != man["files"]:
+        P.append("code_not_bound_to_revision")
+    rec_sha = hashlib.sha256(receipt_path.read_bytes()).hexdigest()
+    prov_ok = None
+    if mounted:
+        pv = RC.verify_trusted_provenance(receipt_path, r, provenance_path, expected_campaign="E31C",
+                                          expected_protocol_lf_sha256=pin,
+                                          expected_code_sha256=(man or {}).get("sha256", ""),
+                                          expected_scorer_revision=SCORER_REVISION)
+        prov_ok = pv["verified"]
+        P.extend(pv["problems"])
+        if pv["verified"] and json.loads(Path(provenance_path).read_text(encoding="utf-8")).get("execution_revision") != revision:
+            P.append("provenance_revision_differs")
+        from ..score_e20 import _valid_mounted_exclusion
+        if not _valid_mounted_exclusion(r.get("cohort_exclusion")):
+            P.append("mounted_exclusion_proof_invalid")
+    ext = r.get("extraction") if isinstance(r.get("extraction"), dict) else {}
+    if RC.exact_int(ext.get("eye_access_violations")) != 0:
+        P.append("eye_access_violations_not_exact_zero")
+    if RC.exact_bool(ext.get("complete")) is not True:
+        P.append("extraction_not_complete")
+    planned = RC.exact_int(ext.get("recordings_planned"))
+    counts = ext.get("counts") if isinstance(ext.get("counts"), dict) else {}
+    if planned is None or RC.exact_int(counts.get("attempted_recordings")) != planned:
+        P.append("extraction_counts_inconsistent")
+
+    e = r.get("E31C") if isinstance(r.get("E31C"), dict) else {}
+    a = e.get("analysis") if isinstance(e.get("analysis"), dict) else {}
+    if e.get("status") != "computed" or a.get("status") != "computed":
+        P.append("e31c_not_computed")
+        return {"status": "refused", "problems": sorted(set(P))}
+    T: dict[str, tuple] = {}
+    if a.get("frozen") != FROZEN:
+        P.append("frozen_constants_differ")
+    if RC.exact_bool(a.get("insufficient_sessions")) is True:
+        s = "insufficient_sessions"
+        derived = {"status": "decided", "label": s, "label_clean": s, "label_shrink": s, "label_fixed_clean": s,
+                   "label_negative_control": s, "predictions": {}}
+        decision_class = "structural_insufficient_support"
+        if (RC.exact_int(a.get("sessions")) or 0) >= FROZEN["min_sessions"]:
+            P.append("insufficient_sessions_not_rederived")
+    else:
+        T, derived = _content(a, P, mounted)
+        if not derived:
+            P.append("labels_not_rederivable")
+        decision_class = "scientific" if derived else None
+    stored = e.get("decisions") if isinstance(e.get("decisions"), dict) else {}
+    for k in LABEL_KEYS:
+        if derived.get(k) != stored.get(k):
+            P.append(f"stored_{k}_differs_from_rederived")
+    return {"status": "scored" if not P else "problems", "problems": sorted(set(P)), "scorer": SCORER_REVISION,
+            "receipt_sha256": rec_sha, "derived": derived, "decision_class": decision_class,
+            "trusted_provenance": prov_ok, "contrasts": {k: T.get(k) for k in sorted(CONTRASTS)},
+            "e19_key_parity": _e19_parity(a) if mounted else None}
+
+
+def _e19_parity(a: dict) -> dict:
+    """Reported, not blocking: does E31C evaluate exactly the E19 sessions and query keys?"""
+    meta = a.get("meta") if isinstance(a.get("meta"), dict) else {}
+    return {"query_key_sha256_matches": meta.get("query_key_sha256") == E19_QUERY_KEY_SHA256,
+            "sessions_match": RC.exact_int(a.get("sessions")) == E19_SESSIONS,
+            "queries_match": RC.exact_int(a.get("queries")) == E19_QUERIES}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("bundle", type=Path)
+    ap.add_argument("--revision")
+    ap.add_argument("--provenance", type=Path)
+    ap.add_argument("--allow-fixture", action="store_true")
+    a = ap.parse_args(argv)
+    out = score(a.bundle, revision=a.revision, provenance_path=a.provenance, allow_fixture=a.allow_fixture)
+    print(json.dumps(out, indent=1))
+    return 0 if out["status"] == "scored" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

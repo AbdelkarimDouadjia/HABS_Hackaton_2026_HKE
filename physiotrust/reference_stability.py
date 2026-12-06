@@ -30,7 +30,13 @@ A minimum-support fallback (theta_m = pi when m < min_support) keeps both proper
 Scope (what the envelope is NOT):
 * it bounds *deletions* only, not replaced or corrupted clean values;
 * it does not identify the true reference or say which value is wrong;
-* it cannot detect a coherent shift that moves every support value together (the envelope then stays narrow);
+* coherent shift (CORRECTED 6 Dec 2026, after E30C; the frozen text in 87bea58 said "the envelope then stays
+  narrow", which is false in general). With the prior held FIXED, a shift delta of every support value changes the
+  width by at most |delta| (c(n) - c(n-D)), c(m) = m/(m+lam), c(0) = 0, for the normal rule, and by at most |delta|
+  for huber/laplace; it is not invariant (pi = 0, lam = 5, [0]*5 -> [1]*5, b = 1: width 0 -> 1/18). The width IS
+  invariant when support and prior shift together, and each fixed-cardinality width U_d - L_d is invariant for the
+  normal rule. Whatever the width does, no support-only statistic can tell a sensor offset from a genuine level
+  change: sensitivity is not identification. Witnesses: research/arena/challenger_a/dominion/math_witnesses.py;
 * in strict (complete-row) mode one deleted row removes a value from every coordinate: the per-coordinate envelope
   is exact per coordinate and an outer bound for joint row deletions;
 * with duplicate slots (one physical clip feeding k values), use `value_budget` to convert a physical budget into an
