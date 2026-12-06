@@ -8,6 +8,7 @@ aggregate evidence registry (evidence.json), each value traceable to its receipt
 
 GET  /                  studio (single page; the original Studio, kept as the fallback)
 GET  /nexus             PhysioTrust Nexus (redesigned experience on the same endpoints)
+GET  /jury              Nexus Jury mode: six guided scenes on the same endpoints (recorded responses only when labelled)
 GET  /api/health        status, fit report, timings, code fingerprint
 GET  /api/capabilities  per-budget capability matrix and input schema
 GET  /api/evidence      aggregate evidence registry
@@ -177,6 +178,10 @@ def make_handler(app: App):
                 return self._send(200, (HERE / "studio" / "index.html").read_bytes(), "text/html; charset=utf-8")
             if self.path in ("/nexus", "/nexus/"):
                 return self._send(200, (HERE / "studio" / "nexus.html").read_bytes(), "text/html; charset=utf-8")
+            if self.path in ("/jury", "/jury/"):
+                return self._send(200, (HERE / "studio" / "jury.html").read_bytes(), "text/html; charset=utf-8")
+            if self.path == "/jury_recorded.json":
+                return self._send(200, (HERE / "studio" / "jury_recorded.json").read_bytes(), "application/json")
             if self.path == "/favicon.svg":
                 return self._send(200, (HERE / "studio" / "favicon.svg").read_bytes(), "image/svg+xml")
             if self.path in routes:

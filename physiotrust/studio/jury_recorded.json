@@ -1,0 +1,1548 @@
+{
+ "schema": "physiotrust.jury_recording/1",
+ "captured_at": "2026-12-06 19:22 Romance Standard Time",
+ "note": "Actual responses of the synthetic demonstration engine, recorded for offline presentation. Not live inference; not participant data.",
+ "engine_code_sha256": "2248c71db50059d5f3d5f21ac6a4d727ec1a7c62cef54ea279f585441f704d6f",
+ "fitted_on": "synthetic cohort (demonstration only)",
+ "fit_seconds": 127.02,
+ "timeline": {
+  "http": 200,
+  "body": {
+   "rest_features": [
+    "rest_clean_0_1_relative",
+    "rest_clean_1_3_relative",
+    "rest_clean_2_2_relative",
+    "rest_eda_std",
+    "rest_resp_log_amplitude",
+    "rest_rr_mad"
+   ],
+   "budget": 5,
+   "support": [
+    {
+     "order": 1.0,
+     "start_s": 30.0,
+     "end_s": 40.0
+    },
+    {
+     "order": 2.0,
+     "start_s": 46.0,
+     "end_s": 56.0
+    },
+    {
+     "order": 3.0,
+     "start_s": 62.0,
+     "end_s": 72.0
+    },
+    {
+     "order": 4.0,
+     "start_s": 78.0,
+     "end_s": 88.0
+    },
+    {
+     "order": 5.0,
+     "start_s": 94.0,
+     "end_s": 104.0
+    },
+    {
+     "order": 6.0,
+     "start_s": 110.0,
+     "end_s": 120.0
+    },
+    {
+     "order": 7.0,
+     "start_s": 126.0,
+     "end_s": 136.0
+    },
+    {
+     "order": 8.0,
+     "start_s": 142.0,
+     "end_s": 152.0
+    },
+    {
+     "order": 9.0,
+     "start_s": 158.0,
+     "end_s": 168.0
+    },
+    {
+     "order": 10.0,
+     "start_s": 174.0,
+     "end_s": 184.0
+    }
+   ],
+   "queries": [
+    {
+     "order": 11.0,
+     "start_s": 190.0,
+     "end_s": 200.0
+    },
+    {
+     "order": 12.0,
+     "start_s": 206.0,
+     "end_s": 216.0
+    },
+    {
+     "order": 13.0,
+     "start_s": 222.0,
+     "end_s": 232.0
+    },
+    {
+     "order": 14.0,
+     "start_s": 238.0,
+     "end_s": 248.0
+    }
+   ]
+  }
+ },
+ "modes_demo": {
+  "http": 200,
+  "body": {
+   "input": "synthetic session 'Synthetic person A' (physiotrust/synthetic.py); query targets withheld",
+   "note": "numbers illustrate the mechanics on synthetic data; they are not accuracy evidence",
+   "runs": {
+    "rest_aware_prior": {
+     "budget": 0,
+     "usable_support_clips": 0,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.33860965728996667,
+       "width90": 4.329533919095752,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": 0.6028775043748392,
+       "width90": 3.935497380425321,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 0.9290137511006545,
+       "width90": 4.171260817303059,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": -0.008324216695891264,
+       "width90": 5.040412894093368,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -0.5473652659389422,
+       "width90": 4.737742738108127,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.14142785558465432,
+       "width90": 3.99657115041095,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 0.49159122413404954,
+       "width90": 5.454254728955386,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.3930921361294533,
+       "width90": 5.330353971492743,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -0.7893447935791092,
+       "width90": 4.234395043813167,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": -0.528773709546819,
+       "width90": 5.086795271052936,
+       "support_observations": 0,
+       "information": "population_only"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": null
+    },
+    "personal_calibration_1": {
+     "budget": 1,
+     "usable_support_clips": 1,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.09598019822967169,
+       "width90": 4.261664836686387,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": 0.18181851813922817,
+       "width90": 4.500171936734192,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.1635884846261348,
+       "width90": 4.377989819419691,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.28063299110449613,
+       "width90": 4.379340912622976,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.1413206197899974,
+       "width90": 4.449064049188888,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.6724144482775014,
+       "width90": 4.917221909935988,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 1.3377208135191716,
+       "width90": 5.284155269911734,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.8672271427281729,
+       "width90": 4.538732839610651,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "width90": 4.01427124252382,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": -0.4973729110746437,
+       "width90": 4.116132712551586,
+       "support_observations": 1,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    },
+    "personal_calibration_3": {
+     "budget": 3,
+     "usable_support_clips": 3,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.3732077877512215,
+       "width90": 3.824089333380476,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.09318749296829053,
+       "width90": 3.5292756936905856,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.566004457337844,
+       "width90": 4.145289568711137,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.9763474710578954,
+       "width90": 4.030019082526098,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.534606375011121,
+       "width90": 3.4482721460237347,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.7920719746456186,
+       "width90": 3.6496085451367875,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 2.474142319174007,
+       "width90": 4.534619816002991,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.24348463612704957,
+       "width90": 5.261685401056607,
+       "support_observations": 2,
+       "information": "calibration_support"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -0.614241705349798,
+       "width90": 3.495203217888464,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.06785622031801297,
+       "width90": 4.305129595659736,
+       "support_observations": 3,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    },
+    "personal_calibration_5": {
+     "budget": 5,
+     "usable_support_clips": 5,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.12291876440592947,
+       "width90": 3.6434963035709393,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.07454302761227626,
+       "width90": 2.8661556500784564,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.6182343091950835,
+       "width90": 3.382941298542838,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.8185970891364972,
+       "width90": 3.1976370589033323,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.5651747208876179,
+       "width90": 2.924054239528968,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.5079261858079606,
+       "width90": 4.2923328780842445,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 2.438177639921168,
+       "width90": 3.7998191224339504,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.7264513356793192,
+       "width90": 4.857471941543259,
+       "support_observations": 4,
+       "information": "calibration_support"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "width90": 3.933604139955075,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.5128454843065307,
+       "width90": 4.413499361632831,
+       "support_observations": 5,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    },
+    "missing_EDA": {
+     "budget": 5,
+     "usable_support_clips": 5,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.12291876440592947,
+       "width90": 3.6434963035709393,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.07454302761227626,
+       "width90": 2.8661556500784564,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.6182343091950835,
+       "width90": 3.382941298542838,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.8185970891364972,
+       "width90": 3.1976370589033323,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.5651747208876179,
+       "width90": 2.924054239528968,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.5079261858079606,
+       "width90": 4.2923328780842445,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 0.49159122413404954,
+       "width90": 3.882966344865514,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.3930921361294533,
+       "width90": 4.191923278522938,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "width90": 3.933604139955075,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.5128454843065307,
+       "width90": 4.413499361632831,
+       "support_observations": 5,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    }
+   },
+   "refusal": {
+    "error": "MODE_NOT_SUPPORTED",
+    "message": "Sequential pre-onset physiology (6 s before each clip) is not offered: it was not promoted",
+    "evidence": {
+     "measured": "frozen arm A2 had 5.3% [4.2, 6.5] higher error than M18 with 5 clips (decision dev_gain_excluded). A post-hoc slope-only diagnostic gave 0.20% [0.09, 0.31] lower error, mostly frontal theta and respiration amplitude (per-coordinate attribution without intervals); it had no shuffle control, so no trial-specific signal is confirmed",
+     "evidence": "exploratory development evidence: local Day-1 sessions of 100 non-C1 participants (cohorts 2 and 4), participant-disjoint nested cross-validation, equal-modality normalised MAE, participant bootstrap 95% CI. Day 1 and Day 2 involve different sessions and populations, so this is not a replication of Day-2 results; the Day-1 cache was already exposed, so later diagnostics are exploratory",
+     "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json, research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json, research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json"
+    }
+   },
+   "missing_EDA_check": {
+    "targets": [
+     "eda_rise",
+     "eda_late_change"
+    ],
+    "information": [
+     "population_only"
+    ],
+    "max_abs_difference_from_prior": 0.0
+   }
+  }
+ },
+ "mode_b10": {
+  "http": 200,
+  "ms": 1232,
+  "body": {
+   "mode": "personal_calibration",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 10,
+    "usable_support_clips": 10,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.0717753185960209,
+      "width90": 3.1019329402465137,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": 0.07800127188106537,
+      "width90": 2.8459389445009995,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.77790996896954,
+      "width90": 2.45534921058736,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 1.1174457693440791,
+      "width90": 2.8819522539076576,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5356038824887883,
+      "width90": 2.4538065991493907,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.6247709417918521,
+      "width90": 3.008212078484912,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.320768059916686,
+      "width90": 2.9624177236405664,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.91297174366588,
+      "width90": 4.001027777222123,
+      "support_observations": 9,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.2062664387671065,
+      "width90": 3.2459879217304586,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5573104041977464,
+      "width90": 3.7372736310982724,
+      "support_observations": 10,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "predict_A_b5": {
+  "http": 200,
+  "ms": 1463,
+  "body": {
+   "budget": {
+    "nominal_slots": 5,
+    "usable_support_clips": 5,
+    "observations_by_target": {
+     "clean_0_1_relative": 5,
+     "clean_2_2_relative": 5,
+     "clean_1_3_relative": 5,
+     "clean_2_2_change": 5,
+     "heart_rate_change": 5,
+     "rr_mad": 5,
+     "eda_rise": 5,
+     "eda_late_change": 4,
+     "resp_log_amplitude": 5,
+     "resp_late_amp_ratio": 5
+    }
+   },
+   "reliability": {
+    "available": true,
+    "score": 1.3173504276569763,
+    "calibration_percentile": 42.5,
+    "caution_threshold": 1.4708656959448116,
+    "flag": "typical",
+    "meaning": "score = mean 90% half-width (normalized units); 'caution' = above the 75th percentile of calibration sessions. It ranks sessions; it is not a probability."
+   },
+   "levels": [
+    80,
+    90
+   ],
+   "queries": [
+    {
+     "order": 11,
+     "coordinates": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.12291876440592947,
+       "normalized_residual": -0.0818289187202284,
+       "support_observations": 5,
+       "interval80": [
+        -1.262382866055042,
+        1.508220394866901
+       ],
+       "interval90": [
+        -1.6988293873795401,
+        1.9446669161913992
+       ]
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.07454302761227626,
+       "normalized_residual": -0.1199737397220772,
+       "support_observations": 5,
+       "interval80": [
+        -1.1483865278894523,
+        0.9993004726648997
+       ],
+       "interval90": [
+        -1.5076208526515045,
+        1.358534797426952
+       ]
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.6182343091950835,
+       "normalized_residual": 0.28826454255096134,
+       "support_observations": 5,
+       "interval80": [
+        0.3794124044919376,
+        2.8570562138982294
+       ],
+       "interval90": [
+        -0.0732363400763354,
+        3.3097049584665026
+       ]
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.8185970891364972,
+       "normalized_residual": 0.610011514181393,
+       "support_observations": 5,
+       "interval80": [
+        -0.337836936454898,
+        1.9750311147278925
+       ],
+       "interval90": [
+        -0.7802214403151689,
+        2.4174156185881635
+       ]
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.5651747208876179,
+       "normalized_residual": -0.7558413760258095,
+       "support_observations": 5,
+       "interval80": [
+        -2.6316670878956394,
+        -0.49868235387959614
+       ],
+       "interval90": [
+        -3.027201840652102,
+        -0.10314760112313381
+       ]
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.5079261858079606,
+       "normalized_residual": 0.23784094725927007,
+       "support_observations": 5,
+       "interval80": [
+        -2.0595753507889962,
+        1.0437229791730749
+       ],
+       "interval90": [
+        -2.6540926248500827,
+        1.6382402532341618
+       ]
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 2.438177639921168,
+       "normalized_residual": 1.1419334145891098,
+       "support_observations": 5,
+       "interval80": [
+        1.021054357723466,
+        3.85530092211887
+       ],
+       "interval90": [
+        0.5382680787041931,
+        4.338087201138143
+       ]
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.7264513356793192,
+       "normalized_residual": 0.22953029839900427,
+       "support_observations": 4,
+       "interval80": [
+        -1.0887303113068654,
+        2.5416329826655035
+       ],
+       "interval90": [
+        -1.7022846350923102,
+        3.155187306450949
+       ]
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "normalized_residual": -1.030885927555222,
+       "support_observations": 5,
+       "interval80": [
+        -2.477382163756765,
+        0.30257871601040787
+       ],
+       "interval90": [
+        -3.054203793850716,
+        0.8794003461043589
+       ]
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.5128454843065307,
+       "normalized_residual": 0.7428919954658544,
+       "support_observations": 5,
+       "interval80": [
+        -0.9902842919593788,
+        2.01597526057244
+       ],
+       "interval90": [
+        -1.6939041965098849,
+        2.7195951651229464
+       ]
+      }
+     }
+    }
+   ],
+   "passport": {
+    "limitations": [
+     "exposed development populations only; no independent holdout",
+     "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session; on HABS Day 2 (cohorts 2-3, budget 5, frozen configuration) all coordinates of one query were covered together only 52% of the time at 90% (E16); not measured for this instance",
+     "nominal calibration slots are not acquisition time",
+     "research coordinates, not clinical measurements; no emotion, attention or memory output"
+    ]
+   },
+   "provenance": {
+    "engine_code_sha256": "2248c71db50059d5f3d5f21ac6a4d727ec1a7c62cef54ea279f585441f704d6f",
+    "fitted_on": "synthetic cohort (demonstration only)"
+   }
+  }
+ },
+ "decide_A_b5": {
+  "http": 200,
+  "ms": 1341,
+  "body": {
+   "schema": "physiotrust.decision/1",
+   "verdict": "EXPLORATORY",
+   "reasons": [
+    "synthetic_demonstration_instance",
+    "acquisition_stability_assumed_not_declared"
+   ],
+   "refusal": null,
+   "target_decisions": {
+    "clean_0_1_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "clean_1_3_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "clean_2_2_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "clean_2_2_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "eda_late_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "eda_rise": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "heart_rate_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "calibration_support"
+    },
+    "resp_late_amp_ratio": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "calibration_support"
+    },
+    "resp_log_amplitude": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "rr_mad": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "calibration_support"
+    }
+   }
+  }
+ },
+ "decide_A_b0": {
+  "http": 200,
+  "ms": 1219,
+  "body": {
+   "schema": "physiotrust.decision/1",
+   "verdict": "EXPLORATORY",
+   "reasons": [
+    "synthetic_demonstration_instance",
+    "reliability_flag_not_supported_at_budget_0",
+    "acquisition_stability_assumed_not_declared"
+   ],
+   "refusal": null,
+   "target_decisions": {
+    "clean_0_1_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "clean_1_3_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "clean_2_2_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "population_only"
+    },
+    "clean_2_2_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "eda_late_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "population_only"
+    },
+    "eda_rise": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "population_only"
+    },
+    "heart_rate_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "population_only"
+    },
+    "resp_late_amp_ratio": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "population_only"
+    },
+    "resp_log_amplitude": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "rr_mad": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "rest_prior"
+    }
+   }
+  }
+ },
+ "decide_eye": {
+  "http": 422,
+  "ms": 175,
+  "body": {
+   "schema": "physiotrust.decision/1",
+   "verdict": "REFUSE",
+   "reasons": [
+    "EYE_DATA_REJECTED"
+   ],
+   "refusal": {
+    "error": "EYE_DATA_REJECTED",
+    "message": "eye-tracking fields are not accepted",
+    "details": {
+     "fields": [
+      "rest.pupil_level"
+     ]
+    }
+   },
+   "target_decisions": null
+  }
+ },
+ "mode_preonset": {
+  "http": 422,
+  "ms": 117,
+  "body": {
+   "error": "MODE_NOT_SUPPORTED",
+   "message": "Sequential pre-onset physiology (6 s before each clip) is not offered: it was not promoted",
+   "evidence": {
+    "measured": "frozen arm A2 had 5.3% [4.2, 6.5] higher error than M18 with 5 clips (decision dev_gain_excluded). A post-hoc slope-only diagnostic gave 0.20% [0.09, 0.31] lower error, mostly frontal theta and respiration amplitude (per-coordinate attribution without intervals); it had no shuffle control, so no trial-specific signal is confirmed",
+    "evidence": "exploratory development evidence: local Day-1 sessions of 100 non-C1 participants (cohorts 2 and 4), participant-disjoint nested cross-validation, equal-modality normalised MAE, participant bootstrap 95% CI. Day 1 and Day 2 involve different sessions and populations, so this is not a replication of Day-2 results; the Day-1 cache was already exposed, so later diagnostics are exploratory",
+    "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json, research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json, research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json"
+   }
+  }
+ },
+ "evidence": {
+  "http": 200,
+  "body": {
+   "PRED-AVAIL-BUDGET": {
+    "id": "PRED-AVAIL-BUDGET",
+    "category": "historical",
+    "status": "H100 measured (exposed population)",
+    "wording": "Available-coordinate design, budget 5: M18 (the engine's point predictor) equals M13 within 0.01%.",
+    "protocol": "pre-video, held ID, available coordinates, no-eye scoring; budgets are nominal support slots",
+    "metric": "normalized MAE",
+    "values": {
+     "5": {
+      "ids": 109,
+      "queries": 4195,
+      "mae": {
+       "M0": 1.126843,
+       "M11": 1.074114,
+       "M13": 0.931693,
+       "M18": 0.931744
+      }
+     }
+    },
+    "contrast_b5": {
+     "gain": -5.1e-05,
+     "percent": -0.005,
+     "id_ci95": [
+      -0.000489,
+      0.000446
+     ],
+     "ids_improved": 51,
+     "ids_worsened": 58
+    },
+    "limitations": [
+     "H100 receipts store no-eye scores only at budget 5; other budgets hold an aggregate that includes pupil and is deliberately not shown. The no-eye budget curve comes from local E2 (REL-C2-BUDGETS).",
+     "Do not compare with the strict design: different populations.",
+     "Nominal slots are not usable clips (repeats and missing slots do not calibrate).",
+     "Denominators can differ between budgets; compare models within a budget."
+    ],
+    "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+    "job": "20261125T065018-a0c31f",
+    "source": {
+     "file": "h100-56bb131/team30_full_data_research.json",
+     "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+    }
+   },
+   "HABS-E16-SPLIT-CONFORMAL": {
+    "id": "HABS-E16-SPLIT-CONFORMAL",
+    "category": "pre-registered uncertainty validity study",
+    "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+    "wording": "On 109 Day-2 sessions (4195 queries), a proper participant split with one query per calibration ID (finite-sample guarantee under ID exchangeability; about 27 Day-2 calibration IDs per fold) covers 0.908 at 90% but costs +22.8% interval score over the incumbent cross-fitted intervals [+13.1%, +36.3%], which cover 0.912; the same split with a pooled quantile costs +4.4%, and most of the extra width is in EDA rise. Incumbent 90% intervals cover all evaluated coordinates of a query together only 52% of the time; a max-standardized joint interval reaches 0.887 (target not met under the frozen rule) at 1.62x the width of the guaranteed per-coordinate intervals. Bonferroni is infeasible at this calibration size (calibration folds of 51 IDs, of whom only those with a Day-2 session calibrate; that count was not recorded).",
+    "H1": "validity_is_costly",
+    "H2a": "marginal_intervals_not_jointly_valid",
+    "H2b": "joint_target_not_met",
+    "H2c": "bonferroni_infeasible",
+    "isc_rel_change_split_vs_cf_90": [
+     0.2277,
+     [
+      0.1307,
+      0.3625
+     ]
+    ],
+    "mae_rel_change_split_vs_cf": [
+     0.0041,
+     [
+      0.0005,
+      0.008
+     ]
+    ],
+    "levels": {
+     "90": {
+      "CF": {
+       "cov": 0.9119,
+       "cov_ci95": [
+        0.9028,
+        0.9206
+       ],
+       "joint": 0.5232,
+       "joint_ci95": [
+        0.4904,
+        0.5577
+       ],
+       "isc": 6.6699,
+       "wid": 4.3462,
+       "min_coordinate_cov": 0.9006
+      },
+      "SPLIT_SUB": {
+       "cov": 0.9081,
+       "cov_ci95": [
+        0.8968,
+        0.919
+       ],
+       "joint": 0.5027,
+       "joint_ci95": [
+        0.4623,
+        0.5428
+       ],
+       "isc": 8.1884,
+       "wid": 6.055,
+       "min_coordinate_cov": 0.8623
+      },
+      "SPLIT_POOLED": {
+       "cov": 0.9296,
+       "cov_ci95": [
+        0.9208,
+        0.9378
+       ],
+       "joint": 0.6007,
+       "joint_ci95": [
+        0.5676,
+        0.6332
+       ],
+       "isc": 6.9642,
+       "wid": 5.1329,
+       "min_coordinate_cov": 0.9253
+      },
+      "MAX_SCORE": {
+       "cov": 0.9834,
+       "cov_ci95": [
+        0.9804,
+        0.9864
+       ],
+       "joint": 0.8868,
+       "joint_ci95": [
+        0.8667,
+        0.9051
+       ],
+       "isc": 10.7326,
+       "wid": 9.8217,
+       "min_coordinate_cov": 0.9326
+      }
+     },
+     "80": {
+      "CF": {
+       "cov": 0.8111,
+       "cov_ci95": [
+        0.7975,
+        0.8245
+       ],
+       "joint": 0.231,
+       "joint_ci95": [
+        0.2037,
+        0.2595
+       ],
+       "isc": 4.9036,
+       "wid": 2.6888,
+       "min_coordinate_cov": 0.8072
+      },
+      "SPLIT_SUB": {
+       "cov": 0.7891,
+       "cov_ci95": [
+        0.773,
+        0.8048
+       ],
+       "joint": 0.1904,
+       "joint_ci95": [
+        0.1631,
+        0.2185
+       ],
+       "isc": 5.0541,
+       "wid": 2.6049,
+       "min_coordinate_cov": 0.6981
+      },
+      "SPLIT_POOLED": {
+       "cov": 0.8224,
+       "cov_ci95": [
+        0.809,
+        0.8361
+       ],
+       "joint": 0.2548,
+       "joint_ci95": [
+        0.225,
+        0.2844
+       ],
+       "isc": 4.9508,
+       "wid": 2.8468,
+       "min_coordinate_cov": 0.8122
+      },
+      "MAX_SCORE": {
+       "cov": 0.9575,
+       "cov_ci95": [
+        0.9504,
+        0.9642
+       ],
+       "joint": 0.7479,
+       "joint_ci95": [
+        0.7135,
+        0.782
+       ],
+       "isc": 6.9577,
+       "wid": 5.9982,
+       "min_coordinate_cov": 0.8713
+      }
+     }
+    },
+    "sessions": 109,
+    "queries": 4195,
+    "query_key_sha256": "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c",
+    "calibration_ids_by_fold": [
+     51,
+     51,
+     51,
+     51
+    ],
+    "reading": "the incumbent intervals stay empirically calibrated, conformal-style (cross-fitted), never 'guaranteed'; near-nominal and slightly conservative on the exposed population (repeats E13); the H1 cost is of this construction at about 27 calibration IDs, not an intrinsic price of validity; H2a is gated on SPLIT_SUB joint coverage; MAX_SCORE joint coverage is below nominal at 80%",
+    "limitations": [
+     "Fifteenth look at an exposed population; no hand-in or engine default changes.",
+     "Guarantee assumes exchangeable participant IDs; cohorts 2 and 3 pooled, stimuli shared.",
+     "ID bootstrap is conditional on the realized FIT/CAL split and ignores video crossing.",
+     "Realized per-coordinate coverage of the guaranteed construction varies (lowest 0.862; seed range 0.885-0.922 pooled).",
+     "CF here uses E16's metric code; it is not a replication of E13 BASE.",
+     "SPLIT_POOLED over-covers and carries no exact guarantee.",
+     "Seed sensitivity varies only the draw seed, not the split.",
+     "At 80% SPLIT_SUB covers 0.789 with lowest coordinate 0.698 and 13.8% of IDs more than 10 points under; MAX_SCORE joint coverage is 0.748.",
+     "The effective calibration size (CAL IDs with a Day-2 session) was not recorded; expected about 27 per fold; all-infinite Bonferroni thresholds at 80% imply fewer than 49."
+    ],
+    "workflow_run": 46278657569,
+    "job": "20261129T153030-317d33",
+    "revision": "a285275ba6b3d4f018c1d6fccb90290da7f05ded",
+    "device": "cpu",
+    "source": {
+     "file": "habs-a285275/DECISION_E16.json",
+     "sha256": "12dfe18c1ff17a46ad723a6b02db406b0863de7e5b035a54e256d502844e4cb1"
+    },
+    "sources": [
+     {
+      "file": "habs-a285275/physiotrust_e16_study.json",
+      "sha256": "7c0ddc39ce9ff05535ce4581eda4ff12fdb994be8be78921c76afb0417d6530d"
+     },
+     {
+      "file": "habs-a285275/DECISION_E16.json",
+      "sha256": "12dfe18c1ff17a46ad723a6b02db406b0863de7e5b035a54e256d502844e4cb1"
+     }
+    ]
+   }
+  }
+ },
+ "missing_EEG": {
+  "http": 200,
+  "ms": 1617,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.33860965728996667,
+      "width90": 3.651554354387587,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": 0.6028775043748392,
+      "width90": 3.908702325433127,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 0.9290137511006545,
+      "width90": 3.9993727836508675,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": -0.008324216695891264,
+      "width90": 3.685582459811288,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5651747208876179,
+      "width90": 2.924054239528968,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.5079261858079606,
+      "width90": 4.2923328780842445,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.438177639921168,
+      "width90": 3.7998191224339504,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.7264513356793192,
+      "width90": 4.857471941543259,
+      "support_observations": 4,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.0874017238731786,
+      "width90": 3.933604139955075,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5128454843065307,
+      "width90": 4.413499361632831,
+      "support_observations": 5,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "missing_ECG": {
+  "http": 200,
+  "ms": 1547,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.12291876440592947,
+      "width90": 3.6434963035709393,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": -0.07454302761227626,
+      "width90": 2.8661556500784564,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.6182343091950835,
+      "width90": 3.382941298542838,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 0.8185970891364972,
+      "width90": 3.1976370589033323,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -0.5473652659389422,
+      "width90": 4.113494629373565,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.14142785558465432,
+      "width90": 4.08629496223492,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.438177639921168,
+      "width90": 3.7998191224339504,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.7264513356793192,
+      "width90": 4.857471941543259,
+      "support_observations": 4,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.0874017238731786,
+      "width90": 3.933604139955075,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5128454843065307,
+      "width90": 4.413499361632831,
+      "support_observations": 5,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "missing_EDA": {
+  "http": 200,
+  "ms": 1976,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.12291876440592947,
+      "width90": 3.6434963035709393,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": -0.07454302761227626,
+      "width90": 2.8661556500784564,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.6182343091950835,
+      "width90": 3.382941298542838,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 0.8185970891364972,
+      "width90": 3.1976370589033323,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5651747208876179,
+      "width90": 2.924054239528968,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.5079261858079606,
+      "width90": 4.2923328780842445,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 0.49159122413404954,
+      "width90": 3.882966344865514,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.3930921361294533,
+      "width90": 4.191923278522938,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.0874017238731786,
+      "width90": 3.933604139955075,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5128454843065307,
+      "width90": 4.413499361632831,
+      "support_observations": 5,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "missing_Respiration": {
+  "http": 200,
+  "ms": 1946,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.12291876440592947,
+      "width90": 3.6434963035709393,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": -0.07454302761227626,
+      "width90": 2.8661556500784564,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.6182343091950835,
+      "width90": 3.382941298542838,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 0.8185970891364972,
+      "width90": 3.1976370589033323,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5651747208876179,
+      "width90": 2.924054239528968,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.5079261858079606,
+      "width90": 4.2923328780842445,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.438177639921168,
+      "width90": 3.7998191224339504,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.7264513356793192,
+      "width90": 4.857471941543259,
+      "support_observations": 4,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -0.7893447935791092,
+      "width90": 4.116309382539833,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": -0.528773709546819,
+      "width90": 4.110662403797311,
+      "support_observations": 0,
+      "information": "population_only"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ }
+}

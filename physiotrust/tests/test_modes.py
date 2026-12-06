@@ -118,6 +118,22 @@ class Modes(unittest.TestCase):
             for forbidden in ("github.com", "actions/runs"):
                 self.assertNotIn(forbidden, nexus)
             self.assertIn("not an official habs product", nexus.lower())
+            self.assertIn('href="/jury"', nexus)
+            for path in ("/jury", "/jury/"):
+                with urllib.request.urlopen(root + path) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertTrue(r.headers["Content-Type"].startswith("text/html"))
+                    jury = r.read().decode("utf-8")
+            self.assertIn("SYNTHETIC DEMONSTRATION", jury)
+            self.assertIn("not an official HABS product", jury)
+            for forbidden in ("github.com", "actions/runs", "innerHTML", "participant_id"):
+                self.assertNotIn(forbidden, jury)
+            with urllib.request.urlopen(root + "/jury_recorded.json") as r:
+                rec = json.loads(r.read())
+            self.assertEqual(rec["schema"], "physiotrust.jury_recording/1")
+            self.assertIn("synthetic", rec["fitted_on"])
+            inline = jury.split('<script type="application/json" id="recorded">', 1)[1].split("</script>", 1)[0]
+            self.assertEqual(json.loads(inline.replace("<\\/", "</")), rec)
         finally:
             httpd.shutdown()
             httpd.server_close()

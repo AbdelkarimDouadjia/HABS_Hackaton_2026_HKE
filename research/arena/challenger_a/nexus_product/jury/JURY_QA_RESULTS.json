@@ -1,0 +1,254 @@
+{
+ "checks": [
+  {
+   "check": "live engine label shown",
+   "pass": true,
+   "detail": "Live engine \u00b7 synthetic instance \u00b7 127.0.0.1:8780"
+  },
+  {
+   "check": "persistent synthetic label",
+   "pass": true,
+   "detail": "SYNTHETIC DEMONSTRATION \u00b7 no participant data"
+  },
+  {
+   "check": "focus moves to scene heading",
+   "pass": true,
+   "detail": "Start from the population, then learn the person"
+  },
+  {
+   "check": "missing EEG: affected rows marked, support zero",
+   "pass": true,
+   "detail": "4 rows; support 0 / 0 / 0 / 0"
+  },
+  {
+   "check": "missing ECG: affected rows marked, support zero",
+   "pass": true,
+   "detail": "2 rows; support 0 / 0"
+  },
+  {
+   "check": "missing Respiration: affected rows marked, support zero",
+   "pass": true,
+   "detail": "2 rows; support 0 / 0"
+  },
+  {
+   "check": "missing EDA: affected rows marked, support zero",
+   "pass": true,
+   "detail": "2 rows; support 0 / 0"
+  },
+  {
+   "check": "scene 4 rows display the engine's own predictions",
+   "pass": true,
+   "detail": "10/10 predictions found in 10 rows"
+  },
+  {
+   "check": "E16 meters read from registry",
+   "pass": true,
+   "detail": "91.19% / 52.32%"
+  },
+  {
+   "check": "gateway case b5 -> INDETERMINATE",
+   "pass": true,
+   "detail": "INDETERMINATE \u00b7 exploratory"
+  },
+  {
+   "check": "gateway case b0 -> INDETERMINATE",
+   "pass": true,
+   "detail": "INDETERMINATE \u00b7 exploratory"
+  },
+  {
+   "check": "gateway case eye -> REFUSED",
+   "pass": true,
+   "detail": "REFUSED"
+  },
+  {
+   "check": "gateway case pre -> REFUSED",
+   "pass": true,
+   "detail": "REFUSED"
+  },
+  {
+   "check": "sandbox labelled illustrative and computed",
+   "pass": true,
+   "detail": "6 directions would be acted on, 4 sent to review. Illustration only: whether a calibrated "
+  },
+  {
+   "check": "scene keys ignored while a slider has focus",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "registry checks match (17.31%, E16)",
+   "pass": true,
+   "detail": "['\u2713 matches the live registry', '\u2713 matches the live registry', 'recorded receipt \u00b7 not in the served registry', 'recorded receipt', 'negative result \u00b7 kept', 'exposed Day-1 development evidence']"
+  },
+  {
+   "check": "R resets to scene 1",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "visible focus ring on Tab",
+   "pass": true,
+   "detail": "solid 3px"
+  },
+  {
+   "check": "no page script errors (desktop)",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "API parity: UI-received vs direct replay",
+   "pass": true,
+   "detail": "11/11 identical"
+  },
+  {
+   "check": "HTTP 500 shown as failure, nothing substituted",
+   "pass": true,
+   "detail": "Engine error \u00b7 HTTP 500"
+  },
+  {
+   "check": "unknown verdict string shown as ENGINE ERROR, not refusal",
+   "pass": true,
+   "detail": "ENGINE ERROR"
+  },
+  {
+   "check": "server strings never parsed as HTML",
+   "pass": true,
+   "detail": ""
+  },
+  {
+   "check": "network failure shown as technical failure",
+   "pass": true,
+   "detail": "Engine unreachable"
+  },
+  {
+   "check": "server down: explicit unavailable state",
+   "pass": true,
+   "detail": "Engine unavailable"
+  },
+  {
+   "check": "recorded mode labelled as not live",
+   "pass": true,
+   "detail": "Recorded evidence \u00b7 captured 2026-12-06 19:22 Romance Standard Time \u00b7 not live inference"
+  },
+  {
+   "check": "recorded scene 4: forecast and E16 meters render, labelled",
+   "pass": true,
+   "detail": "Recorded response \u00b7 HTTP 200 \u00b7 not live \u00b7 budget 5"
+  },
+  {
+   "check": "recorded scene 6: registry checks match recorded entries",
+   "pass": true,
+   "detail": "['\u2713 matches the recorded registry', '\u2713 matches the recorded registry', 'recorded receipt \u00b7 not in the served registry', 'recorded receipt', 'negative result \u00b7 kept', 'exposed Day-1 development evidence']"
+  },
+  {
+   "check": "recorded scenes 3 and 5 labelled recorded",
+   "pass": true,
+   "detail": "Recorded response \u00b7 HTTP 200 \u00b7 not live \u00b7 ECG removed | Recorded response \u00b7 HTTP 422 \u00b7 not live"
+  },
+  {
+   "check": "file:// opens in labelled recorded mode",
+   "pass": true,
+   "detail": "Recorded evidence \u00b7 captured 2026-12-06 19:22 Romance Standard Time \u00b7 not live inference"
+  },
+  {
+   "check": "prefers-reduced-motion disables animation",
+   "pass": true,
+   "detail": "scene animation 1e-05s, waveform dashoffset 0px"
+  },
+  {
+   "check": "M toggle reduces motion",
+   "pass": true,
+   "detail": "1e-05s"
+  },
+  {
+   "check": "mobile 390px: no horizontal overflow on scenes 1, 2, 5, 6",
+   "pass": true,
+   "detail": "[True, True, True, True]"
+  },
+  {
+   "check": "tour completes within 90-120 s",
+   "pass": true,
+   "detail": "104.0 s, 9337476 bytes"
+  }
+ ],
+ "parity": [
+  {
+   "scenario": "/api/modes",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/mode {\"mode\": \"personal_calibration\", \"budget\": 10}",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/mode {\"mode\": \"missing_measurement\", \"missing_modality\": \"EEG\"}",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/mode {\"mode\": \"missing_measurement\", \"missing_modality\": \"ECG\"}",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/mode {\"mode\": \"missing_measurement\", \"missing_modality\": \"Respiration\"}",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/mode {\"mode\": \"missing_measurement\", \"missing_modality\": \"EDA\"}",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/predict budget=5 eye=False",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/decide budget=5 eye=False",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/decide budget=0 eye=False",
+   "ui_http": 200,
+   "direct_http": 200,
+   "identical": true
+  },
+  {
+   "scenario": "/api/decide budget=5 eye=True",
+   "ui_http": 422,
+   "direct_http": 422,
+   "identical": true
+  },
+  {
+   "scenario": "/api/mode {\"mode\": \"sequential_preonset\"}",
+   "ui_http": 422,
+   "direct_http": 422,
+   "identical": true
+  }
+ ],
+ "started": "2026-12-06 19:29:30",
+ "video": {
+  "file": "jury\\video\\nexus_jury_tour.webm",
+  "tour_seconds": 104.0,
+  "bytes": 9337476,
+  "sha256": "e6b07493ca7e3324a7fdcdbca90f07b3514a3273ec91a7c82eee3b94cc0db509"
+ },
+ "finished": "2026-12-06 19:32:15",
+ "summary": {
+  "passed": 34,
+  "total": 34
+ }
+}
