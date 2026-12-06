@@ -1,0 +1,21 @@
+E28C mounted dispatch commit X: binding record (computed 2026-12-06, before any push; X existed locally only)
+
+X = a5543289b1393bd07725634a057cbcfcd7a1aadb
+  parent                     = 327ff800b6a26a9add529f9258da78399140969f (origin/main at creation; tree 031bd2a7...)
+  built in a core.autocrlf=false detached worktree (F:/HABS_Competition_Sprint_2026/dispatch-e28c-v2):
+    git checkout 31246e0 -- physiotrust/
+    git show 31246e0:dispatch/route_e28c.patch | git apply --index -
+
+Bindings, all verified:
+  git rev-parse X:physiotrust        = 9b578e2d16a04700ea5bce595cd264efd22cd473
+  git rev-parse 31246e0:physiotrust  = 9b578e2d16a04700ea5bce595cd264efd22cd473   (identical tree object)
+  campaign_e28c.code_manifest() at X = sha256 445f40e1c3f7539dd1df8c1e9eaf4a210b502f7e9de40c48619dc0fae9e5a677 (80 files)
+  score_e28c.manifest_at_revision(X) = identical dict (equal)
+  FREEZE_E28C.md LF sha256 at X      = 874d05295b6b7aa162e40848fa7ca8bebb8fa49427cfc032c13bc9261d45bbe8 (= scorer pin)
+  process.py route line at X         = from physiotrust.campaign_e28c import process as run_mounted_study
+
+Tests at X (clean worktree):
+  python -B -m unittest physiotrust.tests.test_e28c physiotrust.tests.test_campaign_e28c
+  Ran 18 tests in 369.985s, OK, EXIT 0; worktree clean afterwards (0 status lines)
+
+Superseded: the earlier local X b0f0f82 (candidate cbd6f04, pre-audit-fix) was never pushed.

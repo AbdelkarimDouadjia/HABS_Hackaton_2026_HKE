@@ -56,3 +56,27 @@ Revision binding, hashes, test results, runtime, and organizer key or eligibilit
 
 **NOT DISPATCHED.** The local dispatch commit `b0f0f82` exists and has not been pushed. It must be rebuilt after the
 M1/M2 protocol edit.
+
+## Re-audit of candidate v2 (`31246e0`, fixes for M1, M2, m1, m2, m3, m4, m7)
+
+**Verdict:** GO_TECHNICAL_WITH_DISCLOSURES. The fixes are correct and consistent across the FREEZE, the analysis and
+the scorer, and no new blocker was found.
+
+Status of the fixes:
+
+- **M1 (A1 description):** corrected. It cites `research/h100/reliability_intervals.py:184-188, 290-303` and
+  `calibration.py:12-19`.
+- **M2 (reachability rule):** implemented identically in the FREEZE (`:107`), the analysis
+  (`e28c_evidence_use.py:307-308`) and the scorer (`score_e28c.py:82-83`). The bound is valid: ORACLE's loss per pair
+  is min(L_T, L_P).
+
+Remaining disclosures:
+
+- **r1:** the acquire label has no reachability guard. The ORACLE contrast is therefore reported next to it.
+- **r2:** the scorer checks only the ORACLE arithmetic, not that ORACLE is the minimum (later hardening).
+- **r3:** the module docstring still says "decisions" for the sign reversals.
+- **r4:** the FREEZE header date is 2026-12-05; the amendments are disclosed in the text.
+- **r5:** m5, m6 and m8 to m11 are carried over.
+
+Not verified by the auditor: the revision bytes, the pin, and the test results. These are implementer-reported in
+`BINDING_RECORD_X_E28C.txt`.
