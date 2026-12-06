@@ -45,8 +45,9 @@ no participant-like IDs, no URLs, no token-like strings.
 
 ## Responsive, keyboard, motion
 375×812: no horizontal overflow on Overview, Lab or Evidence. Text under 11 px after fixes: only the logo wordmark.
-Keyboard: Tab reaches nav, scenarios, budgets and sensors in order; focus ring 3 px solid #6854DA. Navigating moves
-focus to the page heading; the active nav item has `aria-current="page"`. `prefers-reduced-motion` CSS present
+Keyboard: Tab reaches nav, scenarios, budgets and sensors in order; focus ring 3 px solid #6854DA. The active nav
+item has `aria-current="page"`. Moving focus to the page heading after navigation is implemented but was not
+observed: the Enter-key step of the browser test timed out. `prefers-reduced-motion` CSS present
 (animations ~0, transitions off, waveform static); not visually tested under an emulated reduced-motion setting.
 
 ## Screenshots
