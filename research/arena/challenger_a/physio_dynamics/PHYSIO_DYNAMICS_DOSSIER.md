@@ -294,11 +294,24 @@ transformations used for fitting. The Day-1 cache was already exposed; everythin
   browser: page renders; refusal, missing-EDA and budget runs work end to end.
 
 ## 16. Decision-value study and the Nexus product (6 Dec)
-- **Decision-value study** (`../nexus_decision/`): protocol frozen and committed before running (4e6a1e6): sign
-  decisions on M18 residual forecasts, matched risk 0.10 and matched action 0.30 chosen on CAL only, against
-  always-review, point-only, global, equal-coordinate, equal-modality, E19 and a shuffled-σ control. The run failed
-  with `MemoryError` before any held fold was scored (`RUN_FAILED_NO_RESULT.md`). **No result; no claim.** It was
-  not rerun before the research cutoff. Whether calibrated uncertainty reduces review at matched risk stays open.
+- **Decision-value study** (`../nexus_decision/`, frozen and committed before running, 4e6a1e6). For each held
+  query and coordinate, the decision is whether this session lies above or below the population expectation; a
+  policy either supports the sign of M18's forecast or sends the coordinate to review. Multipliers were chosen on
+  CAL only. Attempt 1 failed (MemoryError, no outcome); attempt 2 ran the identical frozen code with 2 workers
+  (`RUN_FAILED_NO_RESULT.md`, addendum). 100 participants, exposed development, participant bootstrap.
+  - Acting on every point forecast: 84.8% of coordinates acted on, **31.5% wrong direction**.
+  - Matched risk (target 10%): reference EQ_COORD acts on 20.1% (risk 12.0%); E19 shape 21.6% (10.9%); NEXUS
+    22.7% (11.6%). NEXUS review burden is 2.6 points lower than the reference [0.6, 4.6], far from the frozen
+    20% relative reduction, and NEXUS acts on 2.3 points **less** than its shuffled-scale control [0.7, 3.9]
+    (the shuffled control has higher risk, 12.9%). **Decision: `no_decision_gain`.**
+  - Matched action (30%, secondary): NEXUS has 2.2 points **higher** risk than the reference GLOBAL [0.7, 3.7];
+    the E19 shape has 1.7 points lower risk [0.7, 2.8]. Exploratory only; not a selection.
+  - Reading: calibrated intervals cut wrong supported decisions from about 31% to 10–13%, but only by sending
+    about 77–87% of coordinates to review. Personal scales did not beat simple references by the frozen margin.
+    No real review or acquisition savings are claimed.
+  - Independent read-only audit: CONFIRMED `no_decision_gain` (burden and shuffled-control conditions fail).
+    Code-vs-freeze deviations it found, neither able to change the verdict: the shuffle seed is 20261206 + fold
+    (the freeze names 20261206), and the reference is chosen on the mean of per-fold CAL action rates.
 - **PhysioTrust Nexus** (`/nexus`, Studio at `/` kept as fallback): same endpoints (/api/health, /api/evidence,
   /api/modes, /api/mode, /api/decide), synthetic engine only. Browser QA: `../nexus_product/NEXUS_BROWSER_QA.md`
   (10 lab scenarios identical to direct API replies; malformed, gateway, failure and timeout paths; 375 px layout;
