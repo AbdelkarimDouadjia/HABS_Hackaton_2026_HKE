@@ -35,6 +35,13 @@ class Adapter(unittest.TestCase):
         self.assertIn("later than the forecast point", never)
         self.assertIn("test-population normalisation", never)
 
+    def test_evidence_modes_cover_studio_cases_and_never_promote_unsupported(self):
+        modes = self.p.evidence_modes()
+        self.assertEqual(set(modes), {"population", "personal_calibration", "missing_measurement",
+                                      "sequential_preonset"})
+        self.assertTrue(modes["sequential_preonset"]["status"].startswith("unsupported"))
+        self.assertIsInstance(self.p, P.ForecastPredictor)
+
     def test_calibration_value_is_labelled_exploratory(self):
         v = self.p.calibration_value()
         if v["available"]:
