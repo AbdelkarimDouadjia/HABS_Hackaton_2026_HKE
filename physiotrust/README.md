@@ -98,6 +98,7 @@ decision = gateway.EvidenceGateway(eng).decide(req)     # physiotrust.decision/1
 | `GET /api/capabilities` | Capability matrix and input schema |
 | `GET /api/evidence` | Evidence registry |
 | `GET /api/demo` | Synthetic requests and failure cases |
+| `GET /nexus` | PhysioTrust Nexus: the redesigned experience (`studio/nexus.html`) on the same endpoints. Offline it explains expected behaviour and never shows model values; connected, every value comes from the synthetic engine. `GET /` keeps the original Studio as the fallback |
 | `GET /api/modes` | Forecast modes (`modes.py`) with their evidence class, limits (calibration integrity, aggregate-only assurance), and an end-to-end demonstration on one synthetic session |
 | `POST /api/mode` | `{"mode", "budget"?, "missing_modality"?}` run on the synthetic demonstration session. Unsupported modes (`sequential_preonset`) return HTTP 422 `MODE_NOT_SUPPORTED` with their evidence; unknown modes `MODE_UNKNOWN` |
 | `POST /api/predict` | Prediction. Refusals return HTTP 422 with a stable `error` code |

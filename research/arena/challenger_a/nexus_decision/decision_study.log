@@ -1,0 +1,51 @@
+multiprocessing.pool.RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "C:\Users\pc\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 125, in worker
+    result = (True, func(*args, **kwds))
+                    ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pc\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 48, in mapstar
+    return list(map(*args))
+           ^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\research\arena\challenger_a\nexus_decision\decision_study.py", line 127, in fold
+    cal_r, held_r = drecs(pop_s, cal_), drecs(pop_s, held)
+                                        ^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\research\arena\challenger_a\nexus_decision\decision_study.py", line 43, in drecs
+    residual, _ = pop.residualize(test)
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\physiotrust\campaign_e6_e7.py", line 110, in residualize
+    y, fit_scale, _ = self.baseline(self.pool, held, self.cfg, E.TASK, True)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\physiotrust\method\median_baseline.py", line 139, in common_median
+    p, s = fit(observed, observed[feature].to_numpy(), [i])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\physiotrust\method\median_baseline.py", line 126, in fit
+    beta = irls_median_sparse(xs, outcome[:, j] / scale[j], w, alpha)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\physiotrust\method\median_baseline.py", line 51, in irls_median_sparse
+    new = _weighted_ridge(xa, xat, y, w / np.maximum(r, eps), alpha)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\physiotrust\method\median_baseline.py", line 29, in _weighted_ridge
+    return np.linalg.solve(gram, xat @ (w * y))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "F:\HABS_Competition_Sprint_2026\clean-env\Lib\site-packages\numpy\linalg\_linalg.py", line 451, in solve
+    r = gufunc(a, b, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\research\arena\challenger_a\nexus_decision\decision_study.py", line 193, in <module>
+    main()
+  File "F:\HABS_Competition_Sprint_2026\arena-claude\research\arena\challenger_a\nexus_decision\decision_study.py", line 160, in main
+    parts = pool.map(fold, [(f, frame, outer) for f in sorted(outer.unique())])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pc\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 367, in map
+    return self._map_async(func, iterable, mapstar, chunksize).get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\pc\AppData\Local\Programs\Python\Python312\Lib\multiprocessing\pool.py", line 774, in get
+    raise self._value
+MemoryError
+exit=1

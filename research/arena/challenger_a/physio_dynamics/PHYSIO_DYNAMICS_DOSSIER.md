@@ -292,3 +292,15 @@ transformations used for fitting. The Day-1 cache was already exposed; everythin
   With EDA removed from calibration, EDA forecasts equal the budget-0 forecast exactly (difference 0).
 - Tests: `physiotrust/tests/test_modes.py` (5 OK, including the HTTP 422 paths and all four missing modalities) and `omega_predict/test_predictor.py` (4 OK). Checked in the
   browser: page renders; refusal, missing-EDA and budget runs work end to end.
+
+## 16. Decision-value study and the Nexus product (6 Dec)
+- **Decision-value study** (`../nexus_decision/`): protocol frozen and committed before running (4e6a1e6): sign
+  decisions on M18 residual forecasts, matched risk 0.10 and matched action 0.30 chosen on CAL only, against
+  always-review, point-only, global, equal-coordinate, equal-modality, E19 and a shuffled-σ control. The run failed
+  with `MemoryError` before any held fold was scored (`RUN_FAILED_NO_RESULT.md`). **No result; no claim.** It was
+  not rerun before the research cutoff. Whether calibrated uncertainty reduces review at matched risk stays open.
+- **PhysioTrust Nexus** (`/nexus`, Studio at `/` kept as fallback): same endpoints (/api/health, /api/evidence,
+  /api/modes, /api/mode, /api/decide), synthetic engine only. Browser QA: `../nexus_product/NEXUS_BROWSER_QA.md`
+  (10 lab scenarios identical to direct API replies; malformed, gateway, failure and timeout paths; 375 px layout;
+  keyboard focus). An independent read-only audit of the page's claims led to added exposure, date, CPU,
+  population and denominator caveats.

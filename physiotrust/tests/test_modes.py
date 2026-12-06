@@ -105,6 +105,19 @@ class Modes(unittest.TestCase):
                 self.assertEqual(post({"mode": "rest_aware_prior", "extra": 1})[1]["error"], "INVALID_MODE_REQUEST")
                 code, body = post({"mode": "personal_calibration", "budget": 3})
                 self.assertEqual((code, body["result"]["budget"]), (200, 3))
+            root = url.rsplit("/api/", 1)[0]
+            for path, ctype, marker in (("/nexus", "text/html", b"PhysioTrust Nexus"),
+                                        ("/nexus/", "text/html", b"PhysioTrust Nexus"),
+                                        ("/favicon.svg", "image/svg+xml", b"<svg")):
+                with urllib.request.urlopen(root + path) as r:
+                    page = r.read()
+                    self.assertEqual(r.status, 200)
+                    self.assertTrue(r.headers["Content-Type"].startswith(ctype))
+                    self.assertIn(marker, page)
+            nexus = urllib.request.urlopen(root + "/nexus").read().decode("utf-8")
+            for forbidden in ("github.com", "actions/runs"):
+                self.assertNotIn(forbidden, nexus)
+            self.assertIn("not an official habs product", nexus.lower())
         finally:
             httpd.shutdown()
             httpd.server_close()
