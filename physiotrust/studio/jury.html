@@ -253,7 +253,7 @@ html.calm .wave path{stroke-dashoffset:0}html.calm .tlbar i{opacity:1}
 <p>Each target has its own 90% range. On real data, each range contained the measured value about 91% of the time. That is <b>marginal</b> coverage: one target at a time.</p>
 <p>A researcher usually looks at all ten together. All ten ranges contained their values at once only <b>52%</b> of the time. That is <b>joint</b> coverage: a different, harder event.</p>
 <div class="plain"><b>In plain words</b><p>Ten weather apps that are each right 9 times out of 10 are not all right together 9 times out of 10.</p></div>
-<div class="isnot"><b>Do not mix these up:</b> E16 (91% vs 52%) and E19 measure different events. E19 counts sessions where at least 80% of queries were jointly covered (90.83% of 109 sessions, with ranges 2.32× wider). It is a session-adequacy rate, not the probability that one session is fine. Both are exposed development results; E19 was a 5 Dec CPU run after the original hand-in.</div>
+<div class="isnot"><b>Do not mix these up:</b> E16 (91% vs 52%) and E19 measure different events. E19 counts sessions where at least 80% of queries were jointly covered (90.83% of 109 sessions, with ranges 2.32× wider than the E16 ranges). It is a session-adequacy rate, not the probability that one session is fine. Both are exposed development results; E19 was a 5 Dec CPU run after the original hand-in.</div>
 </div>
 <div class="visual"><div class="vhead"><h3>One query clip: ten individual ranges</h3><span class="chip" id="s4Chip">loading…</span></div>
 <div id="s4Body"><div class="loading"><span class="spin"></span>Asking the engine…</div></div>
@@ -261,7 +261,7 @@ html.calm .wave path{stroke-dashoffset:0}html.calm .tlbar i{opacity:1}
 <div class="meter"><span style="font-size:11.5px;font-weight:800;color:#aebbd3">E16 · ONE TARGET AT A TIME</span><b id="mMarg">—</b><div class="bar"><i id="mMargBar" style="background:#76cbbb"></i></div><p id="mMargTxt">Marginal 90% coverage, 109 Day-2 sessions, 4,195 queries.</p></div>
 <div class="meter"><span style="font-size:11.5px;font-weight:800;color:#aebbd3">E16 · ALL TARGETS TOGETHER</span><b id="mJoint">—</b><div class="bar"><i id="mJointBar" style="background:#e5a84a"></i></div><p id="mJointTxt">Joint coverage of the same intervals: a different event.</p></div>
 </div>
-<p style="font-size:12px;color:#aebbd3;margin-top:10px">Arithmetic illustration only: if the ten errors were independent, 0.9<sup>10</sup> ≈ 35% would be jointly covered. The measured 52% is higher because errors move together.</p>
+<p style="font-size:12px;color:#aebbd3;margin-top:10px">Arithmetic illustration only: if the ten errors were independent, 0.9<sup>10</sup> ≈ 35% would be jointly covered. The measured 52% is higher, consistent with errors moving together (not tested here).</p>
 </div>
 </section>
 
@@ -271,13 +271,13 @@ html.calm .wave path{stroke-dashoffset:0}html.calm .tlbar i{opacity:1}
 <p>Before anyone acts on a forecast, the Evidence-to-Decision Gateway checks whether the evidence covers this situation.</p>
 <p><b>Supported</b>: the evidence covers it. <b>Indeterminate</b>: usable for exploration, not for a decision. <b>Refused</b>: the request breaks a rule, so no forecast is made. A <b>server failure</b> is shown as a failure, never dressed up as a refusal.</p>
 <div class="plain"><b>Why most answers here are "indeterminate"</b><p>This instance was trained on synthetic people, so the gateway does not let it support a real decision. That is the correct behaviour.</p></div>
-<div class="isnot" id="studyStatus"><b>Measured answer (frozen study, exposed Day-1 data):</b> calibrated margins are necessary, since acting on every point forecast got the direction wrong 31% of the time. But our personal-scale policy did not cut review by its pre-registered margin, and a shuffled control did as well. Result: no decision gain. Details in scene 6.</div>
+<div class="isnot" id="studyStatus"><b>Measured answer (frozen study, exposed Day-1 data):</b> point forecasts should not be acted on directly: the point-only policy (acting on 84.8% of coordinates) got the direction wrong 31.5% of the time. But our personal-scale policy did not cut review by its pre-registered margin, and a shuffled control acted more often at higher error. Result: no decision gain. Details in scene 6.</div>
 </div>
 <div class="visual light"><div class="vhead"><h3>Ask the gateway</h3><span class="chip" id="s5Chip">choose a request</span></div>
 <div class="cases" role="group" aria-label="Gateway requests" id="cases"></div>
 <div id="s5Body"></div>
 <div class="sandbox" id="sandbox"><div class="row" style="justify-content:space-between"><h4>Illustrative decision sandbox</h4><span class="chip ill">ILLUSTRATIVE · not an evaluated decision</span></div>
-<p>The frozen study's decision, applied by hand to the scene-4 forecast: for each target, "will this person respond above or below the typical response for this clip?" A direction is supported only when the forecast's personal shift is larger than the required margin; otherwise it goes to review. Here the margin is one hand-set number. In the study it is calibrated per target or modality on training data. No outcome is known here, so nothing is right or wrong.</p>
+<p>The frozen study's decision, applied by hand to the scene-4 forecast: for each target, "will this person respond above or below the typical response for this clip?" A direction is supported only when the forecast's personal shift is larger than the required margin; otherwise it goes to review. Here the margin is one hand-set number. In the study it is a multiplier calibrated on separate participants times a per-target scale. No outcome is known here, so nothing is right or wrong.</p>
 <label for="margin" style="font-size:12.5px;font-weight:800;color:#5d4310">Required margin: <span id="marginVal">0.50</span> population-spread units</label>
 <input type="range" id="margin" min="0" max="2" step="0.05" value="0.5">
 <div class="sgrid" id="sgrid"><div class="rev">Run scene 4 first</div></div>
@@ -289,13 +289,13 @@ html.calm .wave path{stroke-dashoffset:0}html.calm .tlbar i{opacity:1}
 <!-- SCENE 6 -->
 <section class="scene" id="s6" data-title="Evidence and reproducibility" hidden>
 <div class="story"><div class="eyebrow">Scene 6 of 6 · Evidence</div><h2 tabindex="-1">Every claim has a receipt, including the failures</h2>
-<p>Each number on the right is checked against the evidence registry the server actually serves, or is labelled as a recorded receipt that the server does not serve.</p>
+<p>Two numbers on the right are checked live against the evidence registry the server serves; every other card is labelled as a recorded receipt from the repository.</p>
 <p>We report what did not work with the same care as what did. Several ideas were frozen in advance, run once and rejected.</p>
 <div class="plain"><b>Boundaries we keep</b><p>All results are exposed development evidence: the data were seen during development. The historical C1 reserved-cohort result used a different, retrospective conditional protocol and does not independently confirm the current eye-free engine.</p></div>
 <div class="isnot"><b>Run it yourself:</b><pre class="cmd" id="cmds">git clone &lt;Team 30 repository&gt; HABS_Hackaton_2026_HKE
 cd HABS_Hackaton_2026_HKE
 git checkout research/arena-claude-20261205
-python -m venv .venv &amp;&amp; .venv\Scriptsctivate   # Python 3.12; macOS/Linux: source .venv/bin/activate
+python -m venv .venv &amp;&amp; .venv\Scripts\activate   # Python 3.12; macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m physiotrust.server --port 8770
 # open http://127.0.0.1:8770/jury  (engine fits on synthetic data, a few minutes)</pre></div>
@@ -1872,7 +1872,7 @@ const TARGETS=[['clean_0_1_relative','EEG','EEG rhythm A, relative'],['clean_2_2
 const TNAME=Object.fromEntries(TARGETS.map(t=>[t[0],t[2]])),TMOD=Object.fromEntries(TARGETS.map(t=>[t[0],t[1]]));
 const INFO={calibration_support:'personal calibration',population_only:'population prior only',rest_prior:'rest-aware prior',rest_aware_prior:'rest-aware prior'};
 const VERDICT_CLASS={RETAIN:['supported','SUPPORTED'],FLAG_CAUTION:['indeterminate','INDETERMINATE · caution'],EXPLORATORY:['indeterminate','INDETERMINATE · exploratory'],REFUSE:['refused','REFUSED']};
-const REASON={synthetic_demonstration_instance:'This instance was fitted on synthetic people, so it cannot support a real decision.',acquisition_stability_assumed_not_declared:'Stable sensor acquisition was assumed, not declared by the requester.',no_personal_reliability_without_calibration:'Without calibration clips there is no personal reliability flag.',EYE_DATA_REJECTED:'The request contained an eye-tracking field, which the organizers excluded.'};
+const REASON={synthetic_demonstration_instance:'This instance was fitted on synthetic people, so it cannot support a real decision.',acquisition_stability_assumed_not_declared:'Stable sensor acquisition was assumed, not declared by the requester.',EYE_DATA_REJECTED:'The request contained an eye-tracking field, which the organizers excluded.'};
 
 /* ---------- data source ---------- */
 const S={mode:'checking',health:null,healthErr:null,scene:1,seq:{},cache:{},tour:null};
@@ -2100,7 +2100,7 @@ function renderVerdict(box,c,res){
   }else if(VERDICT_CLASS[b.verdict]&&(res.ok||(res.http===422&&b.verdict==='REFUSE'))){
     [cls,label]=VERDICT_CLASS[b.verdict];
     head=b.verdict==='REFUSE'?'Refused before any forecast was made':b.verdict==='RETAIN'?'Supported by the applicable evidence':'Usable for exploration, not for a decision';
-    for(const r of b.reasons||[])items.push(REASON[r]||r);
+    for(const r of b.reasons||[]){const m=/^reliability_flag_not_supported_at_budget_(\d+)$/.exec(r);items.push(REASON[r]||(m?`At budget ${m[1]} the session reliability flag has no validated support, so no personal reliability judgement is offered.`:r));}
     if(b.refusal&&b.refusal.error)items.push(`Engine code ${b.refusal.error}: ${b.refusal.message||''}`);
     if(b.target_decisions){const cnt={};for(const t of Object.values(b.target_decisions))cnt[t.verdict]=(cnt[t.verdict]||0)+1;items.push('Per target: '+Object.entries(cnt).map(([k,n])=>`${n} × ${k}`).join(', '));}
   }else{cls='error';label='ENGINE ERROR';head=`The gateway answered HTTP ${res.http} without a recognised verdict`;items=['No verdict has been substituted. This is a technical failure, not a scientific refusal.'];}
@@ -2121,7 +2121,7 @@ function sandbox(){
 }
 
 /* ---------- scene 6 ---------- */
-const STUDY={status:'no_decision_gain',text:'Frozen before outcomes, run once on 100 exposed Day-1 participants. At a 10% error target the personal-scale policy sent 2.6 points [0.6, 4.6] fewer coordinates to review than equal-coordinate intervals (gate: 20% relative), and a shuffled-scale control acted more often. Acting on every point forecast was wrong 31% of the time. Always-review makes no automated decision, so it has no error rate. No real saving claimed.'};
+const STUDY={status:'no_decision_gain',text:'Frozen before outcomes, run once on 100 exposed Day-1 participants. At a 10% error target the personal-scale policy sent 2.6 points [0.6, 4.6] fewer coordinates to review than equal-coordinate intervals (gate: 20% relative; achieved 3.3% relative; held-out error drifted to 11.6% vs 12.0% for the reference, above the 10% calibration target), and a shuffled-scale control acted more often at higher error. The point-only policy acted on 84.8% of coordinates and was wrong 31.5% of the time; 33% narrower intervals did not give lower error at a matched 30% action rate. Always-review makes no automated decision, so it has no error rate. No real saving claimed.'};
 async function scene6(){
   const g=$('#evgrid');g.replaceChildren(el('div','loading','Reading the evidence registry…'));
   let reg=null,err=null;try{reg=await registry();}catch(e){err=e;}
@@ -2134,10 +2134,10 @@ async function scene6(){
   const ta=chk(a,reg&&reg.source),te=chk(e16,reg&&reg.source);
   card('17.31%','#6550ce','Lower forecast error with 5 calibration slots','M18 vs M0, 109 recorded IDs, 4,195 queries. Exposed development. Eye features not used for scoring; complete-case population selected with pupil data. No ID-level interval recorded for this contrast.',ta[0],ta[1]);
   card('91% vs 52%','#a45b0e','Marginal vs joint coverage (E16)','Same 90% intervals, two different events. Exposed Day-2 evaluation, 109 sessions.',te[0],te[1]);
-  card('90.83%','#16764f','Sessions meeting the E19 criterion','At least 80% of queries jointly covered; 95% CI 85.32–95.41%; ranges 2.32× wider. Session-adequacy rate, not an individual probability. Exposed run of 5 Dec on CPU, after the original hand-in.','recorded receipt · not in the served registry','rec');
+  card('90.83%','#16764f','Sessions meeting the E19 criterion','At least 80% of queries jointly covered; 95% CI 85.32–95.41%; ranges 2.32× wider than the E16 ranges. Session-adequacy rate, not an individual probability. Exposed run of 5 Dec on CPU, after the original hand-in.','recorded receipt · not in the served registry','rec');
   card('C1','#2f6fb6','Different protocol, reserved cohort','1.243 → 1.211 error (2.64%), 31 IDs, 1,088 queries. Retrospective conditional protocol (post-video ratings and query-window quality, pupil included). Not independent confirmation of the eye-free engine.','recorded receipt','rec');
-  card('5.3%','#b63455','Pre-onset physiology: higher error, rejected','Frozen arm, 100 Day-1 participants and 3,991 queries (not the 17.31% population). A later median diagnostic gained only 0.41%, below its frozen 1% gate. Guided extra acquisition also failed its pre-registered test.','negative result · kept','', true);
-  const st=card(STUDY.status==='no_decision_gain'?'no gain':STUDY.status.replace(/_/g,' '),'#172640','Decision study (frozen 6 Dec, before outcomes)',STUDY.text,'exposed Day-1 development evidence','');
+  card('5.3%','#b63455','Pre-onset physiology: higher error than M18 with 5 clips, rejected','Frozen arm, 100 Day-1 participants and 3,991 queries (not the 17.31% population). A later median diagnostic gained only 0.41%, below its frozen 1% gate. Guided extra acquisition (A1) also failed.','negative result · recorded receipt, not in the served registry','rec', true);
+  const st=card(STUDY.status==='no_decision_gain'?'no gain':STUDY.status.replace(/_/g,' '),'#172640','Decision study (frozen 6 Dec, before outcomes)',STUDY.text,'recorded receipt (nexus_decision/), not in the served registry · exposed Day-1 development','rec');
   st.id='studyCard';
   if(err){const n=el('div','notice error');n.append(icon('i-alert'),el('span',null,'The live evidence registry could not be read: '+err.message+'. The checks above show "not found"; no values were substituted.'));g.append(n);$('#s6Chip').className='chip err';$('#s6Chip').textContent='Registry unavailable';}
   else{$('#s6Chip').className='chip '+(reg.source==='live'?'live':'rec');$('#s6Chip').textContent=reg.source==='live'?'Live registry · /api/evidence':'Recorded registry';}

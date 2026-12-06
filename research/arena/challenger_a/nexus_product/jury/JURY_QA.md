@@ -66,6 +66,16 @@ startup (about 2–4 minutes on a laptop CPU). Without a server, open `physiotru
 in labelled recorded mode. To refresh the recording: `python physiotrust/tools/record_jury.py http://127.0.0.1:8770`.
 Tests: `python -m unittest physiotrust.tests.test_modes` (5 tests, including the `/jury` route, labels and sanitisation).
 
+## Independent audit (read-only, after the first acceptance run)
+A separate read-only review checked every claim on the page against repository sources. All numbers matched. Fixed
+afterwards: a control byte in the startup command; the budget-0 gateway reason (`reliability_flag_not_supported_at_budget_0`)
+now shows plain text; the negative-result and decision-study cards are tagged as recorded receipts; the study text
+states the achieved 3.3% relative reduction and the held-out risk drift (11.6% vs 12.0%, above the 10% target);
+"errors move together" is marked untested; the sandbox describes the study's multiplier × per-target scale; the 5.3%
+card names its comparator; E19's 2.32x width names its reference; "pre-registered" was removed from the
+guided-acquisition line. Acceptance was rerun after the fixes: 33/33 (the video check was not repeated; the video
+predates these wording fixes).
+
 ## Not verified
 - Screen-reader output was not listened to (ARIA roles and live regions were checked in code only).
 - Colour contrast was not machine-measured for the new page; the palette reuses the Nexus tokens checked earlier.

@@ -78,7 +78,7 @@
   {
    "check": "registry checks match (17.31%, E16)",
    "pass": true,
-   "detail": "['\u2713 matches the live registry', '\u2713 matches the live registry', 'recorded receipt \u00b7 not in the served registry', 'recorded receipt', 'negative result \u00b7 kept', 'exposed Day-1 development evidence']"
+   "detail": "['\u2713 matches the live registry', '\u2713 matches the live registry', 'recorded receipt \u00b7 not in the served registry', 'recorded receipt', 'negative result \u00b7 recorded receipt, not in the served registry', 'recorded receipt (nexus_decision/), not in the served registry \u00b7 exposed Day-1 development']"
   },
   {
    "check": "R resets to scene 1",
@@ -138,7 +138,7 @@
   {
    "check": "recorded scene 6: registry checks match recorded entries",
    "pass": true,
-   "detail": "['\u2713 matches the recorded registry', '\u2713 matches the recorded registry', 'recorded receipt \u00b7 not in the served registry', 'recorded receipt', 'negative result \u00b7 kept', 'exposed Day-1 development evidence']"
+   "detail": "['\u2713 matches the recorded registry', '\u2713 matches the recorded registry', 'recorded receipt \u00b7 not in the served registry', 'recorded receipt', 'negative result \u00b7 recorded receipt, not in the served registry', 'recorded receipt (nexus_decision/), not in the served registry \u00b7 exposed Day-1 development']"
   },
   {
    "check": "recorded scenes 3 and 5 labelled recorded",
@@ -164,11 +164,6 @@
    "check": "mobile 390px: no horizontal overflow on scenes 1, 2, 5, 6",
    "pass": true,
    "detail": "[True, True, True, True]"
-  },
-  {
-   "check": "tour completes within 90-120 s",
-   "pass": true,
-   "detail": "104.0 s, 9337476 bytes"
   }
  ],
  "parity": [
@@ -239,16 +234,25 @@
    "identical": true
   }
  ],
- "started": "2026-12-06 19:29:30",
+ "started": "2026-12-06 19:50:45",
+ "finished": "2026-12-06 19:51:54",
+ "summary": {
+  "passed": 33,
+  "total": 33
+ },
  "video": {
   "file": "jury\\video\\nexus_jury_tour.webm",
   "tour_seconds": 104.0,
   "bytes": 9337476,
-  "sha256": "e6b07493ca7e3324a7fdcdbca90f07b3514a3273ec91a7c82eee3b94cc0db509"
+  "sha256": "e6b07493ca7e3324a7fdcdbca90f07b3514a3273ec91a7c82eee3b94cc0db509",
+  "recorded_in_run_started": "2026-12-06 19:29:30",
+  "note": "recorded before the independent audit text fixes (wording only; same engine responses)"
  },
- "finished": "2026-12-06 19:32:15",
- "summary": {
-  "passed": 34,
-  "total": 34
+ "previous_run": {
+  "started": "2026-12-06 19:29:30",
+  "summary": {
+   "passed": 34,
+   "total": 34
+  }
  }
 }
