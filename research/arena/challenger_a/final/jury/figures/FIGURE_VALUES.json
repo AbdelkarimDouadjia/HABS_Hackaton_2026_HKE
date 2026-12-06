@@ -1759,6 +1759,30 @@
   "value": "insufficient_natural_integrity_variation",
   "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:integrity.decision"
  },
+ "ndec_label": {
+  "value": "no_decision_gain",
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:decision"
+ },
+ "ndec_point_risk": {
+  "value": 0.3146453633132671,
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.held.POINT.risk"
+ },
+ "ndec_review": {
+  "value": [
+   -0.025990349003923607,
+   -0.046330220343645555,
+   -0.005676229366097154
+  ],
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.nexus_vs_ref.review(diff, ci95)"
+ },
+ "ndec_shuf_action": {
+  "value": [
+   -0.022684798006082918,
+   -0.03942516795422425,
+   -0.006566859578088487
+  ],
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.nexus_vs_shuf.action(diff, ci95)"
+ },
  "e27c_freeze": {
   "value": {
    "present": true,

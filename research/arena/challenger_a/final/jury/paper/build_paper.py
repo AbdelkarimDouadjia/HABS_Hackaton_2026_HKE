@@ -132,6 +132,10 @@ def text(V):
         if "mdiag_C1" in V:
             txt += (f"; median-regression check {rel(V['mdiag_C1'], 2)} lower error, below its predeclared "
                     f"thresholds (<span class='mono'>{V['mdiag_label']}</span>)")
+        if "ndec_label" in V:
+            txt += (f"; decision-value test: review burden {pt(V['ndec_review'], 1)} against equal-coordinate "
+                    f"intervals at matched risk, and fewer supported decisions than a shuffled-scale control "
+                    f"(<span class='mono'>{V['ndec_label']}</span>)")
         later.append(txt)
     e27_txt += "<p><i>Later analyses at build time.</i> " + "; ".join(later) + ".</p>"
     rob = ""

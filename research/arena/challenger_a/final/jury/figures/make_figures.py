@@ -52,7 +52,8 @@ OPTIONAL = {"e27c": f"{CA}/e27c/E27C_RESULTS_FOR_JURY.json",
             "regret": f"{CA}/dominion/E30C_REGRET_ANALYSIS.json",               # descriptive, from the E30C receipt
             "dyn": f"{CA}/physio_dynamics/DYNAMICS_RESULTS.json",               # local Day-1, exploratory (pre-onset)
             "slope": f"{CA}/physio_dynamics/SLOPE_DIAG.json",                   # post-hoc, no shuffle control
-            "mdiag": f"{CA}/physio_dynamics/MEDIAN_DIAG.json"}                  # training-side diagnostic, exploratory
+            "mdiag": f"{CA}/physio_dynamics/MEDIAN_DIAG.json",                  # training-side diagnostic, exploratory
+            "ndec": f"{CA}/nexus_decision/NEXUS_DECISION_RESULTS.json"}         # decision-value test, local Day-1, exploratory
 
 # Okabe-Ito colour-blind-safe palette
 OI = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
@@ -262,6 +263,15 @@ def collect(D):
         put("mdiag_C1", [m["vs_Z0"]["C1"]["rel_gain"], *m["vs_Z0"]["C1"]["rel_gain_ci95"]],
             f"{OPTIONAL['mdiag']}:vs_Z0.C1.rel_gain(_ci95)")
         put("mdiag_integrity", m["integrity"]["decision"], f"{OPTIONAL['mdiag']}:integrity.decision")
+    if "ndec" in D:
+        n, src = D["ndec"], OPTIONAL["ndec"]
+        rk = n["risk"]
+        put("ndec_label", n["decision"], f"{src}:decision")
+        put("ndec_point_risk", rk["held"]["POINT"]["risk"], f"{src}:risk.held.POINT.risk")
+        put("ndec_review", [rk["nexus_vs_ref"]["review"]["diff"], *rk["nexus_vs_ref"]["review"]["ci95"]],
+            f"{src}:risk.nexus_vs_ref.review(diff, ci95)")
+        put("ndec_shuf_action", [rk["nexus_vs_shuf"]["action"]["diff"], *rk["nexus_vs_shuf"]["action"]["ci95"]],
+            f"{src}:risk.nexus_vs_shuf.action(diff, ci95)")
     fz = REPO / "physiotrust/FREEZE_E27C.md"
     put("e27c_freeze", {"present": fz.exists(),
                         "lf_sha256": hashlib.sha256(fz.read_bytes().replace(b"\r\n", b"\n")).hexdigest() if fz.exists() else None,

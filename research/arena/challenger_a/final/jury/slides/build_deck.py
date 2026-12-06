@@ -573,6 +573,11 @@ Week 2: test the VoI acquisition rule on a held-out cohort with predeclared cost
 predictions and a matched comparison against random acquisition. An earlier guided-acquisition test (A1) failed and
 the nested E28C evidence-use policy excluded a 0.005 decision-loss gain on the exposed mount, so a future benefit would need new
 evidence or a better-specified policy, shown on a held-out cohort, not assumed.
+{('A frozen decision-value test on local Day 1 (exposed, exploratory) found no decision gain: acting on every point '
+  'forecast gave ' + bp.s(100 * V['ndec_point_risk'], 1, False) + '% wrong-direction decisions; personal uncertainty scales '
+  'changed review burden by ' + bp.pt(V['ndec_review'], 1) + ' against equal-coordinate intervals at matched risk '
+  '(the gate needed 20% less) and did not beat a shuffled-scale control (' + bp.pt(V['ndec_shuf_action'], 1) + ' in '
+  'supported decisions).') if 'ndec_label' in V else ''}
 Week 3: a confirmatory E19 run on a population never touched in development, same frozen rule.
 Week 4: write up design recommendations with HABS and check them against an operational cost.
 The protected cohort-1 reserve is not used for any of this.""")

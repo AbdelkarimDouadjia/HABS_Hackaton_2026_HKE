@@ -121,7 +121,13 @@
    "path": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json",
    "present": true,
    "sha256": "cf210c17cd4da2ef45f3b9f9493c05db49b8c448e3566dcb479e60d06e2b3279",
-   "tracked_at_HEAD": false
+   "tracked_at_HEAD": true
+  },
+  "ndec": {
+   "path": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json",
+   "present": true,
+   "sha256": "db0b4d7ba9f694c3fa1481dc4c9992ed68a7d27e3f1787f5a9215ef79c32b2fe",
+   "tracked_at_HEAD": true
   }
  }
 }
