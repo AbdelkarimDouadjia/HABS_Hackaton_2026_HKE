@@ -48,6 +48,23 @@ Open `final/jury/demo/index.html` before the talk (it works offline). Default in
 
 Fallback if the browser fails: slide 9 carries the same rule; say "the demo computes this curve live".
 
+## Alternative live demo: Nexus Jury mode (1:00 inside the talk, or 104 s recorded)
+
+Start `python -m physiotrust.server --port 8770` at least 5 minutes before the talk (the engine fits on synthetic
+data), then open `http://127.0.0.1:8770/jury`. The header must read "Live engine"; if it reads "Engine unavailable",
+choose "Present recorded evidence" and say that the views are recorded responses, not live inference.
+
+1. **(0:20) Scene 4 (press 4).** "Ten ranges from the real engine on a synthetic person. Each is right about 91% of
+   the time on real data; all ten together only 52%. That is why we validate jointly."
+2. **(0:25) Scene 5 (press 5).** Click the budget-5 request: "Indeterminate, because the instance is synthetic; the
+   gateway will not let it support a real decision." Click the eye-tracking request: "Refused before any forecast."
+3. **(0:15) Scene 6 (press 6).** "Our frozen decision study: calibrated margins are necessary, since point forecasts
+   are wrong 31% of the time, but our personal-scale policy did not cut review by its pre-registered 20%."
+
+For a recorded presentation, press **T**: the guided tour runs all six scenes in about 104 s
+(`research/arena/challenger_a/nexus_product/jury/video/nexus_jury_tour.webm`). Timings are machine-measured, not
+rehearsed by a person.
+
 ## Questions (5:00): where the answers are
 
 | Likely question | Backup / source |
@@ -59,4 +76,4 @@ Fallback if the browser fails: slide 9 carries the same rule; say "the demo comp
 | Data use and AI assistance | Slide 18 (B5); `final/jury/AI_PROVENANCE.md` |
 | Did you use the GPU? | No CUDA use is claimed: E27C computed on CPU although an H100 was visible |
 | Does this show physiology carries no affective information? | No. Bounded by the frozen feature sets, 10-s clips and these estimands |
-| Team mastery questions | `final/jury/TEAM_BRIEFING.md` §8 (18 questions) and §9 |
+| Team mastery questions | `final/jury/TEAM_BRIEFING.md` §8 (23 questions) and §9 |

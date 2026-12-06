@@ -37,6 +37,16 @@
 | Show December results in the 14 December presentation | not established |
 | Replace the official hand-in with B | not established; never assumed |
 
+## Deadline reconciliation (6 December 2026, 19:50 Paris)
+
+- The owner's command of 6 December gives a deadline of 6 December 2026, 23:00 Paris. In the repository, 6 December
+  appears only as the **owner's sprint deadline** (`DISPATCH_AUTHORIZATION_AUDIT.md`); the organiser sources found
+  (`README.md`, `docs/Hackathon_Guidelines.pdf`, a partial Slack export) give 30 November 22:00 (one earlier message:
+  29 November 23:59). **No organiser confirmation of a 6 December deadline was found in any tracked file.**
+- A revised deadline, if the organisers confirm it, would not by itself grant any of the four authorisations above
+  (mount jobs, repository amendment, December results in the presentation, replacing the hand-in). Each still needs
+  its own written answer. Release A and the fallback package stay unchanged.
+
 **Until the organisers answer, present A as the submission.** B may be mentioned only as clearly labelled
 post-deadline work, and only if the organisers allow it.
 

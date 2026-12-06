@@ -100,7 +100,7 @@ From `TECHNICAL_DEFENSE.md` §12, plus two from this work:
   usable signal; real clips last about 10 s).
 - Prefer session-level guarantees (E19) over per-coordinate coverage when a whole query must be right.
 
-## 8. Questions to rehearse (18)
+## 8. Questions to rehearse (23)
 
 Short answers; the long ones are in `ascent/jury/TECHNICAL_DEFENSE.md` (§ numbers given).
 
@@ -140,6 +140,21 @@ Short answers; the long ones are in `ascent/jury/TECHNICAL_DEFENSE.md` (§ numbe
     demo checks itself against 144 test vectors from the Python code.
 18. **How much did AI do, and how do you know it is right?** AI wrote much of the code and text; we accepted results
     only after tests, independent audits and strict scorers. Section 5 lists the mistakes we caught.
+19. **Does calibrated uncertainty make better decisions?** We tested it once, frozen before outcomes, on exposed Day-1
+    data (100 participants). Acting on every point forecast got the direction wrong 31% of the time, so calibrated
+    margins are needed. Our personal-scale policy cut review only 2.6 points [0.6, 4.6] against equal-coordinate
+    intervals (gate: 20% relative), and a shuffled-scale control acted more often. Verdict: no_decision_gain.
+    (`nexus_decision/NEXUS_DECISION_DOSSIER.md`)
+20. **Always-review has zero errors, so why not use it?** It makes no automated decision, so its error rate is
+    undefined, not zero. It only moves all the work to people.
+21. **Does fewer review mean saved acquisition or money?** No. Review burden is a retrospective proxy; we claim no real
+    review, acquisition or cost saving.
+22. **Is 17.31% the eye-free engine's result?** It is scored without eye features, but on a historical complete-case
+    population selected with pupil data. And C1 used a different retrospective conditional protocol, so it does not
+    independently confirm the current engine.
+23. **Did the run that crashed get rerun until it looked good?** No. Attempt 1 ran out of memory before any held-out
+    fold was scored. Attempt 2 ran the identical frozen code (hash-checked) with fewer workers, once, and its
+    negative result is reported unchanged.
 
 ## 9. What each speaker must be able to explain
 
