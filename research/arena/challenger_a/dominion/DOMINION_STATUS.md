@@ -68,7 +68,8 @@ headline in `../e30c/E30C_RESULTS_FOR_JURY.json` was reworded with numbers uncha
 - **Independent acceptance:** a separate agent reviewed `42ab32d` read-only and returned **GO_WITH_FIXES**: no FAIL in
   the analysis, runner, protocol or route patch, but fail-open gaps in the strict scorer. The scorer gaps (C1, C2) and a
   vacuous test (C3) were fixed before any run; the other findings are documented. The run-code hash
-  `38f0a3a1…51e2de` and the protocol pin are unchanged; the scorer now reports `score_e31c/2`; 23 E31C tests pass.
+  `38f0a3a1…51e2de` and the protocol pin are unchanged. After a second, LEVIATHAN hardening the scorer reports
+  `score_e31c/3` and its own file hash `7ef6e480…`; 42 E31C and reference-stability tests pass.
   See `acceptance_e31c/ACCEPTANCE_E31C.md` (verbatim) and `acceptance_e31c/ACCEPTANCE_DISPOSITION.md`. Any future run
   uses the commit containing these files, not `42ab32d`.
 - **Dispatch is suspended.** The team key is exposed in committed files

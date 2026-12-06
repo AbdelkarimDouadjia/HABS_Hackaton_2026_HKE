@@ -1,0 +1,72 @@
+{
+ "scorer": "score_e31c/2",
+ "cases": {
+  "__baseline__": {
+   "status": "scored"
+  },
+  "affected > J x perturbed (internally summing)": {
+   "caught": false,
+   "problems": []
+  },
+  "support coordinate-sessions > J x sessions": {
+   "caught": false,
+   "problems": []
+  },
+  "valid clips > K x perturbed (no-slot sessions hold clips)": {
+   "caught": false,
+   "problems": []
+  },
+  "unavailable > (J-1) x perturbed": {
+   "caught": false,
+   "problems": []
+  },
+  "four arbitrary fold keys a,b,c,d": {
+   "caught": false,
+   "problems": []
+  },
+  "fold keys 1..4 instead of 0..3": {
+   "caught": false,
+   "problems": []
+  },
+  "fold with zero held sessions": {
+   "caught": false,
+   "problems": []
+  },
+  "training_sessions Boolean": {
+   "caught": false,
+   "problems": []
+  },
+  "training_sessions zero": {
+   "caught": false,
+   "problems": []
+  },
+  "queries below sessions": {
+   "caught": false,
+   "problems": []
+  },
+  "queries Boolean": {
+   "caught": false,
+   "problems": []
+  },
+  "query key digest malformed": {
+   "caught": false,
+   "problems": []
+  },
+  "oracle regret below max regret (impossible)": {
+   "caught": false,
+   "problems": []
+  },
+  "degradation not equal to MAE difference": {
+   "caught": false,
+   "problems": []
+  },
+  "worst modality not the argmax": {
+   "caught": false,
+   "problems": []
+  },
+  "training clean cap Boolean": {
+   "caught": false,
+   "problems": []
+  }
+ }
+}

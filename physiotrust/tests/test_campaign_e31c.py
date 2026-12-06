@@ -158,6 +158,65 @@ def _analysis(mr_shrink=0.03, mr_mix=0.02, lo=0.002, hi=0.015, clean_up=0.003, t
             "meta": {"folds": folds}}
 
 
+def _leviathan_cases(a):
+    """(name, mutation, expected problem) for receipts that satisfy every /2 identity but are logically impossible."""
+    J, K = A.J, A.K
+
+    def slot(**kw):
+        return lambda r: a(r)["slot_accounting"].update(kw)
+
+    def one_slot(r, **kw):
+        n = a(r)["sessions"]
+        a(r)["slot_accounting"].update(physically_perturbed_slots=1, unavailable_on_slot_but_observed_elsewhere=0,
+                                       slot_row_counts={"-1": n - 1, "0": 1, "1": 0, "2": 0, "3": 0, "4": 0}, **kw)
+
+    def rename(keys):
+        def m(r):
+            f = a(r)["meta"]["folds"]
+            a(r)["meta"]["folds"] = dict(zip(keys, f.values()))
+        return m
+
+    def fold0(key, val):
+        return lambda r: a(r)["meta"]["folds"]["0"].__setitem__(key, val)
+
+    def empty_fold(r):
+        f = a(r)["meta"]["folds"]
+        f["1"]["held_sessions"] += f["0"]["held_sessions"]
+        f["0"]["held_sessions"] = 0
+
+    def worst_mod(r):
+        wm, mm = a(r)["worst_modality"]["CLEAN"], a(r)["mae_modality"]["CLEAN"]["PERSONAL"]
+        wm["PERSONAL"] = next(m for m in mm if m != wm["PERSONAL"])
+
+    return [
+        ("affected > J x perturbed", lambda r: one_slot(r, valid_clips=K, affected_coordinate_sessions=J * 40,
+                                                         coordinate_sessions_with_support=J * 40),
+         "slot_accounting_inconsistent"),
+        ("valid clips > K x perturbed", lambda r: one_slot(r, valid_clips=K * a(r)["sessions"],
+                                                            affected_coordinate_sessions=J,
+                                                            coordinate_sessions_with_support=J),
+         "slot_accounting_inconsistent"),
+        ("support > J x sessions", lambda r: slot(affected_coordinate_sessions=J * a(r)["sessions"] + 7,
+                                                  coordinate_sessions_with_support=J * a(r)["sessions"] + 7)(r),
+         "slot_accounting_inconsistent"),
+        ("arbitrary fold keys", rename(["a", "b", "c", "d"]), "folds_not_four"),
+        ("fold keys 1..4", rename(["1", "2", "3", "4"]), "folds_not_four"),
+        ("empty fold", empty_fold, "fold_held_sessions_do_not_sum"),
+        ("training sessions Boolean", fold0("training_sessions", True), "fold_training_sessions_invalid"),
+        ("training clean cap Boolean", fold0("training_clean_cap", True), "fold_training_numbers_invalid"),
+        ("training nesting violated", lambda r: a(r)["meta"]["folds"]["0"]["training_max_regret"].__setitem__(
+            "MIX_T", 0.9), "training_nesting_violated"),
+        ("queries below sessions", lambda r: a(r).__setitem__("queries", 1), "queries_invalid"),
+        ("query key malformed", lambda r: a(r)["meta"].__setitem__("query_key_sha256", "x"),
+         "query_key_digest_malformed"),
+        ("oracle below max regret", lambda r: a(r)["participant_oracle_regret"].__setitem__(
+            "PERSONAL", a(r)["max_regret"]["PERSONAL"] - 0.01), "oracle_regret_below_max_regret"),
+        ("degradation", lambda r: a(r)["degradation"]["SHIFT"].__setitem__(
+            "PERSONAL", a(r)["degradation"]["SHIFT"]["PERSONAL"] + 0.05), "degradation_not_rederived"),
+        ("worst modality", worst_mod, "worst_modality_not_rederived"),
+    ]
+
+
 class Labels(unittest.TestCase):
     def test_decision_ladder(self):
         self.assertEqual(A.labels(_analysis())["label"], "mixture_reduces_max_regret")
@@ -278,9 +337,28 @@ class EndToEnd(unittest.TestCase):
             "slot rows missing": (lambda r: self._a(r)["slot_accounting"].pop("slot_row_counts"),
                                   "slot_accounting_malformed"),
         }
+        # LEVIATHAN section 4: impossible but internally summing receipts (score_e31c/3). Each mutation keeps every
+        # /2 identity true; research/arena/challenger_a/leviathan/scorer_witnesses.py records that /2 scored them.
+        cases |= {name: (mut, problem) for name, mut, problem in _leviathan_cases(self._a)}
         for name, (mut, problem) in cases.items():
             with self.subTest(name):
                 self.assertIn(problem, self._tampered(mut))
+
+    def test_scorer_reports_its_own_file_hash(self):
+        s = self._score(self.out)
+        b = Path(S31.__file__).read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(s["scorer_file_lf_sha256"], hashlib.sha256(b).hexdigest())
+        self.assertEqual(s["scorer"], "score_e31c/3")
+
+    def test_population_contract_helper(self):
+        ok = {"sessions": S31.E19_SESSIONS, "queries": S31.E19_QUERIES,
+              "meta": {"query_key_sha256": S31.E19_QUERY_KEY_SHA256}}
+        self.assertTrue(all(S31._e19_parity(ok).values()))
+        self.assertFalse(all(S31._e19_parity(dict(ok, queries=4194)).values()))
+
+    def test_scorer_coordinate_constant_matches_engine(self):
+        self.assertEqual(S31.J_COORDS, A.J)
+        self.assertEqual(S31.FROZEN["K"], A.K)
 
     def test_insufficient_path_frozen_check(self):
         def m(r):
