@@ -1716,6 +1716,49 @@
   "value": 1.1431073469569382,
   "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.worst_mae"
  },
+ "dyn_A2": {
+  "value": [
+   -0.052554091381967656,
+   -0.06549403484097306,
+   -0.04156843147305952
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json:vs_M18@5.A2.rel_gain(_ci95)"
+ },
+ "dyn_label": {
+  "value": "dev_gain_excluded",
+  "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json:decision.label"
+ },
+ "dyn_n": {
+  "value": [
+   100,
+   3991
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json:participants/queries"
+ },
+ "slope_D2": {
+  "value": [
+   0.0020274683761749034,
+   0.0009440580643941861,
+   0.0030759281354913624
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json:vs_M18@5.D2.rel_gain(_ci95)"
+ },
+ "mdiag_label": {
+  "value": "closed",
+  "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:decision"
+ },
+ "mdiag_C1": {
+  "value": [
+   0.004096091256820563,
+   0.0017747075490686123,
+   0.006601049980564292
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:vs_Z0.C1.rel_gain(_ci95)"
+ },
+ "mdiag_integrity": {
+  "value": "insufficient_natural_integrity_variation",
+  "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:integrity.decision"
+ },
  "e27c_freeze": {
   "value": {
    "present": true,

@@ -21,6 +21,7 @@ from typing import Protocol, runtime_checkable
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[3]))
 from physiotrust import engine as E  # noqa: E402
+from physiotrust import modes as M  # noqa: E402
 
 INFORMATION_CONTRACT = {
     "allowed_at_forecast_time": [
@@ -63,30 +64,11 @@ class M18Predictor:
         return INFORMATION_CONTRACT
 
     def evidence_modes(self) -> dict:
-        """What the Studio may show for each forecasting mode, with its evidence class (PHYSIO-DYNAMICS, 2026-12-06).
+        """What the Studio may show for each forecasting mode, with its evidence class.
 
-        Measured numbers come from physio_dynamics/DYNAMICS_RESULTS.json and SLOPE_DIAG.json. They are exploratory
-        development evidence: local day-1 sessions, 100 non-C1 participants, participant-disjoint nested CV,
-        equal-modality normalised MAE.
-        """
-        return {
-            "population": {"status": "supported", "engine_budget": 0,
-                           "measured": "POP is 7.9% [6.3, 9.8] worse than M18 at 5 calibration clips"},
-            "personal_calibration": {"status": "supported (incumbent M18)", "engine_budget": [1, 3, 5, 10],
-                                     "measured": "against M18@5: M18@1 -4.5%, M18@3 -1.3%; M18@1 beats POP by "
-                                                 "3.3% [2.1, 4.5], so no one-slot fallback to POP"},
-            "missing_measurement": {"status": "supported as fallback only",
-                                    "behaviour": "a modality without support falls back to its population/rest "
-                                                 "prior; other modalities do not fill it in",
-                                    "measured": "OMEGA masked regime: no cross-modal transfer (gain 0). At 75 "
-                                                "training sessions the joint covariance is estimable (lambda_b "
-                                                "0.57-0.87) but J1@5 is 1.2% [0.4, 2.1] worse than M18@5"},
-            "sequential_preonset": {"status": "unsupported: not promoted",
-                                    "measured": "frozen arm A2 -5.3% (dev_gain_excluded). Post-hoc slope-only "
-                                                "diagnostic (unconfirmed) +0.20% [0.09, 0.31], mostly frontal theta "
-                                                "and respiration amplitude; needs its own freeze and a fresh "
-                                                "population"},
-        }
+        Single source of truth: physiotrust/modes.py (served by the Studio at /api/modes). Numbers are aggregate,
+        exploratory development evidence from local Day-1 sessions; see that module for sources and caveats."""
+        return M.evidence_modes()
 
     def calibration_value(self) -> dict:
         """Equal-modality normalised MAE by calibration budget (OMEGA-P1 Phase A, exposed C2, exploratory)."""

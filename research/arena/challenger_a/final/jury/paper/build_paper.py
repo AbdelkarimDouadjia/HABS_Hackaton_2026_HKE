@@ -38,6 +38,12 @@ def pt(t, d=2):
     return f"{s(100 * m, d)} pt [{s(100 * lo, d)}, {s(100 * hi, d)}]"
 
 
+def rel(t, d=1, sign=False):
+    """(mean, lo, hi) relative change -> 'm% [lo, hi]' in percent (not percentage points)."""
+    m, lo, hi = t
+    return f"{s(100 * m, d, sign)}% [{s(100 * lo, d, sign)}, {s(100 * hi, d, sign)}]"
+
+
 def pr(t, d=3):
     m, lo, hi = t
     return f"{m:.{d}f} [{lo:.{d}f}, {hi:.{d}f}]"
@@ -119,6 +125,14 @@ def text(V):
             later.append(f"{name}: " + html.escape(later_status(j, headline=False)) + f" (file <span class='mono'>{key}/…</span>)")
         else:
             later.append(f"{name}: not yet run, nothing reported")
+    if "dyn_A2" in V:  # PHYSIO-DYNAMICS (local Day 1, exploratory); every number from FIGURE_VALUES.json
+        a = V["dyn_A2"]
+        txt = (f"pre-onset physiology (local Day 1, exploratory): frozen forecaster {rel([-a[0], -a[2], -a[1]], 1)} "
+               f"higher error than M18 at 5 clips (<span class='mono'>{V['dyn_label']}</span>)")
+        if "mdiag_C1" in V:
+            txt += (f"; median-regression check {rel(V['mdiag_C1'], 2)} lower error, below its predeclared "
+                    f"thresholds (<span class='mono'>{V['mdiag_label']}</span>)")
+        later.append(txt)
     e27_txt += "<p><i>Later analyses at build time.</i> " + "; ".join(later) + ".</p>"
     rob = ""
     if "regret_max_POP" in V:

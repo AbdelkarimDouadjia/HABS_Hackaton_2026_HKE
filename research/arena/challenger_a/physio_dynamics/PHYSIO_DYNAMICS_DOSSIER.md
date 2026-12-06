@@ -11,6 +11,17 @@
 All numbers are exploratory development evidence. They come from local day-1 sessions that earlier studies already
 used. Nothing here is mounted, organizer-scored or independently confirmed.
 
+**Interpretation corrections (2026-12-06, after the post-run audit and owner review).**
+- "POP" in `run_dynamics.py` is the engine's budget-0 forecast: the fitted **rest-aware prior** (population baseline
+  plus the M13 rest prior). It is not a pure population reference. Every "POP" comparison below is against that
+  zero-support prior.
+- Day 1 and Day 2 involve different sessions and populations (here: day-1 cohorts 2 and 4; OMEGA: day-2 cohort 2).
+  Day-1 results are therefore not an exact replication or non-replication of Day-2 observations.
+- The change in covariance estimability (section 12, item C) is not attributed to sample size alone: day and
+  population also differ.
+- The slope diagnostic had no shuffle control, so no trial-specific pre-onset signal is confirmed.
+- The frozen NO-GO is retained.
+
 ## 1. Revision
 
 | Item | Value |
@@ -183,12 +194,15 @@ oracle constant is 7.21% [6.32, 8.21] better than M18@5.
 1. **PHYSIO-DYNAMICS: NO-GO.** The frozen candidate is excluded. A post-hoc, unconfirmed diagnostic puts any
    pre-onset contribution at about 0.2% overall: about 1.6% on frontal theta and 2.1% on respiration amplitude, and
    none on ECG or EDA. That is one to two orders of magnitude short of the 5–10% target.
-2. **(A) One-slot fallback: rejected.** On 100 day-1 participants, M18@1 beats POP by 3.3% [2.1, 4.5]. The OMEGA
-   cohort-2 day-2 observation (M18@1 worse than POP) does not replicate, so no fallback rule is added.
+2. **(A) One-slot fallback: not supported here.** On 100 day-1 participants, the zero-support rest-aware prior has 3.3%
+   [2.1, 4.5] higher error than M18@1. OMEGA's day-2 cohort-2 observation (M18@1 slightly worse than that prior)
+   came from a different day and population, so the two are not a replication test of each other. No fallback rule
+   is added.
 3. **(B) Headroom.** As in (8): the session-level headroom sits in level coordinates, and change coordinates are
    close to their floor.
 4. **(C) Covariance at larger n.** With 75 training sessions per fold, shrinkage no longer collapses (λ_b 0.57–0.87,
-   compared with 1.0 at 16 sessions). Sample size therefore explains the earlier collapse. But the full-covariance
+   compared with 1.0 at 16 sessions). Size, day and population all differ between the two analyses, so the change is
+   not attributed to sample size alone. The full-covariance
    J1@5 is 1.16% [0.41, 2.08] *worse* than M18@5, and the diagonal J0@5 is 0.84% [0.12, 1.64] worse. An estimable
    cross-modal covariance still does not beat M18's per-coordinate rules.
 5. **(D) E31C.** Independent V4 acceptance is GO_WITH_FIXES. Its three MINOR gaps are defence-in-depth only, and V4
@@ -201,12 +215,80 @@ oracle constant is 7.21% [6.32, 8.21] better than M18@5.
 ## 13. Product integration status
 
 - `omega_predict/predictor.py` (`M18Predictor`, `ForecastPredictor`, now `@runtime_checkable`) gains
-  `evidence_modes()`.
+  `evidence_modes()`. After the owner review it delegates to `physiotrust/modes.py`, the single source of truth
+  that the Studio serves (see section 15).
 - It gives the Studio one measured, labelled entry for each of these modes:
-  - **population**;
+  - **rest-aware prior (budget 0)**, not a pure population reference;
   - **personal calibration**;
   - **missing measurement**: per-modality prior fallback, with no cross-modal fill-in;
   - **sequential pre-onset**: "unsupported: not promoted".
 - Forecasts stay JSON-identical to the engine's.
 - 10 tests OK, including one that checks that an unsupported mode is never marked as supported.
-- No separate application was built. The Studio itself was not modified.
+- No separate application was built. The Studio integration is in section 15.
+
+## 14. Median-regression diagnostic and reference integrity (owner request, 2026-12-06)
+
+**Question.** Did PHYSIO-DYNAMICS fail because of the estimator (ridge mean regression with an intercept, scored by
+absolute error) rather than because the pre-onset information is weak? Frozen in `FREEZE_MEDIAN_DIAG.md` (sha256
+`c953096c…`) with code `median_diag.py` (`9d7b3b3c…`), committed in `05e6980` before it ran. One run, exit 0,
+1,554 s on CPU (4 parallel outer folds). Output `MEDIAN_DIAG.json` sha256 `cf210c17…`.
+
+**Data role.** Training side only: inner validation inside each of the 4 outer training sets, 300 entries from 100
+participants (each participant is inner validation in 3 outer training sets; the bootstrap pools them by participant).
+Fully isolated inner fitting: validation fold i is residualised by `Population(T − i)` and meta-training fold j by
+`Population(T − i − j)`, so no inner-validation participant influences baselines, rest priors, EB rules or residual
+transformations used for fitting. The Day-1 cache was already exposed; everything here is exploratory.
+
+| Arm (vs Z0 = exact M18@5) | Relative change in error (positive = lower) | 95% CI |
+|---|---|---|
+| S1 participant-weighted median intercept (static) | +0.04% | [−0.10, +0.18] |
+| C0 conditional median on chronology (static) | +0.03% | [−0.10, +0.17] |
+| C1 C0 + 11 pre-onset deviations (candidate 1) | +0.41% | [+0.18, +0.66] |
+| C1s C1 with pre-onset rows shuffled within session (control) | +0.03% | [−0.11, +0.18] |
+| SEL per-coordinate choice among Z0, S1, C1 (candidate 2; no-update can win) | +0.32% | [+0.10, +0.55] |
+
+- **Decision (frozen rule): `closed`.** C1 is below +1.0%, and C1 − C0 = C1 − C1s = 0.38 points, below 0.5. The
+  pre-onset direction is closed for today's submission.
+- **Reading.** Static robust corrections (S1, C0) are about zero, so the earlier ridge failure came from the
+  estimator's intercept, not from missing static correction. With a median estimator the pre-onset information is
+  small but beats its shuffle control by 0.38 points (point estimate; no interval was predeclared for that
+  difference). It sits mostly in respiration amplitude (per-coordinate MAE 0.442 → 0.418; SEL picks C1 in 16 of 16
+  inner fits) and frontal theta. This inner-validation result is not on the same data role as the frozen outer A2
+  result (−5.26%), so the two are not a matched comparison.
+- **Missing-feature fallback:** exact (maximum absolute pre-onset contribution on rows with all features missing
+  = 0.0).
+
+**Reference integrity (same records, matched queries).**
+- QGATE (support modality treated as missing when quality is in (0, 0.8)) altered 6 of 5,211 support entries
+  (0.12%): label `insufficient_natural_integrity_variation`. QGATE −0.05% [−0.13, 0.00]; matched random removal
+  QRAND −0.00%; QGATE vs QRAND −0.04% [−0.12, 0.00].
+- The strong simple robust reference TRIM1 (drop the support value farthest from the median) had 0.67%
+  [0.34, 1.00] higher error than M18 on these mostly clean sessions, the same clean-data cost seen in E30C.
+- `integrity_feasibility.py` → `INTEGRITY_FEASIBILITY.json` (`5af4c451…`, LF; metadata and annotations only): all 607
+  annotated "artefact" markers in the 100 local Day-1 recordings are point events outside the video clips (200 before
+  the first clip, 407 between clips). None falls in any of the 949 calibration windows (orders 1–10). Time base
+  checked: 4,941 of 5,204 `emotion_video` onsets fall inside placed windows, which equals the aligned trial count.
+  (The audit's first run used a positive-length overlap test, which can never fire for point markers; it was
+  replaced by a closed-interval test and rerun. The count of 0 in calibration windows is unchanged.)
+- An independent read-only audit (`habs-evidence-auditor`) of the Studio text and these claims returned
+  GO_WITH_FIXES. Its fixes were applied: an unreceipted quality figure was replaced by the receipted MEDIAN_DIAG
+  count; the OMEGA cross-modal zero is described as a construction, not a test; rounding (A2 upper bound 6.5); the
+  one-slot denominator; and the fallback scope (point forecast only; rest prior only with a resting recording).
+- **Conclusion.** Natural evidence is insufficient for an artifact-informed calibration experiment on these
+  recordings: calibration clips are almost never quality-degraded, and the annotated artefact tasks happen between
+  clips. E29C and E30C used synthetic perturbations; they show mechanism, not natural prevalence. No integrity-aware
+  policy is promoted. Team 19's per-person EEG thresholds remain their work, and nothing from them was reused.
+
+## 15. Studio integration (owner request, 2026-12-06)
+
+- `physiotrust/modes.py` is the single source of truth for `evidence_modes()`. `M18Predictor.evidence_modes()`
+  returns it.
+- Modes: rest-aware prior (budget 0), personal calibration (1/3/5/10), missing measurement (fallback only), and
+  sequential pre-onset (refused, `MODE_NOT_SUPPORTED`, with its evidence). Limits: calibration integrity, and
+  aggregate-only historical assurance (E16), never transferred to an individual session.
+- `physiotrust/server.py`: `GET /api/modes` (modes, limits, end-to-end demonstration) and `POST /api/mode`.
+  `physiotrust/studio/index.html` gains a "Forecast modes" page in the existing Studio.
+- The demonstration uses real engine calls on one synthetic session. Its numbers illustrate mechanics, not accuracy.
+  With EDA removed from calibration, EDA forecasts equal the budget-0 forecast exactly (difference 0).
+- Tests: `physiotrust/tests/test_modes.py` (5 OK, including the HTTP 422 paths and all four missing modalities) and `omega_predict/test_predictor.py` (4 OK). Checked in the
+  browser: page renders; refusal, missing-EDA and budget runs work end to end.

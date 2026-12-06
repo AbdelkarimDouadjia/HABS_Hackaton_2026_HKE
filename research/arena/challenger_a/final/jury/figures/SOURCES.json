@@ -104,6 +104,24 @@
    "present": true,
    "sha256": "15686090f6705f239e86d961ff7344e7b2c82a2b02515b27c195e8869ba6ab11",
    "tracked_at_HEAD": true
+  },
+  "dyn": {
+   "path": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json",
+   "present": true,
+   "sha256": "de0b21917dc9271fa6246913ae5ababf02787d5838f1c307d55e36dfae543d33",
+   "tracked_at_HEAD": true
+  },
+  "slope": {
+   "path": "research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json",
+   "present": true,
+   "sha256": "e8ba66ea7ffab5f5b9436d3b84766f350002042b63f240ab12fd16c7bc9191b9",
+   "tracked_at_HEAD": true
+  },
+  "mdiag": {
+   "path": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json",
+   "present": true,
+   "sha256": "cf210c17cd4da2ef45f3b9f9493c05db49b8c448e3566dcb479e60d06e2b3279",
+   "tracked_at_HEAD": false
   }
  }
 }

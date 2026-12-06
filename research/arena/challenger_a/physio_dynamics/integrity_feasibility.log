@@ -1,0 +1,31 @@
+{
+ "recordings": 100,
+ "artefact_events": 607,
+ "artefact_duration_s_q05_q50_q95": [
+  0.0,
+  0.0,
+  0.0
+ ],
+ "artefact_event_placement": {
+  "before_first_video": 200,
+  "between_videos": 407
+ },
+ "support_windows": {
+  "5": 474,
+  "10": 949
+ },
+ "support_windows_overlapping_an_artefact_event": {
+  "5": 0,
+  "10": 0
+ },
+ "sessions_with_an_artefact_event_in_support": {
+  "5": 0,
+  "10": 0
+ },
+ "time_base_check_emotion_video_onsets_within_1s_of_a_window": {
+  "inside": 4941,
+  "outside": 263
+ },
+ "reads": "metadata events and BDF annotations only; no signal samples, ratings or targets"
+}
+exit=0

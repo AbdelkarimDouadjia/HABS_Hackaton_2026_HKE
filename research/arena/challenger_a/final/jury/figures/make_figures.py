@@ -49,7 +49,10 @@ OPTIONAL = {"e27c": f"{CA}/e27c/E27C_RESULTS_FOR_JURY.json",
             "e28c": f"{CA}/e28c/E28C_RESULTS_FOR_JURY.json",                    # optional: shown as "not yet run" if absent
             "e29c": f"{CA}/e29c/E29C_SUMMARY.json",                             # optional: shown as "not yet run" if absent
             "e30c": f"{CA}/e30c/E30C_RESULTS_FOR_JURY.json",                    # optional: shown as "not yet run" if absent
-            "regret": f"{CA}/dominion/E30C_REGRET_ANALYSIS.json"}               # descriptive, from the E30C receipt
+            "regret": f"{CA}/dominion/E30C_REGRET_ANALYSIS.json",               # descriptive, from the E30C receipt
+            "dyn": f"{CA}/physio_dynamics/DYNAMICS_RESULTS.json",               # local Day-1, exploratory (pre-onset)
+            "slope": f"{CA}/physio_dynamics/SLOPE_DIAG.json",                   # post-hoc, no shuffle control
+            "mdiag": f"{CA}/physio_dynamics/MEDIAN_DIAG.json"}                  # training-side diagnostic, exploratory
 
 # Okabe-Ito colour-blind-safe palette
 OI = {"black": "#000000", "orange": "#E69F00", "sky": "#56B4E9", "green": "#009E73", "yellow": "#F0E442",
@@ -243,6 +246,22 @@ def collect(D):
                 put(f"regret_mae_{x}_{e}", rg["table"][x]["mae"][e], f"{OPTIONAL['regret']}:table.{x}.mae.{e}")
             put(f"regret_max_{x}", rg["table"][x]["max_regret"], f"{OPTIONAL['regret']}:table.{x}.max_regret")
             put(f"regret_worst_mae_{x}", rg["table"][x]["worst_mae"], f"{OPTIONAL['regret']}:table.{x}.worst_mae")
+    # PHYSIO-DYNAMICS (pre-onset physiology, local Day-1, exploratory): passed through from the result files
+    if "dyn" in D:
+        d = D["dyn"]
+        put("dyn_A2", [d["vs_M18@5"]["A2"]["rel_gain"], *d["vs_M18@5"]["A2"]["rel_gain_ci95"]],
+            f"{OPTIONAL['dyn']}:vs_M18@5.A2.rel_gain(_ci95)")
+        put("dyn_label", d["decision"]["label"], f"{OPTIONAL['dyn']}:decision.label")
+        put("dyn_n", [d["participants"], d["queries"]], f"{OPTIONAL['dyn']}:participants/queries")
+    if "slope" in D:
+        x = D["slope"]["vs_M18@5"]["D2"]
+        put("slope_D2", [x["rel_gain"], *x["rel_gain_ci95"]], f"{OPTIONAL['slope']}:vs_M18@5.D2.rel_gain(_ci95)")
+    if "mdiag" in D:
+        m = D["mdiag"]
+        put("mdiag_label", m["decision"], f"{OPTIONAL['mdiag']}:decision")
+        put("mdiag_C1", [m["vs_Z0"]["C1"]["rel_gain"], *m["vs_Z0"]["C1"]["rel_gain_ci95"]],
+            f"{OPTIONAL['mdiag']}:vs_Z0.C1.rel_gain(_ci95)")
+        put("mdiag_integrity", m["integrity"]["decision"], f"{OPTIONAL['mdiag']}:integrity.decision")
     fz = REPO / "physiotrust/FREEZE_E27C.md"
     put("e27c_freeze", {"present": fz.exists(),
                         "lf_sha256": hashlib.sha256(fz.read_bytes().replace(b"\r\n", b"\n")).hexdigest() if fz.exists() else None,
