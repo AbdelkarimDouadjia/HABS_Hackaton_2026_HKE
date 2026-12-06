@@ -1,0 +1,1243 @@
+{
+ "schema": "physiotrust.release_claims/1",
+ "note": "Each claim is checked by release/verify_release.py against its receipt. Untested claims must have no receipt and no value; if an untested campaign's result file appears, the verifier fails until the claim is updated.",
+ "optional_result_files": {
+  "E28C": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
+  "E29C": "research/arena/challenger_a/e29c/E29C_SUMMARY.json",
+  "E30C": "research/arena/challenger_a/e30c/SCORE_E30C.json"
+ },
+ "claims": [
+  {
+   "id": "E27C-Q1",
+   "campaign": "E27C",
+   "evidence_class": "measured",
+   "population": "full operational population: 203 participants, 200,423 untied pairs",
+   "endpoint": "pairwise ordering accuracy difference",
+   "comparator": "P (temporal physiology + S) vs T (personal-history reference)",
+   "value": -0.0003956725876495603,
+   "uncertainty": {
+    "ci95": [
+     -0.0037464553142492877,
+     0.0022665112866198903
+    ],
+    "method": "crossed participant x video bootstrap, 1000 draws"
+   },
+   "revisions": [
+    "5b75090ccc26c89261422d67125028614e8d078d",
+    "898ceeb"
+   ],
+   "receipt": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json",
+   "scorer": "score_e27c/1 (SCORE_E27C.json: scored, scientific)",
+   "horizon": "same <=10-s clip horizon",
+   "limits": [
+    "exposed population: explanatory, not independent confirmation",
+    "retrospective conditional pair predictions, not streaming causality",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "P_vs_T:acc",
+      "mean"
+     ],
+     "expected": -0.0003956725876495603,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "P_vs_T:acc",
+      "ci95",
+      0
+     ],
+     "expected": -0.0037464553142492877,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "P_vs_T:acc",
+      "ci95",
+      1
+     ],
+     "expected": 0.0022665112866198903,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "label_physiology"
+     ],
+     "expected": "same_horizon_physiology_gain_excluded"
+    }
+   ]
+  },
+  {
+   "id": "E27C-Q2",
+   "campaign": "E27C",
+   "evidence_class": "measured",
+   "population": "population u (both clips temporally usable): 182 participants, 124,491 untied pairs",
+   "endpoint": "pairwise ordering accuracy difference",
+   "comparator": "P (time-ordered bins) vs O (same bins, order removed)",
+   "value": 0.0010944963824473187,
+   "uncertainty": {
+    "ci95": [
+     -0.0030501438283883167,
+     0.005721947066749934
+    ],
+    "method": "crossed participant x video bootstrap, 1000 draws"
+   },
+   "revisions": [
+    "5b75090ccc26c89261422d67125028614e8d078d",
+    "898ceeb"
+   ],
+   "receipt": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json",
+   "scorer": "score_e27c/1",
+   "horizon": "same <=10-s clip horizon",
+   "limits": [
+    "exposed population: explanatory, not independent confirmation",
+    "retrospective conditional pair predictions, not streaming causality",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "u|P_vs_O:acc",
+      "mean"
+     ],
+     "expected": 0.0010944963824473187,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "u|P_vs_O:acc",
+      "ci95",
+      0
+     ],
+     "expected": -0.0030501438283883167,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "u|P_vs_O:acc",
+      "ci95",
+      1
+     ],
+     "expected": 0.005721947066749934,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "label_temporal"
+     ],
+     "expected": "temporal_order_gain_excluded"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "device"
+     ],
+     "expected": "cpu"
+    }
+   ]
+  },
+  {
+   "id": "E27C-SCORE",
+   "campaign": "E27C",
+   "evidence_class": "measured",
+   "population": "organiser mount",
+   "endpoint": "strict-scorer status",
+   "comparator": "frozen protocol and receipt hashes",
+   "value": "scored",
+   "uncertainty": null,
+   "revisions": [
+    "5b75090ccc26c89261422d67125028614e8d078d",
+    "898ceeb"
+   ],
+   "receipt": "research/arena/challenger_a/e27c/SCORE_E27C.json",
+   "scorer": "score_e27c/1",
+   "horizon": "n/a",
+   "limits": [
+    "scoring validates provenance and arithmetic, not external validity"
+   ],
+   "checks": [
+    {
+     "type": "equals",
+     "path": [
+      "status"
+     ],
+     "expected": "scored"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "decision_class"
+     ],
+     "expected": "scientific"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "problems"
+     ],
+     "expected": []
+    },
+    {
+     "type": "equals",
+     "path": [
+      "receipt_sha256"
+     ],
+     "expected": "c5a298855087150b593cf2673419037d6dc04b3c56715751699cc96f1ea05eeb"
+    }
+   ]
+  },
+  {
+   "id": "E27C-ACCOUNTING",
+   "campaign": "E27C",
+   "evidence_class": "measured",
+   "population": "full operational population (aggregates from the mounted receipt)",
+   "endpoint": "decision loss at abstention cost 0.35; reversal shares",
+   "comparator": "P vs T",
+   "value": {
+    "T": 0.2647225340448286,
+    "P": 0.26570520855353996,
+    "O": 0.2661514335378148,
+    "reversal_share": 0.022181520535498298,
+    "correct_reversal": 0.010892923973924369,
+    "incorrect_reversal": 0.01128859656157393
+   },
+   "uncertainty": null,
+   "revisions": [
+    "5b75090ccc26c89261422d67125028614e8d078d",
+    "898ceeb"
+   ],
+   "receipt": "research/arena/challenger_a/e27c/mounted/physiotrust_e27c_study.json",
+   "scorer": "score_e27c/1 (receipt sha pinned)",
+   "horizon": "same <=10-s clip horizon",
+   "limits": [
+    "exposed population: explanatory, not independent confirmation",
+    "retrospective conditional pair predictions, not streaming causality",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed",
+    "descriptive accounting; no subgroup mined from evaluation outcomes"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "populations",
+      "full",
+      "decision_loss",
+      "T"
+     ],
+     "expected": 0.2647225340448286,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "populations",
+      "full",
+      "decision_loss",
+      "P"
+     ],
+     "expected": 0.26570520855353996,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "populations",
+      "full",
+      "decision_loss",
+      "O"
+     ],
+     "expected": 0.2661514335378148,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "populations",
+      "full",
+      "channels",
+      "P_vs_T",
+      "reversal_share"
+     ],
+     "expected": 0.022181520535498298,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "populations",
+      "full",
+      "channels",
+      "P_vs_T",
+      "correct_reversal"
+     ],
+     "expected": 0.010892923973924369,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "populations",
+      "full",
+      "channels",
+      "P_vs_T",
+      "incorrect_reversal"
+     ],
+     "expected": 0.01128859656157393,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "E27C",
+      "analysis",
+      "frozen",
+      "abstain_cost"
+     ],
+     "expected": 0.35,
+     "tol": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "E19-PRIMARY",
+   "campaign": "E19",
+   "evidence_class": "validated",
+   "population": "109 Day-2 sessions, 4,195 queries (exposed)",
+   "endpoint": "share of sessions with >=80% of queries jointly covered",
+   "comparator": "frozen acceptance rule: participant-bootstrap lower bound >= 0.85",
+   "value": 0.908256880733945,
+   "uncertainty": {
+    "ci95": [
+     0.8532110091743119,
+     0.9541284403669725
+    ],
+    "method": "participant bootstrap"
+   },
+   "revisions": [
+    "97fad349f0fc37f39f091b7832d1cf03e1173ec4"
+   ],
+   "receipt": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json",
+   "scorer": "strict scorer (ledger: scored, trusted provenance verified)",
+   "horizon": "session-level calibration",
+   "limits": [
+    "exposed population",
+    "physiological coordinates only; does not transfer to arousal ordering",
+    "device reported cpu"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "session_fraction_ge80_rate"
+     ],
+     "expected": 0.908256880733945,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "session_fraction_ci95",
+      0
+     ],
+     "expected": 0.8532110091743119,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "session_fraction_ci95",
+      1
+     ],
+     "expected": 0.9541284403669725,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "finite_query_availability"
+     ],
+     "expected": 1.0,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "useful_and_covered_rate"
+     ],
+     "expected": 0.9079856972586412,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "useful_and_covered_rate_participant_balanced"
+     ],
+     "expected": 0.9102367966955798,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "worst_modality_cov"
+     ],
+     "expected": 0.9409445527741173,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "width_ratio_vs_stage_a_cf"
+     ],
+     "expected": 2.3187448021862447,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "sessions"
+     ],
+     "expected": 109,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "queries"
+     ],
+     "expected": 4195,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "scorer_status"
+     ],
+     "expected": "scored"
+    }
+   ]
+  },
+  {
+   "id": "E19-STAGE-C",
+   "campaign": "E19",
+   "evidence_class": "measured",
+   "population": "109 sessions (exposed); exploratory secondary stage",
+   "endpoint": "usable calibration slots per session; late interval score",
+   "comparator": "adaptive stop vs fixed K10 (support) and FIXED_K5 (interval score)",
+   "value": {
+    "adaptive_support": 7.440366972477064,
+    "fixed_k10_support": 9.522935779816514,
+    "adaptive_late_isc": 7.1033621981478765,
+    "fixed_k5_late_isc": 8.392772001978825
+   },
+   "uncertainty": null,
+   "revisions": [
+    "97fad349f0fc37f39f091b7832d1cf03e1173ec4"
+   ],
+   "receipt": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json",
+   "scorer": "ledger",
+   "horizon": "session-level calibration",
+   "limits": [
+    "exposed population",
+    "physiological coordinates only; does not transfer to arousal ordering",
+    "device reported cpu",
+    "point estimates, no CI recorded",
+    "not equal-quality evidence; no global Pareto claim",
+    "interval-score comparator is K5, not K10"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "stage_c_adaptive_usable_support"
+     ],
+     "expected": 7.440366972477064,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "stage_c_fixed_k10_usable_support"
+     ],
+     "expected": 9.522935779816514,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "stage_c_adaptive_late_isc"
+     ],
+     "expected": 7.1033621981478765,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "mounted_executions",
+      "E19",
+      "stage_c_fixed_k5_late_isc"
+     ],
+     "expected": 8.392772001978825,
+     "tol": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "E24C-PRIMARY",
+   "campaign": "E24C",
+   "evidence_class": "measured",
+   "population": "203 participants, 200,423 untied pairs (exposed)",
+   "endpoint": "pairwise ordering accuracy difference",
+   "comparator": "PH1 (static physiology + T) vs T",
+   "value": -3.47863523238305e-05,
+   "uncertainty": {
+    "ci95": [
+     -0.0020673595669268535,
+     0.001793890951806278
+    ],
+    "method": "crossed participant x video bootstrap"
+   },
+   "revisions": [
+    "82b8c49958431dd6eae731c77facd6dc1201f456"
+   ],
+   "receipt": "research/arena/challenger_a/e24c/mounted/SCORE_E24C.json",
+   "scorer": "score_e24c/1",
+   "horizon": "first <=10 s of each clip",
+   "limits": [
+    "exposed population",
+    "frozen static feature set only"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "primary",
+      "PH1_vs_T:acc",
+      0
+     ],
+     "expected": -3.47863523238305e-05,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "primary",
+      "PH1_vs_T:acc",
+      1
+     ],
+     "expected": -0.0020673595669268535,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "primary",
+      "PH1_vs_T:acc",
+      2
+     ],
+     "expected": 0.001793890951806278,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "status"
+     ],
+     "expected": "scored"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label"
+     ],
+     "expected": "physiology_ordering_meaningful_gain_excluded"
+    }
+   ]
+  },
+  {
+   "id": "E26-AUDIT",
+   "campaign": "E26C",
+   "evidence_class": "measured",
+   "population": "4,941 aligned local non-C1 trials; outcome-blind",
+   "endpoint": "trials with >= 12 s of signal",
+   "comparator": "E26C freeze minimum (12 s)",
+   "value": 0,
+   "uncertainty": null,
+   "revisions": [],
+   "receipt": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json",
+   "scorer": "none (outcome-blind audit)",
+   "horizon": "clip duration",
+   "limits": [
+    "local release only; no outcome read"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "e26c_freeze_eligible_trials (D26>=12)"
+     ],
+     "expected": 0,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "B_declared_duration_s",
+      "n"
+     ],
+     "expected": 4941,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "eye_access_violations"
+     ],
+     "expected": 0,
+     "tol": 1e-12
+    }
+   ]
+  },
+  {
+   "id": "E16-JOINT",
+   "campaign": "E16",
+   "evidence_class": "measured",
+   "population": "109 Day-2 sessions, 4,195 queries (exposed)",
+   "endpoint": "marginal vs joint coverage of cross-fitted 90% intervals",
+   "comparator": "marginal per-coordinate coverage",
+   "value": {
+    "marginal": 0.9119
+   },
+   "uncertainty": null,
+   "revisions": [],
+   "receipt": "physiotrust/evidence.json",
+   "scorer": "evidence ledger",
+   "horizon": "per query",
+   "limits": [
+    "exposed population"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "claims",
+      {
+       "id": "HABS-E16-SPLIT-CONFORMAL"
+      },
+      "levels",
+      "90",
+      "CF",
+      "cov"
+     ],
+     "expected": 0.9119,
+     "tol": 5e-05
+    }
+   ]
+  },
+  {
+   "id": "VOI-BOUND",
+   "campaign": "VoI",
+   "evidence_class": "classical-math",
+   "population": "none (theorem)",
+   "endpoint": "value of information bound",
+   "comparator": "acquisition cost k",
+   "value": "0 <= V(X) <= r(q(X)); acquisition can pay only if k < r(p)",
+   "uncertainty": null,
+   "revisions": [],
+   "receipt": "research/arena/challenger_a/final/jury/voi/VOI_MATH.md",
+   "scorer": "proof + 16 unit tests (final/jury/voi/test_voi.py)",
+   "horizon": "one acquisition step",
+   "limits": [
+    "assumes calibrated probabilities, risk neutrality, costs in error units"
+   ],
+   "checks": [
+    {
+     "type": "text_contains",
+     "text": "## 4. Theorem: 0 ≤ V(X) ≤ r(q(X))"
+    }
+   ]
+  },
+  {
+   "id": "GUIDE-PAGES",
+   "campaign": "organizer",
+   "evidence_class": "organizer-fact",
+   "population": "n/a",
+   "endpoint": "paper length",
+   "comparator": "n/a",
+   "value": "2-5 pages plus at least two figures",
+   "uncertainty": null,
+   "revisions": [],
+   "receipt": "docs/Hackathon_Guidelines.pdf",
+   "scorer": "n/a",
+   "horizon": "n/a",
+   "limits": [
+    "organiser template document"
+   ],
+   "checks": [
+    {
+     "type": "pdf_text_contains",
+     "text": "maximum of 5 pages"
+    }
+   ]
+  },
+  {
+   "id": "E29C",
+   "campaign": "E29C",
+   "evidence_class": "synthetic",
+   "population": "synthetic interventions only (no HABS outcome)",
+   "endpoint": "reference-normalisation witnesses",
+   "comparator": "as declared in E29C freeze",
+   "value": null,
+   "uncertainty": null,
+   "revisions": [],
+   "receipt": "research/arena/challenger_a/e29c/E29C_SUMMARY.json",
+   "scorer": "see e29c/",
+   "horizon": "n/a",
+   "limits": [
+    "synthetic; written by a parallel worker, verify after commit"
+   ],
+   "checks": [
+    {
+     "type": "equals",
+     "path": [
+      "evidence_class"
+     ],
+     "expected": "synthetic"
+    }
+   ]
+  },
+  {
+   "id": "E28C",
+   "campaign": "E28C",
+   "evidence_class": "measured",
+   "population": "full operational population: 203 participants, 200,423 untied pairs, 6,733 with differing T/P decisions",
+   "endpoint": "decision-loss reduction (abstention cost 0.35), participant-balanced",
+   "comparator": "VALUE_USE (nested learned evidence-use policy) vs T_ONLY; also RANDOM/UNCERTAINTY matched, P_ALWAYS, outcome-aware ORACLE (reads outcomes; not a comparator for any label)",
+   "value": -0.0004759686447221542,
+   "uncertainty": {
+    "ci95": [
+     -0.0019775756677666376,
+     0.0009287613072034194
+    ],
+    "method": "crossed participant x video bootstrap, 1000 draws"
+   },
+   "revisions": [
+    "a5543289b1393bd07725634a057cbcfcd7a1aadb",
+    "31246e0"
+   ],
+   "receipt": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
+   "scorer": "score_e28c/1 (SCORE_E28C.json: scored, scientific)",
+   "horizon": "same <=10-s clip horizon (E27C predictions)",
+   "limits": [
+    "exposed population (same mount as E27C): explanatory, not independent confirmation",
+    "USE conditions on post-recording signal quality: retrospective conditional, not pre-video",
+    "a negative applies to this frozen linear value model, not to every possible policy",
+    "no distribution-free risk guarantee; bootstrap intervals conditional on fitted policies",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed",
+    "the outcome-aware oracle (+0.0079) shows reachability within that action family, not power or deployable learnability",
+    "non-inferiority within 0.005 is a population average, not an individual safety guarantee",
+    "budget matching is by row count, not participant-weighted mass (UNCERTAINTY_USE used 1.21 pt more weighted mass); primary label unaffected"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "VALUE_USE_vs_T_ONLY",
+      "mean"
+     ],
+     "expected": -0.0004759686447221542,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "VALUE_USE_vs_T_ONLY",
+      "ci95",
+      0
+     ],
+     "expected": -0.0019775756677666376,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "VALUE_USE_vs_T_ONLY",
+      "ci95",
+      1
+     ],
+     "expected": 0.0009287613072034194,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "label"
+     ],
+     "expected": "value_use_gain_excluded"
+    }
+   ]
+  },
+  {
+   "id": "ENVELOPE-THEOREM",
+   "campaign": "Reference stability",
+   "evidence_class": "classical-math",
+   "population": "none (theorem)",
+   "endpoint": "exact range of the personal reference correction when up to b support values are deleted",
+   "comparator": "exhaustive enumeration of all deletion subsets (tests)",
+   "value": "min_d L_d <= theta(r_S) <= max_d U_d for |S| >= n - b, attained; holds for the zero, normal, huber and laplace EB rules",
+   "uncertainty": null,
+   "revisions": [
+    "95fed4f"
+   ],
+   "receipt": "physiotrust/reference_stability.py",
+   "scorer": "proof in docstring + 16 unit tests (physiotrust/tests/test_reference_stability.py; >1,000 exhaustive comparisons, exact rationals)",
+   "horizon": "one coordinate, one session's support",
+   "limits": [
+    "bounds deletions, not replacements",
+    "does not identify the true reference",
+    "with a fixed prior a coherent shift changes the width by at most |delta| kappa (not invariant: corrected 6 Dec 2026, witness research/arena/challenger_a/dominion/math_witnesses.py); no support-only statistic identifies the cause of a coherent shift"
+   ],
+   "checks": [
+    {
+     "type": "text_contains",
+     "text": "THEOREM (deletion envelope)"
+    }
+   ]
+  },
+  {
+   "id": "E30C",
+   "campaign": "E30C",
+   "evidence_class": "measured",
+   "population": "E19 Day-2 held sessions: 109 sessions, 4,195 queries (E19 query-key parity confirmed), eye-free, non-C1",
+   "endpoint": "equal-modality normalised MAE of physiological response coordinates, one session per participant",
+   "comparator": "GATE_TRIM (deletion-envelope gate) vs PERSONAL (operational M18 rule) under a 4-unit single-clip spike in the support; also POP, FIXED_SHRINK, MEDIAN, TRIM1, GATE_SHRINK",
+   "value": 0.011345480795797839,
+   "uncertainty": {
+    "ci95": [
+     0.009595554348808396,
+     0.013329561947122186
+    ],
+    "method": "participant bootstrap, 1000 draws, conditional on fitted models"
+   },
+   "revisions": [
+    "fbf531fb7b141c0561310bd0c4ffb72cb84053dc",
+    "87bea58"
+   ],
+   "receipt": "research/arena/challenger_a/e30c/SCORE_E30C.json",
+   "scorer": "score_e30c/1 (SCORE_E30C.json: scored, scientific)",
+   "horizon": "same-session support (5 clips) to later clips of the session",
+   "limits": [
+    "exposed population (E19): explanatory, not independent confirmation; post-deadline research, not a hand-in result",
+    "perturbations are synthetic interventions on real support residuals; real corruptions may differ",
+    "always trimming one clip (TRIM1) beats the gate under the spike by 0.0064 [0.0044, 0.0084]",
+    "the gate costs 0.0017 [0.0006, 0.0028] on clean support (inside the 0.005 margin)",
+    "detection prediction F1 not met: 23% of spiked coordinates flagged; F5 not met",
+    "rarely flagged a coherent shift (flag rate 0.062 vs 0.078 clean; low power, not invariance) and harmful under a x3 scaling of normalised support residuals (-0.0141 [-0.0222, -0.0059]); SCALE3 is not a verified amplifier gain change",
+    "SPIKE perturbs the earliest observed support value of each coordinate, which can be different physical clips on different coordinates",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "SPIKE_PERSONAL_minus_GATE_TRIM",
+      0
+     ],
+     "expected": 0.011345480795797839,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "SPIKE_PERSONAL_minus_GATE_TRIM",
+      1
+     ],
+     "expected": 0.009595554348808396,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "contrasts",
+      "SPIKE_PERSONAL_minus_GATE_TRIM",
+      2
+     ],
+     "expected": 0.013329561947122186,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label"
+     ],
+     "expected": "gate_reduces_spike_harm"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label_clean"
+     ],
+     "expected": "gate_clean_noninferior"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "derived",
+      "label_robust"
+     ],
+     "expected": "gate_noninferiority_to_robust_not_shown"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "status"
+     ],
+     "expected": "scored"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "e19_key_parity",
+      "query_key_sha256_matches"
+     ],
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "E30C-REGRET",
+   "campaign": "E30C (descriptive re-analysis)",
+   "evidence_class": "measured",
+   "population": "E30C receipt aggregates: E19 Day-2 held sessions, 109 sessions, 4,195 queries (exposed)",
+   "endpoint": "worst-condition regret max_e [R_e(a) - min_b R_e(b)] over CLEAN, SPIKE, SHIFT, SCALE3; equal-modality normalised MAE",
+   "comparator": "the seven E30C arms; break-even p* = c/(c+g) against PERSONAL under a hypothetical two-point mixture",
+   "value": 0.020247133901925896,
+   "uncertainty": null,
+   "revisions": [
+    "fbf531fb7b141c0561310bd0c4ffb72cb84053dc"
+   ],
+   "receipt": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json",
+   "scorer": "research/arena/challenger_a/dominion/regret_analysis.py (receipt sha256 pinned) + test_dominion.py",
+   "horizon": "same-session support (5 clips) to later clips of the session",
+   "limits": [
+    "post hoc descriptive arithmetic on an exposed population: selects no method and has no interval",
+    "FIXED_SHRINK has the lowest max regret (0.0202) but POP has the lowest worst-condition MAE (1.0117): different objectives",
+    "FIXED_SHRINK's clean penalty 0.0042 is inside 0.005 by point estimate only",
+    "break-even prevalences are properties of a hypothetical mixture, not estimates of real corruption rates",
+    "two recovery estimands differ: TRIM1 recovers 88.7% of degradation but 73.7% of spike loss; GATE_TRIM 54.2% / 47.2%"
+   ],
+   "checks": [
+    {
+     "type": "number",
+     "path": [
+      "table",
+      "FIXED_SHRINK",
+      "max_regret"
+     ],
+     "expected": 0.020247133901925896,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "table",
+      "POP",
+      "worst_mae"
+     ],
+     "expected": 1.0117451607377173,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "break_even",
+      "PERSONAL_vs_FIXED_SHRINK_SHIFT",
+      "p_star"
+     ],
+     "expected": 0.03553027840750628,
+     "tol": 1e-12
+    },
+    {
+     "type": "number",
+     "path": [
+      "recovery_under_spike",
+      "TRIM1",
+      "recovery_of_spike_loss"
+     ],
+     "expected": 0.7365783486355197,
+     "tol": 1e-12
+    },
+    {
+     "type": "equals",
+     "path": [
+      "source",
+      "receipt_sha256"
+     ],
+     "expected": "db9e12e5d1c6015426e1be4818359920b1594b25982fee472aec569d845c2ea9"
+    }
+   ]
+  },
+  {
+   "id": "COHERENT-SHIFT-CORRECTION",
+   "campaign": "Reference stability",
+   "evidence_class": "classical-math",
+   "population": "none (theorem)",
+   "endpoint": "behaviour of the deletion-envelope width under a coherent support shift",
+   "comparator": "executable witnesses against physiotrust/reference_stability.py",
+   "value": "with a fixed prior the width is not shift-invariant (pi=0, lam=5, [0]*5 -> [1]*5, b=1: 0 -> 1/18); |change| <= |delta|(c(n)-c(n-D)) for the normal rule, <= |delta| for huber/laplace; exactly invariant when support and prior shift together; no support-only statistic identifies the cause",
+   "uncertainty": null,
+   "revisions": [
+    "87bea58"
+   ],
+   "receipt": "research/arena/challenger_a/dominion/MATHEMATICS.md",
+   "scorer": "research/arena/challenger_a/dominion/test_dominion.py (15 tests)",
+   "horizon": "one coordinate, one session's support",
+   "limits": [
+    "corrects the overbroad scope note frozen in 87bea58 (E30C); the frozen text is kept as history",
+    "sensitivity of a statistic is not identification of a cause"
+   ],
+   "checks": [
+    {
+     "type": "text_contains",
+     "text": "Counterexample [tested, W1]"
+    },
+    {
+     "type": "text_contains",
+     "text": "Sensitivity is not identification"
+    }
+   ]
+  },
+  {
+   "id": "NEXUS-DECISION-VALUE",
+   "campaign": "Decision-value test (frozen 6 Dec 2026, run once)",
+   "evidence_class": "measured",
+   "population": "100 previously exposed local Day-1 participants (cohorts 2 and 4); no untouched population",
+   "endpoint": "per query and coordinate: is the session above or below the population expectation; incorrect supported-decision rate, supported-decision rate and review burden, participant-balanced",
+   "comparator": "always-review, point-only, global, equal-coordinate (reference, chosen on CAL), equal-modality, E19 shape, shuffled-scale control; multipliers chosen on CAL only",
+   "value": -0.026,
+   "uncertainty": [
+    -0.0463,
+    -0.0057
+   ],
+   "revisions": [
+    "4e6a1e6",
+    "b26ffb1"
+   ],
+   "receipt": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json",
+   "scorer": "research/arena/challenger_a/nexus_decision/decision_study.py (frozen; FREEZE_NEXUS_DECISION.md)",
+   "horizon": "retrospective decision proxy on exposed development data",
+   "limits": [
+    "label no_decision_gain: review reduction 2.6 points (about 3.3% relative) against a frozen 20% gate; NEXUS did not act more than its shuffled-scale control",
+    "point-only acts on 84.8% of eligible coordinates with 31.5% wrong-direction decisions",
+    "intervals 33% narrower (mean half-width 0.837 vs 1.252) without better decisions; at a matched 30% action rate NEXUS 18.7% error vs GLOBAL 16.5%",
+    "risk and action targets matched on calibration data, not exactly on held data",
+    "reference chosen on CAL pooled across folds (direction of any bias unknown); excluded-entry count not recorded; one shuffle (seed 20261206 + fold, freeze text says 20261206)",
+    "attempt 1 failed (MemoryError, no outcome); attempt 2 ran the identical frozen code with 2 workers",
+    "no real review or acquisition saving, no validated decision policy, no independent confirmation",
+    "independent audit (NEXUS_DECISION_AUDIT.md): the decision holds under any of the three simple references (best NEXUS relative review reduction 11.4%, vs GLOBAL); the shuffled control cut review more than NEXUS (-4.9 vs -2.6 points vs EQ_COORD), so the small gain is consistent with calibration flexibility rather than session-specific information (one permutation, at higher error 12.9% vs 11.6%: neither dominates); rates are over observed coordinates only"
+   ],
+   "checks": [
+    {
+     "type": "equals",
+     "path": [
+      "decision"
+     ],
+     "expected": "no_decision_gain"
+    },
+    {
+     "type": "equals",
+     "path": [
+      "participants"
+     ],
+     "expected": 100
+    },
+    {
+     "type": "equals",
+     "path": [
+      "risk",
+      "reference"
+     ],
+     "expected": "EQ_COORD"
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "nexus_vs_ref",
+      "review",
+      "diff"
+     ],
+     "expected": -0.026,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "POINT",
+      "action"
+     ],
+     "expected": 0.8484,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "POINT",
+      "risk"
+     ],
+     "expected": 0.3146,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "EQ_COORD",
+      "action"
+     ],
+     "expected": 0.2006,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "NEXUS",
+      "action"
+     ],
+     "expected": 0.2266,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "NEXUS",
+      "half_width"
+     ],
+     "expected": 0.8374,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "held",
+      "EQ_COORD",
+      "half_width"
+     ],
+     "expected": 1.2523,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "risk",
+      "nexus_vs_shuf",
+      "action",
+      "diff"
+     ],
+     "expected": -0.0227,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "action",
+      "held",
+      "NEXUS",
+      "risk"
+     ],
+     "expected": 0.187,
+     "tol": 5e-05
+    },
+    {
+     "type": "number",
+     "path": [
+      "action",
+      "held",
+      "GLOBAL",
+      "risk"
+     ],
+     "expected": 0.1646,
+     "tol": 5e-05
+    }
+   ]
+  }
+ ]
+}

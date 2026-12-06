@@ -1,0 +1,14 @@
+freeze_lf_sha256 fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223 pinned fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223 EQUAL True
+raw_bytes_have_crlf False
+code_manifest sha 38f0a3a135f03ba10a03532fb04db9007973d29f8aa924218b704d58de51e2de
+git manifest sha  38f0a3a135f03ba10a03532fb04db9007973d29f8aa924218b704d58de51e2de
+files equal True n_files 80 80
+only_in_worktree [] only_in_git []
+diff_hash []
+FREEZE_E31C in manifest True e31c_ambiguity in manifest True
+verify/score_e31c in manifest False
+
+real	0m48.142s
+user	0m0.047s
+sys	0m0.062s
+EXIT=0

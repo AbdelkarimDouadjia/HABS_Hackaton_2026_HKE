@@ -1,0 +1,83 @@
+{
+ "source": {
+  "receipt": "e30c/mounted/physiotrust_e30c_study.json",
+  "sha256": "db9e12e5d1c6015426e1be4818359920b1594b25982fee472aec569d845c2ea9"
+ },
+ "evidence_class": "measured aggregates, post-hoc descriptive (exposed E19 population)",
+ "caveats": [
+  "chosen after the receipt was seen; selects no method",
+  "per-modality means do not recombine into the equal-modality endpoint when availability differs across sessions",
+  "a larger normalised EDA MAE is not evidence of poorer EDA sensor quality",
+  "max regret against the best of the seven E30C arms per modality and condition"
+ ],
+ "modalities": {
+  "EEG": {
+   "clean_POP": 0.7275903293700295,
+   "clean_PERSONAL": 0.6548032126430477,
+   "clean_relative_improvement_pct": 10.003859835520787,
+   "max_regret": {
+    "POP": 0.0727871167269818,
+    "PERSONAL": 0.308551817509204,
+    "FIXED_SHRINK": 0.02495603622550624,
+    "MEDIAN": 0.4862568295540147,
+    "TRIM1": 0.32866059780824786,
+    "GATE_TRIM": 0.3423764879460597,
+    "GATE_SHRINK": 0.189612392817624
+   },
+   "best_max_regret_arm": "FIXED_SHRINK",
+   "best_max_regret": 0.02495603622550624,
+   "worst_condition_of_PERSONAL": "SCALE3"
+  },
+  "ECG": {
+   "clean_POP": 1.0440986714185645,
+   "clean_PERSONAL": 1.0134294362812293,
+   "clean_relative_improvement_pct": 2.9373885799190287,
+   "max_regret": {
+    "POP": 0.030669235137335216,
+    "PERSONAL": 0.09546825920661695,
+    "FIXED_SHRINK": 0.010067979424282392,
+    "MEDIAN": 0.21824288163098293,
+    "TRIM1": 0.11829480025058192,
+    "GATE_TRIM": 0.11081269531472637,
+    "GATE_SHRINK": 0.08913586094297554
+   },
+   "best_max_regret_arm": "FIXED_SHRINK",
+   "best_max_regret": 0.010067979424282392,
+   "worst_condition_of_PERSONAL": "SCALE3"
+  },
+  "EDA": {
+   "clean_POP": 1.6838557055261174,
+   "clean_PERSONAL": 1.6774098317356942,
+   "clean_relative_improvement_pct": 0.3828044035643281,
+   "max_regret": {
+    "POP": 0.012083526653380527,
+    "PERSONAL": 0.07712797999003551,
+    "FIXED_SHRINK": 0.014787164134488995,
+    "MEDIAN": 0.14595732525925942,
+    "TRIM1": 0.07838019594301371,
+    "GATE_TRIM": 0.07798415591127372,
+    "GATE_SHRINK": 0.07702188249495912
+   },
+   "best_max_regret_arm": "POP",
+   "best_max_regret": 0.012083526653380527,
+   "worst_condition_of_PERSONAL": "SHIFT"
+  },
+  "Respiration": {
+   "clean_POP": 0.8188365977453003,
+   "clean_PERSONAL": 0.8004464799482716,
+   "clean_relative_improvement_pct": 2.245883714487926,
+   "max_regret": {
+    "POP": 0.018390117797028704,
+    "PERSONAL": 0.20078637048317205,
+    "FIXED_SHRINK": 0.056126195951824887,
+    "MEDIAN": 0.2708868950372887,
+    "TRIM1": 0.18115668246446737,
+    "GATE_TRIM": 0.204591260555389,
+    "GATE_SHRINK": 0.17355145040783004
+   },
+   "best_max_regret_arm": "POP",
+   "best_max_regret": 0.018390117797028704,
+   "worst_condition_of_PERSONAL": "SCALE3"
+  }
+ }
+}

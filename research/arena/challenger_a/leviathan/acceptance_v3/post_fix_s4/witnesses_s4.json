@@ -1,0 +1,178 @@
+{
+ "scorer": "score_e31c/4",
+ "cases": {
+  "__baseline__": {
+   "status": "scored"
+  },
+  "affected > J x perturbed (internally summing)": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "slot_accounting_inconsistent",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "support coordinate-sessions > J x sessions": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "slot_accounting_inconsistent",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "valid clips > K x perturbed (no-slot sessions hold clips)": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "slot_accounting_inconsistent",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "unavailable > (J-1) x perturbed": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "slot_accounting_inconsistent",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "four arbitrary fold keys a,b,c,d": {
+   "caught": true,
+   "problems": [
+    "folds_not_four",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "fold keys 1..4 instead of 0..3": {
+   "caught": true,
+   "problems": [
+    "folds_not_four",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "fold with zero held sessions": {
+   "caught": true,
+   "problems": [
+    "fold_held_sessions_do_not_sum",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "training_sessions Boolean": {
+   "caught": true,
+   "problems": [
+    "fold_training_sessions_invalid",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "training_sessions zero": {
+   "caught": true,
+   "problems": [
+    "fold_training_sessions_invalid",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "queries below sessions": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "queries_invalid",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "queries Boolean": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "queries_invalid",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "query key digest malformed": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "query_key_digest_malformed",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "oracle regret below max regret (impossible)": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "oracle_regret_below_max_regret",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "degradation not equal to MAE difference": {
+   "caught": true,
+   "problems": [
+    "degradation_not_rederived",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "worst modality not the argmax": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived",
+    "stored_label_negative_control_differs_from_rederived"
+   ]
+  },
+  "training clean cap Boolean": {
+   "caught": true,
+   "problems": [
+    "fold_training_numbers_invalid",
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived"
+   ]
+  },
+  "training nesting violated (MIX_T worse than SHRINK_T)": {
+   "caught": true,
+   "problems": [
+    "labels_not_rederivable",
+    "stored_label_clean_differs_from_rederived",
+    "stored_label_differs_from_rederived",
+    "stored_label_fixed_clean_differs_from_rederived",
+    "stored_label_negative_control_differs_from_rederived"
+   ]
+  }
+ }
+}

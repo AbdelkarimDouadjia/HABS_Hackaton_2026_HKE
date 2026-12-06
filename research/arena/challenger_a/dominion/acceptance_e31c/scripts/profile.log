@@ -1,0 +1,3 @@
+fixture session_records: E30C 239.9s  E31C 466.3s  ratio 1.94
+realistic TrainingSet build 4.7s, fit_fold_weights 80.9s per fold (x4 folds = 324s); cells CLEAN 24932
+EXIT=0

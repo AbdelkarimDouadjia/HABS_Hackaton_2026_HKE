@@ -57,3 +57,72 @@ Full details are in `E22_DECISION.md` and `E22_RESULTS.json`.
 - **What is not shown:** physiology does not show added within-video information once calibration is known.
 - **What cannot be claimed:** neither claim reaches the frozen inferential bar, so the challenger makes no superiority
   claim.
+
+## Follow-up E23C (frozen before outcome; A1–A3 before Part M)
+
+**Part L (labels):** `interaction_gain_supported`.
+
+- **Rating taste vs context:** TASTE − T0 = +0.077 [+0.045, +0.107].
+- **Rating taste vs drift:** TASTE − DRIFT = +0.027 [+0.004, +0.049].
+
+**Part M (mounted) primary, static physiology on the DD estimand:** `inconclusive`. T1DC − T0DC = −0.003 [−0.029,
++0.024].
+
+**Ratings on the mounted subset:** these secondary contrasts are consistent with Part L. TASTE − T0 = +0.063, and
+TASTE − DRIFT = +0.048, with both lower bounds > 0.
+
+**Verification:**
+
+- **Strict score:** `scored`, with no problems.
+- **E22 reproduction:** reproduced exactly inside the E23C job.
+
+**See also:** `FINAL_ARTIFACT.md` and `e23c/PART_M_DECISION.md`.
+
+## Follow-up E24C (frozen and pushed before the outcome; scale-invariant ordering)
+
+**Part L (labels):** `inconclusive`.
+
+- **The gain:** personal theme history improves the scale-invariant ordering of two upcoming stimuli. Accuracy
+  T − REF = +0.0071 [+0.0036, +0.0114]; log-loss reduction +0.0073 [+0.0043, +0.0104].
+- **Controls:** beyond the time-matched LAG; the donor control passes.
+- **Why inconclusive:** the mean is below the 0.01 margin.
+
+**Secondary:** personal-slope predictors without stimulus-specific personal information reach 45–61% of E23C's taste
+DD gain (point ratios). Much of E23C's magnitude "interaction" is therefore plausibly response-scale heterogeneity.
+
+**Part M (physiology):** prepared at cc69bd8, with GO_TECHNICAL granted. **Not dispatched**: blocked pending organizer
+confirmation and exact-revision owner approval.
+
+**See:** `e24c/PART_L_DECISION.md`.
+
+## Follow-up E24C Part M (organizer-mounted; candidate cc69bd8 frozen at de45dc9)
+
+**Frozen label (strict scorer, trusted provenance, independent GO_TECHNICAL):
+`physiology_ordering_meaningful_gain_excluded`.**
+
+| Item | Value |
+|---|---|
+| Run | 47539671324; dispatch commit `82b8c49`, whose `physiotrust/` tree equals `cc69bd8`'s; main restored by `c879e9a` |
+| Population | 203 IDs, 252 videos, 200,423 untied pairs |
+| PH1 − T accuracy | −0.00003 [−0.00207, +0.00179] |
+| PH1 − T log loss | −0.00005 [−0.00088, +0.00063] |
+| T − REF | +0.0081 [+0.0041, +0.0129] |
+
+The population is exposed and overlaps the labels population, so this is not an independent replication. Details:
+`e24c/mounted/PART_M_DECISION.md`.
+
+## Follow-up E25C (labels; frozen at f609ffa before the outcome; fully rank-native)
+
+**Frozen label: `inconclusive`.**
+
+| Contrast | Accuracy | Log-loss reduction |
+|---|---|---|
+| RT − RC (primary) | +0.00639 [+0.00288, +0.01047] | +0.00862 [+0.00549, +0.01174] |
+| RC − R0 (consistency) | ≈ 0 ± 0.0003 | +0.0081 |
+| RT − numeric T | −0.0053 [−0.0108, +0.00002] (includes 0) | −0.0070 [−0.0124, −0.0014] |
+
+- **Consistency** improves log loss without reordering.
+- **Price of invariance:** the rank-native pipeline is weaker than the strongest simple numeric method (clearly on log loss; the accuracy CI includes 0), so
+  invariance has a measurable cost.
+
+The population is exposed, so this is explanatory. Details: `e25c/PART_L_DECISION_E25C.md`.

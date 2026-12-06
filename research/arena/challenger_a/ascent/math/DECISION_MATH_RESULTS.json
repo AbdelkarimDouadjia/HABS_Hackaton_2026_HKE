@@ -1,0 +1,77 @@
+{
+ "schema": "physiotrust.ascent.decision_math/1",
+ "witness": {
+  "inputs": {
+   "z_pop": -0.01,
+   "z_pos": -3.0,
+   "alpha": 0.79,
+   "coef_source": "E25C fold 0"
+  },
+  "eta_R0": -0.0009566086532851216,
+  "eta_RC": 0.0026218170694348886,
+  "p_R0": 0.4997608478549161,
+  "p_RC": 0.500655453891897,
+  "opposite_signs": true,
+  "reversal_interval_z_pop_at_this_z_pos": [
+   -0.012102869345920284,
+   -0.009535520591434452
+  ],
+  "reversal_interval_z_pop_at_alpha_1": [
+   -0.009561266783277025,
+   -0.009535520591434452
+  ],
+  "conf_arm_on_same_input": {
+   "eta_conf": -0.0007557208360952461,
+   "same_sign_as_R0": true
+  }
+ },
+ "e25c_aggregate_check": {
+  "correct_minus_incorrect": 0.006394845140019055,
+  "reported_delta_accuracy": 0.006394845140019055,
+  "accuracy_identity_residual": 0.0,
+  "ll_changed_plus_unchanged": 0.00862139095322151,
+  "reported_ll_reduction": 0.00862139095322151,
+  "ll_identity_residual": 0.0,
+  "share_ll_gain_on_unchanged_pairs": 0.7758773654658072,
+  "unchanged_pair_share": 0.9389411923701111,
+  "net_correct_per_reversal": 0.10473255846694118
+ },
+ "e25c_rc_vs_r0_aggregates": {
+  "RC_vs_R0:acc": {
+   "mean": -1.585423112329107e-05,
+   "ci95": [
+    -0.0002806251231253937,
+    0.00023871130829181226
+   ],
+   "valid_draws": 1000
+  },
+  "RC_vs_R0:ll_reduction": {
+   "mean": 0.008074832896515446,
+   "ci95": [
+    0.003160278773840647,
+    0.01380340370905586
+   ],
+   "valid_draws": 1000
+  }
+ },
+ "e25c_decision_loss_and_coverage": {
+  "R0": {
+   "accuracy_tie_half": 0.692466764599612,
+   "log_loss_tie_split": 0.5859894518435517,
+   "decision_loss": 0.27822677135911833,
+   "decision_coverage": 0.6037699181444538
+  },
+  "RC": {
+   "accuracy_tie_half": 0.6924509103684886,
+   "log_loss_tie_split": 0.5779146189470361,
+   "decision_loss": 0.27583280771180396,
+   "decision_coverage": 0.5906401802026482
+  },
+  "RT": {
+   "accuracy_tie_half": 0.6988457555085077,
+   "log_loss_tie_split": 0.5692932279938148,
+   "decision_loss": 0.27023802697205057,
+   "decision_coverage": 0.6100419936217258
+  }
+ }
+}

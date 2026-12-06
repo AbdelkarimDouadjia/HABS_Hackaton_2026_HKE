@@ -1,0 +1,4 @@
+homogeneous 0 {'SHRINK_T': 0.09996, 'CLIP_T': 0.03785, 'MOD_T': 0.09759, 'PP_T': 0.09837} tau 0.01 eff 3 201s
+homogeneous 1 {'SHRINK_T': 0.07272, 'CLIP_T': 0.03711, 'MOD_T': 0.07146, 'PP_T': 0.07133} tau 0.005 eff 4 174s
+homogeneous 2 {'SHRINK_T': 0.08404, 'CLIP_T': 0.04114, 'MOD_T': 0.08261, 'PP_T': 0.08273} tau 0.005 eff 4 172s
+homogeneous 3 {'SHRINK_T': 0.10643, 'CLIP_T': 0.04102, 'MOD_T': 0.10647, 'PP_T': 0.10643} tau 0.02 eff 1 129s

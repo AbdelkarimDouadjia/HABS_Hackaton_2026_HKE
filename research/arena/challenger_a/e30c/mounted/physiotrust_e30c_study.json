@@ -1,0 +1,1192 @@
+{
+  "contract_version": "physiotrust.receipt_contract/1",
+  "study": "PhysioTrust Campaign E30C (reference-stability gate under predefined support perturbations)",
+  "mode": "organizer_mount",
+  "protocol_lf_sha256": "dc70caa5c52b64ff522b932d12a839f056687139114f7957ae4c3493f6b27d7f",
+  "code_sha256": "74c1fdb5ee306c6bc4ffd5f715b4515401effc3c21dfa9375e88573328960cc3",
+  "code_files": {
+    "server.py": "7a77eb7b787615ff474d7b26cde727b3b6aa889c07076a45b37699bc819bbcf0",
+    "campaign_e20.py": "e4649359a2534d2fdf9eec3a737a05b3ddfe2a3b49d374f847d31b55d92fab41",
+    "campaign_e13.py": "6e77b5f822ea4262d929fef601fe70511f25152e716dd00453158abbb735b494",
+    "campaign_e26c.py": "05cc1718d93d8b77142e02f221384b316744528f2b70f17f4d455882d8a7c9a0",
+    "e20_temporal.py": "5562f407aa4adbc1ef5e53a9259fd3ae35822f64ab41be4dd0ddc51c05d21640",
+    "e26c_temporal.py": "3e75743fa8d10b79b925ecaa2d0461f8549a31d81628eb8bf7ccafdd0c67998e",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "score_e8.py": "dfff1cd994e876e836ff80418029cbe75ac0f9c2b85d8b817ec36eded06ecad3",
+    "score_e6_e7.py": "9538e825bd64bbc0488d216c143dc45823fc2d8dc72b441aa25fdd01f0a7ca19",
+    "reliability.py": "17a0a4bf46bb22a0617246df909563969f4bd3596224e1aa01d70911ca8aa6d8",
+    "score_e10.py": "9ee20490b100dc6894f96d154f19db28086412ee4a4ee8dea7dfec64472db834",
+    "e28c_evidence_use.py": "1dab6c6e9c7e2e3744310f85e15d1223ebbcd0addee8d9b6a953067fde117fd0",
+    "score_e15.py": "2e5680622ad609457fb6d05b9bd0c3c3341884be99ec252fb7a5f0295f75ad91",
+    "e22_calibration.py": "71b81d130f818389284fbffa6376512270390524f3c13f1f9904fa7e72ac1f46",
+    "score_e22.py": "caa19b77c3ffcaa85de36099cd3c3dee8b28f71329aca0a135f30ab73d43a9ca",
+    "synthetic_raw.py": "c34aa802bc807b849ed621ab6085bc729e8a328b0074ed5f3e831981b0a9cb8c",
+    "campaign_e28c.py": "b320618b34705eaafbf235cd1049fd65eaf245708627510158013d1fde6cf708",
+    "score_cloud.py": "f8a3e6f1008dc155a8482c02372bfab805c01f329a021f490df505dd7c06aaa3",
+    "campaign_e27c.py": "b01f7a8b3d9435a3361e16e964fc3e98a9c1aa34dfc0e357faa56bae70fa4e46",
+    "campaign_e23c.py": "f013254dc036db7fed4214b4e8294c98722d88f7998d39088617a7942a4da28e",
+    "campaign_e19.py": "4a5ae6b067ee64519c5c63357da7a3423041a5fc8d4ca81dbefa816871eab041",
+    "campaign_e14.py": "736e14efe9e09eff9e467c0c68c8ef7590c4805ea307f738fbd0940d1312cdf6",
+    "e30c_reference.py": "76ee1f8f070d867801237baa93b05727fdfd44f4a6b6d4097a415e5047e05bba",
+    "score_e17.py": "185bc685af9595f92c4c54c704939a800dd96f601bec204281d2908f572f9523",
+    "score_e18.py": "014aea29b70cd69abfa1ef5355283b971abbcddf0cae3966b3645e72b180b189",
+    "campaign_e6_e7.py": "a620d66acf0fbebe43e333ccf5d364dee80f524a1b900a400b2bebeb34da8f34",
+    "campaign_e24c.py": "b2417b89381b8c9857e50bca241c90f5c10e099985087abaf6ca16bc1c7073c9",
+    "e27c_samehorizon.py": "c703adf5b3bd5154f37379d09bc3cf36eaa4b05f0ff207fa09f488260853312d",
+    "score_e19.py": "b69fba14d47822ee5610567914a234e88d87838f14c0a5dc2b1ae5699394395f",
+    "e27c_synth.py": "7e8b6be6ca72c273af9fb369f23d35004839addd09a3b36621ff0cf45260e055",
+    "campaign_e10.py": "a04fba2171adc07403c5116cf7b9c37694631fd810a37dc21a016d4ed41d39b7",
+    "cloud.py": "1a71b75a2d9b678afecba75f72a5b5d14fd2dc20a8b62759c81e632b19334393",
+    "campaign_e16.py": "7bd9b5094d7fb40b9205cda096f9bf0640567ee9e65e93641ec7cee71c5c675c",
+    "e23c_interaction.py": "25eb80d4e2b34675feb6acc60d6512c858d42033c2e21170cf488c9c45c6e730",
+    "campaign_e17.py": "210c02307cadec0fbfffff69e5e8af24ce7b252451a1af2c4978833c1ced1f44",
+    "reference_stability.py": "c5ca694d68b2042ec77e1161b158ad9f287dbfb80c46693e13b994f3d0a5ab3f",
+    "campaign_e30c.py": "ad401929466ab6c0cc8b83c50bf59545264d24c0311a437f135fc6000beaddc9",
+    "study.py": "03ae9aeaefdec1fe1717f503bff638dbeb0fbed416254453274910d035efd596",
+    "campaign_e18.py": "b146677d78d78fdb182ba6c6bd4cf2b3475b4c78971ccb98bcdd07971fe063b9",
+    "e20_surrogate.py": "f17afa9d4d7c70f329818b6e6e4e85559ea9dbdb534829cb8cc6ee2664580839",
+    "receipt_contract.py": "642bab484fd8b3a98512638e88414b4e75b23885b3347acc43a21ee93500714a",
+    "score_e14.py": "7c7076ad4ec7f3a4659c98e8fdaf6ae685033224bd30b8ce96198c3b17808c60",
+    "score_e20.py": "731774f053545d9e3ba20bd776a6aff08f67c24e7d7f6ae9790222094bcf7a25",
+    "score_e16.py": "2c5eaa2f554bb9e26be924f4a41d37c91ac649665eed27429b92e1725273c6ed",
+    "e28c_synth.py": "bee3c405374372f6ed3f4927fd8fee987ef85f1e5ccc778b48ace8e031c97346",
+    "e26c_synth.py": "20e718b17cc575bdae411e539e5b8d934e48846fd0bedeb9ccd3dd2649a395d9",
+    "campaign_e15.py": "34598767bb9dea2c404451ddde48d13e0646803e50c131b1eb3771d6c440ea11",
+    "campaign_e8.py": "290bc7b703ac26f37c044e5714a94f338d7a46e6452dbf469deb7bffa5d97b53",
+    "e24c_synth.py": "d78184ff6478ef1954114d4f39c683481ceb2e29e6aaa80a189c579dfcd76c74",
+    "synthetic.py": "c275a5c516572b552ed6cae2950bd206ffb739234d192f8361fa2f09602ec00b",
+    "campaign_e22.py": "6442ffb01d168347e31eef223f56b0dfb9358c86b01d88aa6d03b08db4c29c42",
+    "e24c_ordinal.py": "dfde78a943939c8fcd80e98d5e60cbad539f1cdf74cce589841ea0450724fd9c",
+    "engine.py": "0cca0b958573fafe7c00ead55a69b34aad3047896c0cdc6964c77426c28c965b",
+    "gateway.py": "a1c82da37006d2ca172c689a1ed7f56bb28ccf40d4179e1bd94f9b5679e98e6f",
+    "score_e13.py": "96d935023f87f0bbcf85d63da6f60f0127548044a8682f4e4f39fd68d7b0a245",
+    "method/session_protocol.json": "4eb57c93407b34c53fd9e0541a843d185be99c3afc90b375468fd17eeb96dd39",
+    "method/protocol.json": "88a268f20e204939b4735cf2b78fe109200fca6f8c0bdce8d2a13bab8be7cb43",
+    "method/__init__.py": "edcadcc8a7c20adc17759d68bbe927cc5f69d00ee1651f4061020550c1fdec77",
+    "method/session_models.py": "4617039793cb85e93af3f49bb7e3feb4596344d7d5c1564036cc8a3ee6aa73bf",
+    "method/ratings.py": "6050eceefa23c84d657ef13ed06a605c7b24c1ba3a7654005d50004e6eb62fe6",
+    "method/cross_day_rest.py": "c8c04ecb3522cca43f89abd848443fa130497a3780220f987a8d91b6fd8052a7",
+    "method/calibration.py": "c4c085dd47c42688527de7a5f21e7ac77a2d1a2dca707641bf36124fdbb982c9",
+    "method/median_baseline.py": "2662ec0bd6f52ff9c67f02e8b28a98b9f02eb5e4f68b4c7bb0188b130742b97c",
+    "method/reliability_intervals.py": "ff31cd8463ef8bd8a91ce4dc1be1a2e3769583750f0e8d0f2bef473673cea9b5",
+    "method/schema.py": "81b2130b733645c03cc8296e5cf0a9155acc073f6937d5e8aa9507ff6eda02d8",
+    "method/robust_rest_eb.py": "5d7ad3f73a5613db66a88bd12e15f187d9075225570f011c7efa1e44aeec1f6d",
+    "raw/session_rest.py": "b90be52fa0e4e1d92269cccff4caf95abefbb5034e6a2c07cd20b3cf713e6e89",
+    "raw/full_data.py": "8ba0fbba17c16ae285063b98f0a26ef9a7d83ccb8d4cbc88219c4440a15cec2c",
+    "raw/__init__.py": "d9958434f9131618544d2d9a0152549dc8631fbf8b7adbf2c006ca7a4a919466",
+    "raw/guard.py": "7840fbc9aab8efa681de1bd9870b573b8c2c849483e50d2092ed79fb02b154c9",
+    "raw/extract.py": "f6598f189d90d310576e0b29a9a7a4c610028d48eb688a88c1dbc4c83012fc66",
+    "raw/duration_physiology.py": "bd7e98b041c66e4fc9eaca4c60f32426567b8814843d101bcf0a18d511bf6492",
+    "raw/definitions.py": "b861f5720a1c5a476d741ab4984d13d502df697c428b34e3d27a5abb8d783efa",
+    "raw/cohort_exclusion_proof.json": "a353c356ab47f8455ef49fc0a6ccde4aeb825b862c135ee0e33ad9ee9a073599",
+    "raw/cohort_filter.py": "796d7c2080e11accfb46a35c292dfa0049b1407f2c6e341e82f49787697ec456",
+    "FREEZE_E19.md": "466c116a2e35c54689127e8e13f0974aa46950b4d95e03fa09e64415dc32c3ec",
+    "FREEZE_E30C.md": "dc70caa5c52b64ff522b932d12a839f056687139114f7957ae4c3493f6b27d7f",
+    "capabilities.json": "03258cae519acb3efea8c5367376a251d8c8022d75ef85eae04d443eb41c5f5c"
+  },
+  "job_status": "completed",
+  "device": "cpu",
+  "device_probe": {
+    "compute_device": "cpu",
+    "cuda_visible": true,
+    "gpu_name": "NVIDIA H100 NVL",
+    "torch": "2.14.1+cu126"
+  },
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.4.6",
+    "pandas": "3.0.1",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "pyedflib": "0.1.42"
+  },
+  "effective_cpu_count": 40,
+  "cohort_exclusion": {
+    "policy": "pinned_release_non_c1_v1",
+    "source_metadata_sha256": {
+      "participants_train.csv": "07377e3eb5e972c6a283c0ec2a38665c561426a24cdcfddf50d54665dd92a9b5",
+      "labels_train.csv": "c981a6836dfcd6af2b4c68ca3fab0283453f934522217b7b5c66e03119430fcd"
+    },
+    "observed_recorded_codes": 383,
+    "labeled_codes_before_cohort_exclusion": 317,
+    "c1_recorded_codes_excluded": 113,
+    "ambiguous_recorded_codes_excluded": 37,
+    "masked_recorded_codes_excluded": 29,
+    "mixed_cohort_recorded_codes_excluded": 0,
+    "c1_mixed_codes_excluded": 0,
+    "invalid_code_rows": {},
+    "non_c1_codes_passing_table_checks": 211,
+    "session_identity_sidecars_checked": 393,
+    "session_identity_sidecars_missing": 0,
+    "additional_codes_excluded_for_conflicting_session_metadata": 0,
+    "frozen_protection_proof_passed": true,
+    "protected_codes_proved_excluded_in_local_audit": 36,
+    "eligible_cohorts_after_metadata_filter": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ]
+  },
+  "inventory": {
+    "all_label_rows": 29514,
+    "invalid_labels_or_day_marker": 2,
+    "prospective_rows_without_valid_ratings": 17,
+    "excluded_mixed_masked_id_rows": 0,
+    "masked_recorded_ids": 29,
+    "eligible_label_rows": 18893,
+    "eligible_label_ids": 211,
+    "eligible_label_sessions": 365,
+    "eligible_videos": 252,
+    "eligible_themes": 84,
+    "eligible_cohorts": 4,
+    "labeled_sessions_by_day": {
+      "1": 207,
+      "2": 130,
+      "3": 28
+    },
+    "labeled_rows_by_cohort": {
+      "2": 11032,
+      "3": 2742,
+      "4": 4811,
+      "5": 308
+    },
+    "available_recordings_by_day": {
+      "1": 190,
+      "2": 109,
+      "3": 25
+    },
+    "missing_preprocessed_triplet_sessions": 41,
+    "available_recordings": 324,
+    "available_ids": 205,
+    "available_bytes": 84318834576,
+    "available_sessions_by_cohort": {
+      "2": 188,
+      "3": 73,
+      "4": 49,
+      "5": 14
+    },
+    "preprocessed_folders": 354,
+    "mounted_emotion_video_recorded_ids": 354,
+    "mounted_emotion_video_sessions": 596,
+    "mounted_session_keys_by_day": {
+      "1": 292,
+      "2": 276,
+      "3": 28
+    },
+    "duplicate_mounted_session_keys": 0,
+    "metadata_excluded_label_rows_excluded": 10619,
+    "metadata_excluded_codes_expected": 172,
+    "metadata_excluded_codes_present_in_labels": 132,
+    "metadata_excluded_sessions_present_in_labels": 244,
+    "metadata_excluded_mounted_triplets_excluded": 135
+  },
+  "declared_streams": {
+    "sessions_with_declared_stream": {
+      "EEG": 324,
+      "ECG": 324,
+      "EDA": 324,
+      "Respiration": 324
+    },
+    "eeg_channel_count_histogram": {
+      "62": 324
+    }
+  },
+  "extraction": {
+    "counts": {
+      "aligned_windows": 14600,
+      "missing_marker_or_metadata_event": 2409,
+      "valid_EEG_windows": 14543,
+      "valid_ECG_windows": 14349,
+      "valid_EDA_windows": 10447,
+      "valid_Respiration_windows": 14600,
+      "rest_usable_sessions": 320,
+      "rest_multimodal_resp_usable_sessions": 320,
+      "rest_multimodal_ecg_usable_sessions": 311,
+      "rest_multimodal_eeg_usable_sessions": 320,
+      "rest_multimodal_eda_usable_sessions": 243,
+      "successful_recordings": 322,
+      "zero_aligned_recordings": 2,
+      "eye_access_violations": 0,
+      "rest_missing_pair_sessions": 4,
+      "rest_multimodal_missing_pair_sessions": 4,
+      "short_or_outside_recording": 1,
+      "timed_out_recordings": 0,
+      "attempted_recordings": 324,
+      "unattempted_recordings": 0
+    },
+    "recordings_planned": 324,
+    "workers": 8,
+    "wall_seconds": 127.296,
+    "median_recording_seconds": 2.953603806497995,
+    "unresolved_recording_manifest_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "eye_access_violations": 0,
+    "recordings_without_violation_report": 0,
+    "complete": true
+  },
+  "population": {
+    "rows": 14600,
+    "recorded_ids": 203,
+    "sessions_by_day": {
+      "1": 188,
+      "2": 109,
+      "3": 25
+    },
+    "day2_ids_by_cohort": {
+      "2": 88,
+      "3": 21
+    },
+    "finite_target_share": {
+      "clean_0_1_relative": 0.9960958904109589,
+      "clean_2_2_relative": 0.9960958904109589,
+      "clean_1_3_relative": 0.9960958904109589,
+      "clean_2_2_change": 0.9954109589041096,
+      "heart_rate_change": 0.9828082191780821,
+      "rr_mad": 0.9828082191780821,
+      "eda_rise": 0.7155479452054795,
+      "eda_late_change": 0.7155479452054795,
+      "resp_log_amplitude": 1.0,
+      "resp_late_amp_ratio": 1.0
+    },
+    "rest_feature_share": {
+      "rest_clean_0_1_relative": 0.9905479452054795,
+      "rest_clean_1_3_relative": 0.9905479452054795,
+      "rest_clean_2_2_relative": 0.9905479452054795,
+      "rest_eda_std": 0.7655479452054794,
+      "rest_resp_log_amplitude": 0.9905479452054795,
+      "rest_rr_mad": 0.963013698630137
+    }
+  },
+  "coverage_audit": {
+    "by_day": {
+      "1": {
+        "rows": 8493,
+        "recorded_ids": 188,
+        "extracted_sessions": 188,
+        "evaluable_sessions": 188,
+        "evaluable_late_queries": 6709,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "cohorts": [
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "finite_target_share_by_modality": {
+          "EEG": 0.9940539267632168,
+          "ECG": 0.9826916283998587,
+          "EDA": 0.8156128576474744,
+          "Respiration": 1.0
+        },
+        "rest_feature_share": {
+          "rest_clean_0_1_relative": 0.9877546214529612,
+          "rest_clean_1_3_relative": 0.9877546214529612,
+          "rest_clean_2_2_relative": 0.9877546214529612,
+          "rest_eda_std": 0.8621217473213234,
+          "rest_resp_log_amplitude": 0.9877546214529612,
+          "rest_rr_mad": 0.9619686800894854
+        }
+      },
+      "2": {
+        "rows": 5239,
+        "recorded_ids": 109,
+        "extracted_sessions": 109,
+        "evaluable_sessions": 109,
+        "evaluable_late_queries": 4195,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "cohorts": [
+          "2",
+          "3"
+        ],
+        "finite_target_share_by_modality": {
+          "EEG": 0.9986638671502195,
+          "ECG": 0.9818667684672647,
+          "EDA": 0.6312273334605841,
+          "Respiration": 1.0
+        },
+        "rest_feature_share": {
+          "rest_clean_0_1_relative": 1.0,
+          "rest_clean_1_3_relative": 1.0,
+          "rest_clean_2_2_relative": 1.0,
+          "rest_eda_std": 0.7026150028631418,
+          "rest_resp_log_amplitude": 1.0,
+          "rest_rr_mad": 0.96506966978431
+        }
+      },
+      "3": {
+        "rows": 868,
+        "recorded_ids": 25,
+        "extracted_sessions": 25,
+        "evaluable_sessions": 25,
+        "evaluable_late_queries": 628,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "cohorts": [
+          "3"
+        ],
+        "finite_target_share_by_modality": {
+          "EEG": 0.9976958525345622,
+          "ECG": 0.9896313364055299,
+          "EDA": 0.24539170506912442,
+          "Respiration": 1.0
+        },
+        "rest_feature_share": {
+          "rest_clean_0_1_relative": 0.9608294930875576,
+          "rest_clean_1_3_relative": 0.9608294930875576,
+          "rest_clean_2_2_relative": 0.9608294930875576,
+          "rest_eda_std": 0.20046082949308755,
+          "rest_resp_log_amplitude": 0.9608294930875576,
+          "rest_rr_mad": 0.9608294930875576
+        }
+      }
+    },
+    "by_cohort_day": {
+      "cohort_2_day_1": {
+        "cohort": "2",
+        "day": 1,
+        "rows": 5156,
+        "recorded_ids": 100,
+        "evaluable_sessions": 100,
+        "evaluable_late_queries": 4200,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9996605896043445,
+          "ECG": 0.9823506594259116,
+          "EDA": 0.7666795965865012,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_3_day_1": {
+        "cohort": "3",
+        "day": 1,
+        "rows": 918,
+        "recorded_ids": 27,
+        "evaluable_sessions": 27,
+        "evaluable_late_queries": 658,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 1.0,
+          "ECG": 0.9433551198257081,
+          "EDA": 0.6699346405228758,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_4_day_1": {
+        "cohort": "4",
+        "day": 1,
+        "rows": 2111,
+        "recorded_ids": 47,
+        "evaluable_sessions": 47,
+        "evaluable_late_queries": 1672,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9769066792989104,
+          "ECG": 0.9981051634296542,
+          "EDA": 0.9796305068687826,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_5_day_1": {
+        "cohort": "5",
+        "day": 1,
+        "rows": 308,
+        "recorded_ids": 14,
+        "evaluable_sessions": 14,
+        "evaluable_late_queries": 179,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 1.0,
+          "ECG": 1.0,
+          "EDA": 0.9448051948051948,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_2_day_2": {
+        "cohort": "2",
+        "day": 2,
+        "rows": 4523,
+        "recorded_ids": 88,
+        "evaluable_sessions": 88,
+        "evaluable_late_queries": 3680,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9985076276807429,
+          "ECG": 0.9803227946053504,
+          "EDA": 0.6803006853858059,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_3_day_2": {
+        "cohort": "3",
+        "day": 2,
+        "rows": 716,
+        "recorded_ids": 21,
+        "evaluable_sessions": 21,
+        "evaluable_late_queries": 515,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9996508379888268,
+          "ECG": 0.9916201117318436,
+          "EDA": 0.32122905027932963,
+          "Respiration": 1.0
+        }
+      },
+      "cohort_3_day_3": {
+        "cohort": "3",
+        "day": 3,
+        "rows": 868,
+        "recorded_ids": 25,
+        "evaluable_sessions": 25,
+        "evaluable_late_queries": 628,
+        "excluded_invalid_chronology_or_cohort": 0,
+        "excluded_no_late_matched_queries": 0,
+        "finite_target_share_by_modality": {
+          "EEG": 0.9976958525345622,
+          "ECG": 0.9896313364055299,
+          "EDA": 0.24539170506912442,
+          "Respiration": 1.0
+        }
+      }
+    }
+  },
+  "stages": {
+    "E30C_reference_stability": {
+      "status": "computed",
+      "wall_seconds": 121.919
+    }
+  },
+  "E30C": {
+    "status": "computed",
+    "analysis": {
+      "status": "computed",
+      "insufficient_sessions": false,
+      "sessions": 109,
+      "queries": 4195,
+      "mae_equal_modality": {
+        "CLEAN": {
+          "POP": 1.0117451607377173,
+          "PERSONAL": 0.9779938815872742,
+          "FIXED_SHRINK": 0.9822050013384084,
+          "MEDIAN": 0.9905096221457916,
+          "TRIM1": 0.981624809530063,
+          "GATE_TRIM": 0.9796989102943257,
+          "GATE_SHRINK": 0.9796531843958813
+        },
+        "SPIKE": {
+          "POP": 1.0117451607377173,
+          "PERSONAL": 1.0020571219663028,
+          "FIXED_SHRINK": 0.989979177551809,
+          "MEDIAN": 1.0082553849121094,
+          "TRIM1": 0.9843326601050983,
+          "GATE_TRIM": 0.9907116411705046,
+          "GATE_SHRINK": 0.9933993315782935
+        },
+        "SHIFT": {
+          "POP": 1.0117451607377173,
+          "PERSONAL": 1.1463031775262518,
+          "FIXED_SHRINK": 1.0319922946396431,
+          "MEDIAN": 1.1926286788469496,
+          "TRIM1": 1.144881289408542,
+          "GATE_TRIM": 1.1498134493715593,
+          "GATE_SHRINK": 1.1431073469569382
+        },
+        "SCALE3": {
+          "POP": 1.0117451607377173,
+          "PERSONAL": 1.1795327489954774,
+          "FIXED_SHRINK": 1.0294691619877225,
+          "MEDIAN": 1.3000529114527553,
+          "TRIM1": 1.1874856189351368,
+          "GATE_TRIM": 1.1936668425245132,
+          "GATE_SHRINK": 1.135730383951493
+        }
+      },
+      "mae_pooled_coordinate": {
+        "CLEAN": {
+          "POP": 0.926079711488373,
+          "PERSONAL": 0.8844434129451008,
+          "FIXED_SHRINK": 0.8897066650913282,
+          "MEDIAN": 0.8981879249938237,
+          "TRIM1": 0.8904460225081587,
+          "GATE_TRIM": 0.8866240404690672,
+          "GATE_SHRINK": 0.8856104735477468
+        },
+        "SPIKE": {
+          "POP": 0.926079711488373,
+          "PERSONAL": 0.9148790159737871,
+          "FIXED_SHRINK": 0.8987244631065263,
+          "MEDIAN": 0.914264543551553,
+          "TRIM1": 0.8886545904739129,
+          "GATE_TRIM": 0.896254327344942,
+          "GATE_SHRINK": 0.9010242030717145
+        },
+        "SHIFT": {
+          "POP": 0.926079711488373,
+          "PERSONAL": 1.073268199332101,
+          "FIXED_SHRINK": 0.9443467315961096,
+          "MEDIAN": 1.1205422715164715,
+          "TRIM1": 1.0723406229146386,
+          "GATE_TRIM": 1.0773144405218202,
+          "GATE_SHRINK": 1.0687353799739912
+        },
+        "SCALE3": {
+          "POP": 0.926079711488373,
+          "PERSONAL": 1.132696681534064,
+          "FIXED_SHRINK": 0.9438864082329897,
+          "MEDIAN": 1.2681832220507674,
+          "TRIM1": 1.142931720353206,
+          "GATE_TRIM": 1.149995947779943,
+          "GATE_SHRINK": 1.0704188042497906
+        }
+      },
+      "mae_modality": {
+        "CLEAN": {
+          "POP": {
+            "EEG": 0.7275903293700295,
+            "ECG": 1.0440986714185645,
+            "EDA": 1.6838557055261174,
+            "Respiration": 0.8188365977453003
+          },
+          "PERSONAL": {
+            "EEG": 0.6548032126430477,
+            "ECG": 1.0134294362812293,
+            "EDA": 1.6774098317356942,
+            "Respiration": 0.8004464799482716
+          },
+          "FIXED_SHRINK": {
+            "EEG": 0.6667084176116373,
+            "ECG": 1.0198807020494962,
+            "EDA": 1.6717721788727369,
+            "Respiration": 0.8019169763994025
+          },
+          "MEDIAN": {
+            "EEG": 0.6666346452985854,
+            "ECG": 1.0184655019679278,
+            "EDA": 1.7123763598176405,
+            "Respiration": 0.8054559314176908
+          },
+          "TRIM1": {
+            "EEG": 0.6661488984484387,
+            "ECG": 1.0170966374983568,
+            "EDA": 1.6722614359305346,
+            "Respiration": 0.8025350579820494
+          },
+          "GATE_TRIM": {
+            "EEG": 0.6581058699843118,
+            "ECG": 1.0147346361484286,
+            "EDA": 1.677857172655394,
+            "Respiration": 0.8018037997012378
+          },
+          "GATE_SHRINK": {
+            "EEG": 0.6559458084120152,
+            "ECG": 1.0174393692557813,
+            "EDA": 1.677466280483919,
+            "Respiration": 0.8018396679640452
+          }
+        },
+        "SPIKE": {
+          "POP": {
+            "EEG": 0.7275903293700295,
+            "ECG": 1.0440986714185645,
+            "EDA": 1.6838557055261174,
+            "Respiration": 0.8188365977453003
+          },
+          "PERSONAL": {
+            "EEG": 0.7098898741500572,
+            "ECG": 1.0283203213458771,
+            "EDA": 1.6911550884807307,
+            "Respiration": 0.80979164722911
+          },
+          "FIXED_SHRINK": {
+            "EEG": 0.6816636466336312,
+            "ECG": 1.0255600957474167,
+            "EDA": 1.6781211811885637,
+            "Respiration": 0.8055001170400558
+          },
+          "MEDIAN": {
+            "EEG": 0.6836700312198412,
+            "ECG": 1.0359017178977066,
+            "EDA": 1.7404561406996033,
+            "Respiration": 0.8156680897617339
+          },
+          "TRIM1": {
+            "EEG": 0.656707610408125,
+            "ECG": 1.0215118674633739,
+            "EDA": 1.6945961815465023,
+            "Respiration": 0.8018261283068155
+          },
+          "GATE_TRIM": {
+            "EEG": 0.6664670496000087,
+            "ECG": 1.030899270711576,
+            "EDA": 1.6918831250155106,
+            "Respiration": 0.8084489294852881
+          },
+          "GATE_SHRINK": {
+            "EEG": 0.6781475060059539,
+            "ECG": 1.030208440984697,
+            "EDA": 1.68997333955068,
+            "Respiration": 0.8093999326214383
+          }
+        },
+        "SHIFT": {
+          "POP": {
+            "EEG": 0.7275903293700295,
+            "ECG": 1.0440986714185645,
+            "EDA": 1.6838557055261174,
+            "Respiration": 0.8188365977453003
+          },
+          "PERSONAL": {
+            "EEG": 0.9041399347247637,
+            "ECG": 1.1310058735081978,
+            "EDA": 1.760983685516153,
+            "Respiration": 0.9951222880896492
+          },
+          "FIXED_SHRINK": {
+            "EEG": 0.7349057084984281,
+            "ECG": 1.0541666508428469,
+            "EDA": 1.6986428696606064,
+            "Respiration": 0.8641070074710842
+          },
+          "MEDIAN": {
+            "EEG": 0.944693442216956,
+            "ECG": 1.165082379692944,
+            "EDA": 1.8298130307853768,
+            "Respiration": 1.043807486241485
+          },
+          "TRIM1": {
+            "EEG": 0.9024846011268689,
+            "ECG": 1.132542232688712,
+            "EDA": 1.7622359014691311,
+            "Respiration": 0.9896996456224638
+          },
+          "GATE_TRIM": {
+            "EEG": 0.9079854745075193,
+            "ECG": 1.133225720538304,
+            "EDA": 1.7618398614373911,
+            "Respiration": 1.0017242090313054
+          },
+          "GATE_SHRINK": {
+            "EEG": 0.8961447462086385,
+            "ECG": 1.13323453236154,
+            "EDA": 1.7608775880210765,
+            "Respiration": 0.9895975116200496
+          }
+        },
+        "SCALE3": {
+          "POP": {
+            "EEG": 0.7275903293700295,
+            "ECG": 1.0440986714185645,
+            "EDA": 1.6838557055261174,
+            "Respiration": 0.8188365977453003
+          },
+          "PERSONAL": {
+            "EEG": 1.0361421468792336,
+            "ECG": 1.1395669306251814,
+            "EDA": 1.7045254936642789,
+            "Respiration": 1.0196229682284723
+          },
+          "FIXED_SHRINK": {
+            "EEG": 0.734595041590163,
+            "ECG": 1.051832162441854,
+            "EDA": 1.6756268240684336,
+            "Respiration": 0.8749627936971252
+          },
+          "MEDIAN": {
+            "EEG": 1.2138471589240443,
+            "ECG": 1.2623415530495474,
+            "EDA": 1.8135760692730105,
+            "Respiration": 1.089723492782589
+          },
+          "TRIM1": {
+            "EEG": 1.0562509271782774,
+            "ECG": 1.1623934716691464,
+            "EDA": 1.7152001736046893,
+            "Respiration": 0.9999932802097676
+          },
+          "GATE_TRIM": {
+            "EEG": 1.0699668173160892,
+            "ECG": 1.1549113667332909,
+            "EDA": 1.7057681465706926,
+            "Respiration": 1.0234278583006893
+          },
+          "GATE_SHRINK": {
+            "EEG": 0.9172027221876535,
+            "ECG": 1.1226181322297895,
+            "EDA": 1.7039177676183668,
+            "Respiration": 0.9923880481531303
+          }
+        }
+      },
+      "worst_modality": {
+        "CLEAN": {
+          "POP": "EDA",
+          "PERSONAL": "EDA",
+          "FIXED_SHRINK": "EDA",
+          "MEDIAN": "EDA",
+          "TRIM1": "EDA",
+          "GATE_TRIM": "EDA",
+          "GATE_SHRINK": "EDA"
+        },
+        "SPIKE": {
+          "POP": "EDA",
+          "PERSONAL": "EDA",
+          "FIXED_SHRINK": "EDA",
+          "MEDIAN": "EDA",
+          "TRIM1": "EDA",
+          "GATE_TRIM": "EDA",
+          "GATE_SHRINK": "EDA"
+        },
+        "SHIFT": {
+          "POP": "EDA",
+          "PERSONAL": "EDA",
+          "FIXED_SHRINK": "EDA",
+          "MEDIAN": "EDA",
+          "TRIM1": "EDA",
+          "GATE_TRIM": "EDA",
+          "GATE_SHRINK": "EDA"
+        },
+        "SCALE3": {
+          "POP": "EDA",
+          "PERSONAL": "EDA",
+          "FIXED_SHRINK": "EDA",
+          "MEDIAN": "EDA",
+          "TRIM1": "EDA",
+          "GATE_TRIM": "EDA",
+          "GATE_SHRINK": "EDA"
+        }
+      },
+      "degradation": {
+        "SPIKE": {
+          "POP": 0.0,
+          "PERSONAL": 0.024063240379028628,
+          "FIXED_SHRINK": 0.0077741762134005965,
+          "MEDIAN": 0.017745762766317785,
+          "TRIM1": 0.002707850575035309,
+          "GATE_TRIM": 0.011012730876178933,
+          "GATE_SHRINK": 0.013746147182412183
+        },
+        "SHIFT": {
+          "POP": 0.0,
+          "PERSONAL": 0.1683092959389776,
+          "FIXED_SHRINK": 0.04978729330123477,
+          "MEDIAN": 0.20211905670115793,
+          "TRIM1": 0.16325647987847902,
+          "GATE_TRIM": 0.17011453907723362,
+          "GATE_SHRINK": 0.16345416256105683
+        },
+        "SCALE3": {
+          "POP": 0.0,
+          "PERSONAL": 0.20153886740820326,
+          "FIXED_SHRINK": 0.04726416064931416,
+          "MEDIAN": 0.3095432893069636,
+          "TRIM1": 0.20586080940507379,
+          "GATE_TRIM": 0.2139679322301875,
+          "GATE_SHRINK": 0.1560771995556116
+        }
+      },
+      "strongest_robust_comparator": {
+        "CLEAN": "TRIM1",
+        "SPIKE": "TRIM1",
+        "SHIFT": "FIXED_SHRINK",
+        "SCALE3": "FIXED_SHRINK"
+      },
+      "contrasts": {
+        "SPIKE_PERSONAL_minus_GATE_TRIM": {
+          "mean": 0.011345480795797839,
+          "ci95": [
+            0.009595554348808396,
+            0.013329561947122186
+          ],
+          "valid_draws": 1000,
+          "pool": "SPIKE",
+          "worse_minus_better": [
+            "PERSONAL",
+            "GATE_TRIM"
+          ]
+        },
+        "CLEAN_PERSONAL_minus_GATE_TRIM": {
+          "mean": -0.0017050287070515609,
+          "ci95": [
+            -0.0028019629980708008,
+            -0.0006303554223952212
+          ],
+          "valid_draws": 1000,
+          "pool": "CLEAN",
+          "worse_minus_better": [
+            "PERSONAL",
+            "GATE_TRIM"
+          ]
+        },
+        "SPIKE_BESTROBUST_minus_GATE_TRIM": {
+          "mean": -0.006378981065406473,
+          "ci95": [
+            -0.0083701420330281,
+            -0.004378104258036311
+          ],
+          "valid_draws": 1000,
+          "pool": "SPIKE",
+          "worse_minus_better": [
+            "TRIM1",
+            "GATE_TRIM"
+          ]
+        },
+        "CLEAN_BESTROBUST_minus_GATE_TRIM": {
+          "mean": 0.0019258992357372544,
+          "ci95": [
+            -0.0009984861968872845,
+            0.005044237345375028
+          ],
+          "valid_draws": 1000,
+          "pool": "CLEAN",
+          "worse_minus_better": [
+            "TRIM1",
+            "GATE_TRIM"
+          ]
+        },
+        "SPIKE_PERSONAL_minus_GATE_SHRINK": {
+          "mean": 0.008657790388008933,
+          "ci95": [
+            0.006171435262402815,
+            0.0114818034379215
+          ],
+          "valid_draws": 1000,
+          "pool": "SPIKE",
+          "worse_minus_better": [
+            "PERSONAL",
+            "GATE_SHRINK"
+          ]
+        },
+        "CLEAN_PERSONAL_minus_GATE_SHRINK": {
+          "mean": -0.0016593028086073702,
+          "ci95": [
+            -0.004044933137613763,
+            1.7114208971363867e-05
+          ],
+          "valid_draws": 1000,
+          "pool": "CLEAN",
+          "worse_minus_better": [
+            "PERSONAL",
+            "GATE_SHRINK"
+          ]
+        },
+        "SHIFT_PERSONAL_minus_GATE_TRIM": {
+          "mean": -0.0035102718453072514,
+          "ci95": [
+            -0.005079788539884051,
+            -0.0020821238620998576
+          ],
+          "valid_draws": 1000,
+          "pool": "SHIFT",
+          "worse_minus_better": [
+            "PERSONAL",
+            "GATE_TRIM"
+          ]
+        },
+        "SCALE3_PERSONAL_minus_GATE_TRIM": {
+          "mean": -0.014134093529035927,
+          "ci95": [
+            -0.022230527599152936,
+            -0.005943590093330171
+          ],
+          "valid_draws": 1000,
+          "pool": "SCALE3",
+          "worse_minus_better": [
+            "PERSONAL",
+            "GATE_TRIM"
+          ]
+        },
+        "CLEAN_POP_minus_PERSONAL": {
+          "mean": 0.03375127915044323,
+          "ci95": [
+            0.02473088272051155,
+            0.04335149747252948
+          ],
+          "valid_draws": 1000,
+          "pool": "CLEAN",
+          "worse_minus_better": [
+            "POP",
+            "PERSONAL"
+          ]
+        },
+        "CLEAN_POP_minus_GATE_TRIM": {
+          "mean": 0.032046250443391676,
+          "ci95": [
+            0.02250580052057615,
+            0.041648483490319015
+          ],
+          "valid_draws": 1000,
+          "pool": "CLEAN",
+          "worse_minus_better": [
+            "POP",
+            "GATE_TRIM"
+          ]
+        },
+        "SPIKE_TRIM1_minus_GATE_TRIM": {
+          "mean": -0.006378981065406473,
+          "ci95": [
+            -0.00834685760414362,
+            -0.00439318591020496
+          ],
+          "valid_draws": 1000,
+          "pool": "SPIKE",
+          "worse_minus_better": [
+            "TRIM1",
+            "GATE_TRIM"
+          ]
+        },
+        "CLEAN_TRIM1_minus_GATE_TRIM": {
+          "mean": 0.0019258992357372544,
+          "ci95": [
+            -0.0012354611051007514,
+            0.004981405666198985
+          ],
+          "valid_draws": 1000,
+          "pool": "CLEAN",
+          "worse_minus_better": [
+            "TRIM1",
+            "GATE_TRIM"
+          ]
+        }
+      },
+      "flag_rate": {
+        "CLEAN": 0.05784204671857619,
+        "SPIKE_POS": 0.2347052280311457,
+        "SPIKE_NEG": 0.22691879866518352,
+        "SHIFT_POS": 0.058954393770856504,
+        "SHIFT_NEG": 0.06562847608453838,
+        "SCALE3": 0.40155728587319245
+      },
+      "flag_rate_pooled": {
+        "CLEAN": 0.05784204671857619,
+        "SPIKE": 0.23081201334816462,
+        "SHIFT": 0.06229143492769744,
+        "SCALE3": 0.40155728587319245
+      },
+      "session_any_flag_rate": {
+        "CLEAN": 0.3394495412844037,
+        "SPIKE_POS": 0.926605504587156,
+        "SPIKE_NEG": 0.9357798165137615,
+        "SHIFT_POS": 0.3302752293577982,
+        "SHIFT_NEG": 0.4036697247706422,
+        "SCALE3": 0.981651376146789
+      },
+      "flag_eligible_coordinate_sessions": 899,
+      "usable_support_quantiles": {
+        "0": 0.0,
+        "0.1": 3.0,
+        "0.5": 5.0,
+        "0.9": 5.0,
+        "1": 5.0
+      },
+      "sensitivity_clean": {
+        "sessions_flagged": 37,
+        "sessions_unflagged": 72,
+        "mean_personal_minus_pop_flagged": -0.03991497516983801,
+        "mean_personal_minus_pop_unflagged": -0.03058382425158758
+      },
+      "frozen": {
+        "K": 5,
+        "day": 2,
+        "budget": 1,
+        "flag_quantile": 0.95,
+        "spike": 4.0,
+        "shift": 1.0,
+        "scale": 3.0,
+        "margin": 0.005,
+        "n_boot": 1000,
+        "seed_boot": 20261230,
+        "min_sessions": 30,
+        "outer_folds": 4
+      },
+      "meta": {
+        "folds": {
+          "0": {
+            "held_sessions": 28,
+            "tau": [
+              0.5130146234184862,
+              0.5351702400680929,
+              0.5521919935908106,
+              null,
+              0.044227760415727256,
+              0.7605728778999598,
+              null,
+              1.026905873013828,
+              0.3088823716366256,
+              0.13554720948956434
+            ],
+            "rule_kinds": [
+              "normal",
+              "huber",
+              "laplace",
+              "zero",
+              "laplace",
+              "laplace",
+              "zero",
+              "laplace",
+              "huber",
+              "laplace"
+            ],
+            "training_sessions": 81,
+            "widths_per_coordinate": [
+              81,
+              81,
+              81,
+              0,
+              80,
+              80,
+              0,
+              53,
+              81,
+              81
+            ]
+          },
+          "1": {
+            "held_sessions": 30,
+            "tau": [
+              0.4435968788159505,
+              0.4698178592856634,
+              0.4995230890736024,
+              0.06460086886385957,
+              0.03885013873129695,
+              0.3494694100779894,
+              null,
+              0.7541537494546681,
+              0.26626010718493914,
+              0.026963702489016115
+            ],
+            "rule_kinds": [
+              "huber",
+              "huber",
+              "laplace",
+              "huber",
+              "laplace",
+              "huber",
+              "zero",
+              "laplace",
+              "huber",
+              "huber"
+            ],
+            "training_sessions": 79,
+            "widths_per_coordinate": [
+              79,
+              79,
+              79,
+              79,
+              79,
+              79,
+              0,
+              55,
+              79,
+              79
+            ]
+          },
+          "2": {
+            "held_sessions": 27,
+            "tau": [
+              0.4910946017402843,
+              0.5733079595383113,
+              0.49624524717142754,
+              0.109132286021924,
+              0.03237614935405946,
+              0.5571893072329446,
+              0.2160924482293801,
+              0.7890051932168995,
+              0.39064724787101773,
+              null
+            ],
+            "rule_kinds": [
+              "normal",
+              "huber",
+              "huber",
+              "huber",
+              "laplace",
+              "huber",
+              "laplace",
+              "laplace",
+              "laplace",
+              "zero"
+            ],
+            "training_sessions": 82,
+            "widths_per_coordinate": [
+              82,
+              82,
+              82,
+              82,
+              81,
+              81,
+              56,
+              56,
+              82,
+              0
+            ]
+          },
+          "3": {
+            "held_sessions": 24,
+            "tau": [
+              0.5486412084889654,
+              0.5931554116795866,
+              0.5470838059524596,
+              0.08041948208363522,
+              null,
+              0.6117322537718941,
+              0.2939284160006766,
+              0.5554513907577853,
+              0.3226096617246029,
+              0.06741693800269784
+            ],
+            "rule_kinds": [
+              "normal",
+              "huber",
+              "laplace",
+              "normal",
+              "zero",
+              "huber",
+              "huber",
+              "huber",
+              "laplace",
+              "laplace"
+            ],
+            "training_sessions": 85,
+            "widths_per_coordinate": [
+              85,
+              85,
+              85,
+              85,
+              0,
+              84,
+              55,
+              55,
+              85,
+              85
+            ]
+          }
+        },
+        "personal_parity_max_abs": 0.0,
+        "query_key_sha256": "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c"
+      },
+      "analysis_wall_seconds": 121.774
+    },
+    "decisions": {
+      "status": "decided",
+      "label": "gate_reduces_spike_harm",
+      "label_clean": "gate_clean_noninferior",
+      "label_robust": "gate_noninferiority_to_robust_not_shown",
+      "label_robust_clean": "gate_noninferior_to_strongest_robust",
+      "falsification": {
+        "F1_spike_flag_rate_ge_0.5": false,
+        "F2_clean_flag_rate_le_0.10": true,
+        "F3_shift_not_detected": true,
+        "F4_shift_gate_no_effect": true,
+        "F5_flagged_sessions_personal_worse": false
+      }
+    }
+  },
+  "elapsed_seconds": 279.973
+}

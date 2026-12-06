@@ -63,11 +63,13 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <button data-s="predict" aria-current="page">Run a prediction</button>
   <button data-s="failures">How it refuses</button>
   <button data-s="budgets">Calibration lab</button>
+  <button data-s="modes">Forecast modes</button>
   <button data-s="reliability">Reliability on H100</button>
   <button data-s="rest">Resting recording</button>
   <button data-s="general">Generalization map</button>
   <button data-s="decide">Decision lab</button>
   <button data-s="evidence">Evidence</button>
+  <p style="margin-top:1.25rem"><a href="/nexus">Open PhysioTrust Nexus</a></p>
 </nav>
 <main>
 <p class="notice" id="notice">Loading the engine status.</p>
@@ -116,6 +118,33 @@ nav button{display:inline-block;width:auto}main{padding:1rem}}
   <div id="h100budget"></div>
   <h3>Where the one-slot information comes from</h3>
   <div id="modview"></div>
+</section>
+
+<section id="modes">
+  <h2>Forecast modes</h2>
+  <p class="lead">Which kinds of forecast the engine offers, what each one uses, and the evidence behind it. Run a mode on
+  the synthetic demonstration session: the engine answers with real calculations, or refuses a mode that was not
+  promoted. The run results are synthetic and illustrate how the engine works, not how accurate it is.</p>
+  <div class="row">
+    <div><label for="modepick">Mode</label><br><select id="modepick">
+      <option value='{"mode":"rest_aware_prior"}'>Rest-aware prior, no calibration clips</option>
+      <option value='{"mode":"personal_calibration","budget":1}'>Personal calibration, 1 clip</option>
+      <option value='{"mode":"personal_calibration","budget":3}'>Personal calibration, 3 clips</option>
+      <option value='{"mode":"personal_calibration","budget":5}' selected>Personal calibration, 5 clips</option>
+      <option value='{"mode":"personal_calibration","budget":10}'>Personal calibration, 10 clips</option>
+      <option value='{"mode":"missing_measurement","missing_modality":"EDA"}'>5 clips, EDA not measured</option>
+      <option value='{"mode":"missing_measurement","missing_modality":"Respiration"}'>5 clips, respiration not measured</option>
+      <option value='{"mode":"sequential_preonset"}'>Sequential pre-onset physiology</option>
+    </select></div>
+    <button class="act" id="moderun">Run this mode</button>
+  </div>
+  <div id="modeout"></div>
+  <h3>What each mode rests on</h3>
+  <div id="modetable"><p class="small">Loading the modes.</p></div>
+  <h3>One synthetic session at every budget</h3>
+  <div id="modedemo"><p class="small">The demonstration runs the first time you open Forecast modes.</p></div>
+  <h3>Limits that apply to every mode</h3>
+  <div id="modelimits"></div>
 </section>
 
 <section id="reliability">
@@ -346,6 +375,30 @@ function decideView(){const P=decisionPolicies(),p=P.find(x=>x.id===$("#policy")
   const a=claim("REL-H100-B5").acquisition;
   $("#acqout").innerHTML=`<p>Going from 5 to 10 calibration slots lowered the mean error by ${f(a.mean_gain_5_to_10_percent,1)}% on H100 (an average; no interval is recorded for it). Using the reliability score to choose <i>who</i> gets the extra clips was tested and failed: the gain over random choice was ${f(a.guided_at_half.value,4)} (95% interval ${f(a.guided_at_half.id_ci95[0],4)} to ${f(a.guided_at_half.id_ci95[1],4)}), ${a.guided_share_of_oracle_at_half==null?"":Math.round(100*a.guided_share_of_oracle_at_half)+"% of what a perfect choice would gain; "}the correlation between score and gain was ${f(a.spearman_score_vs_gain,3)}. PhysioTrust therefore refuses to target extra calibration: the passport marks it unsupported.</p>`;}
 
+let MODES=null;
+const INFO={calibration_support:"own calibration clips",rest_prior:"rest-aware prior",population_only:"population baseline"};
+function modeResult(r){let h=`<p class="small">Budget ${r.budget}, ${r.usable_support_clips} usable calibration clips, first query clip ${r.query_order}.</p>
+  <table><thead><tr><th>Target</th><th>Modality</th><th>Forecast rests on</th><th class="n">Calibration values</th><th class="n">Prediction</th><th class="n">90% interval width</th></tr></thead><tbody>`;
+  for(const [t,v] of Object.entries(r.targets))h+=`<tr><td>${esc(t)}</td><td>${esc(v.modality)}</td><td>${esc(INFO[v.information]||v.information)}</td><td class="n">${v.support_observations}</td><td class="n">${f(v.prediction)}</td><td class="n">${f(v.width90,2)}</td></tr>`;
+  return h+"</tbody></table>"+(r.warnings.length?`<p class="warn">${r.warnings.map(esc).join("<br>")}</p>`:"")}
+function refusalView(b){return `<div class="refusal"><b>${esc(b.error)}</b>: ${esc(b.message)}${b.evidence?`<p class="small">${esc(b.evidence.measured)}.<br>Evidence: ${esc(b.evidence.evidence)}.<br>Source: ${esc(b.evidence.source)}</p>`:""}</div>`}
+async function runMode(){$("#modeout").innerHTML="<p class='small'>Running…</p>";
+  const r=await j("/api/mode",{method:"POST",headers:{"Content-Type":"application/json"},body:$("#modepick").value});
+  $("#modeout").innerHTML=r.status===200?modeResult(r.body.result):refusalView(r.body)}
+async function modesView(){if(MODES)return;MODES=(await j("/api/modes")).body;const m=MODES.modes,d=MODES.demonstration;
+  let h=`<table><thead><tr><th>Mode</th><th>Status</th><th>What it uses</th><th>Measured</th></tr></thead><tbody>`;
+  for(const v of Object.values(m))h+=`<tr><td>${esc(v.title)}</td><td>${esc(v.status)}</td><td>${esc(v.what_it_uses||v.behaviour||"")}</td><td>${esc(v.measured)}.${v.caveat?`<br><span class="small">Caveat: ${esc(v.caveat)}.</span>`:""}${v.acquisition?`<br><span class="small">More clips: ${esc(v.acquisition)}.</span>`:""}${v.median_regression_diagnostic&&v.median_regression_diagnostic!=="pending"?`<br><span class="small">Median-regression diagnostic: ${esc(v.median_regression_diagnostic)}.</span>`:""}<br><span class="small">${esc(v.evidence)}. Source: ${esc(v.source)}</span></td></tr>`;
+  $("#modetable").innerHTML=h+"</tbody></table>";
+  const runs=[["rest_aware_prior","0 clips"],["personal_calibration_1","1 clip"],["personal_calibration_3","3 clips"],["personal_calibration_5","5 clips"],["missing_EDA","5 clips, no EDA"]];
+  let g=`<p class="small">${esc(d.input)}. ${esc(d.note)}. Each cell: 90% interval width, then what the forecast rests on.</p><table><thead><tr><th>Target</th>${runs.map(r=>`<th class="n">${r[1]}</th>`).join("")}</tr></thead><tbody>`;
+  for(const t of Object.keys(d.runs.rest_aware_prior.targets))g+=`<tr><td>${esc(t)}</td>${runs.map(([k])=>{const v=d.runs[k].targets[t];return `<td class="n">${f(v.width90,2)}<br><span class="small">${esc(INFO[v.information]||v.information)}</span></td>`}).join("")}</tr>`;
+  const c=d.missing_EDA_check;
+  g+=`</tbody></table><p>Missing-measurement check: with EDA removed from the calibration clips, the EDA forecasts (${c.targets.map(esc).join(", ")}) rest on the ${esc(c.information.map(x=>INFO[x]||x).join(", "))} and differ from the no-calibration forecast by at most ${f(c.max_abs_difference_from_prior,6)}. The other modalities do not fill EDA in.</p>
+  <p>Refusal check: asking for sequential pre-onset physiology returns <b>${esc(d.refusal.error)}</b> before the engine runs.</p>`;
+  $("#modedemo").innerHTML=g;
+  const L=MODES.limits;let l="";
+  for(const [k,v] of Object.entries(L))l+=`<p><b>${esc(k==="calibration_integrity"?"Calibration integrity":"Historical session assurance")}</b> (${esc(v.status)})</p><ul>${v.points.map(p=>`<li>${esc(p)}</li>`).join("")}${v.integrity_diagnostic&&v.integrity_diagnostic!=="pending"?`<li>${esc(v.integrity_diagnostic)}</li>`:""}</ul>`;
+  $("#modelimits").innerHTML=l}
 function evView(){let h=`<table><thead><tr><th>Claim</th><th>Status</th><th>Statement</th><th>Source</th></tr></thead><tbody>`;
   for(const c of EV.claims)h+=`<tr><td>${esc(c.id)}</td><td>${esc(c.status)}</td><td>${esc(c.wording)}${c.protocol?`<br><span class="small">Protocol: ${esc(c.protocol)}</span>`:""}${c.limitations?`<br><span class="small">Limits: ${esc(c.limitations.join(" "))}</span>`:""}</td><td class="small">${esc(c.source.file)}<br>sha256 ${esc(c.source.sha256.slice(0,12))}…</td></tr>`;
   $("#evview").innerHTML=h+"</tbody></table>";}
@@ -360,7 +413,8 @@ let CAP;
   const sync=()=>$("#req").value=JSON.stringify(DEMO.cases[$("#case").value].request,null,1);sync();$("#case").onchange=sync;
   $("#run").onclick=()=>runReq(DEMO.cases[$("#case").value].request);
   [...new Set(DEMO.cases.map(c=>c.id.split("-")[0]))].forEach(w=>$("#labcase").add(new Option("Synthetic person "+w,w)));
-  $("#labrun").onclick=lab;
+  $("#labrun").onclick=lab;$("#moderun").onclick=runMode;
+  document.querySelector('nav button[data-s="modes"]').addEventListener("click",modesView);
   $("#runjson").onclick=()=>{try{runReq(JSON.parse($("#req").value))}catch(e){$("#out").innerHTML=`<div class="refusal"><b>The request is not valid JSON.</b> ${esc(e.message)}</div>`}};
   const rows=await Promise.all(DEMO.failures.map(x=>j("/api/predict",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x.request)})));
   $("#fails").innerHTML=DEMO.failures.map((x,i)=>{const r=rows[i];return `<tr><td>${esc(x.label)}</td><td>${r.status===200?"Accepted. "+r.body.warnings.map(esc).join(" "):`<b>${esc(r.body.error)}</b>: ${esc(r.body.message)}`}</td></tr>`}).join("");

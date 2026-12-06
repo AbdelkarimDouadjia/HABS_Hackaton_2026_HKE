@@ -1,0 +1,85 @@
+{
+ "amendment": "AMENDMENT_2.md",
+ "amendment_sha256": "a0a72302fbcac71a29d955f5683042cea77571cb175b07ef0fc783b399bf551d",
+ "cache_sha256": "181663717149106034bf79ec07308d6405ba24b91533cde6cadc90f551620c18",
+ "V_B": {
+  "population_mean": {
+   "M18@5": 1.12175488226828,
+   "M18V": 1.1575756304623446,
+   "ORACLE_CONST": 1.0131234759786185,
+   "ORACLE_VIDEO_CONST": 1.0512378452816922
+  },
+  "H_video": {
+   "n": 96,
+   "participants": 32,
+   "mean_diff": -0.03582074819406463,
+   "mean_diff_ci95": [
+    -0.04333793871025744,
+    -0.02827862859173602
+   ],
+   "rel_gain": -0.031932776723585236,
+   "rel_gain_ci95": [
+    -0.043442152833708204,
+    -0.022590761946620522
+   ]
+  },
+  "H_video_const": {
+   "n": 96,
+   "participants": 32,
+   "mean_diff": 0.07051703698658768,
+   "mean_diff_ci95": [
+    0.029655476183072123,
+    0.13057969669548875
+   ],
+   "rel_gain": 0.06286314247547242,
+   "rel_gain_ci95": [
+    0.029254683941228835,
+    0.11156768671074387
+   ]
+  },
+  "query_video_coverage": 0.9525574499629355,
+  "entries": 96,
+  "reading": "no_deployable_stimulus_headroom_1pct"
+ },
+ "V_A": {
+  "population_mean": {
+   "M18@5": 1.12175488226828,
+   "M18V": 1.1683853876393375,
+   "ORACLE_CONST": 1.0131234759786185,
+   "ORACLE_VIDEO_CONST": 1.0630038053331836
+  },
+  "H_video": {
+   "n": 96,
+   "participants": 32,
+   "mean_diff": -0.04663050537105764,
+   "mean_diff_ci95": [
+    -0.05464481038506104,
+    -0.03850220882763136
+   ],
+   "rel_gain": -0.041569246640377394,
+   "rel_gain_ci95": [
+    -0.05500686505044095,
+    -0.03056669513378606
+   ]
+  },
+  "H_video_const": {
+   "n": 96,
+   "participants": 32,
+   "mean_diff": 0.05875107693509643,
+   "mean_diff_ci95": [
+    0.017785427660591595,
+    0.11827228547969436
+   ],
+   "rel_gain": 0.052374255609475895,
+   "rel_gain_ci95": [
+    0.017626008044888727,
+    0.10066510960066674
+   ]
+  },
+  "query_video_coverage": 0.9525574499629355,
+  "entries": 96,
+  "reading": "no_deployable_stimulus_headroom_1pct"
+ },
+ "primary": "V_B",
+ "seconds": 272.2
+}

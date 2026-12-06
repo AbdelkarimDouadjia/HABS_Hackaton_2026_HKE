@@ -1,0 +1,7 @@
+targets 10 fold 0 held rows 240 train rows 720
+baseline session_records seconds 488.6 sessions 60
+(a) held targets changed: fold weights identical True | cap identical True | selected identical True | training_max_regret identical True | held scores changed True
+    weights fold0 {'SHRINK_T': {'POP': 0.157, 'PERSONAL': 0.843, 'TRIM1': 0.0}, 'MIX_T': {'POP': 0.18, 'PERSONAL': 0.368, 'TRIM1': 0.452}, 'CLEAN_FIT': {'POP': 0.0, 'PERSONAL': 0.393, 'TRIM1': 0.607}}
+(b) training targets changed: weights moved {'SHRINK_T': True, 'MIX_T': True, 'CLEAN_FIT': True} cap moved True
+    weights fold0 after {'SHRINK_T': {'POP': 1.0, 'PERSONAL': 0.0, 'TRIM1': 0.0}, 'MIX_T': {'POP': 1.0, 'PERSONAL': 0.0, 'TRIM1': 0.0}, 'CLEAN_FIT': {'POP': 0.768, 'PERSONAL': 0.0, 'TRIM1': 0.232}}
+EXIT=0

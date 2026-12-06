@@ -1,0 +1,26 @@
+E30C mounted dispatch commit X: binding record (computed 2026-12-06, before any push; X existed locally only)
+
+X = fbf531fb7b141c0561310bd0c4ffb72cb84053dc
+  parent                     = 7487b87c47660bf844382572198df7dfd3ebe36e (origin/main at creation; tree 031bd2a7...)
+  built in a core.autocrlf=false detached worktree (F:/HABS_Competition_Sprint_2026/dispatch-e30c):
+    git checkout 87bea58 -- physiotrust/
+    git show 87bea58:dispatch/route_e30c.patch | git apply --index -
+
+Bindings, all verified:
+  git rev-parse X:physiotrust        = b833c6401ca7726f9e27b61883662a679829a422
+  git rev-parse 87bea58:physiotrust  = b833c6401ca7726f9e27b61883662a679829a422   (identical tree object)
+  campaign_e30c.code_manifest() at X = sha256 74c1fdb5ee306c6bc4ffd5f715b4515401effc3c21dfa9375e88573328960cc3 (78 files)
+  score_e30c.manifest_at_revision(X) = identical dict (equal)
+  FREEZE_E30C.md LF sha256 at X      = dc70caa5c52b64ff522b932d12a839f056687139114f7957ae4c3493f6b27d7f (= scorer pin)
+  process.py route line at X         = from physiotrust.campaign_e30c import process as run_mounted_study
+
+Tests at X (clean worktree):
+  python -B -m unittest physiotrust.tests.test_campaign_e30c physiotrust.tests.test_reference_stability
+  Ran 32 tests in 196.667s, OK, EXIT 0; worktree clean afterwards (0 status lines)
+Tests on files identical to 87bea58 (research worktree, before commit):
+  test_campaign_e30c + test_reference_stability + test_e28c + test_campaign_e28c + test_campaign_e19
+  Ran 54 tests in 821.249s, OK
+
+Prepared revert R = da196ccca3a2b4a4571bbbe0d8b3d18652ffa1c3 (parent X)
+  R^{tree}      = 031bd2a707a62ce0d0242a4e9a1edcfed274efc5  (= 7487b87 tree)
+  R:process.py  = 99297dc090678a7376b8bf4d65a500e08d6db8e7  (protected blob)

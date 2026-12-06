@@ -1,0 +1,35 @@
+{
+ "status": "scored",
+ "problems": [],
+ "scorer": "score_e23c/1",
+ "receipt_sha256": "acc3764d1a4d8cd95d6df0fa8aaa78b7d7bc6e0a675a1457579170ad11d52246",
+ "derived": {
+  "taste_status": "interaction_gain_supported",
+  "wp_taste_control_mean": 0.49898352847137034,
+  "status": "decided",
+  "primary_e23c_status": "inconclusive"
+ },
+ "e22_reproduction": {
+  "e22_arms_reproduced": true,
+  "e22_shifts_reproduced": true
+ },
+ "c1_exact": 0.49700347459204286,
+ "trusted_provenance": true,
+ "primary": {
+  "T1DC_minus_T0DC": [
+   -0.0025670140489522097,
+   -0.02928828039788694,
+   0.024400070391382738
+  ],
+  "TASTE_minus_T0": [
+   0.06280881342231182,
+   0.03388283318975562,
+   0.09466758206127063
+  ],
+  "TASTE_minus_DRIFT": [
+   0.048040502493956416,
+   0.02222170977874303,
+   0.07562607600281354
+  ]
+ }
+}

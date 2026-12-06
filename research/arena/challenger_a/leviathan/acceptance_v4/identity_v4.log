@@ -1,0 +1,12 @@
+code_manifest(worktree)       38f0a3a135f03ba10a03532fb04db9007973d29f8aa924218b704d58de51e2de 80
+manifest_at_revision(42ab32d) 38f0a3a135f03ba10a03532fb04db9007973d29f8aa924218b704d58de51e2de 80
+manifest_at_revision(42708e0) 38f0a3a135f03ba10a03532fb04db9007973d29f8aa924218b704d58de51e2de 80
+files identical (live vs 42ab32d): True
+any verify/ or tests/ entry in manifest: []
+FREEZE_E31C LF sha256         fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223 raw True
+PINNED_PROTOCOL_LF_SHA256     fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223
+manifest FREEZE_E31C entry    fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223
+SCORER_REVISION               score_e31c/4
+scorer_file_lf_sha256()       1952b84240da88debc97c84485a9e9a68605cd3fb7e8fdd6b8e13142e9bbc026
+scorer raw has CRLF: False
+IDENTITY_OK True

@@ -1,0 +1,15 @@
+seed1 {} fit 54.6s  MIX_T=[0.199 0.127 0.674] obj=0.010816 brute0.002=0.010819 gap=-2.68e-06 | SHRINK_T=[0.101 0.899 0.   ] obj=0.091596 brute1D0.0005=0.091596 gap=+0.00e+00 | nest True trimW_shrink=0.0 cap_ok True | CLEAN_FIT=[0.    0.245 0.755] gap=-7.45e-08 sel=TRIM1 sums=[1.0, 1.0, 1.0]
+seed2 {'shift': 0.0} fit 69.7s  MIX_T=[0.26  0.229 0.511] obj=0.016096 brute0.002=0.016100 gap=-3.39e-06 | SHRINK_T=[0.156 0.844 0.   ] obj=0.066500 brute1D0.0005=0.066357 gap=+1.43e-04 | nest True trimW_shrink=0.0 cap_ok True | CLEAN_FIT=[0.    0.393 0.607] gap=-8.92e-09 sel=TRIM1 sums=[1.0, 1.0, 1.0]
+seed3 {'heavy': False} fit 66.4s  MIX_T=[0.042 0.958 0.   ] obj=0.085412 brute0.002=0.085412 gap=+0.00e+00 | SHRINK_T=[0.042 0.958 0.   ] obj=0.085412 brute1D0.0005=0.085234 gap=+1.78e-04 | nest True trimW_shrink=0.0 cap_ok True | CLEAN_FIT=[0. 1. 0.] gap=+0.00e+00 sel=PERSONAL sums=[1.0, 1.0, 1.0]
+seed4 {'sessions': 15, 'shift': 1.0} fit 49.4s  MIX_T=[0.029 0.127 0.844] obj=0.003727 brute0.002=0.003590 gap=+1.38e-04 | SHRINK_T=[0.018 0.982 0.   ] obj=0.087448 brute1D0.0005=0.087246 gap=+2.02e-04 | nest True trimW_shrink=0.0 cap_ok True | CLEAN_FIT=[0.    0.211 0.789] gap=-5.65e-08 sel=TRIM1 sums=[1.0, 1.0, 1.0]
+seed5 {'n_sup': 3} fit 51.6s  MIX_T=[0.293 0.116 0.591] obj=0.001326 brute0.002=0.001330 gap=-4.38e-06 | SHRINK_T=[0.418 0.582 0.   ] obj=0.010715 brute1D0.0005=0.010715 gap=+0.00e+00 | nest True trimW_shrink=0.0 cap_ok True | CLEAN_FIT=[0.051 0.185 0.764] gap=-1.41e-06 sel=TRIM1 sums=[1.0, 1.0, 1.0]
+== degenerate
+empty TrainingSet -> raised ValueError not enough values to unpack (expected 3, got 0)
+all-NaN targets -> raised ValueError not enough values to unpack (expected 3, got 0)
+all-NaN prior -> raised ValueError not enough values to unpack (expected 3, got 0)
+single session -> returned {'SHRINK_T': [0.0, 1.0, 0.0], 'MIX_T': [0.0, 1.0, 0.0], 'selected_arm': 'PERSONAL', 'training_sessions': 1}
+all sessions empty support (all arms identical) -> returned {'SHRINK_T': [0.0, 1.0, 0.0], 'MIX_T': [0.0, 1.0, 0.0], 'selected_arm': 'POP', 'training_sessions': 5}
+infeasible cap -> raised RuntimeError no feasible weight on the grid
+coarse grid points 5151 edge 101
+deterministic True
+float sums exact 1? [] 2.220446049250313e-16

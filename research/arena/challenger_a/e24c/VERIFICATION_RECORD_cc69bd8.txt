@@ -1,0 +1,88 @@
+# E24C mechanical verification record (generated 2026-12-05T10:46:45Z)
+## 1. FREEZE_E24C.md LF sha256 at revisions
+de45dc9 048dbb1a34794595bbc552c455e823e7fc7d08858b717ff253c546b6453591c3
+cc69bd8 6042691ac38dfd3b80e7c03a6b4a639cedb52505f6c9e5baa49827f342a867ac
+## 2. GitHub server-side push log (gh api repos/.../activity)
+2026-12-05T10:35:49Z	push	de45dc9	cc69bd8
+2026-12-05T10:25:29Z	push	2e4b17e	de45dc9
+2026-12-05T09:53:53Z	push	ee9724b	2e4b17e
+Part L run: started 2026-12-05T10:25:40Z; exit 0 finished 2026-12-05T10:31:13Z
+## 3. git diff --stat de45dc9 cc69bd8 -- physiotrust/e24c_ordinal.py physiotrust/FREEZE_E24C.md
+ physiotrust/FREEZE_E24C.md  | 15 +++++++++++++++
+ physiotrust/e24c_ordinal.py | 30 +++++++++++++++++++++++-------
+ 2 files changed, 38 insertions(+), 7 deletions(-)
+## 3b. full diff of e24c_ordinal.py
+diff --git a/physiotrust/e24c_ordinal.py b/physiotrust/e24c_ordinal.py
+index 79ba72d..1a37eed 100644
+--- a/physiotrust/e24c_ordinal.py
++++ b/physiotrust/e24c_ordinal.py
+@@ -42,9 +42,9 @@ BASE_ARMS: dict[str, list[str]] = {
+     "T": ["x_norm", "x_pos", "x_scale", "x_trend", "x_taste"],
+ }
+ PHYS_ARMS: dict[str, list[str]] = {
+-    "P0": ["x_norm", "x_pos", "x_scale", "x_trend", "x_phys"],
+-    "P1": ["x_norm", "x_pos", "x_scale", "x_trend", "x_taste", "x_phys"],
+-    "P1S": ["x_norm", "x_pos", "x_scale", "x_trend", "x_taste", "x_physlag"],
++    "PH0": ["x_norm", "x_pos", "x_scale", "x_trend", "x_phys"],
++    "PH1": ["x_norm", "x_pos", "x_scale", "x_trend", "x_taste", "x_phys"],
++    "PH1S": ["x_norm", "x_pos", "x_scale", "x_trend", "x_taste", "x_physlag"],
+ }
+ 
+ 
+@@ -439,7 +439,7 @@ def donor_control(B: dict[str, Any], dz: Design, n_draws: int = N_CTRL, seed: in
+ CONTRASTS_L = {"T_vs_REF": ("T", "REF"), "T_vs_LAG": ("T", "LAG"), "B2_vs_B1": ("B2", "B1"),
+                "REF_vs_B1": ("REF", "B1"), "B1_vs_B0": ("B1", "B0"), "T_vs_B0": ("T", "B0"),
+                "LAG_vs_REF": ("LAG", "REF")}
+-CONTRASTS_M = {"P1_vs_T": ("P1", "T"), "P1_vs_P1S": ("P1", "P1S"), "P0_vs_REF": ("P0", "REF")}
++CONTRASTS_M = {"PH1_vs_T": ("PH1", "T"), "PH1_vs_PH1S": ("PH1", "PH1S"), "PH0_vs_REF": ("PH0", "REF")}
+ 
+ 
+ def evaluate(f: pd.DataFrame, phys: list[str] | None = None, *, n_boot: int = N_BOOT, n_ctrl: int = N_CTRL,
+@@ -504,8 +504,8 @@ def decide_l(res: dict[str, Any]) -> dict[str, Any]:
+ def decide_m(res: dict[str, Any]) -> dict[str, Any]:
+     if res.get("status") != "computed":
+         return {"status": "not_computed", "label": res.get("status")}
+-    acc, ll = _c(res, "P1_vs_T")
+-    sacc, _ = _c(res, "P1_vs_P1S")
++    acc, ll = _c(res, "PH1_vs_T")
++    sacc, _ = _c(res, "PH1_vs_PH1S")
+     if acc["ci95"][1] is not None and acc["ci95"][1] < MARGIN:
+         label = "physiology_ordering_meaningful_gain_excluded"
+     elif ll["ci95"][0] > 0 and acc["mean"] >= MARGIN:
+@@ -514,7 +514,7 @@ def decide_m(res: dict[str, Any]) -> dict[str, Any]:
+         label = "inconclusive"
+     return {"status": "decided", "label": label, "nonzero_below_margin": bool(
+                 label.endswith("excluded") and acc["ci95"][0] > 0 and ll["ci95"][0] > 0),
+-            "P1_vs_T_acc": acc, "P1_vs_T_ll_reduction": ll,
++            "PH1_vs_T_acc": acc, "PH1_vs_T_ll_reduction": ll,
+             "trial_specific": bool(label == "physiology_ordering_gain_supported" and sacc["ci95"][0] > 0),
+             "part_l_label_on_this_population": decide_l(res)["label"]}
+ 
+@@ -563,3 +563,19 @@ def e23c_scale_challenge(f: pd.DataFrame, ctx: list[str], n_boot: int = N_BOOT)
+            "SCALE_ROLL_vs_DRIFT": ("SCALE_ROLL", "DRIFT")}
+     bs = E.crossed_bootstrap(dd, S, con, n_boot=n_boot)
+     return {"status": "computed", "dd": dd.summary(), "availability": avail, **bs}
++
++
++# ------------------------------------------------------------------------------------------------- mounted entry points
++def evaluate_e24c(trials, *, seed: int = 20261204, n_boot: int = N_BOOT) -> dict[str, Any]:
++    """Part M: E22/E23C mounted frame unchanged (first valid exposure, E20 folds); static X.FEATURES physiology."""
++    from . import e22_calibration as E22
++    from .raw import extract as X
++
++    f = E22.frame(trials, seed=seed)
++    return evaluate(f, list(X.FEATURES), n_boot=n_boot)
++
++
++def decide_mounted(a: dict[str, Any]) -> dict[str, Any]:
++    if not bool((a.get("stage0") or {}).get("stage0_passed", False)):
++        return {"status": "rejected_stage0_gate", "label": "rejected_stage0_gate"}
++    return decide_m(a)
+## 4. Tests at clean detached worktree of cc69bd8 (git status porcelain empty)
+command: python -B -W ignore -m unittest physiotrust.tests.test_e24c_ordinal physiotrust.tests.test_campaign_e24c physiotrust.tests.test_e23c_interaction physiotrust.tests.test_verify_e22_strict
+----------------------------------------------------------------------
+Ran 40 tests in 125.835s
+
+OK
+exit code: 0
+## Note: the e24c_ordinal.py diff is the PH rename plus the appended mounted entry points evaluate_e24c/decide_mounted (Part M only); no Part L code path changed.

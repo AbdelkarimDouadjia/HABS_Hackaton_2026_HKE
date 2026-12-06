@@ -1,0 +1,1530 @@
+[
+ {
+  "id": "R01",
+  "name": "V3-01 insufficient=true, 29 sessions, full analysis keys kept",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "insufficient_analysis_keys_not_exact"
+  ],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "R02",
+  "name": "V3-01 insufficient, minimal keys, fold held sum 60 != 29",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "insufficient_folds_inconsistent"
+  ],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "R03",
+  "name": "V3-01 insufficient, consistent folds, parity 7.0",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "personal_parity_invalid"
+  ],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "R04",
+  "name": "V3-01 insufficient, consistent, recordings_planned 0 attempted 0",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived",
+   "extraction_counts_inconsistent"
+  ],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "R05",
+  "name": "V3-01 control: insufficient, minimal keys, folds sum 29 (by design: scores insufficient)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "R06",
+  "name": "V3-02 frozen K = 5.0",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R07",
+  "name": "V3-02 frozen shift = true",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R08",
+  "name": "V3-02 frozen n_boot = 2000.0",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R09",
+  "name": "V3-02 frozen spike = 4 (int for float)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R10",
+  "name": "V3-02 frozen min_sessions = 30.0 on insufficient path",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "R11",
+  "name": "V3-03 stored predictions as 1/0 instead of booleans",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "stored_predictions_differs_from_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R12",
+  "name": "V3-04 400-digit int as MAE (CLEAN/POP)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "mae_not_finite_nonnegative",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R13",
+  "name": "V3-04 400-digit int as contrast mean",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "contrast_malformed:MAXREGRET_SHRINK_T_minus_MIX_T",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R14",
+  "name": "V3-04 400-digit int as personal_parity_max_abs",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "scorer_exception:OverflowError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R15",
+  "name": "V3-04 400-digit int as parity on the insufficient path",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "scorer_exception:OverflowError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R16",
+  "name": "V3-04 SHA256SUMS not UTF-8",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "sha256sums_not_utf8"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R17",
+  "name": "V3-05 complete=true but timed_out_recordings 1",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R18",
+  "name": "V3-05 complete=true but unattempted_recordings 1",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R19",
+  "name": "V3-05 complete=true but unresolved manifest non-empty",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R20",
+  "name": "V3-05 complete=true but recordings_without_violation_report 1",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R21",
+  "name": "V3-05 timed_out_recordings key missing",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R22",
+  "name": "V3-06 MIX_T TRIM1 = 2e-9 in every fold (flips primary label)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "fold_weights_off_grid:MIX_T",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R23",
+  "name": "V3-07 every slot row '4' but K*n valid clips",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_inconsistent",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R24",
+  "name": "V3-07 training_clean_cap = -1.0",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "fold_training_numbers_invalid",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R25",
+  "name": "V3-07 training_sessions = 10**6",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "fold_training_sessions_invalid",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R26",
+  "name": "V3-07 queries = 10**9",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "queries_invalid",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R27",
+  "name": "V3-07 participant_oracle_regret = 99 for every arm",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "oracle_regret_above_bound",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R28",
+  "name": "V3-07 mae_modality modality renamed EEG->EOG, worst recomputed",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived",
+   "worst_modality_not_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R29",
+  "name": "V3-07 negative modality MAE -5.0, worst recomputed",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived",
+   "worst_modality_not_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R30",
+  "name": "V3-07 extra key in slot_accounting",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_malformed",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R31",
+  "name": "V3-07 extra pool key in worst_modality",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived",
+   "worst_modality_not_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R32",
+  "name": "V3-07 extra key in decisions",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "decision_keys_not_exact"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "R33",
+  "name": "V3-07 extra key in a contrast node",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "contrast_malformed:MAXREGRET_SHRINK_T_minus_MIX_T",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "R34",
+  "name": "V3-07 extra key at analysis root",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "analysis_keys_not_exact",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "M00",
+  "name": "MOCK mounted control: E19-parity counts, mock provenance",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': []}"
+ },
+ {
+  "id": "R35",
+  "name": "V3-09 MOCK mounted, pinned_protocol override = zeros",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "protocol_pin_override_refused_when_mounted"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': []}"
+ },
+ {
+  "id": "R36",
+  "name": "V3-08 MOCK mounted, sessions 108 (parity broken) -> scored WITH disclosure",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': ['population_differs_from_e19']}"
+ },
+ {
+  "id": "R37",
+  "name": "V3-08 MOCK mounted, query key differs -> scored WITH disclosure",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': ['population_differs_from_e19']}"
+ },
+ {
+  "id": "N01",
+  "name": "MOCK mounted, pinned_protocol = '' (empty string)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "protocol_pin_override_refused_when_mounted"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': []}"
+ },
+ {
+  "id": "N02",
+  "name": "MOCK mounted, pinned_protocol equal to the frozen pin (no-op)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': []}"
+ },
+ {
+  "id": "N03",
+  "name": "MOCK mounted, --revision is the TREE sha (not a commit), provenance names the tree",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': []}"
+ },
+ {
+  "id": "N04",
+  "name": "MOCK mounted, mode lookalike 'organizer_m\u043eunt' (Cyrillic o) with allow_fixture",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "mode_not_scorable"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N05",
+  "name": "MOCK mounted insufficient path (12 sessions): no population disclosure emitted",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "insufficient_sessions",
+  "extra": "{'mode': 'organizer_mount', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': True, 'disclosures': []}"
+ },
+ {
+  "id": "N06",
+  "name": "control: SHRINK_T PERSONAL = 0.3 exactly in every fold (P1 False)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'P1': False}"
+ },
+ {
+  "id": "N07",
+  "name": "P1 flip: SHRINK_T PERSONAL = 0.3 + 5e-10 (sub-grid, within grid tolerance)",
+  "expect": "catch",
+  "verdict": "PASSED",
+  "outcome": "FAIL_OPEN",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'P1': True}"
+ },
+ {
+  "id": "N08",
+  "name": "control: SHRINK_T PERSONAL = 0.9 exactly in every fold (P1 False)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'P1': False}"
+ },
+ {
+  "id": "N09",
+  "name": "P1 flip: SHRINK_T PERSONAL = 0.9 - 5e-10 (sub-grid)",
+  "expect": "catch",
+  "verdict": "PASSED",
+  "outcome": "FAIL_OPEN",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'P1': True}"
+ },
+ {
+  "id": "N10",
+  "name": "control: MIX_T TRIM1 = 0 in every fold (label trim_component_not_selected)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "trim_component_not_selected",
+  "extra": ""
+ },
+ {
+  "id": "N11",
+  "name": "ON-grid MIX_T TRIM1 = 0.001 in every fold (same flip as V3-06, on grid)",
+  "expect": "inherent",
+  "verdict": "PASSED",
+  "outcome": "inherent",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N12",
+  "name": "MIX_T TRIM1 = 1e-9 exactly (threshold) in every fold",
+  "expect": "info",
+  "verdict": "CAUGHT",
+  "outcome": "info",
+  "problems": [
+   "fold_weights_off_grid:MIX_T",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N13",
+  "name": "MIX_T TRIM1 = 1.0000001e-9 (just above threshold) in every fold",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "fold_weights_off_grid:MIX_T",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N14",
+  "name": "weights sum off by 1e-12 (benign float tolerance)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N15",
+  "name": "weights sum off by 9e-10 (inside both tolerances; not a simplex point)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N16",
+  "name": "weight -0.0 (SHRINK_T TRIM1)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N17",
+  "name": "MIX_T at the TRIM1 vertex (0,0,1) in every fold",
+  "expect": "inherent",
+  "verdict": "PASSED",
+  "outcome": "inherent",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N18",
+  "name": "SHRINK_T TRIM1 = 1e-10 (on grid, tiny)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "shrink_t_uses_trim",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N19",
+  "name": "bool in counts: eye_access_violations = false",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "eye_access_violations_not_exact_zero"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N20",
+  "name": "bool in counts: timed_out_recordings = false",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N21",
+  "name": "bool in counts: recordings_planned = true and attempted = true",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived",
+   "extraction_counts_inconsistent"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N22",
+  "name": "float in counts: attempted_recordings = 60.0",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "extraction_completeness_not_rederived",
+   "extraction_counts_inconsistent"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N23",
+  "name": "bool slot count physically_perturbed_slots = true",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_malformed",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N24",
+  "name": "lookalike analysis key 'm\u0430\u0435_equal_modality' (Cyrillic) added",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "analysis_keys_not_exact",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N25",
+  "name": "lookalike frozen key Cyrillic 'K'",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N26",
+  "name": "lookalike decision key 'label\\u200b' added",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "decision_keys_not_exact"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N27",
+  "name": "fold key fullwidth zero '\uff10'",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "folds_not_four",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N28",
+  "name": "worst_condition value lookalike 'SC\u0410LE3' (Cyrillic A)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived",
+   "worst_condition_not_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N28b",
+  "name": "worst_modality value lookalike '\u0415EG' (Cyrillic E)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived",
+   "worst_modality_not_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N29",
+  "name": "root lookalike key '\u041531C' (Cyrillic E) carrying a fabricated decision; real E31C intact",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N30",
+  "name": "fixture receipt with mounted-looking root flags (trusted_provenance true, e19 parity true)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'synthetic_fixture', 'protocol_pin': 'fdf8e123c2794fc74447b9a402be84436b7ae0523c75a16d7b9b3025cca5c223', 'trusted_provenance': None, 'disclosures': []}"
+ },
+ {
+  "id": "N31",
+  "name": "coherent population of 10**6 sessions from 60 planned recordings",
+  "expect": "catch",
+  "verdict": "PASSED",
+  "outcome": "FAIL_OPEN",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N32",
+  "name": "training_sessions = all sessions (60) while 15 are held in that fold",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N33",
+  "name": "analysis_wall_seconds carries a dict with a fabricated label",
+  "expect": "catch",
+  "verdict": "PASSED",
+  "outcome": "FAIL_OPEN",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N34",
+  "name": "analysis_wall_seconds = 900-deep nested list",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "scorer_exception:RecursionError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N35",
+  "name": "E31C node extra key 'decisions_final' with a different label",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N36",
+  "name": "fixture: receipt protocol hash 'ab'*64 and caller pin equal to it (FREEZE entry unchanged)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": "{'mode': 'synthetic_fixture', 'protocol_pin': 'abababababababababababababababababababababababababababababababab', 'trusted_provenance': None, 'disclosures': []}"
+ },
+ {
+  "id": "N37",
+  "name": "insufficient path with empty meta {}",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "N38",
+  "name": "insufficient path with a single fold {'0': {'held_sessions': 29}}",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "N39",
+  "name": "insufficient path, folds carry garbage fields (weights 'x', selected_arm 7)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "N40",
+  "name": "insufficient path, sessions 0, folds all held 0",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "insufficient_sessions",
+  "extra": ""
+ },
+ {
+  "id": "N41",
+  "name": "deep nesting 200000 '[' in a root extra key",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "scorer_exception:RecursionError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N42",
+  "name": "NaN token in a root extra key",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N43",
+  "name": "-Infinity token as an MAE",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N44",
+  "name": "1e400 float literal as an MAE",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N45",
+  "name": "duplicate key inside decisions.predictions",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N46",
+  "name": "UTF-8 BOM before the receipt JSON",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:JSONDecodeError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N47",
+  "name": "receipt is a JSON array",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N48",
+  "name": "receipt is 'null'",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N49",
+  "name": "receipt is empty",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:JSONDecodeError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N50",
+  "name": "receipt bytes not UTF-8",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:UnicodeDecodeError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N51",
+  "name": "5000-digit integer literal",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "strict_json:ValueError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N52",
+  "name": "10**4000 as valid_clips (exact int path)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "slot_accounting_inconsistent",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N53",
+  "name": "10**400 as held_sessions and training_clean_cap",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "fold_held_sessions_do_not_sum",
+   "fold_training_numbers_invalid",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N54",
+  "name": "SHA256SUMS with CRLF line endings (benign)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N55",
+  "name": "SHA256SUMS hashes upper-case",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "artifact_hash_mismatch:PHYSIOTRUST_E31C_COVERAGE.json",
+   "artifact_hash_mismatch:physiotrust_e31c_study.json"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N56",
+  "name": "SHA256SUMS binary marker '*name'",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "artifact_hash_mismatch:PHYSIOTRUST_E31C_COVERAGE.json",
+   "artifact_hash_mismatch:physiotrust_e31c_study.json",
+   "bundle_listing_not_exact"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N57",
+  "name": "SHA256SUMS with './' path prefix",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "artifact_hash_mismatch:PHYSIOTRUST_E31C_COVERAGE.json",
+   "artifact_hash_mismatch:physiotrust_e31c_study.json",
+   "bundle_listing_not_exact"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N58",
+  "name": "SHA256SUMS name with trailing space (strip() normalises it)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N59",
+  "name": "string MAE '0.5'",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "mae_not_finite_nonnegative",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N60",
+  "name": "folds as a list",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "folds_not_four",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N61",
+  "name": "fold weights values as strings",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "fold_weights_not_simplex:MIX_T",
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N62",
+  "name": "selected_arm = 'SELECTED'",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "labels_not_rederivable",
+   "selected_arm_not_in_a0",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N63",
+  "name": "frozen family order swapped",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "frozen_constants_differ"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N64",
+  "name": "frozen eps_train as 0.0025000000000000001 (same float)",
+  "expect": "score",
+  "verdict": "PASSED",
+  "outcome": "ok",
+  "problems": [],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N65",
+  "name": "insufficient_sessions = 'false' (string)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "insufficient_flag_not_boolean",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N66",
+  "name": "insufficient_sessions = 0 (int)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "insufficient_flag_not_boolean"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N67",
+  "name": "E31C analysis is a list",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "e31c_not_computed"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N68",
+  "name": "a whole modality absent (null) in mae_modality, as _json_safe would write NaN",
+  "expect": "info",
+  "verdict": "CAUGHT",
+  "outcome": "info",
+  "problems": [
+   "labels_not_rederivable",
+   "stored_label_clean_differs_from_rederived",
+   "stored_label_differs_from_rederived",
+   "stored_label_fixed_clean_differs_from_rederived",
+   "stored_label_negative_control_differs_from_rederived",
+   "stored_label_shrink_differs_from_rederived",
+   "stored_predictions_differs_from_rederived",
+   "stored_status_differs_from_rederived",
+   "worst_modality_not_rederived"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "T01",
+  "name": "simulated race: receipt swapped after checksum verification (fixture mode)",
+  "expect": "info",
+  "verdict": "PASSED",
+  "outcome": "info",
+  "problems": [],
+  "label": "trim_component_not_selected",
+  "extra": "{'receipt_sha256_matches_SUMS': None}"
+ },
+ {
+  "id": "N69",
+  "name": "score(bundle_dir=None)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "scorer_exception:TypeError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N70",
+  "name": "score(bundle_dir=<a file>)",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "missing_sha256sums",
+   "strict_json:FileNotFoundError"
+  ],
+  "label": null,
+  "extra": ""
+ },
+ {
+  "id": "N71",
+  "name": "MOCK mounted, provenance path is a directory",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "unreadable_trusted_provenance:PermissionError"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ },
+ {
+  "id": "N72",
+  "name": "MOCK mounted, provenance not UTF-8",
+  "expect": "catch",
+  "verdict": "CAUGHT",
+  "outcome": "ok",
+  "problems": [
+   "unreadable_trusted_provenance:UnicodeDecodeError"
+  ],
+  "label": "max_regret_difference_inconclusive",
+  "extra": ""
+ }
+]

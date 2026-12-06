@@ -1,0 +1,1916 @@
+{
+ "e13_resp_cov90_by_gain": {
+  "value": {
+   "0.5": {
+    "BASE": 0.4446,
+    "RAW": 0.6269,
+    "MAF_ENV": 0.938
+   },
+   "0.71": {
+    "BASE": 0.822,
+    "RAW": 0.856,
+    "MAF_ENV": 0.9702
+   },
+   "1.41": {
+    "BASE": 0.7846,
+    "RAW": 0.827,
+    "MAF_ENV": 0.9914
+   },
+   "2.0": {
+    "BASE": 0.3966,
+    "RAW": 0.6524,
+    "MAF_ENV": 0.9757
+   }
+  },
+  "source": "physiotrust/evidence.json:HABS-E13-IDENTIFIABILITY.H2.resp_amp_cov90_by_gain"
+ },
+ "e13_groups": {
+  "value": {
+   "invariant": 3,
+   "log_additive": 1,
+   "gain_sensitive": 6
+  },
+  "source": "physiotrust/evidence.json:HABS-E13-IDENTIFIABILITY.H3.groups"
+ },
+ "e13_ids_queries": {
+  "value": [
+   109,
+   4195
+  ],
+  "source": "physiotrust/evidence.json:HABS-E13-IDENTIFIABILITY.ids/queries"
+ },
+ "e16_levels90": {
+  "value": {
+   "CF": {
+    "cov": 0.9119,
+    "cov_ci95": [
+     0.9028,
+     0.9206
+    ],
+    "joint": 0.5232,
+    "joint_ci95": [
+     0.4904,
+     0.5577
+    ],
+    "isc": 6.6699,
+    "wid": 4.3462,
+    "min_coordinate_cov": 0.9006
+   },
+   "SPLIT_SUB": {
+    "cov": 0.9081,
+    "cov_ci95": [
+     0.8968,
+     0.919
+    ],
+    "joint": 0.5027,
+    "joint_ci95": [
+     0.4623,
+     0.5428
+    ],
+    "isc": 8.1884,
+    "wid": 6.055,
+    "min_coordinate_cov": 0.8623
+   },
+   "SPLIT_POOLED": {
+    "cov": 0.9296,
+    "cov_ci95": [
+     0.9208,
+     0.9378
+    ],
+    "joint": 0.6007,
+    "joint_ci95": [
+     0.5676,
+     0.6332
+    ],
+    "isc": 6.9642,
+    "wid": 5.1329,
+    "min_coordinate_cov": 0.9253
+   },
+   "MAX_SCORE": {
+    "cov": 0.9834,
+    "cov_ci95": [
+     0.9804,
+     0.9864
+    ],
+    "joint": 0.8868,
+    "joint_ci95": [
+     0.8667,
+     0.9051
+    ],
+    "isc": 10.7326,
+    "wid": 9.8217,
+    "min_coordinate_cov": 0.9326
+   }
+  },
+  "source": "physiotrust/evidence.json:HABS-E16-SPLIT-CONFORMAL.levels.90"
+ },
+ "e16_labels": {
+  "value": {
+   "H1": "validity_is_costly",
+   "H2a": "marginal_intervals_not_jointly_valid",
+   "H2b": "joint_target_not_met",
+   "H2c": "bonferroni_infeasible"
+  },
+  "source": "physiotrust/evidence.json:HABS-E16-SPLIT-CONFORMAL.H1..H2c"
+ },
+ "e16_isc_change": {
+  "value": [
+   0.2277,
+   [
+    0.1307,
+    0.3625
+   ]
+  ],
+  "source": "physiotrust/evidence.json:HABS-E16-SPLIT-CONFORMAL.isc_rel_change_split_vs_cf_90"
+ },
+ "e16_sessions_queries": {
+  "value": [
+   109,
+   4195
+  ],
+  "source": "physiotrust/evidence.json:HABS-E16-SPLIT-CONFORMAL"
+ },
+ "e16_run": {
+  "value": 46278657569,
+  "source": "physiotrust/evidence.json:HABS-E16-SPLIT-CONFORMAL.workflow_run"
+ },
+ "e19_session_fraction_ge80_rate": {
+  "value": 0.908256880733945,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.session_fraction_ge80_rate"
+ },
+ "e19_session_fraction_ci95": {
+  "value": [
+   0.8532110091743119,
+   0.9541284403669725
+  ],
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.session_fraction_ci95"
+ },
+ "e19_finite_query_availability": {
+  "value": 1.0,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.finite_query_availability"
+ },
+ "e19_sessions": {
+  "value": 109,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.sessions"
+ },
+ "e19_queries": {
+  "value": 4195,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.queries"
+ },
+ "e19_useful_and_covered_rate": {
+  "value": 0.9079856972586412,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.useful_and_covered_rate"
+ },
+ "e19_useful_and_covered_rate_participant_balanced": {
+  "value": 0.9102367966955798,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.useful_and_covered_rate_participant_balanced"
+ },
+ "e19_width_ratio_vs_stage_a_cf": {
+  "value": 2.3187448021862447,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.width_ratio_vs_stage_a_cf"
+ },
+ "e19_stage_c_adaptive_usable_support": {
+  "value": 7.440366972477064,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.stage_c_adaptive_usable_support"
+ },
+ "e19_stage_c_fixed_k10_usable_support": {
+  "value": 9.522935779816514,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.stage_c_fixed_k10_usable_support"
+ },
+ "e19_stage_c_adaptive_late_isc": {
+  "value": 7.1033621981478765,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.stage_c_adaptive_late_isc"
+ },
+ "e19_stage_c_fixed_k5_late_isc": {
+  "value": 8.392772001978825,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.stage_c_fixed_k5_late_isc"
+ },
+ "e19_workflow_run_id": {
+  "value": "47458157945",
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.workflow_run_id"
+ },
+ "e19_device_reported": {
+  "value": "cpu",
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.device_reported"
+ },
+ "e19_receipt_sha256": {
+  "value": "92d25af72a128f95571a9a682a6e16efc210d685ec43c82b10760923cbbf51b5",
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.receipt_sha256"
+ },
+ "e19_elapsed_seconds": {
+  "value": 786.807,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.elapsed_seconds"
+ },
+ "e19_primary_e19_status": {
+  "value": "session_fraction_accepted",
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.primary_e19_status"
+ },
+ "e19_worst_modality_cov": {
+  "value": 0.9409445527741173,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.worst_modality_cov"
+ },
+ "e19_slot_reduction": {
+  "value": 0.2186897880539499,
+  "source": "derived: 1 - EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E19.stage_c_adaptive_usable_support / stage_c_fixed_k10_usable_support"
+ },
+ "e20_t3_minus_t2": {
+  "value": [
+   0.00014751986618677382,
+   -0.004688061368593756,
+   0.006496369736844543
+  ],
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E20.t3_minus_t2"
+ },
+ "e20_status": {
+  "value": "practical_gain_excluded",
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E20.primary_e20_status"
+ },
+ "e20_pairs": {
+  "value": 100838,
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E20.untied_fold_matched_pairs"
+ },
+ "e20_run": {
+  "value": "47460183328",
+  "source": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json:mounted_executions.E20.workflow_run_id"
+ },
+ "b5_isc": {
+  "value": {
+   "personal": 7.4374,
+   "global": 7.8467,
+   "raw": 7.4394,
+   "shuffled": 8.2181
+  },
+  "source": "physiotrust/evidence.json:REL-H100-B5.intervals.90.interval_score"
+ },
+ "b5_cov_personal": {
+  "value": [
+   0.9125,
+   0.9029,
+   0.9217
+  ],
+  "source": "physiotrust/evidence.json:REL-H100-B5.intervals.90.coverage"
+ },
+ "b5_gain_global_pct": {
+  "value": 5.216,
+  "source": "physiotrust/evidence.json:REL-H100-B5.intervals.90.gains.global"
+ },
+ "e17_prefix": {
+  "value": [
+   190,
+   0
+  ],
+  "source": "physiotrust/evidence.json:HABS-E17-INFORMATION-TIME.prefix.PREPROCESSED"
+ },
+ "e15_e18_targets": {
+  "value": {
+   "clean_0_1_relative": {
+    "rho_cd": 0.5088,
+    "rho_cd_ci95": [
+     0.3346,
+     0.6734
+    ],
+    "rho_react": 0.1607,
+    "rho_react_ci95": [
+     -0.0055,
+     0.3381
+    ],
+    "h1_pass": false,
+    "people": 94
+   },
+   "clean_2_2_relative": {
+    "rho_cd": 0.7608,
+    "rho_cd_ci95": [
+     0.6473,
+     0.8446
+    ],
+    "rho_react": 0.2895,
+    "rho_react_ci95": [
+     0.0859,
+     0.4721
+    ],
+    "h1_pass": true,
+    "people": 94
+   },
+   "clean_1_3_relative": {
+    "rho_cd": 0.6569,
+    "rho_cd_ci95": [
+     0.5261,
+     0.7782
+    ],
+    "rho_react": 0.0865,
+    "rho_react_ci95": [
+     -0.1759,
+     0.2956
+    ],
+    "h1_pass": false,
+    "people": 94
+   },
+   "clean_2_2_change": {
+    "rho_cd": 0.2738,
+    "rho_cd_ci95": [
+     0.0747,
+     0.4484
+    ],
+    "rho_react": -0.1514,
+    "rho_react_ci95": [
+     -0.3513,
+     0.048
+    ],
+    "h1_pass": false,
+    "people": 94
+   },
+   "heart_rate_change": {
+    "rho_cd": 0.5155,
+    "rho_cd_ci95": [
+     0.2988,
+     0.6918
+    ],
+    "rho_react": 0.2612,
+    "rho_react_ci95": [
+     -0.2226,
+     0.5985
+    ],
+    "h1_pass": false,
+    "people": 92
+   },
+   "rr_mad": {
+    "rho_cd": 0.5855,
+    "rho_cd_ci95": [
+     0.2583,
+     0.8282
+    ],
+    "rho_react": 0.2641,
+    "rho_react_ci95": [
+     0.0124,
+     0.4888
+    ],
+    "h1_pass": true,
+    "people": 92
+   },
+   "eda_rise": {
+    "rho_cd": 0.6168,
+    "rho_cd_ci95": [
+     0.4334,
+     0.7495
+    ],
+    "rho_react": 0.1056,
+    "rho_react_ci95": [
+     -0.354,
+     0.5567
+    ],
+    "h1_pass": false,
+    "people": 59
+   },
+   "eda_late_change": {
+    "rho_cd": 0.3018,
+    "rho_cd_ci95": [
+     0.0931,
+     0.585
+    ],
+    "rho_react": 0.2163,
+    "rho_react_ci95": [
+     -0.142,
+     0.5426
+    ],
+    "h1_pass": false,
+    "people": 59
+   },
+   "resp_log_amplitude": {
+    "rho_cd": 0.6601,
+    "rho_cd_ci95": [
+     0.4814,
+     0.8089
+    ],
+    "rho_react": 0.0267,
+    "rho_react_ci95": [
+     -0.2064,
+     0.2805
+    ],
+    "h1_pass": false,
+    "people": 94
+   },
+   "resp_late_amp_ratio": {
+    "rho_cd": 0.2361,
+    "rho_cd_ci95": [
+     -0.1097,
+     0.5855
+    ],
+    "rho_react": -0.0336,
+    "rho_react_ci95": [
+     -0.2464,
+     0.1869
+    ],
+    "h1_pass": false,
+    "people": 94
+   }
+  },
+  "source": "physiotrust/evidence.json:HABS-E15-INDIVIDUAL-PERSISTENCE.targets + HABS-E18-INDIVIDUAL-REACTIVITY.targets"
+ },
+ "e15_H1_targets": {
+  "value": [
+   "clean_0_1_relative",
+   "clean_2_2_relative",
+   "clean_1_3_relative",
+   "clean_2_2_change",
+   "heart_rate_change",
+   "rr_mad",
+   "eda_rise",
+   "resp_log_amplitude"
+  ],
+  "source": "physiotrust/evidence.json:HABS-E15-INDIVIDUAL-PERSISTENCE.H1"
+ },
+ "e18_level_minus_react": {
+  "value": [
+   0.3946,
+   0.2978,
+   0.5106
+  ],
+  "source": "physiotrust/evidence.json:HABS-E18-INDIVIDUAL-REACTIVITY.H2_delta"
+ },
+ "e24cL_dd_TASTE_vs_T0": {
+  "value": [
+   0.0767024959702658,
+   0.04488846483397191,
+   0.10682868799453588
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:e23c_scale_challenge.contrasts.TASTE_vs_T0"
+ },
+ "e24cL_dd_SCALE_ROLL_vs_T0": {
+  "value": [
+   0.04711805516706602,
+   0.015502211254047773,
+   0.08135076566971347
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:e23c_scale_challenge.contrasts.SCALE_ROLL_vs_T0"
+ },
+ "e24cL_dd_SCALE_SUP_vs_T0": {
+  "value": [
+   0.03452182074011456,
+   0.002303330806838049,
+   0.06508490435121614
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:e23c_scale_challenge.contrasts.SCALE_SUP_vs_T0"
+ },
+ "e24cL_dd_TASTE_vs_SCALE_ROLL": {
+  "value": [
+   0.029584440803199774,
+   0.0019438417884747555,
+   0.05822009453197484
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:e23c_scale_challenge.contrasts.TASTE_vs_SCALE_ROLL"
+ },
+ "e24cL_dd_n": {
+  "value": [
+   700517,
+   211
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:e23c_scale_challenge.dd"
+ },
+ "e24cL_T_vs_REF:acc": {
+  "value": [
+   0.007131007339026739,
+   0.0036198552493372014,
+   0.011426078022493059
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:analysis.contrasts.T_vs_REF:acc"
+ },
+ "e24cL_T_vs_REF:ll_reduction": {
+  "value": [
+   0.00733318653964844,
+   0.0042721624706780915,
+   0.010417321903814175
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:analysis.contrasts.T_vs_REF:ll_reduction"
+ },
+ "e24cL_B2_vs_B1:acc": {
+  "value": [
+   -0.00017359905236037247,
+   -0.0029603535909084626,
+   0.0021034430800011554
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:analysis.contrasts.B2_vs_B1:acc"
+ },
+ "e24cL_B2_vs_B1:ll_reduction": {
+  "value": [
+   0.012795139546544243,
+   0.004508311392989536,
+   0.022174884723943383
+  ],
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:analysis.contrasts.B2_vs_B1:ll_reduction"
+ },
+ "e24cL_label": {
+  "value": "inconclusive",
+  "source": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json:decision.label"
+ },
+ "e25c_RC_vs_R0:acc": {
+  "value": [
+   -1.585423112329107e-05,
+   -0.0002806251231253937,
+   0.00023871130829181226
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RC_vs_R0:acc"
+ },
+ "e25c_RC_vs_R0:ll_reduction": {
+  "value": [
+   0.008074832896515446,
+   0.003160278773840647,
+   0.01380340370905586
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RC_vs_R0:ll_reduction"
+ },
+ "e25c_RT_vs_RC:acc": {
+  "value": [
+   0.006394845140019055,
+   0.0028825852753184156,
+   0.010467235638467616
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RT_vs_RC:acc"
+ },
+ "e25c_RT_vs_RC:ll_reduction": {
+  "value": [
+   0.00862139095322151,
+   0.005493046272784298,
+   0.011743456755206714
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RT_vs_RC:ll_reduction"
+ },
+ "e25c_RT_vs_RC:decision_loss_reduction": {
+  "value": [
+   0.005594780739753311,
+   0.0029792616483464165,
+   0.00830445833144056
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RT_vs_RC:decision_loss_reduction"
+ },
+ "e25c_RT_vs_NT:acc": {
+  "value": [
+   -0.00532156055974228,
+   -0.010810739374683475,
+   1.75534327843869e-05
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RT_vs_NT:acc"
+ },
+ "e25c_RT_vs_NT:ll_reduction": {
+  "value": [
+   -0.006951061767388412,
+   -0.012348968488749926,
+   -0.0013986134354238814
+  ],
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.contrasts.RT_vs_NT:ll_reduction"
+ },
+ "e25c_label": {
+  "value": "inconclusive",
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:decision.label"
+ },
+ "e25c_decision_changes": {
+  "value": {
+   "share_pairs_ordering_changed": 0.06105880762988891,
+   "correct_changes_share": 0.033140666253513355,
+   "incorrect_changes_share": 0.0267458211134943,
+   "changes_on_ties_share": 0.0011723202628812544,
+   "ll_gain_from_changed_pairs": 0.0019322488537852605,
+   "ll_gain_from_unchanged_pairs": 0.0066891420994362495
+  },
+  "source": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json:analysis.decision_changes"
+ },
+ "math_witness": {
+  "value": {
+   "inputs": {
+    "z_pop": -0.01,
+    "z_pos": -3.0,
+    "alpha": 0.79,
+    "coef_source": "E25C fold 0"
+   },
+   "eta_R0": -0.0009566086532851216,
+   "eta_RC": 0.0026218170694348886,
+   "p_R0": 0.4997608478549161,
+   "p_RC": 0.500655453891897,
+   "opposite_signs": true,
+   "reversal_interval_z_pop_at_this_z_pos": [
+    -0.012102869345920284,
+    -0.009535520591434452
+   ],
+   "reversal_interval_z_pop_at_alpha_1": [
+    -0.009561266783277025,
+    -0.009535520591434452
+   ],
+   "conf_arm_on_same_input": {
+    "eta_conf": -0.0007557208360952461,
+    "same_sign_as_R0": true
+   }
+  },
+  "source": "research/arena/challenger_a/ascent/math/DECISION_MATH_RESULTS.json:witness"
+ },
+ "math_check": {
+  "value": {
+   "correct_minus_incorrect": 0.006394845140019055,
+   "reported_delta_accuracy": 0.006394845140019055,
+   "accuracy_identity_residual": 0.0,
+   "ll_changed_plus_unchanged": 0.00862139095322151,
+   "reported_ll_reduction": 0.00862139095322151,
+   "ll_identity_residual": 0.0,
+   "share_ll_gain_on_unchanged_pairs": 0.7758773654658072,
+   "unchanged_pair_share": 0.9389411923701111,
+   "net_correct_per_reversal": 0.10473255846694118
+  },
+  "source": "research/arena/challenger_a/ascent/math/DECISION_MATH_RESULTS.json:e25c_aggregate_check"
+ },
+ "math_dl": {
+  "value": {
+   "R0": {
+    "accuracy_tie_half": 0.692466764599612,
+    "log_loss_tie_split": 0.5859894518435517,
+    "decision_loss": 0.27822677135911833,
+    "decision_coverage": 0.6037699181444538
+   },
+   "RC": {
+    "accuracy_tie_half": 0.6924509103684886,
+    "log_loss_tie_split": 0.5779146189470361,
+    "decision_loss": 0.27583280771180396,
+    "decision_coverage": 0.5906401802026482
+   },
+   "RT": {
+    "accuracy_tie_half": 0.6988457555085077,
+    "log_loss_tie_split": 0.5692932279938148,
+    "decision_loss": 0.27023802697205057,
+    "decision_coverage": 0.6100419936217258
+   }
+  },
+  "source": "research/arena/challenger_a/ascent/math/DECISION_MATH_RESULTS.json:e25c_decision_loss_and_coverage"
+ },
+ "e22_T1C_minus_T0C": {
+  "value": [
+   -0.008646762199009062,
+   -0.032956756198055805,
+   0.01780773408628084
+  ],
+  "source": "research/arena/challenger_a/E22_RESULTS.json:primary_person_disjoint_5fold.contrasts.T1C_minus_T0C"
+ },
+ "e23cM_T1DC_minus_T0DC": {
+  "value": [
+   -0.0025670140489522097,
+   -0.02928828039788694,
+   0.024400070391382738
+  ],
+  "source": "research/arena/challenger_a/e23c/E23C_PART_M_RESULTS.json:analysis.dd.contrasts.T1DC_minus_T0DC"
+ },
+ "e23cM_TASTE_minus_T0": {
+  "value": [
+   0.06280881342231182,
+   0.03388283318975562,
+   0.09466758206127063
+  ],
+  "source": "research/arena/challenger_a/e23c/E23C_PART_M_RESULTS.json:analysis.dd.contrasts.TASTE_minus_T0"
+ },
+ "e23cL_TASTE_minus_T0": {
+  "value": [
+   0.0767024959702658,
+   0.04488846483397191,
+   0.10682868799453588
+  ],
+  "source": "research/arena/challenger_a/e23c/E23C_PART_L_RESULTS.json:analysis.dd.contrasts.TASTE_minus_T0"
+ },
+ "e22_n": {
+  "value": {
+   "untied_fold_matched_pairs": 61256,
+   "n_participants": 203,
+   "n_videos": 252
+  },
+  "source": "research/arena/challenger_a/E22_RESULTS.json:primary_person_disjoint_5fold"
+ },
+ "e24cM_PH1_vs_T:acc": {
+  "value": [
+   -3.47863523238305e-05,
+   -0.0020673595669268535,
+   0.001793890951806278
+  ],
+  "source": "research/arena/challenger_a/e24c/mounted/SCORE_E24C.json:primary.PH1_vs_T:acc"
+ },
+ "e24cM_T_vs_REF:acc": {
+  "value": [
+   0.008130830460628161,
+   0.004056797819769421,
+   0.012904959866164188
+  ],
+  "source": "research/arena/challenger_a/e24c/mounted/SCORE_E24C.json:primary.T_vs_REF:acc"
+ },
+ "e24cM_PH1_vs_T:ll_reduction": {
+  "value": [
+   -5.3208434964414e-05,
+   -0.000878189268314471,
+   0.0006277944974426913
+  ],
+  "source": "research/arena/challenger_a/e24c/mounted/SCORE_E24C.json:primary.PH1_vs_T:ll_reduction"
+ },
+ "e24cM_PH0_vs_REF:acc": {
+  "value": [
+   0.000482339797469285,
+   -0.0020584289348938587,
+   0.002734888817551368
+  ],
+  "source": "research/arena/challenger_a/e24c/mounted/physiotrust_e24c_study.json:E24C.analysis.contrasts.PH0_vs_REF:acc"
+ },
+ "e24cM_design": {
+  "value": {
+   "pairs_total": 202996,
+   "rating_ties_excluded": 2573,
+   "untied_pairs": 200423,
+   "n_participants": 203,
+   "n_videos": 252,
+   "n_themes": 84,
+   "n_sessions": 322,
+   "pairs_with_taste_a": 0.36164013112267557,
+   "pairs_with_taste_b": 0.3074148176606477
+  },
+  "source": "research/arena/challenger_a/e24c/mounted/physiotrust_e24c_study.json:E24C.analysis.design"
+ },
+ "e24cM_label": {
+  "value": "physiology_ordering_meaningful_gain_excluded",
+  "source": "research/arena/challenger_a/e24c/mounted/physiotrust_e24c_study.json:E24C.decisions.label"
+ },
+ "e24cM_scorer_status": {
+  "value": "scored",
+  "source": "research/arena/challenger_a/e24c/mounted/SCORE_E24C.json:status"
+ },
+ "dur_C_physical_annotation_s": {
+  "value": {
+   "n": 4941,
+   "min": 7.082,
+   "p01": 7.9622,
+   "p05": 9.77,
+   "p10": 10.136,
+   "median": 10.254,
+   "p90": 10.342,
+   "p95": 10.363,
+   "max": 11.601,
+   "mean": 10.1825
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:C_physical_annotation_s"
+ },
+ "dur_B_declared_duration_s": {
+  "value": {
+   "n": 4941,
+   "min": 10.0,
+   "p01": 10.0,
+   "p05": 10.0,
+   "p10": 10.0,
+   "median": 10.0,
+   "p90": 10.0,
+   "p95": 10.0,
+   "max": 10.0,
+   "mean": 10.0
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:B_declared_duration_s"
+ },
+ "dur_share_valid_ECG_with_ge2_beats_every_bin": {
+  "value": {
+   "bins_2": 1.0,
+   "bins_3": 0.9911,
+   "bins_5": 0.2567,
+   "bins_6": 0.0435
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:share_valid_ECG_with_ge2_beats_every_bin"
+ },
+ "dur_breath_peaks_in_D20": {
+  "value": {
+   "n": 4941,
+   "min": 0.0,
+   "p01": 0.0,
+   "p05": 1.0,
+   "p10": 1.0,
+   "median": 2.0,
+   "p90": 3.0,
+   "p95": 3.0,
+   "max": 8.0,
+   "mean": 2.2157
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:breath_peaks_in_D20"
+ },
+ "dur_beats_in_D20": {
+  "value": {
+   "n": 4850,
+   "min": 5.0,
+   "p01": 7.0,
+   "p05": 8.0,
+   "p10": 9.0,
+   "median": 11.0,
+   "p90": 13.0,
+   "p95": 14.0,
+   "max": 24.0,
+   "mean": 10.8456
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:beats_in_D20"
+ },
+ "dur_aligned_trials": {
+  "value": 4941,
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:aligned_trials"
+ },
+ "dur_recordings_audited": {
+  "value": 100,
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:recordings_audited"
+ },
+ "dur_eye_access_violations": {
+  "value": 0,
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:eye_access_violations"
+ },
+ "dur_F_quality_valid_share_on_D20": {
+  "value": {
+   "ECG": 0.9816,
+   "EDA": 0.8183,
+   "Respiration": 1.0
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:F_quality_valid_share_on_D20"
+ },
+ "dur_F_all_three_valid_share": {
+  "value": 0.8002,
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:F_all_three_valid_share"
+ },
+ "dur_count_by_threshold_on_C_minus_guard": {
+  "value": {
+   "C_minus_guard_ge_4.0": 4941,
+   "C_minus_guard_ge_6.0": 4941,
+   "C_minus_guard_ge_8.0": 4890,
+   "C_minus_guard_ge_9.0": 4806,
+   "C_minus_guard_ge_9.5": 4709,
+   "C_minus_guard_ge_9.9": 4593,
+   "C_minus_guard_ge_9.95": 4546,
+   "C_minus_guard_ge_10.0": 4505,
+   "C_minus_guard_ge_12.0": 0,
+   "C_minus_guard_ge_15.0": 0,
+   "C_minus_guard_ge_20.0": 0,
+   "C_minus_guard_ge_30.0": 0
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:count_by_threshold_on_C_minus_guard"
+ },
+ "dur_e26c_eligible": {
+  "value": 0,
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:e26c_freeze_eligible_trials (D26>=12)"
+ },
+ "dur_pair_support": {
+  "value": {
+   "e26c_freeze_D26_ge_12": {
+    "candidate_pairs": 75065,
+    "pairs_both_ok": 0,
+    "share": 0.0
+   },
+   "all_three_modalities_valid_D20": {
+    "candidate_pairs": 75065,
+    "pairs_both_ok": 58291,
+    "share": 0.7765
+   }
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:pair_support"
+ },
+ "dur_by_cohort_day": {
+  "value": {
+   "cohort2_day1": 3512,
+   "cohort4_day1": 1429
+  },
+  "source": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json:by_cohort_day"
+ },
+ "e27c": {
+  "value": {
+   "campaign": "E27C",
+   "status": "mounted, strict-scored (score_e27c/1: scored, decision_class scientific, problems [])",
+   "label": "temporal_order_gain_excluded",
+   "label_physiology": "same_horizon_physiology_gain_excluded",
+   "label_temporal": "temporal_order_gain_excluded",
+   "margin": 0.01,
+   "metric_note": "pairwise ordering accuracy differences; 95% crossed participant x video bootstrap, 1000 draws; exposed population (explanatory, not independent confirmation)",
+   "contrasts": {
+    "P_vs_T:acc": {
+     "mean": -0.0003956725876495603,
+     "ci95": [
+      -0.0037464553142492877,
+      0.0022665112866198903
+     ],
+     "valid_draws": 1000
+    },
+    "S_vs_T:acc": {
+     "mean": -0.0006262952079288059,
+     "ci95": [
+      -0.0031063040527742167,
+      0.0014767765112829517
+     ],
+     "valid_draws": 1000
+    },
+    "P_vs_P_DONOR:acc": {
+     "mean": 0.0002372976886799415,
+     "ci95": [
+      -0.0033143739646587576,
+      0.0032945944240467652
+     ],
+     "valid_draws": 1000
+    },
+    "u|P_vs_O:acc": {
+     "mean": 0.0010944963824473187,
+     "ci95": [
+      -0.0030501438283883167,
+      0.005721947066749934
+     ],
+     "valid_draws": 1000
+    },
+    "u|P_vs_S:acc": {
+     "mean": 0.0008169695714763585,
+     "ci95": [
+      -0.0027609652601547556,
+      0.004361993335694154
+     ],
+     "valid_draws": 1000
+    }
+   },
+   "ll_reduction": {
+    "full|P_vs_T": {
+     "mean": -0.001070498312424088,
+     "ci95": [
+      -0.004075961455604524,
+      0.0006286270300774793
+     ],
+     "valid_draws": 1000
+    },
+    "u|P_vs_O": {
+     "mean": 6.549315822274889e-05,
+     "ci95": [
+      -0.0031641446918756755,
+      0.003383076043149311
+     ],
+     "valid_draws": 1000
+    }
+   },
+   "support": {
+    "rows": 14557,
+    "participants": 203,
+    "sessions": 322,
+    "videos": 252,
+    "candidate_pairs": 202996,
+    "usable_temporal_pairs": 126064,
+    "pair_share": 0.6210171628997616,
+    "participant_mean_share": 0.658344484600809,
+    "participants_with_any_usable_pair": 183,
+    "gate_passed": true
+   },
+   "row_valid_share": {
+    "eda": 0.690939067115477,
+    "ecg": 0.9306862677749537,
+    "rsp": 1.0
+   },
+   "design": {
+    "full": {
+     "pairs_total": 202996,
+     "rating_ties_excluded": 2573,
+     "untied_pairs": 200423,
+     "n_participants": 203,
+     "n_videos": 252,
+     "n_themes": 84,
+     "n_sessions": 322,
+     "pairs_with_taste_a": 0.36164013112267557,
+     "pairs_with_taste_b": 0.3074148176606477,
+     "usable_temporal_pairs": 124491,
+     "usable_temporal_pair_share": 0.6211412861797299,
+     "participant_mean_usable_share": 0.6587064617167546,
+     "pairs_with_donor": 161352
+    },
+    "u": {
+     "pairs_total": 126064,
+     "rating_ties_excluded": 1573,
+     "untied_pairs": 124491,
+     "n_participants": 182,
+     "n_videos": 239,
+     "n_themes": 84,
+     "n_sessions": 250,
+     "pairs_with_taste_a": 0.36424319830349183,
+     "pairs_with_taste_b": 0.30299379071579474,
+     "usable_temporal_pairs": 124491,
+     "usable_temporal_pair_share": 1.0,
+     "participant_mean_usable_share": 1.0,
+     "pairs_with_donor": 124394
+    }
+   },
+   "device": "cpu",
+   "device_probe": {
+    "compute_device": "cpu",
+    "cuda_visible": true,
+    "gpu_name": "NVIDIA H100 NVL",
+    "torch": "2.14.1+cu126"
+   },
+   "execution": {
+    "revision": "5b75090ccc26c89261422d67125028614e8d078d",
+    "frozen_candidate": "898ceeb",
+    "workflow_run": "47565969898",
+    "job": "<TEAM_KEY>--20261205T203320-879f38",
+    "revert": "327ff80"
+   },
+   "sources": {
+    "receipt_sha256": "c5a298855087150b593cf2673419037d6dc04b3c56715751699cc96f1ea05eeb",
+    "score": "e27c/SCORE_E27C.json",
+    "provenance": "e27c/TRUSTED_PROVENANCE_E27C.json"
+   },
+   "caveats": [
+    "organizer permission owner-asserted; document not seen by agent; judging eligibility of December runs unverified",
+    "compute device cpu although an H100 was visible",
+    "pre-onset EDA read by the unchanged E20 pass enters no E27C feature, gate or arm (audit m1)",
+    "full-population donor contrast is conservative under unmatched missingness (audit m3)"
+   ]
+  },
+  "source": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json"
+ },
+ "e27c_decision_loss": {
+  "value": {
+   "T": 0.2647225340448286,
+   "P": 0.26570520855353996,
+   "O": 0.2661514335378148,
+   "coverage_P": 0.6071560579474968
+  },
+  "source": "research/arena/challenger_a/e27c/mounted/physiotrust_e27c_study.json:E27C.analysis.populations.full.decision_loss"
+ },
+ "e27c_channels_P_vs_T": {
+  "value": {
+   "reversal_share": 0.022181520535498298,
+   "correct_reversal": 0.010892923973924369,
+   "incorrect_reversal": 0.01128859656157393,
+   "ll_reduction_changed": -0.00016388398340646756,
+   "ll_reduction_unchanged": -0.0009066143290176203
+  },
+  "source": "research/arena/challenger_a/e27c/mounted/physiotrust_e27c_study.json:E27C.analysis.populations.full.channels.P_vs_T"
+ },
+ "e27c_abstain_cost": {
+  "value": 0.35,
+  "source": "research/arena/challenger_a/e27c/mounted/physiotrust_e27c_study.json:E27C.analysis.frozen.abstain_cost"
+ },
+ "e28c": {
+  "value": {
+   "campaign": "E28C",
+   "status": "scored (strict score_e28c/1, scientific)",
+   "evidence_class": "measured",
+   "label": "value_use_gain_excluded",
+   "label_safety": "value_use_noninferior_to_T",
+   "label_acquire": "value_acquire_gain_excluded",
+   "headline": "a frozen nested policy that learns when to use same-horizon physiology instead of the history reference did not lower decision loss: reduction -0.0005 [-0.0020, +0.0009] (margin 0.005); an outcome-aware oracle choosing between the same two predictions reached +0.0079, so the margin was not excluded by construction (the oracle reads outcomes: this is reachability within that action family, not power or a learnable policy); the lower bound lies inside the -0.005 non-inferiority margin, a population-average statement and not an individual safety guarantee",
+   "population": "full operational population: 203 participants, 200,423 untied pairs, 6,733 with differing T/P decisions",
+   "decision_loss": {
+    "T_ONLY": 0.2647225340448286,
+    "P_ALWAYS": 0.26570520855353996,
+    "VALUE_USE": 0.26519850268955075,
+    "UNCERTAINTY_USE": 0.26559792974069185,
+    "MAXCONF_USE": 0.2656297455983473,
+    "VALUE_ACQ": 0.26483675565011067,
+    "UNCERTAINTY_ACQ": 0.2651806532248265,
+    "ORACLE_USE": 0.2568309266337395,
+    "RANDOM_USE": 0.26515122320437445,
+    "RANDOM_ACQ": 0.2649660349109618
+   },
+   "contrasts": {
+    "VALUE_USE_vs_T_ONLY": {
+     "mean": -0.0004759686447221542,
+     "ci95": [
+      -0.0019775756677666376,
+      0.0009287613072034194
+     ]
+    },
+    "VALUE_USE_vs_RANDOM_USE": {
+     "mean": -4.727948517627931e-05,
+     "ci95": [
+      -0.001125071496673089,
+      0.0012314390374146395
+     ]
+    },
+    "VALUE_USE_vs_UNCERTAINTY_USE": {
+     "mean": 0.0003994270511411507,
+     "ci95": [
+      -0.00125891090571889,
+      0.002822384092240452
+     ]
+    },
+    "VALUE_USE_vs_P_ALWAYS": {
+     "mean": 0.0005067058639892088,
+     "ci95": [
+      -0.001446664551312888,
+      0.002825746763573798
+     ]
+    },
+    "VALUE_USE_vs_MAXCONF_USE": {
+     "mean": 0.00043124290879657193,
+     "ci95": [
+      -0.0012412541533467572,
+      0.0026998815826053788
+     ]
+    },
+    "VALUE_ACQ_vs_T_ONLY": {
+     "mean": -0.00011422160528207448,
+     "ci95": [
+      -0.0005996547429490862,
+      0.0003885466807427242
+     ]
+    },
+    "VALUE_ACQ_vs_UNCERTAINTY_ACQ": {
+     "mean": 0.000343897574715771,
+     "ci95": [
+      -0.0005056552710200771,
+      0.00176440387556438
+     ]
+    },
+    "VALUE_ACQ_vs_RANDOM_ACQ": {
+     "mean": 0.00012927926085112948,
+     "ci95": [
+      -0.0005464743514760231,
+      0.000988762154245
+     ]
+    },
+    "P_ALWAYS_vs_T_ONLY": {
+     "mean": -0.000982674508711363,
+     "ci95": [
+      -0.004182215967814935,
+      0.0013536123534279663
+     ]
+    },
+    "ORACLE_USE_vs_T_ONLY": {
+     "mean": 0.007891607411089074,
+     "ci95": [
+      0.006306318031989978,
+      0.010102004634117104
+     ]
+    }
+   },
+   "use_accounting": {
+    "use_rate_among_differing": 0.38561875342504864,
+    "differing_share": 0.0362997027503114,
+    "changes_helpful": 0.0061215864059961465,
+    "changes_harmful": 0.007876259718278746,
+    "changes_neutral": 0.0,
+    "uncertainty_use_rate_among_differing": 0.39771938931300055,
+    "random_use_rate_among_differing_expected": 0.3856438416604966,
+    "acquire_rate": 0.22381903427565691,
+    "uncertainty_acquire_rate": 0.24308679399693756
+   },
+   "margin": 0.005,
+   "e27c_reproduction_decision_loss": {
+    "T": 0.2647225340448286,
+    "P": 0.26570520855353996
+   },
+   "execution_revision": "a5543289b1393bd07725634a057cbcfcd7a1aadb",
+   "candidate_revision": "31246e0",
+   "receipt": "e28c/mounted/physiotrust_e28c_study.json",
+   "scorer": "score_e28c/1 (SCORE_E28C.json: scored, scientific)",
+   "caveats": [
+    "exposed population (same mount as E27C): explanatory, not independent confirmation",
+    "USE conditions on post-recording signal quality: retrospective conditional, not pre-video",
+    "a negative applies to this frozen linear value model, not to every possible policy",
+    "no distribution-free risk guarantee; bootstrap intervals conditional on fitted policies",
+    "organiser permission owner-asserted; judging eligibility of December runs unverified",
+    "computed on CPU; no CUDA use claimed"
+   ],
+   "wording_revision": "2026-12-06: oracle and non-inferiority wording narrowed after referee audit (e28c_closure/E28C_CLOSURE.md); numbers unchanged"
+  },
+  "source": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json"
+ },
+ "e29c": {
+  "value": {
+   "evidence_class": "synthetic",
+   "frozen_sha256": "c450a92ec5580b2b76e5b8c2c87242d3777829e4a18d88d8d2d15e1e19a51354",
+   "labels": {
+    "W0_CLEAN": {
+     "GATED": "robust",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "robust",
+     "PERSONAL_CC": "robust",
+     "ROBUST": "robust"
+    },
+    "W1_LOCATION": {
+     "GATED": "harmful",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "harmful",
+     "PERSONAL_CC": "harmful",
+     "ROBUST": "harmful"
+    },
+    "W2_SCALE": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "harmful",
+     "PERSONAL_CC": "harmful",
+     "ROBUST": "degraded"
+    },
+    "W3_SPARSE": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "harmful",
+     "PERSONAL_CC": "harmful",
+     "ROBUST": "robust"
+    },
+    "W4_CHANNEL_LOCAL:coord0": {
+     "GATED": "harmful",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "harmful",
+     "PERSONAL_CC": "harmful",
+     "ROBUST": "harmful"
+    },
+    "W4_CHANNEL_LOCAL:coords1_9": {
+     "GATED": "robust",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "robust",
+     "PERSONAL_CC": "robust",
+     "ROBUST": "robust"
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coord0": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "degraded",
+     "PERSONAL_CC": "degraded",
+     "ROBUST": "degraded"
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coords1_9": {
+     "GATED": "robust",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "robust",
+     "PERSONAL_CC": "degraded",
+     "ROBUST": "robust"
+    },
+    "W5_DISTRIBUTION": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "robust",
+     "PERSONAL_CC": "robust",
+     "ROBUST": "robust"
+    },
+    "W6_SUPPORT:n0": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "degraded",
+     "PERSONAL_CC": "degraded",
+     "ROBUST": "degraded"
+    },
+    "W6_SUPPORT:n1": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "degraded",
+     "PERSONAL_CC": "degraded",
+     "ROBUST": "degraded"
+    },
+    "W6_SUPPORT:n2": {
+     "GATED": "degraded",
+     "GLOBAL": "reference_unused",
+     "PERSONAL": "degraded",
+     "PERSONAL_CC": "degraded",
+     "ROBUST": "degraded"
+    }
+   },
+   "locality": {
+    "W4_CHANNEL_LOCAL:GATED:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:PERSONAL:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:PERSONAL_CC:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:ROBUST:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:GATED:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:PERSONAL:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:PERSONAL_CC:coords1_9_bit_identical_to_W0": false,
+    "W4b_CHANNEL_LOCAL_MISSING:ROBUST:coords1_9_bit_identical_to_W0": true,
+    "W6_n0_personal_equals_global_exactly": true
+   },
+   "n_prediction_checks": 28,
+   "n_prediction_mismatches": 2,
+   "prediction_mismatches": [
+    {
+     "arm": "ROBUST",
+     "expected": [
+      "harmful"
+     ],
+     "match": false,
+     "observed": "degraded",
+     "witness": "W2_SCALE"
+    },
+    {
+     "arm": "ROBUST",
+     "expected": [
+      "degraded"
+     ],
+     "match": false,
+     "observed": "robust",
+     "witness": "W5_DISTRIBUTION"
+    }
+   ],
+   "results_sha256": "f5ed8ff4a96f2e86bfccee136fb273e1f71caa63f5cdc55e6f4b75979dae164f",
+   "rmse": {
+    "W0_CLEAN": {
+     "GATED": 0.381703,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.295488,
+     "PERSONAL_CC": 0.295488,
+     "ROBUST": 0.33573
+    },
+    "W1_LOCATION": {
+     "GATED": 0.71385,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.730847,
+     "PERSONAL_CC": 0.730847,
+     "ROBUST": 0.746533
+    },
+    "W2_SCALE": {
+     "GATED": 0.620454,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.672666,
+     "PERSONAL_CC": 0.672666,
+     "ROBUST": 0.607226
+    },
+    "W3_SPARSE": {
+     "GATED": 0.537055,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.801043,
+     "PERSONAL_CC": 0.801043,
+     "ROBUST": 0.376938
+    },
+    "W4_CHANNEL_LOCAL:coord0": {
+     "GATED": 0.997813,
+     "GLOBAL": 0.622124,
+     "PERSONAL": 1.108065,
+     "PERSONAL_CC": 1.108065,
+     "ROBUST": 1.054211
+    },
+    "W4_CHANNEL_LOCAL:coords1_9": {
+     "GATED": 0.384425,
+     "GLOBAL": 0.613362,
+     "PERSONAL": 0.296325,
+     "PERSONAL_CC": 0.296325,
+     "ROBUST": 0.33684
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coord0": {
+     "GATED": 0.493176,
+     "GLOBAL": 0.622124,
+     "PERSONAL": 0.404804,
+     "PERSONAL_CC": 0.404804,
+     "ROBUST": 0.425997
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coords1_9": {
+     "GATED": 0.384425,
+     "GLOBAL": 0.613362,
+     "PERSONAL": 0.296325,
+     "PERSONAL_CC": 0.388609,
+     "ROBUST": 0.33684
+    },
+    "W5_DISTRIBUTION": {
+     "GATED": 0.486269,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.296236,
+     "PERSONAL_CC": 0.296236,
+     "ROBUST": 0.36167
+    },
+    "W6_SUPPORT:n0": {
+     "GATED": 0.614244,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.614244,
+     "PERSONAL_CC": 0.614244,
+     "ROBUST": 0.614244
+    },
+    "W6_SUPPORT:n1": {
+     "GATED": 0.614244,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.536597,
+     "PERSONAL_CC": 0.536597,
+     "ROBUST": 0.551368
+    },
+    "W6_SUPPORT:n2": {
+     "GATED": 0.614244,
+     "GLOBAL": 0.614244,
+     "PERSONAL": 0.482226,
+     "PERSONAL_CC": 0.482226,
+     "ROBUST": 0.50767
+    }
+   },
+   "schema": "physiotrust.e29c_summary/1"
+  },
+  "source": "research/arena/challenger_a/e29c/E29C_SUMMARY.json"
+ },
+ "e30c": {
+  "value": {
+   "campaign": "E30C",
+   "status": "scored (strict score_e30c/1, scientific)",
+   "evidence_class": "measured",
+   "label": "gate_reduces_spike_harm",
+   "label_clean": "gate_clean_noninferior",
+   "label_robust": "gate_noninferiority_to_robust_not_shown",
+   "label_robust_clean": "gate_noninferior_to_strongest_robust",
+   "headline": "on exactly the E19 held sessions, an exact deletion-envelope gate reduced the harm of a +4 spike on the earliest observed support value of each coordinate by +0.0113 [+0.0096, +0.0133] against the operational personal rule, at a clean-support cost of +0.0017 [+0.0006, +0.0028] (inside the 0.005 margin); always trimming one value did better under the spike (+0.0064 [+0.0044, +0.0084]); the gate flagged only 23% of spiked coordinates (prediction F1 not met), rarely flagged a coherent +-1 shift, and was harmful when support residuals were scaled x3 (not an amplifier-gain change); personal calibration beat the population prior on clean support by +0.0338 [+0.0247, +0.0434]",
+   "headline_wording_note": "6 Dec 2026: wording corrected (spike is per coordinate, not per clip; the gate is not provably blind to a coherent shift; SCALE3 scales normalised residuals, not amplifier gain). Numbers unchanged; the earlier text is in git history at 42ab32d.",
+   "population": {
+    "sessions": 109,
+    "queries": 4195,
+    "e19_key_parity": {
+     "query_key_sha256_matches": true,
+     "sessions_match": true,
+     "queries_match": true
+    }
+   },
+   "contrasts_worse_minus_better": {
+    "CLEAN_BESTROBUST_minus_GATE_TRIM": {
+     "mean": 0.0019258992357372544,
+     "ci95": [
+      -0.0009984861968872845,
+      0.005044237345375028
+     ]
+    },
+    "CLEAN_PERSONAL_minus_GATE_SHRINK": {
+     "mean": -0.0016593028086073702,
+     "ci95": [
+      -0.004044933137613763,
+      1.7114208971363867e-05
+     ]
+    },
+    "CLEAN_PERSONAL_minus_GATE_TRIM": {
+     "mean": -0.0017050287070515609,
+     "ci95": [
+      -0.0028019629980708008,
+      -0.0006303554223952212
+     ]
+    },
+    "CLEAN_POP_minus_GATE_TRIM": {
+     "mean": 0.032046250443391676,
+     "ci95": [
+      0.02250580052057615,
+      0.041648483490319015
+     ]
+    },
+    "CLEAN_POP_minus_PERSONAL": {
+     "mean": 0.03375127915044323,
+     "ci95": [
+      0.02473088272051155,
+      0.04335149747252948
+     ]
+    },
+    "CLEAN_TRIM1_minus_GATE_TRIM": {
+     "mean": 0.0019258992357372544,
+     "ci95": [
+      -0.0012354611051007514,
+      0.004981405666198985
+     ]
+    },
+    "SCALE3_PERSONAL_minus_GATE_TRIM": {
+     "mean": -0.014134093529035927,
+     "ci95": [
+      -0.022230527599152936,
+      -0.005943590093330171
+     ]
+    },
+    "SHIFT_PERSONAL_minus_GATE_TRIM": {
+     "mean": -0.0035102718453072514,
+     "ci95": [
+      -0.005079788539884051,
+      -0.0020821238620998576
+     ]
+    },
+    "SPIKE_BESTROBUST_minus_GATE_TRIM": {
+     "mean": -0.006378981065406473,
+     "ci95": [
+      -0.0083701420330281,
+      -0.004378104258036311
+     ]
+    },
+    "SPIKE_PERSONAL_minus_GATE_SHRINK": {
+     "mean": 0.008657790388008933,
+     "ci95": [
+      0.006171435262402815,
+      0.0114818034379215
+     ]
+    },
+    "SPIKE_PERSONAL_minus_GATE_TRIM": {
+     "mean": 0.011345480795797839,
+     "ci95": [
+      0.009595554348808396,
+      0.013329561947122186
+     ]
+    },
+    "SPIKE_TRIM1_minus_GATE_TRIM": {
+     "mean": -0.006378981065406473,
+     "ci95": [
+      -0.00834685760414362,
+      -0.00439318591020496
+     ]
+    }
+   },
+   "mae_equal_modality": {
+    "CLEAN": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 0.9779938815872742,
+     "FIXED_SHRINK": 0.9822050013384084,
+     "MEDIAN": 0.9905096221457916,
+     "TRIM1": 0.981624809530063,
+     "GATE_TRIM": 0.9796989102943257,
+     "GATE_SHRINK": 0.9796531843958813
+    },
+    "SPIKE": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 1.0020571219663028,
+     "FIXED_SHRINK": 0.989979177551809,
+     "MEDIAN": 1.0082553849121094,
+     "TRIM1": 0.9843326601050983,
+     "GATE_TRIM": 0.9907116411705046,
+     "GATE_SHRINK": 0.9933993315782935
+    },
+    "SHIFT": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 1.1463031775262518,
+     "FIXED_SHRINK": 1.0319922946396431,
+     "MEDIAN": 1.1926286788469496,
+     "TRIM1": 1.144881289408542,
+     "GATE_TRIM": 1.1498134493715593,
+     "GATE_SHRINK": 1.1431073469569382
+    },
+    "SCALE3": {
+     "POP": 1.0117451607377173,
+     "PERSONAL": 1.1795327489954774,
+     "FIXED_SHRINK": 1.0294691619877225,
+     "MEDIAN": 1.3000529114527553,
+     "TRIM1": 1.1874856189351368,
+     "GATE_TRIM": 1.1936668425245132,
+     "GATE_SHRINK": 1.135730383951493
+    }
+   },
+   "flag_rate_pooled": {
+    "CLEAN": 0.05784204671857619,
+    "SPIKE": 0.23081201334816462,
+    "SHIFT": 0.06229143492769744,
+    "SCALE3": 0.40155728587319245
+   },
+   "falsification": {
+    "F1_spike_flag_rate_ge_0.5": false,
+    "F2_clean_flag_rate_le_0.10": true,
+    "F3_shift_not_detected": true,
+    "F4_shift_gate_no_effect": true,
+    "F5_flagged_sessions_personal_worse": false
+   },
+   "margin": 0.005,
+   "execution_revision": "fbf531fb7b141c0561310bd0c4ffb72cb84053dc",
+   "candidate_revision": "87bea58",
+   "receipt": "research/arena/challenger_a/e30c/mounted/physiotrust_e30c_study.json",
+   "scorer": "research/arena/challenger_a/e30c/SCORE_E30C.json",
+   "caveats": [
+    "exposed E19 population: explanatory, not independent confirmation; post-deadline research, not a hand-in result",
+    "synthetic perturbations of real support residuals",
+    "bootstrap conditional on fitted models and comparator choice",
+    "computed on CPU; no CUDA use claimed"
+   ]
+  },
+  "source": "research/arena/challenger_a/e30c/E30C_RESULTS_FOR_JURY.json"
+ },
+ "regret_mae_POP_CLEAN": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.CLEAN"
+ },
+ "regret_mae_POP_SPIKE": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.SPIKE"
+ },
+ "regret_mae_POP_SHIFT": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.SHIFT"
+ },
+ "regret_mae_POP_SCALE3": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.mae.SCALE3"
+ },
+ "regret_max_POP": {
+  "value": 0.03375127915044307,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.max_regret"
+ },
+ "regret_worst_mae_POP": {
+  "value": 1.0117451607377173,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.POP.worst_mae"
+ },
+ "regret_mae_PERSONAL_CLEAN": {
+  "value": 0.9779938815872742,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.CLEAN"
+ },
+ "regret_mae_PERSONAL_SPIKE": {
+  "value": 1.0020571219663028,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.SPIKE"
+ },
+ "regret_mae_PERSONAL_SHIFT": {
+  "value": 1.1463031775262518,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.SHIFT"
+ },
+ "regret_mae_PERSONAL_SCALE3": {
+  "value": 1.1795327489954774,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.mae.SCALE3"
+ },
+ "regret_max_PERSONAL": {
+  "value": 0.1677875882577602,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.max_regret"
+ },
+ "regret_worst_mae_PERSONAL": {
+  "value": 1.1795327489954774,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.PERSONAL.worst_mae"
+ },
+ "regret_mae_FIXED_SHRINK_CLEAN": {
+  "value": 0.9822050013384084,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.CLEAN"
+ },
+ "regret_mae_FIXED_SHRINK_SPIKE": {
+  "value": 0.989979177551809,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.SPIKE"
+ },
+ "regret_mae_FIXED_SHRINK_SHIFT": {
+  "value": 1.0319922946396431,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.SHIFT"
+ },
+ "regret_mae_FIXED_SHRINK_SCALE3": {
+  "value": 1.0294691619877225,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.mae.SCALE3"
+ },
+ "regret_max_FIXED_SHRINK": {
+  "value": 0.020247133901925896,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.max_regret"
+ },
+ "regret_worst_mae_FIXED_SHRINK": {
+  "value": 1.0319922946396431,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.FIXED_SHRINK.worst_mae"
+ },
+ "regret_mae_MEDIAN_CLEAN": {
+  "value": 0.9905096221457916,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.CLEAN"
+ },
+ "regret_mae_MEDIAN_SPIKE": {
+  "value": 1.0082553849121094,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.SPIKE"
+ },
+ "regret_mae_MEDIAN_SHIFT": {
+  "value": 1.1926286788469496,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.SHIFT"
+ },
+ "regret_mae_MEDIAN_SCALE3": {
+  "value": 1.3000529114527553,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.mae.SCALE3"
+ },
+ "regret_max_MEDIAN": {
+  "value": 0.288307750715038,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.max_regret"
+ },
+ "regret_worst_mae_MEDIAN": {
+  "value": 1.3000529114527553,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.MEDIAN.worst_mae"
+ },
+ "regret_mae_TRIM1_CLEAN": {
+  "value": 0.981624809530063,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.CLEAN"
+ },
+ "regret_mae_TRIM1_SPIKE": {
+  "value": 0.9843326601050983,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.SPIKE"
+ },
+ "regret_mae_TRIM1_SHIFT": {
+  "value": 1.144881289408542,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.SHIFT"
+ },
+ "regret_mae_TRIM1_SCALE3": {
+  "value": 1.1874856189351368,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.mae.SCALE3"
+ },
+ "regret_max_TRIM1": {
+  "value": 0.17574045819741957,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.max_regret"
+ },
+ "regret_worst_mae_TRIM1": {
+  "value": 1.1874856189351368,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.TRIM1.worst_mae"
+ },
+ "regret_mae_GATE_TRIM_CLEAN": {
+  "value": 0.9796989102943257,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.CLEAN"
+ },
+ "regret_mae_GATE_TRIM_SPIKE": {
+  "value": 0.9907116411705046,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.SPIKE"
+ },
+ "regret_mae_GATE_TRIM_SHIFT": {
+  "value": 1.1498134493715593,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.SHIFT"
+ },
+ "regret_mae_GATE_TRIM_SCALE3": {
+  "value": 1.1936668425245132,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.mae.SCALE3"
+ },
+ "regret_max_GATE_TRIM": {
+  "value": 0.1819216817867959,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.max_regret"
+ },
+ "regret_worst_mae_GATE_TRIM": {
+  "value": 1.1936668425245132,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_TRIM.worst_mae"
+ },
+ "regret_mae_GATE_SHRINK_CLEAN": {
+  "value": 0.9796531843958813,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.CLEAN"
+ },
+ "regret_mae_GATE_SHRINK_SPIKE": {
+  "value": 0.9933993315782935,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.SPIKE"
+ },
+ "regret_mae_GATE_SHRINK_SHIFT": {
+  "value": 1.1431073469569382,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.SHIFT"
+ },
+ "regret_mae_GATE_SHRINK_SCALE3": {
+  "value": 1.135730383951493,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.mae.SCALE3"
+ },
+ "regret_max_GATE_SHRINK": {
+  "value": 0.1313621862192209,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.max_regret"
+ },
+ "regret_worst_mae_GATE_SHRINK": {
+  "value": 1.1431073469569382,
+  "source": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json:table.GATE_SHRINK.worst_mae"
+ },
+ "dyn_A2": {
+  "value": [
+   -0.052554091381967656,
+   -0.06549403484097306,
+   -0.04156843147305952
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json:vs_M18@5.A2.rel_gain(_ci95)"
+ },
+ "dyn_label": {
+  "value": "dev_gain_excluded",
+  "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json:decision.label"
+ },
+ "dyn_n": {
+  "value": [
+   100,
+   3991
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json:participants/queries"
+ },
+ "slope_D2": {
+  "value": [
+   0.0020274683761749034,
+   0.0009440580643941861,
+   0.0030759281354913624
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json:vs_M18@5.D2.rel_gain(_ci95)"
+ },
+ "mdiag_label": {
+  "value": "closed",
+  "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:decision"
+ },
+ "mdiag_C1": {
+  "value": [
+   0.004096091256820563,
+   0.0017747075490686123,
+   0.006601049980564292
+  ],
+  "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:vs_Z0.C1.rel_gain(_ci95)"
+ },
+ "mdiag_integrity": {
+  "value": "insufficient_natural_integrity_variation",
+  "source": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json:integrity.decision"
+ },
+ "ndec_label": {
+  "value": "no_decision_gain",
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:decision"
+ },
+ "ndec_point_risk": {
+  "value": 0.3146453633132671,
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.held.POINT.risk"
+ },
+ "ndec_review": {
+  "value": [
+   -0.025990349003923607,
+   -0.046330220343645555,
+   -0.005676229366097154
+  ],
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.nexus_vs_ref.review(diff, ci95)"
+ },
+ "ndec_held": {
+  "value": {
+   "REVIEW": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "POINT": [
+    0.8483515307095939,
+    0.3146453633132671,
+    0.0
+   ],
+   "GLOBAL": [
+    0.1270995342131457,
+    0.09909065207992833,
+    0.9315333373132791
+   ],
+   "EQ_COORD": [
+    0.2006191847717833,
+    0.1198160373830928,
+    1.2522947124243904
+   ],
+   "EQ_MOD": [
+    0.16700133904229944,
+    0.12637791474669785,
+    1.1069659943195647
+   ],
+   "E19": [
+    0.21647848444981402,
+    0.10932237430608836,
+    0.9068362041635606
+   ],
+   "NEXUS": [
+    0.22660953377570695,
+    0.11582763773518744,
+    0.8373645645617377
+   ],
+   "NEXUS_SHUF": [
+    0.24929433178178986,
+    0.12871607819944664,
+    1.0689756923381122
+   ]
+  },
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.held.*.(action, risk, half_width)"
+ },
+ "ndec_act": {
+  "value": {
+   "REVIEW": [
+    0.0,
+    0.0
+   ],
+   "POINT": [
+    0.8483515307095939,
+    0.3146453633132671
+   ],
+   "GLOBAL": [
+    0.3171232722462481,
+    0.16458638060451006
+   ],
+   "EQ_COORD": [
+    0.30869861604737514,
+    0.14396974718804348
+   ],
+   "EQ_MOD": [
+    0.2960989907528284,
+    0.13799322752921295
+   ],
+   "E19": [
+    0.3215992510692227,
+    0.14796073234414833
+   ],
+   "NEXUS": [
+    0.30816569929536447,
+    0.18700750620903708
+   ],
+   "NEXUS_SHUF": [
+    0.3178851147635893,
+    0.18754146216430495
+   ]
+  },
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:action.held.*.(action, risk)"
+ },
+ "ndec_shuf_action": {
+  "value": [
+   -0.022684798006082918,
+   -0.03942516795422425,
+   -0.006566859578088487
+  ],
+  "source": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json:risk.nexus_vs_shuf.action(diff, ci95)"
+ },
+ "e27c_freeze": {
+  "value": {
+   "present": true,
+   "lf_sha256": "bfe2b1b2e9eabf6f61523993ec6f583b5d518bfdf5ab918d860dcaabd6930aa4",
+   "tracked_at_HEAD": true
+  },
+  "source": "physiotrust/FREEZE_E27C.md (presence check at build time)"
+ },
+ "e27c_P_vs_T:acc": {
+  "value": [
+   -0.0003956725876495603,
+   -0.0037464553142492877,
+   0.0022665112866198903
+  ],
+  "source": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json:contrasts.P_vs_T:acc"
+ },
+ "e27c_S_vs_T:acc": {
+  "value": [
+   -0.0006262952079288059,
+   -0.0031063040527742167,
+   0.0014767765112829517
+  ],
+  "source": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json:contrasts.S_vs_T:acc"
+ },
+ "e27c_P_vs_P_DONOR:acc": {
+  "value": [
+   0.0002372976886799415,
+   -0.0033143739646587576,
+   0.0032945944240467652
+  ],
+  "source": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json:contrasts.P_vs_P_DONOR:acc"
+ },
+ "e27c_u|P_vs_O:acc": {
+  "value": [
+   0.0010944963824473187,
+   -0.0030501438283883167,
+   0.005721947066749934
+  ],
+  "source": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json:contrasts.u|P_vs_O:acc"
+ },
+ "e27c_u|P_vs_S:acc": {
+  "value": [
+   0.0008169695714763585,
+   -0.0027609652601547556,
+   0.004361993335694154
+  ],
+  "source": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json:contrasts.u|P_vs_S:acc"
+ }
+}

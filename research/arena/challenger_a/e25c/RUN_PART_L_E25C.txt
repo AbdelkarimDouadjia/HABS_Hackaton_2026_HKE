@@ -1,0 +1,232 @@
+command: python -B research/arena/challenger_a/e25c/run_part_l_e25c.py --labels ../local-output/paired-input-view/labels_train.csv --participants ../H100_NON_C1_DEPLOYMENT/qa/c2-local-input-view/participants_train.csv --out research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json
+code: 66a4ec81f2e912ba75167f001e9881f64fa24df6
+started 2026-12-05T16:16:19Z
+{
+ "decision": {
+  "label": "inconclusive",
+  "RT_vs_RC_acc": {
+   "mean": 0.006394845140019055,
+   "ci95": [
+    0.0028825852753184156,
+    0.010467235638467616
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_RC_ll_reduction": {
+   "mean": 0.00862139095322151,
+   "ci95": [
+    0.005493046272784298,
+    0.011743456755206714
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_RL_acc": {
+   "mean": 0.00630896085489693,
+   "ci95": [
+    0.00272948355647586,
+    0.01054617517236314
+   ],
+   "valid_draws": 1000
+  },
+  "control_passes": true
+ },
+ "arms": {
+  "R0": {
+   "accuracy_tie_half": 0.692466764599612,
+   "log_loss_tie_split": 0.5859894518435517,
+   "decision_loss": 0.27822677135911833,
+   "decision_coverage": 0.6037699181444538
+  },
+  "RC": {
+   "accuracy_tie_half": 0.6924509103684886,
+   "log_loss_tie_split": 0.5779146189470361,
+   "decision_loss": 0.27583280771180396,
+   "decision_coverage": 0.5906401802026482
+  },
+  "RL": {
+   "accuracy_tie_half": 0.6925367946536107,
+   "log_loss_tie_split": 0.5779242785843286,
+   "decision_loss": 0.2758336893351141,
+   "decision_coverage": 0.5909710631630349
+  },
+  "RT": {
+   "accuracy_tie_half": 0.6988457555085077,
+   "log_loss_tie_split": 0.5692932279938148,
+   "decision_loss": 0.27023802697205057,
+   "decision_coverage": 0.6100419936217258
+  },
+  "NREF": {
+   "accuracy_tie_half": 0.6970870354066319,
+   "log_loss_tie_split": 0.5694586110012734
+  },
+  "NT": {
+   "accuracy_tie_half": 0.70416731606825,
+   "log_loss_tie_split": 0.5623421662264263
+  },
+  "NB0": {
+   "accuracy_tie_half": 0.6964778575549927,
+   "log_loss_tie_split": 0.5823169940859338
+  }
+ },
+ "design": {
+  "pairs_total": 382248,
+  "ties": 5507,
+  "n_participants": 211,
+  "n_videos": 252,
+  "n_sessions": 359,
+  "pairs_with_theme_history_a": 0.45302264498440803,
+  "pairs_with_theme_history_b": 0.4147699922563362,
+  "alpha_quantiles": [
+   0.7872719868035412,
+   1.1231798353322064,
+   1.3796876425468183,
+   1.735669337250511,
+   2.328466544809481
+  ]
+ },
+ "decision_changes": {
+  "share_pairs_ordering_changed": 0.06105880762988891,
+  "correct_changes_share": 0.033140666253513355,
+  "incorrect_changes_share": 0.0267458211134943,
+  "changes_on_ties_share": 0.0011723202628812544,
+  "ll_gain_from_changed_pairs": 0.0019322488537852605,
+  "ll_gain_from_unchanged_pairs": 0.0066891420994362495
+ },
+ "control": {
+  "draws": 20,
+  "mean_acc_RTperm_minus_RC": 1.777325020389402e-05,
+  "range_2.5_97.5": [
+   -0.0003000325163095615,
+   0.00022767711906576283
+  ],
+  "passes": true
+ },
+ "contrasts": {
+  "RT_vs_RC:acc": {
+   "mean": 0.006394845140019055,
+   "ci95": [
+    0.0028825852753184156,
+    0.010467235638467616
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_RC:ll_reduction": {
+   "mean": 0.00862139095322151,
+   "ci95": [
+    0.005493046272784298,
+    0.011743456755206714
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_RL:acc": {
+   "mean": 0.00630896085489693,
+   "ci95": [
+    0.00272948355647586,
+    0.01054617517236314
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_RL:ll_reduction": {
+   "mean": 0.008631050590513936,
+   "ci95": [
+    0.005449329757973206,
+    0.0118087450031353
+   ],
+   "valid_draws": 1000
+  },
+  "RC_vs_R0:acc": {
+   "mean": -1.585423112329107e-05,
+   "ci95": [
+    -0.0002806251231253937,
+    0.00023871130829181226
+   ],
+   "valid_draws": 1000
+  },
+  "RC_vs_R0:ll_reduction": {
+   "mean": 0.008074832896515446,
+   "ci95": [
+    0.003160278773840647,
+    0.01380340370905586
+   ],
+   "valid_draws": 1000
+  },
+  "RL_vs_RC:acc": {
+   "mean": 8.588428512212492e-05,
+   "ci95": [
+    -0.000634175246995859,
+    0.0008835297360131032
+   ],
+   "valid_draws": 1000
+  },
+  "RL_vs_RC:ll_reduction": {
+   "mean": -9.659637292426008e-06,
+   "ci95": [
+    -0.0002863567118233748,
+    0.00027968264308017696
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_RC:decision_loss_reduction": {
+   "mean": 0.005594780739753311,
+   "ci95": [
+    0.0029792616483464165,
+    0.00830445833144056
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_NT:acc": {
+   "mean": -0.00532156055974228,
+   "ci95": [
+    -0.010810739374683475,
+    1.75534327843869e-05
+   ],
+   "valid_draws": 1000
+  },
+  "RT_vs_NT:ll_reduction": {
+   "mean": -0.006951061767388412,
+   "ci95": [
+    -0.012348968488749926,
+    -0.0013986134354238814
+   ],
+   "valid_draws": 1000
+  },
+  "R0_vs_NB0:acc": {
+   "mean": -0.004011092955380786,
+   "ci95": [
+    -0.008786822678022652,
+    0.0011142033780122112
+   ],
+   "valid_draws": 1000
+  },
+  "R0_vs_NB0:ll_reduction": {
+   "mean": -0.003672457757617877,
+   "ci95": [
+    -0.00794376410133897,
+    0.0010569069087416872
+   ],
+   "valid_draws": 1000
+  },
+  "RC_vs_NREF:acc": {
+   "mean": -0.0046361250381431705,
+   "ci95": [
+    -0.009955387377705526,
+    0.0009929764426299258
+   ],
+   "valid_draws": 1000
+  },
+  "RC_vs_NREF:ll_reduction": {
+   "mean": -0.008456007945762801,
+   "ci95": [
+    -0.014347658679321822,
+    -0.0022598631531697
+   ],
+   "valid_draws": 1000
+  }
+ },
+ "runtime": {
+  "numeric_reference": 11.4,
+  "e25c": 3531.5
+ }
+}
+EXIT 0
+ended 2026-12-05T17:15:33Z

@@ -1,0 +1,30 @@
+{
+ "status": "scored",
+ "problems": [],
+ "scorer": "score_e24c/1",
+ "receipt_sha256": "1f68f4970990a7af4e703355ce22594d9287a11d69e3450f3cc9fd73b6ea56c2",
+ "derived": {
+  "status": "decided",
+  "label": "physiology_ordering_meaningful_gain_excluded",
+  "trial_specific": false,
+  "part_l_label_on_this_population": "inconclusive"
+ },
+ "trusted_provenance": true,
+ "primary": {
+  "PH1_vs_T:acc": [
+   -3.47863523238305e-05,
+   -0.0020673595669268535,
+   0.001793890951806278
+  ],
+  "PH1_vs_T:ll_reduction": [
+   -5.3208434964414e-05,
+   -0.000878189268314471,
+   0.0006277944974426913
+  ],
+  "T_vs_REF:acc": [
+   0.008130830460628161,
+   0.004056797819769421,
+   0.012904959866164188
+  ]
+ }
+}

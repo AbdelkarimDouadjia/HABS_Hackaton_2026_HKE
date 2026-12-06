@@ -1,0 +1,89 @@
+{
+ "status": "scored",
+ "problems": [],
+ "scorer": "score_e30c/1",
+ "receipt_sha256": "db9e12e5d1c6015426e1be4818359920b1594b25982fee472aec569d845c2ea9",
+ "derived": {
+  "status": "decided",
+  "label": "gate_reduces_spike_harm",
+  "label_clean": "gate_clean_noninferior",
+  "label_robust": "gate_noninferiority_to_robust_not_shown",
+  "label_robust_clean": "gate_noninferior_to_strongest_robust",
+  "falsification": {
+   "F1_spike_flag_rate_ge_0.5": false,
+   "F2_clean_flag_rate_le_0.10": true,
+   "F3_shift_not_detected": true,
+   "F4_shift_gate_no_effect": true,
+   "F5_flagged_sessions_personal_worse": false
+  }
+ },
+ "decision_class": "scientific",
+ "trusted_provenance": true,
+ "contrasts": {
+  "CLEAN_BESTROBUST_minus_GATE_TRIM": [
+   0.0019258992357372544,
+   -0.0009984861968872845,
+   0.005044237345375028
+  ],
+  "CLEAN_PERSONAL_minus_GATE_SHRINK": [
+   -0.0016593028086073702,
+   -0.004044933137613763,
+   1.7114208971363867e-05
+  ],
+  "CLEAN_PERSONAL_minus_GATE_TRIM": [
+   -0.0017050287070515609,
+   -0.0028019629980708008,
+   -0.0006303554223952212
+  ],
+  "CLEAN_POP_minus_GATE_TRIM": [
+   0.032046250443391676,
+   0.02250580052057615,
+   0.041648483490319015
+  ],
+  "CLEAN_POP_minus_PERSONAL": [
+   0.03375127915044323,
+   0.02473088272051155,
+   0.04335149747252948
+  ],
+  "CLEAN_TRIM1_minus_GATE_TRIM": [
+   0.0019258992357372544,
+   -0.0012354611051007514,
+   0.004981405666198985
+  ],
+  "SCALE3_PERSONAL_minus_GATE_TRIM": [
+   -0.014134093529035927,
+   -0.022230527599152936,
+   -0.005943590093330171
+  ],
+  "SHIFT_PERSONAL_minus_GATE_TRIM": [
+   -0.0035102718453072514,
+   -0.005079788539884051,
+   -0.0020821238620998576
+  ],
+  "SPIKE_BESTROBUST_minus_GATE_TRIM": [
+   -0.006378981065406473,
+   -0.0083701420330281,
+   -0.004378104258036311
+  ],
+  "SPIKE_PERSONAL_minus_GATE_SHRINK": [
+   0.008657790388008933,
+   0.006171435262402815,
+   0.0114818034379215
+  ],
+  "SPIKE_PERSONAL_minus_GATE_TRIM": [
+   0.011345480795797839,
+   0.009595554348808396,
+   0.013329561947122186
+  ],
+  "SPIKE_TRIM1_minus_GATE_TRIM": [
+   -0.006378981065406473,
+   -0.00834685760414362,
+   -0.00439318591020496
+  ]
+ },
+ "e19_key_parity": {
+  "query_key_sha256_matches": true,
+  "sessions_match": true,
+  "queries_match": true
+ }
+}

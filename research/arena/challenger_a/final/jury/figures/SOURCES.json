@@ -1,0 +1,133 @@
+{
+ "font": "Noto Sans",
+ "matplotlib": "3.10.8",
+ "numpy": "2.5.5",
+ "inputs": {
+  "evidence": {
+   "path": "physiotrust/evidence.json",
+   "present": true,
+   "sha256": "efdf35ab8b34f764daa3d44614a544742e8fa9a442692e99fbd72c2785c6a6f8",
+   "tracked_at_HEAD": true
+  },
+  "ledger_main": {
+   "path": "EMPIRICAL_SUPREMACY_ACCEPTANCE.json",
+   "present": true,
+   "sha256": "d2f26b41a94608a7d04448a404a7f9f03d9af190a9eb51577bced1efc3c57b2d",
+   "tracked_at_HEAD": true
+  },
+  "e22": {
+   "path": "research/arena/challenger_a/E22_RESULTS.json",
+   "present": true,
+   "sha256": "adaeee5216fee09d6a4ed981806469e174bfaf940e3de92eea66ba13e04db8f1",
+   "tracked_at_HEAD": true
+  },
+  "e23c_L": {
+   "path": "research/arena/challenger_a/e23c/E23C_PART_L_RESULTS.json",
+   "present": true,
+   "sha256": "49d789c285e8588ab5e3b38f436831a792f16be05164f9bc083b8284239b493b",
+   "tracked_at_HEAD": true
+  },
+  "e23c_M": {
+   "path": "research/arena/challenger_a/e23c/E23C_PART_M_RESULTS.json",
+   "present": true,
+   "sha256": "a13726f0fd899cfe12db2df8a51cecfc501df273d0dc45f87a58650159c217b1",
+   "tracked_at_HEAD": true
+  },
+  "e24c_L": {
+   "path": "research/arena/challenger_a/e24c/E24C_PART_L_RESULTS.json",
+   "present": true,
+   "sha256": "e052e0a72ae4db62ae09eda9c6623a43cf5f3c56b1c4fa3ca88e98a32a7cf120",
+   "tracked_at_HEAD": true
+  },
+  "e24c_M": {
+   "path": "research/arena/challenger_a/e24c/mounted/physiotrust_e24c_study.json",
+   "present": true,
+   "sha256": "1f68f4970990a7af4e703355ce22594d9287a11d69e3450f3cc9fd73b6ea56c2",
+   "tracked_at_HEAD": true
+  },
+  "e24c_M_score": {
+   "path": "research/arena/challenger_a/e24c/mounted/SCORE_E24C.json",
+   "present": true,
+   "sha256": "b878e0b2e74e7db12d63112b3e354061c981d692e86f47f797803c3a4a739213",
+   "tracked_at_HEAD": true
+  },
+  "e25c_L": {
+   "path": "research/arena/challenger_a/e25c/E25C_PART_L_RESULTS.json",
+   "present": true,
+   "sha256": "8f3a2d109831f538b08f50e074143dce30646f7b64017f23ac05f9e57a00b80c",
+   "tracked_at_HEAD": true
+  },
+  "math": {
+   "path": "research/arena/challenger_a/ascent/math/DECISION_MATH_RESULTS.json",
+   "present": true,
+   "sha256": "e46b5bb18bc3e39ae65162c9fc8293d59e58589b3eba079285f6567a540bf99f",
+   "tracked_at_HEAD": true
+  },
+  "duration": {
+   "path": "research/arena/challenger_a/final/feasibility/DURATION_AUDIT_E26.json",
+   "present": true,
+   "sha256": "54baf802106fbe95437cc90aab8e5203a5b63262af258d83314bf5d0101b1f00",
+   "tracked_at_HEAD": true
+  },
+  "e27c": {
+   "path": "research/arena/challenger_a/e27c/E27C_RESULTS_FOR_JURY.json",
+   "present": true,
+   "sha256": "264b6f43c5283966069b8803e369a5f5d789e23687cfbe54bb201a98c5442f92",
+   "tracked_at_HEAD": true
+  },
+  "e27c_receipt": {
+   "path": "research/arena/challenger_a/e27c/mounted/physiotrust_e27c_study.json",
+   "present": true,
+   "sha256": "c5a298855087150b593cf2673419037d6dc04b3c56715751699cc96f1ea05eeb",
+   "tracked_at_HEAD": true
+  },
+  "e28c": {
+   "path": "research/arena/challenger_a/e28c/E28C_RESULTS_FOR_JURY.json",
+   "present": true,
+   "sha256": "f23ae4a51ab8cf008bcfddc67933f6f99f8aa381380cb0e7d6f8d225e34260e9",
+   "tracked_at_HEAD": true
+  },
+  "e29c": {
+   "path": "research/arena/challenger_a/e29c/E29C_SUMMARY.json",
+   "present": true,
+   "sha256": "c510db2044c2819fc6b0650afdd6ab3c0ecce9351ca5f72f52818d68628805f0",
+   "tracked_at_HEAD": true
+  },
+  "e30c": {
+   "path": "research/arena/challenger_a/e30c/E30C_RESULTS_FOR_JURY.json",
+   "present": true,
+   "sha256": "f30ef9ed6d84c88ccf818d4fc4433f0ef502ebdbc6d33a8e57e2cd7d72c25f04",
+   "tracked_at_HEAD": true
+  },
+  "regret": {
+   "path": "research/arena/challenger_a/dominion/E30C_REGRET_ANALYSIS.json",
+   "present": true,
+   "sha256": "15686090f6705f239e86d961ff7344e7b2c82a2b02515b27c195e8869ba6ab11",
+   "tracked_at_HEAD": true
+  },
+  "dyn": {
+   "path": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json",
+   "present": true,
+   "sha256": "de0b21917dc9271fa6246913ae5ababf02787d5838f1c307d55e36dfae543d33",
+   "tracked_at_HEAD": true
+  },
+  "slope": {
+   "path": "research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json",
+   "present": true,
+   "sha256": "e8ba66ea7ffab5f5b9436d3b84766f350002042b63f240ab12fd16c7bc9191b9",
+   "tracked_at_HEAD": true
+  },
+  "mdiag": {
+   "path": "research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json",
+   "present": true,
+   "sha256": "cf210c17cd4da2ef45f3b9f9493c05db49b8c448e3566dcb479e60d06e2b3279",
+   "tracked_at_HEAD": true
+  },
+  "ndec": {
+   "path": "research/arena/challenger_a/nexus_decision/NEXUS_DECISION_RESULTS.json",
+   "present": true,
+   "sha256": "db0b4d7ba9f694c3fa1481dc4c9992ed68a7d27e3f1787f5a9215ef79c32b2fe",
+   "tracked_at_HEAD": true
+  }
+ }
+}

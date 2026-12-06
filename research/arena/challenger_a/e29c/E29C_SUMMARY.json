@@ -1,0 +1,211 @@
+{
+  "evidence_class": "synthetic",
+  "frozen_sha256": "c450a92ec5580b2b76e5b8c2c87242d3777829e4a18d88d8d2d15e1e19a51354",
+  "labels": {
+    "W0_CLEAN": {
+      "GATED": "robust",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "robust",
+      "ROBUST": "robust"
+    },
+    "W1_LOCATION": {
+      "GATED": "harmful",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "harmful"
+    },
+    "W2_SCALE": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "degraded"
+    },
+    "W3_SPARSE": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "robust"
+    },
+    "W4_CHANNEL_LOCAL:coord0": {
+      "GATED": "harmful",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "harmful",
+      "PERSONAL_CC": "harmful",
+      "ROBUST": "harmful"
+    },
+    "W4_CHANNEL_LOCAL:coords1_9": {
+      "GATED": "robust",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "robust",
+      "ROBUST": "robust"
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coord0": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coords1_9": {
+      "GATED": "robust",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "robust"
+    },
+    "W5_DISTRIBUTION": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "robust",
+      "PERSONAL_CC": "robust",
+      "ROBUST": "robust"
+    },
+    "W6_SUPPORT:n0": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    },
+    "W6_SUPPORT:n1": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    },
+    "W6_SUPPORT:n2": {
+      "GATED": "degraded",
+      "GLOBAL": "reference_unused",
+      "PERSONAL": "degraded",
+      "PERSONAL_CC": "degraded",
+      "ROBUST": "degraded"
+    }
+  },
+  "locality": {
+    "W4_CHANNEL_LOCAL:GATED:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:PERSONAL:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:PERSONAL_CC:coords1_9_bit_identical_to_W0": true,
+    "W4_CHANNEL_LOCAL:ROBUST:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:GATED:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:PERSONAL:coords1_9_bit_identical_to_W0": true,
+    "W4b_CHANNEL_LOCAL_MISSING:PERSONAL_CC:coords1_9_bit_identical_to_W0": false,
+    "W4b_CHANNEL_LOCAL_MISSING:ROBUST:coords1_9_bit_identical_to_W0": true,
+    "W6_n0_personal_equals_global_exactly": true
+  },
+  "n_prediction_checks": 28,
+  "n_prediction_mismatches": 2,
+  "prediction_mismatches": [
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "harmful"
+      ],
+      "match": false,
+      "observed": "degraded",
+      "witness": "W2_SCALE"
+    },
+    {
+      "arm": "ROBUST",
+      "expected": [
+        "degraded"
+      ],
+      "match": false,
+      "observed": "robust",
+      "witness": "W5_DISTRIBUTION"
+    }
+  ],
+  "results_sha256": "f5ed8ff4a96f2e86bfccee136fb273e1f71caa63f5cdc55e6f4b75979dae164f",
+  "rmse": {
+    "W0_CLEAN": {
+      "GATED": 0.381703,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.295488,
+      "PERSONAL_CC": 0.295488,
+      "ROBUST": 0.33573
+    },
+    "W1_LOCATION": {
+      "GATED": 0.71385,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.730847,
+      "PERSONAL_CC": 0.730847,
+      "ROBUST": 0.746533
+    },
+    "W2_SCALE": {
+      "GATED": 0.620454,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.672666,
+      "PERSONAL_CC": 0.672666,
+      "ROBUST": 0.607226
+    },
+    "W3_SPARSE": {
+      "GATED": 0.537055,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.801043,
+      "PERSONAL_CC": 0.801043,
+      "ROBUST": 0.376938
+    },
+    "W4_CHANNEL_LOCAL:coord0": {
+      "GATED": 0.997813,
+      "GLOBAL": 0.622124,
+      "PERSONAL": 1.108065,
+      "PERSONAL_CC": 1.108065,
+      "ROBUST": 1.054211
+    },
+    "W4_CHANNEL_LOCAL:coords1_9": {
+      "GATED": 0.384425,
+      "GLOBAL": 0.613362,
+      "PERSONAL": 0.296325,
+      "PERSONAL_CC": 0.296325,
+      "ROBUST": 0.33684
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coord0": {
+      "GATED": 0.493176,
+      "GLOBAL": 0.622124,
+      "PERSONAL": 0.404804,
+      "PERSONAL_CC": 0.404804,
+      "ROBUST": 0.425997
+    },
+    "W4b_CHANNEL_LOCAL_MISSING:coords1_9": {
+      "GATED": 0.384425,
+      "GLOBAL": 0.613362,
+      "PERSONAL": 0.296325,
+      "PERSONAL_CC": 0.388609,
+      "ROBUST": 0.33684
+    },
+    "W5_DISTRIBUTION": {
+      "GATED": 0.486269,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.296236,
+      "PERSONAL_CC": 0.296236,
+      "ROBUST": 0.36167
+    },
+    "W6_SUPPORT:n0": {
+      "GATED": 0.614244,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.614244,
+      "PERSONAL_CC": 0.614244,
+      "ROBUST": 0.614244
+    },
+    "W6_SUPPORT:n1": {
+      "GATED": 0.614244,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.536597,
+      "PERSONAL_CC": 0.536597,
+      "ROBUST": 0.551368
+    },
+    "W6_SUPPORT:n2": {
+      "GATED": 0.614244,
+      "GLOBAL": 0.614244,
+      "PERSONAL": 0.482226,
+      "PERSONAL_CC": 0.482226,
+      "ROBUST": 0.50767
+    }
+  },
+  "schema": "physiotrust.e29c_summary/1"
+}

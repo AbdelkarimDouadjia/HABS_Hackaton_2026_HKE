@@ -1,0 +1,123 @@
+{
+ "campaign": "E28C",
+ "status": "scored (strict score_e28c/1, scientific)",
+ "evidence_class": "measured",
+ "label": "value_use_gain_excluded",
+ "label_safety": "value_use_noninferior_to_T",
+ "label_acquire": "value_acquire_gain_excluded",
+ "headline": "a frozen nested policy that learns when to use same-horizon physiology instead of the history reference did not lower decision loss: reduction -0.0005 [-0.0020, +0.0009] (margin 0.005); an outcome-aware oracle choosing between the same two predictions reached +0.0079, so the margin was not excluded by construction (the oracle reads outcomes: this is reachability within that action family, not power or a learnable policy); the lower bound lies inside the -0.005 non-inferiority margin, a population-average statement and not an individual safety guarantee",
+ "population": "full operational population: 203 participants, 200,423 untied pairs, 6,733 with differing T/P decisions",
+ "decision_loss": {
+  "T_ONLY": 0.2647225340448286,
+  "P_ALWAYS": 0.26570520855353996,
+  "VALUE_USE": 0.26519850268955075,
+  "UNCERTAINTY_USE": 0.26559792974069185,
+  "MAXCONF_USE": 0.2656297455983473,
+  "VALUE_ACQ": 0.26483675565011067,
+  "UNCERTAINTY_ACQ": 0.2651806532248265,
+  "ORACLE_USE": 0.2568309266337395,
+  "RANDOM_USE": 0.26515122320437445,
+  "RANDOM_ACQ": 0.2649660349109618
+ },
+ "contrasts": {
+  "VALUE_USE_vs_T_ONLY": {
+   "mean": -0.0004759686447221542,
+   "ci95": [
+    -0.0019775756677666376,
+    0.0009287613072034194
+   ]
+  },
+  "VALUE_USE_vs_RANDOM_USE": {
+   "mean": -4.727948517627931e-05,
+   "ci95": [
+    -0.001125071496673089,
+    0.0012314390374146395
+   ]
+  },
+  "VALUE_USE_vs_UNCERTAINTY_USE": {
+   "mean": 0.0003994270511411507,
+   "ci95": [
+    -0.00125891090571889,
+    0.002822384092240452
+   ]
+  },
+  "VALUE_USE_vs_P_ALWAYS": {
+   "mean": 0.0005067058639892088,
+   "ci95": [
+    -0.001446664551312888,
+    0.002825746763573798
+   ]
+  },
+  "VALUE_USE_vs_MAXCONF_USE": {
+   "mean": 0.00043124290879657193,
+   "ci95": [
+    -0.0012412541533467572,
+    0.0026998815826053788
+   ]
+  },
+  "VALUE_ACQ_vs_T_ONLY": {
+   "mean": -0.00011422160528207448,
+   "ci95": [
+    -0.0005996547429490862,
+    0.0003885466807427242
+   ]
+  },
+  "VALUE_ACQ_vs_UNCERTAINTY_ACQ": {
+   "mean": 0.000343897574715771,
+   "ci95": [
+    -0.0005056552710200771,
+    0.00176440387556438
+   ]
+  },
+  "VALUE_ACQ_vs_RANDOM_ACQ": {
+   "mean": 0.00012927926085112948,
+   "ci95": [
+    -0.0005464743514760231,
+    0.000988762154245
+   ]
+  },
+  "P_ALWAYS_vs_T_ONLY": {
+   "mean": -0.000982674508711363,
+   "ci95": [
+    -0.004182215967814935,
+    0.0013536123534279663
+   ]
+  },
+  "ORACLE_USE_vs_T_ONLY": {
+   "mean": 0.007891607411089074,
+   "ci95": [
+    0.006306318031989978,
+    0.010102004634117104
+   ]
+  }
+ },
+ "use_accounting": {
+  "use_rate_among_differing": 0.38561875342504864,
+  "differing_share": 0.0362997027503114,
+  "changes_helpful": 0.0061215864059961465,
+  "changes_harmful": 0.007876259718278746,
+  "changes_neutral": 0.0,
+  "uncertainty_use_rate_among_differing": 0.39771938931300055,
+  "random_use_rate_among_differing_expected": 0.3856438416604966,
+  "acquire_rate": 0.22381903427565691,
+  "uncertainty_acquire_rate": 0.24308679399693756
+ },
+ "margin": 0.005,
+ "e27c_reproduction_decision_loss": {
+  "T": 0.2647225340448286,
+  "P": 0.26570520855353996
+ },
+ "execution_revision": "a5543289b1393bd07725634a057cbcfcd7a1aadb",
+ "candidate_revision": "31246e0",
+ "receipt": "e28c/mounted/physiotrust_e28c_study.json",
+ "scorer": "score_e28c/1 (SCORE_E28C.json: scored, scientific)",
+ "caveats": [
+  "exposed population (same mount as E27C): explanatory, not independent confirmation",
+  "USE conditions on post-recording signal quality: retrospective conditional, not pre-video",
+  "a negative applies to this frozen linear value model, not to every possible policy",
+  "no distribution-free risk guarantee; bootstrap intervals conditional on fitted policies",
+  "organiser permission owner-asserted; judging eligibility of December runs unverified",
+  "computed on CPU; no CUDA use claimed"
+ ],
+ "wording_revision": "2026-12-06: oracle and non-inferiority wording narrowed after referee audit (e28c_closure/E28C_CLOSURE.md); numbers unchanged"
+}

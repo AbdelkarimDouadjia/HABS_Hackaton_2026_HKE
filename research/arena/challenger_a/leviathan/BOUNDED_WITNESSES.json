@@ -1,0 +1,56 @@
+{
+ "T1_T2": {
+  "max_violation_random": 5.329070518200751e-15,
+  "attained_sup": 0.39999999999999997,
+  "bound": 0.4,
+  "attained_inf": -0.39999999999999997
+ },
+ "T3": {
+  "witness": {
+   "yhat0": 0.0,
+   "d": 1.0,
+   "y": 0.0,
+   "reference_loss": 0.0,
+   "personal_loss": 1.0
+  },
+  "midpoint_rule_agrees_on_grid": true
+ },
+ "T4": {
+  "gain_toward_median": 0.9150515479882135,
+  "gain_integral": 0.9150515401535722,
+  "gain_overshoot": -1.143007772741163
+ },
+ "T5": {
+  "bound_2r": 0.8,
+  "attained": 0.8000000000000003,
+  "anchor_shift_example": {
+   "anchor_error": 1.0,
+   "budget": 0.1,
+   "excess_vs_clean_anchor": 1.1
+  }
+ },
+ "T6": {
+  "full_mask_weighted_budget": 0.125,
+  "worst_mask_excess": 1.0,
+  "worst_mask_keeps": [
+   6
+  ],
+  "ratio": 8.0,
+  "uniform_radius": 0.25,
+  "uniform_radius_worst_mask_excess": 0.25
+ },
+ "T7": {
+  "max_violation_random": 0.0,
+  "not_necessary_witness": {
+   "MaxRegret_S": 0.5,
+   "MaxRegret_M": 0.19999999999999996,
+   "M_worse_in_C_by": 0.19999999999999996
+  }
+ },
+ "T8": {
+  "pooled_A": 1.0,
+  "pooled_B": 1.0,
+  "worst_A": 1.2,
+  "worst_B": 1.0
+ }
+}

@@ -1,0 +1,11 @@
+delta point -0.01095298710796655 ci [-0.024401858322114816, 0.006053464912699414] indep ci [-0.024401858322114816, 0.006053464912699414]
+clean_mix up95 0.021249388569060255 indep 0.021249388569060255
+SHRINK_T worst condition across draws Counter({'SHIFT': 1434, 'SCALE3': 566})
+A0 reference arm per FAMILY condition across draws (distinct tuples) 11 [(('PERSONAL', 'FIXED_SHRINK', 'POP', 'POP'), 486), (('PERSONAL', 'POP', 'POP', 'POP'), 418), (('FIXED_SHRINK', 'FIXED_SHRINK', 'POP', 'POP'), 356)]
+resample unit: index over records (sessions) of length n = 60 ; not over queries
+point worst SHIFT labels max_regret_difference_inconclusive
+
+real	0m18.926s
+user	0m0.031s
+sys	0m0.046s
+EXIT=0

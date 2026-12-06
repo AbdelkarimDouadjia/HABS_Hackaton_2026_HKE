@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhysioTrust Nexus | Jury mode</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#172640;--muted:#5a6b85;--bg:#f4f7fc;--white:#fff;--line:#dce5f0;--purple:#6854da;--violet:#8e70f0;--teal:#007f83;--green:#16764f;--orange:#a45b0e;--red:#b63455;--navy:#101c38;--eeg:#6854da;--ecg:#c0395e;--eda:#0f7f86;--resp:#2f6fb6;--shadow:0 12px 35px #223a5d12;--r:22px;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);min-height:100vh}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:var(--purple)}
+h1,h2,h3,p{margin:0}.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.sm{width:17px;height:17px}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px}.story h2:focus-visible{outline:2px dashed #c8c2fb;outline-offset:6px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:#ffffffee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topin{max-width:1400px;margin:auto;padding:10px 26px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}.brand strong{font-size:18px;letter-spacing:-.6px;display:block}.brand small{font-size:11px;font-weight:800;letter-spacing:1.8px;color:var(--muted)}
+.logo{width:40px;height:40px;flex:none}
+.synth{display:inline-flex;align-items:center;gap:7px;background:#fff4dd;color:#7a4a05;border:1px solid #f0d49b;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;letter-spacing:.3px}
+.src{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;border:1px solid var(--line);background:#f1f4fa;color:var(--muted)}
+.src .dot{width:8px;height:8px;border-radius:50%;background:#c9a24a}
+.src.live{background:#e5f6ef;color:#0f5e40;border-color:#bfe6d5}.src.live .dot{background:#22a37f;box-shadow:0 0 0 3px #c8efdf}
+.src.recorded{background:#eef0ff;color:#3d33a3;border-color:#d4d0fb}.src.recorded .dot{background:var(--purple)}
+.src.down{background:#fde9ee;color:#8c1f3d;border-color:#f3c3d0}.src.down .dot{background:var(--red)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 11px;font-size:13px;font-weight:700;text-decoration:none}
+.tbtn:hover{border-color:#b9c6da}
+.tbtn[aria-pressed=true]{background:#eef0ff;border-color:#c8c2fb;color:#3d33a3}
+/* rail */
+.rail{max-width:1400px;margin:auto;padding:14px 26px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.step{position:relative;border:0;background:transparent;text-align:left;padding:10px 4px 6px;color:var(--muted);font-size:12px;font-weight:700;border-radius:8px}
+.step:before{content:"";display:block;height:5px;border-radius:9px;background:#dfe6f1;margin-bottom:8px;transition:background .4s}
+.step b{display:block;font-size:11px;letter-spacing:1.4px;color:#8392ab}
+.step[aria-current=step]{color:var(--ink)}.step[aria-current=step]:before{background:linear-gradient(90deg,var(--violet),var(--purple))}
+.step.done:before{background:#b7acf6}
+/* stage */
+main{max-width:1400px;margin:auto;padding:16px 26px 40px}
+.scene{display:grid;grid-template-columns:minmax(300px,.82fr) 1.18fr;gap:24px;align-items:start;animation:enter .55s cubic-bezier(.2,.7,.2,1)}
+.scene[hidden]{display:none}
+@keyframes enter{from{opacity:0;transform:translateY(14px) scale(.995)}to{opacity:1;transform:none}}
+.story{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--shadow)}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:var(--purple)}
+.story h2{font-size:clamp(28px,3.1vw,42px);line-height:1.06;letter-spacing:-1.4px;margin:10px 0 14px}
+.story p{font-size:16px;line-height:1.62;color:#35445e}
+.story p+p{margin-top:12px}
+.plain{margin-top:18px;background:#f6f4ff;border:1px solid #e4defd;border-radius:16px;padding:14px 16px}
+.plain>b{display:block;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#4c3fc0;margin-bottom:5px}
+.plain p{font-size:14.5px!important}
+.isnot{margin-top:12px;background:#fff8ec;border:1px solid #f2dfba;border-radius:16px;padding:12px 16px;font-size:13.5px;line-height:1.55;color:#6a4708}
+.isnot b{color:#5c3b02}
+.visual{background:var(--navy);color:#eef3fb;border-radius:var(--r);padding:24px;box-shadow:0 18px 40px #192b4d26;position:relative;overflow:hidden;isolation:isolate;min-height:420px}
+.visual:before{content:"";position:absolute;inset:0;background:radial-gradient(700px 300px at 85% -10%,#6854da55,transparent 60%),radial-gradient(500px 260px at -10% 110%,#007f8340,transparent 60%);z-index:-1}
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.vhead h3{font-size:15px;letter-spacing:-.2px;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;background:#ffffff14;color:#dfe6f5;border:1px solid #ffffff22}
+.chip.live{background:#19b38a26;color:#a9f0d8;border-color:#19b38a55}.chip.rec{background:#8e70f033;color:#d9d0ff;border-color:#8e70f066}.chip.ill{background:#f2b44a26;color:#ffe0a6;border-color:#f2b44a66}.chip.err{background:#e0567a33;color:#ffc6d4;border-color:#e0567a77}
+.light{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow)}
+.light:before{display:none}.light .vhead h3{color:var(--ink)}
+.light .chip{background:#f1f4fa;color:var(--muted);border-color:var(--line)}
+.light .chip.live{background:#e5f6ef;color:#0f5e40;border-color:#bfe6d5}.light .chip.rec{background:#eef0ff;color:#3d33a3;border-color:#d4d0fb}.light .chip.ill{background:#fff4dd;color:#7a4a05;border-color:#f0d49b}.light .chip.err{background:#fde9ee;color:#8c1f3d;border-color:#f3c3d0}
+/* controls */
+.seg{display:inline-flex;gap:4px;background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:#cfd8ea;font-weight:800;font-size:13px;border-radius:8px;padding:8px 13px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--navy)}
+.light .seg{background:#f1f4fa;border-color:var(--line)}.light .seg button{color:var(--muted)}.light .seg button[aria-pressed=true]{background:#fff;color:var(--purple);box-shadow:0 2px 6px #20345a14}
+.act{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;background:linear-gradient(135deg,var(--violet),var(--purple));color:#fff;box-shadow:0 8px 20px #6854da40}
+.act.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+/* notices */
+.notice{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-top:12px;background:#ffffff10;border:1px solid #ffffff22;color:#e3e9f6}
+.notice.error{background:#5a1830;border-color:#b6345588;color:#ffe3ea}
+.notice.warn{background:#4a3410;border-color:#f2b44a66;color:#ffefcf}
+.light .notice{background:#f4f7fc;border-color:var(--line);color:#33415a}.light .notice.error{background:#fde9ee;border-color:#f3c3d0;color:#7d1a35}.light .notice.warn{background:#fff6e5;border-color:#f0d49b;color:#6a4708}
+.loading{display:flex;align-items:center;gap:12px;padding:30px 6px;color:#cfd8ea;font-weight:700}
+.light .loading{color:var(--muted)}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid #ffffff33;border-top-color:#b6a8ff;animation:rot 1s linear infinite}
+.light .spin{border-color:#dfe6f1;border-top-color:var(--purple)}
+@keyframes rot{to{transform:rotate(360deg)}}
+/* scene 1 */
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mod{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:16px;padding:12px 14px}
+.mod header{display:flex;align-items:center;gap:9px;font-weight:800;font-size:14px}
+.mod header span{font-size:11.5px;color:#aebbd3;font-weight:700;margin-left:auto}
+.mod svg.wave{width:100%;height:54px;margin-top:6px;display:block}
+.wave path{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.6s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.mod ul{margin:6px 0 0;padding-left:16px;font-size:12px;color:#c3cde0;line-height:1.5}
+.tl{margin-top:16px;background:#ffffff0a;border:1px solid #ffffff1c;border-radius:16px;padding:14px}
+.tl h4{margin:0 0 10px;font-size:13px;color:#fff}
+.tlbar{display:flex;gap:3px;align-items:stretch;height:44px}
+.tlbar i{display:flex;align-items:flex-end;justify-content:center;border-radius:6px;font-style:normal;font-size:10.5px;font-weight:800;padding-bottom:3px;opacity:0;animation:pop .4s ease-out forwards}
+.tlbar .rest{background:#2b3c63;color:#b8c4dc;flex:2.2}.tlbar .cal{background:#6854da;color:#fff;flex:1}.tlbar .q{background:#007f83;color:#e5fffc;flex:1}.tlbar .gap{background:transparent;flex:.4}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:#c3cde0}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+/* forecast chart */
+.fc{display:grid;gap:7px}
+.fcrow{display:grid;grid-template-columns:170px 1fr 74px;gap:10px;align-items:center;font-size:12.5px}
+.fcrow .nm{color:#dbe3f2;font-weight:700;line-height:1.2}.fcrow .nm small{display:block;color:#93a3bf;font-weight:600;font-size:11px}
+.track{position:relative;height:26px;background:#ffffff0c;border-radius:8px}
+.track .zero{position:absolute;top:2px;bottom:2px;width:1px;background:#ffffff40}
+.track .band{position:absolute;top:7px;height:12px;border-radius:7px;opacity:.38;transition:left .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1)}
+.track .band80{position:absolute;top:9px;height:8px;border-radius:7px;opacity:.6;transition:left .7s cubic-bezier(.2,.7,.2,1),width .7s cubic-bezier(.2,.7,.2,1)}
+.track .pt{position:absolute;top:5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:3px solid #fff;transition:left .7s cubic-bezier(.2,.7,.2,1);box-shadow:0 0 0 4px #ffffff18}
+.track .prior{position:absolute;top:3px;bottom:3px;width:3px;margin-left:-1.5px;border-radius:3px;background:#ffd88a;transition:left .7s}
+.fcrow .val{font-variant-numeric:tabular-nums;color:#c8d3e6;font-size:11.5px;text-align:right}
+.fcrow.off .nm{color:#ffc0cf}.fcrow.off .track{outline:1px dashed #e0567a88}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.kpi{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font-size:22px;letter-spacing:-.6px;color:#fff;font-variant-numeric:tabular-nums}.kpi span{font-size:11.5px;color:#aebbd3;font-weight:700}
+.sensors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sensor{border:1px solid #ffffff26;background:#ffffff0a;color:#e4eaf6;border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:13px}
+.sensor[aria-pressed=true]{background:#5a1830;border-color:#e0567a;color:#ffd5df}
+.sensor small{font-size:11px;font-weight:700;color:#aebbd3}.sensor[aria-pressed=true] small{color:#ffc0cf}
+/* scene 4 */
+.joint{position:relative;border-radius:14px;padding:6px 0}
+.joint.frame{outline:2px dashed #b6a8ff;outline-offset:6px;transition:outline-color .4s}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.meter{background:#ffffff0d;border:1px solid #ffffff1c;border-radius:16px;padding:14px}
+.meter b{font-size:30px;letter-spacing:-1px;display:block;color:#fff;font-variant-numeric:tabular-nums}
+.meter .bar{height:8px;background:#ffffff1a;border-radius:9px;margin:8px 0;overflow:hidden}.meter .bar i{display:block;height:100%;border-radius:9px;width:0;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.meter p{font-size:12px;color:#c3cde0;line-height:1.45}
+/* scene 5 */
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.case{border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;color:var(--ink)}
+.case b{display:block;font-size:14px}.case span{font-size:12px;color:var(--muted);line-height:1.4;display:block;margin-top:3px}
+.case[aria-pressed=true]{border-color:var(--purple);box-shadow:0 0 0 3px #6854da26}
+.verdict{margin-top:14px;border-radius:18px;padding:18px;border:1px solid var(--line);background:#f8fafd}
+.verdict .vtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vbadge{font-size:12px;font-weight:900;letter-spacing:1.2px;border-radius:999px;padding:6px 12px}
+.v-supported{background:#e3f5ec;color:#0f5e40}.v-indeterminate{background:#fff1d9;color:#7a4a05}.v-refused{background:#fde4ea;color:#8c1f3d}.v-error{background:#1f2a44;color:#fff}
+.verdict h4{margin:0;font-size:19px;letter-spacing:-.4px}
+.verdict ul{margin:10px 0 0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#34425b}
+.verdict .meta{font-size:12px;color:var(--muted);margin-top:10px}
+.sandbox{margin-top:16px;border:2px dashed #e1b75f;border-radius:18px;padding:16px;background:repeating-linear-gradient(135deg,#fffaf0,#fffaf0 14px,#fff6e4 14px,#fff6e4 28px)}
+.sandbox h4{margin:0 0 6px;font-size:15px}
+.sandbox p{font-size:13px;line-height:1.5;color:#5d4310}
+.sandbox input[type=range]{width:100%;accent-color:#a45b0e;margin:10px 0 4px}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
+.sgrid div{border-radius:10px;padding:7px 6px;font-size:11px;font-weight:800;text-align:center;line-height:1.25}
+.sgrid .up{background:#e3f5ec;color:#0f5e40}.sgrid .down{background:#e6efff;color:#22489a}.sgrid .rev{background:#efe9dc;color:#6b5a39}
+/* scene 6 */
+.evgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ev{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+.ev .big{font-size:30px;font-weight:850;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.ev h4{margin:2px 0 6px;font-size:14px}.ev p{font-size:12.5px;line-height:1.5;color:#3f4d66}
+.ev .tag{display:inline-block;margin-top:8px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:#f1f4fa;color:var(--muted)}
+.ev .tag.ok{background:#e3f5ec;color:#0f5e40}.ev .tag.bad{background:#fde4ea;color:#8c1f3d}.ev .tag.rec{background:#eef0ff;color:#3d33a3}
+.ev.neg{background:#fffaf3;border-color:#f0dcc0}
+pre.cmd{margin:10px 0 0;background:#0f1930;color:#d9e3f6;border-radius:12px;padding:12px;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre}
+/* nav footer */
+.navfoot{max-width:1400px;margin:0 auto;padding:0 26px 30px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.kbd{display:inline-block;border:1px solid #c9d3e3;border-bottom-width:2px;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:800;background:#fff;color:var(--ink)}
+.down-card{max-width:760px;margin:30px auto;background:#fff;border:1px solid #f3c3d0;border-radius:22px;padding:26px;box-shadow:var(--shadow)}
+.down-card h2{font-size:26px;letter-spacing:-.7px;margin:8px 0 10px}
+.down-card p{color:#3f4d66;line-height:1.6}
+/* motion */
+html.calm *,html.calm *:before,html.calm *:after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+html.calm .wave path{stroke-dashoffset:0}html.calm .tlbar i{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}.wave path{stroke-dashoffset:0}.tlbar i{opacity:1}}
+/* responsive */
+@media(max-width:1020px){.scene{grid-template-columns:1fr}.rail{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.top{position:static}.topin,.rail,main,.navfoot{padding-left:14px;padding-right:14px}.story{padding:20px}.visual{padding:16px;min-height:0}.mods{grid-template-columns:1fr}.fcrow{grid-template-columns:104px 1fr 56px;gap:6px}.fcrow .nm small{display:none}.kpis{grid-template-columns:1fr 1fr}.sensors{grid-template-columns:1fr 1fr}.duo,.cases,.evgrid{grid-template-columns:1fr}.sgrid{grid-template-columns:repeat(2,1fr)}.step{font-size:11px}.step span{display:none}.brand small{display:none}.tbtn .lbl{display:none}}
+.four{margin-top:14px;border:1px solid #33456a;border-radius:12px;padding:12px 14px;background:#ffffff08}.fourh{font-size:11px;font-weight:800;letter-spacing:.6px;color:#aebbd3;margin-bottom:6px}.four dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;font-size:12.5px;line-height:1.45}.four dt{font-weight:800;color:#e6edf8}.four dd{margin:0;color:#c6d1e6}.four strong{color:#fff}.four p{font-size:12px;color:#aebbd3;margin-top:8px}@media (max-width:600px){.four dl{grid-template-columns:1fr}.four dd{margin-bottom:6px}}</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M12 5C8 0 3 4 5 8c-5 2-4 8 0 9 0 4 5 5 7 1 2 4 7 3 7-1 4-1 5-7 0-9 2-4-3-8-7-3v13M5 8l3 2m-3 7 3-2m11-7-3 2m3 7-3-2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.6a5.6 5.6 0 0 0-8.8 1.1 5.6 5.6 0 0 0-8.8-1.1c-4.4 4.5 2.7 11 8.8 15 6.1-4 13.2-10.5 8.8-15z"/><path d="M3 12h5l2-4 3 8 2-4h6"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2C8 8 4 12 4 16a8 8 0 0 0 16 0c0-4-4-8-8-14zM8 16a4 4 0 0 0 4 4"/></symbol>
+<symbol id="i-lung" viewBox="0 0 24 24"><path d="M12 3v10m-3-7C6 3 2 10 2 16c0 3 2 5 5 4l3-1V9m5-3c3-3 7 4 7 10 0 3-2 5-5 4l-3-1V9M12 10l-4 4m4-4 4 4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 3 6v6c0 5 3.8 8.5 9 10 5.2-1.5 9-5 9-10V6zM8 12l3 3 5-6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 15a8 8 0 1 0 1.9-8.3L4 10"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l2-6 4 12 3-9 2 3h6"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 9v5m0 3v.1"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8v.1"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-7 7v4M3 15l4-4m10 3 4-4"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 6-10 6L2 9zM2 13l10 6 10-6"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zm14 0-3 7a3 3 0 0 0 6 0zM8 21h8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="topin">
+<div class="brand"><svg class="logo" viewBox="0 0 48 48" role="img" aria-label="PhysioTrust logo"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8d73f5"/><stop offset="1" stop-color="#2868b4"/></linearGradient></defs><rect width="48" height="48" rx="15" fill="url(#bg1)"/><path d="M24 7 10 13v11c0 8 6 14 14 17 8-3 14-9 14-17V13z" fill="none" stroke="#fff" stroke-width="2.3"/><path d="M13 25h5l3-8 5 13 3-5h6" fill="none" stroke="#b6f5e1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>PhysioTrust Nexus</strong><small>JURY MODE · 6 SCENES</small></div></div>
+<span class="synth" title="Every engine output on this page comes from an instance fitted on a synthetic cohort"><svg class="ico sm" aria-hidden="true"><use href="#i-alert"/></svg>SYNTHETIC DEMONSTRATION · no participant data</span>
+<span class="src" id="src" role="status"><span class="dot"></span><span id="srcText">Checking the local engine…</span></span>
+<div class="tools">
+<button class="tbtn" id="prev" aria-label="Previous scene"><svg class="ico sm" aria-hidden="true"><use href="#i-left"/></svg><span class="lbl">Back</span></button>
+<button class="tbtn" id="next" aria-label="Next scene"><span class="lbl">Next</span><svg class="ico sm" aria-hidden="true"><use href="#i-right"/></svg></button>
+<button class="tbtn" id="tour" aria-pressed="false" title="Guided tour, about 100 seconds"><svg class="ico sm" aria-hidden="true"><use href="#i-play"/></svg><span class="lbl">Tour</span></button>
+<button class="tbtn" id="reset" title="Reset (R)"><svg class="ico sm" aria-hidden="true"><use href="#i-reset"/></svg><span class="lbl">Reset</span></button>
+<button class="tbtn" id="calm" aria-pressed="false" title="Reduce motion (M)"><svg class="ico sm" aria-hidden="true"><use href="#i-wave"/></svg><span class="lbl">Reduce motion</span></button>
+<a class="tbtn" href="/nexus" id="exit"><svg class="ico sm" aria-hidden="true"><use href="#i-exit"/></svg><span class="lbl">Nexus</span></a>
+<a class="tbtn" href="/" id="studio" aria-label="Original Studio (fallback)">Studio</a>
+</div>
+</div>
+<nav class="rail" aria-label="Scenes" id="rail"></nav>
+</header>
+
+<div id="downwrap" hidden></div>
+
+<main id="stage" aria-live="off">
+
+<!-- SCENE 1 -->
+<section class="scene" id="s1" data-title="Four signals, one controlled experiment" hidden>
+<div class="story"><div class="eyebrow">Scene 1 of 6 · The experiment</div><h2 tabindex="-1">Four body signals, one controlled video experiment</h2>
+<p>People watch a fixed series of short video clips while four sensors record how their body responds: brain activity (EEG), heart (ECG), skin conductance (EDA) and breathing (respiration).</p>
+<p>The clips come in order. The first ones are <b>calibration clips</b>: we see how this person reacted. Later ones are <b>query clips</b>: the engine must forecast the response <i>before</i> the clip is played, from calibration clips and the resting recording only.</p>
+<div class="plain"><b>In plain words</b><p>It is like a weather forecast for one person's body, made before each video starts, with an honest range instead of a single number.</p></div>
+<div class="isnot"><b>What this is not:</b> no emotion, attention or memory reading, no clinical measurement, and no eye tracking (excluded by organizer restriction; the engine rejects eye fields).</div>
+</div>
+<div class="visual"><div class="vhead"><h3>The four modalities and ten forecast targets</h3><span class="chip ill">Waveforms illustrative, not recordings</span></div>
+<div class="mods" id="mods"></div>
+<div class="tl"><div class="vhead" style="margin-bottom:8px"><h4 style="margin:0">One session's clip order (synthetic person A)</h4><span class="chip" id="tlChip">loading…</span></div><div id="tl"></div>
+<div class="legend"><span><i style="background:#2b3c63"></i>Resting recording</span><span><i style="background:#6854da"></i>Calibration clip (response seen)</span><span><i style="background:#007f83"></i>Query clip (forecast before it plays)</span></div></div>
+</div>
+</section>
+
+<!-- SCENE 2 -->
+<section class="scene" id="s2" data-title="Personal calibration" hidden>
+<div class="story"><div class="eyebrow">Scene 2 of 6 · Personal calibration</div><h2 tabindex="-1">Start from the population, then learn the person</h2>
+<p>With <b>zero</b> calibration clips the engine uses a <b>rest-aware prior</b>: what people typically show for that clip, adjusted by this person's resting recording.</p>
+<p>Each calibration clip shows how this person differs. Step the budget and watch the forecasts (dots) move away from the prior (yellow tick) and the ranges change.</p>
+<div class="plain"><b>Measured on real data (not this demo)</b><p>With five calibration slots, the personalised engine (M18) had <strong>17.31% lower error</strong> than the population reference (M0): 109 recorded IDs, 4,195 queries. Exposed development evidence. Eye features were not used for scoring, but this historical population was selected as complete cases with pupil data, so it is not the eye-free engine's own population.</p></div>
+<div class="isnot"><b>Read the demo correctly:</b> the numbers on the right come from the real engine running on a <b>synthetic</b> person. They show the mechanics, not accuracy. A one-clip forecast is still better than the prior on real Day-1 data (prior 3.3% [2.1, 4.5] higher error than one clip).</div>
+</div>
+<div class="visual"><div class="vhead"><h3>Forecast for the first query clip, by calibration budget</h3><span class="chip" id="s2Chip">loading…</span></div>
+<div class="row" style="justify-content:space-between;margin-bottom:12px"><div class="seg" role="group" aria-label="Calibration budget" id="budgets"></div><span style="font-size:12px;color:#aebbd3">dot = forecast · bar = 90% range · inner bar = 80% · yellow = budget-0 prior · each row in its own feature units</span></div>
+<div id="s2Body"><div class="loading"><span class="spin"></span>Asking the engine…</div></div>
+</div>
+</section>
+
+<!-- SCENE 3 -->
+<section class="scene" id="s3" data-title="Missing sensor" hidden>
+<div class="story"><div class="eyebrow">Scene 3 of 6 · When a sensor fails</div><h2 tabindex="-1">A missing sensor falls back, and says so</h2>
+<p>Real recordings lose sensors. Switch one off: the engine removes that modality's calibration data and runs again.</p>
+<p>The affected targets lose their personal support and go back to their budget-0 prior. The engine does <b>not</b> invent them from the other sensors, and every target reports what information it used.</p>
+<div class="plain"><b>In plain words</b><p>If the skin sensor drops out, the forecast for skin response honestly returns to "what we knew before calibration" instead of guessing from the heart signal.</p></div>
+<div class="isnot"><b>Limit:</b> the fallback is exact for the forecast value only. Its ranges stay on the frozen rule; in a synthetic removal test, the affected modality's 90% ranges covered only 0.837 (EEG) and 0.805 (respiration). Missing-sensor ranges are not established.</div>
+</div>
+<div class="visual"><div class="vhead"><h3>Budget 5, one modality removed</h3><span class="chip" id="s3Chip">choose a sensor</span></div>
+<div class="sensors" role="group" aria-label="Simulate a missing sensor" id="sensors"></div>
+<div id="s3Body"><div class="notice">Choose a sensor to remove. The engine runs the real fallback on the synthetic session.</div></div>
+</div>
+</section>
+
+<!-- SCENE 4 -->
+<section class="scene" id="s4" data-title="Individual vs joint uncertainty" hidden>
+<div class="story"><div class="eyebrow">Scene 4 of 6 · Uncertainty</div><h2 tabindex="-1">Ten honest ranges are not one honest picture</h2>
+<p>Each target has its own 90% range. On real data, each range contained the measured value about 91% of the time. That is <b>marginal</b> coverage: one target at a time.</p>
+<p>A researcher usually looks at all ten together. All ten ranges contained their values at once only <b>52%</b> of the time. That is <b>joint</b> coverage: a different, harder event.</p>
+<div class="plain"><b>In plain words</b><p>Ten weather apps that are each right 9 times out of 10 are not all right together 9 times out of 10.</p></div>
+<div class="isnot"><b>Do not mix these up:</b> E16 (91% vs 52%) and E19 measure different events. E19 counts sessions where at least 80% of queries were jointly covered (90.83% of 109 sessions, with ranges 2.32× wider than the E16 ranges). It is a session-adequacy rate, not the probability that one session is fine. Both are exposed development results; E19 was a 5 Dec CPU run after the original hand-in.</div>
+</div>
+<div class="visual"><div class="vhead"><h3>One query clip: ten individual ranges</h3><span class="chip" id="s4Chip">loading…</span></div>
+<div id="s4Body"><div class="loading"><span class="spin"></span>Asking the engine…</div></div>
+<div class="duo">
+<div class="meter"><span style="font-size:11.5px;font-weight:800;color:#aebbd3">E16 · ONE TARGET AT A TIME</span><b id="mMarg">—</b><div class="bar"><i id="mMargBar" style="background:#76cbbb"></i></div><p id="mMargTxt">Marginal 90% coverage, 109 Day-2 sessions, 4,195 queries.</p></div>
+<div class="meter"><span style="font-size:11.5px;font-weight:800;color:#aebbd3">E16 · ALL TARGETS TOGETHER</span><b id="mJoint">—</b><div class="bar"><i id="mJointBar" style="background:#e5a84a"></i></div><p id="mJointTxt">Joint coverage of the same intervals: a different event.</p></div>
+</div>
+<p style="font-size:12px;color:#aebbd3;margin-top:10px">Arithmetic illustration only: if the ten errors were independent, 0.9<sup>10</sup> ≈ 35% would be jointly covered. The measured 52% is higher, consistent with errors moving together (not tested here).</p>
+<div class="four" id="fourQ" aria-label="Four different questions"><div class="fourh">FOUR DIFFERENT QUESTIONS · recorded receipts, exposed development data</div><dl><dt>Marginal coverage</dt><dd>Is <em>each</em> range right? <strong>91.19%</strong> per target (E16).</dd><dt>Joint coverage</dt><dd>Are <em>all ten</em> right together? <strong>52.32%</strong> (E16, same intervals).</dd><dt>Interval width</dt><dd>How narrow? Personal-scale (NEXUS) ranges were <strong>33% narrower</strong> than equal-coordinate ranges at a matched 10% error target (decision study).</dd><dt>Decision usefulness</dt><dd>How often can a direction be supported? <strong>22.7% vs 20.1%</strong> of coordinates: review only 2.6 points lower, short of the 20% gate. At a matched 30% action rate the narrower ranges erred more (18.7% vs 16.5%).</dd></dl><p>Good coverage does not imply narrow ranges, and narrow ranges do not imply better decisions. Each needs its own test.</p></div>
+</div>
+</section>
+
+<!-- SCENE 5 -->
+<section class="scene" id="s5" data-title="A research decision" hidden>
+<div class="story"><div class="eyebrow">Scene 5 of 6 · Decisions</div><h2 tabindex="-1">Supported, indeterminate or refused</h2>
+<p>Before anyone acts on a forecast, the Evidence-to-Decision Gateway checks whether the evidence covers this situation.</p>
+<p><b>Supported</b>: the evidence covers it. <b>Indeterminate</b>: usable for exploration, not for a decision. <b>Refused</b>: the request breaks a rule, so no forecast is made. A <b>server failure</b> is shown as a failure, never dressed up as a refusal.</p>
+<div class="plain"><b>Why most answers here are "indeterminate"</b><p>This instance was trained on synthetic people, so the gateway does not let it support a real decision. That is the correct behaviour.</p></div>
+<div class="isnot" id="studyStatus"><b>Measured answer (frozen study, exposed Day-1 data):</b> point forecasts should not be acted on directly: the point-only policy (acting on 84.8% of coordinates) got the direction wrong 31.5% of the time. But our personal-scale policy did not cut review by its pre-registered margin, and a shuffled control acted more often at higher error. Result: no decision gain. Details in scene 6.</div>
+</div>
+<div class="visual light"><div class="vhead"><h3>Ask the gateway</h3><span class="chip" id="s5Chip">choose a request</span></div>
+<div class="cases" role="group" aria-label="Gateway requests" id="cases"></div>
+<div id="s5Body"></div>
+<div class="sandbox" id="sandbox"><div class="row" style="justify-content:space-between"><h4>Illustrative decision sandbox</h4><span class="chip ill">ILLUSTRATIVE · not an evaluated decision</span></div>
+<p>The frozen study's decision, applied by hand to the scene-4 forecast: for each target, "will this person respond above or below the typical response for this clip?" A direction is supported only when the forecast's personal shift is larger than the required margin; otherwise it goes to review. Here the margin is one hand-set number. In the study it is a multiplier calibrated on separate participants times a per-target scale. No outcome is known here, so nothing is right or wrong. This rule is <strong>not a validated product feature</strong>: in the frozen study the personal-scale version was not promoted (no_decision_gain).</p>
+<label for="margin" style="font-size:12.5px;font-weight:800;color:#5d4310">Required margin: <span id="marginVal">0.50</span> population-spread units</label>
+<input type="range" id="margin" min="0" max="2" step="0.05" value="0.5">
+<div class="sgrid" id="sgrid"><div class="rev">Run scene 4 first</div></div>
+<p id="sSummary" style="margin-top:8px;font-weight:800"></p>
+</div>
+</div>
+</section>
+
+<!-- SCENE 6 -->
+<section class="scene" id="s6" data-title="Evidence and reproducibility" hidden>
+<div class="story"><div class="eyebrow">Scene 6 of 6 · Evidence</div><h2 tabindex="-1">Every claim has a receipt, including the failures</h2>
+<p>Two numbers on the right are checked live against the evidence registry the server serves; every other card is labelled as a recorded receipt from the repository.</p>
+<p>We report what did not work with the same care as what did. Several ideas were frozen in advance, run once and rejected.</p>
+<div class="plain"><b>Boundaries we keep</b><p>All results are exposed development evidence: the data were seen during development. The historical C1 reserved-cohort result used a different, retrospective conditional protocol and does not independently confirm the current eye-free engine.</p></div>
+<div class="isnot"><b>Run it yourself:</b><pre class="cmd" id="cmds">git clone &lt;Team 30 repository&gt; HABS_Hackaton_2026_HKE
+cd HABS_Hackaton_2026_HKE
+git checkout research/arena-claude-20261205
+python -m venv .venv &amp;&amp; .venv\Scripts\activate   # Python 3.12; macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m physiotrust.server --port 8770
+# open http://127.0.0.1:8770/jury  (engine fits on synthetic data, a few minutes)</pre></div>
+</div>
+<div class="visual light"><div class="vhead"><h3>Evidence board</h3><span class="chip" id="s6Chip">checking registry…</span></div>
+<div class="evgrid" id="evgrid"></div>
+<p style="font-size:12px;color:var(--muted);margin-top:12px" id="prov"></p>
+</div>
+</section>
+</main>
+
+<div class="navfoot"><span>Keys: <span class="kbd">←</span> <span class="kbd">→</span> scenes · <span class="kbd">1</span>–<span class="kbd">6</span> jump · <span class="kbd">R</span> reset · <span class="kbd">M</span> motion · <span class="kbd">T</span> tour</span><span>PhysioTrust research prototype, Team 30 · not an official HABS product · all engine outputs come from a synthetic demonstration instance</span></div>
+<div class="sr" aria-live="polite" id="announce"></div>
+
+<!--RECORDED--><script type="application/json" id="recorded">{
+ "schema": "physiotrust.jury_recording/1",
+ "captured_at": "2026-12-06 19:22 Romance Standard Time",
+ "note": "Actual responses of the synthetic demonstration engine, recorded for offline presentation. Not live inference; not participant data.",
+ "engine_code_sha256": "2248c71db50059d5f3d5f21ac6a4d727ec1a7c62cef54ea279f585441f704d6f",
+ "fitted_on": "synthetic cohort (demonstration only)",
+ "fit_seconds": 127.02,
+ "timeline": {
+  "http": 200,
+  "body": {
+   "rest_features": [
+    "rest_clean_0_1_relative",
+    "rest_clean_1_3_relative",
+    "rest_clean_2_2_relative",
+    "rest_eda_std",
+    "rest_resp_log_amplitude",
+    "rest_rr_mad"
+   ],
+   "budget": 5,
+   "support": [
+    {
+     "order": 1.0,
+     "start_s": 30.0,
+     "end_s": 40.0
+    },
+    {
+     "order": 2.0,
+     "start_s": 46.0,
+     "end_s": 56.0
+    },
+    {
+     "order": 3.0,
+     "start_s": 62.0,
+     "end_s": 72.0
+    },
+    {
+     "order": 4.0,
+     "start_s": 78.0,
+     "end_s": 88.0
+    },
+    {
+     "order": 5.0,
+     "start_s": 94.0,
+     "end_s": 104.0
+    },
+    {
+     "order": 6.0,
+     "start_s": 110.0,
+     "end_s": 120.0
+    },
+    {
+     "order": 7.0,
+     "start_s": 126.0,
+     "end_s": 136.0
+    },
+    {
+     "order": 8.0,
+     "start_s": 142.0,
+     "end_s": 152.0
+    },
+    {
+     "order": 9.0,
+     "start_s": 158.0,
+     "end_s": 168.0
+    },
+    {
+     "order": 10.0,
+     "start_s": 174.0,
+     "end_s": 184.0
+    }
+   ],
+   "queries": [
+    {
+     "order": 11.0,
+     "start_s": 190.0,
+     "end_s": 200.0
+    },
+    {
+     "order": 12.0,
+     "start_s": 206.0,
+     "end_s": 216.0
+    },
+    {
+     "order": 13.0,
+     "start_s": 222.0,
+     "end_s": 232.0
+    },
+    {
+     "order": 14.0,
+     "start_s": 238.0,
+     "end_s": 248.0
+    }
+   ]
+  }
+ },
+ "modes_demo": {
+  "http": 200,
+  "body": {
+   "input": "synthetic session 'Synthetic person A' (physiotrust/synthetic.py); query targets withheld",
+   "note": "numbers illustrate the mechanics on synthetic data; they are not accuracy evidence",
+   "runs": {
+    "rest_aware_prior": {
+     "budget": 0,
+     "usable_support_clips": 0,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.33860965728996667,
+       "width90": 4.329533919095752,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": 0.6028775043748392,
+       "width90": 3.935497380425321,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 0.9290137511006545,
+       "width90": 4.171260817303059,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": -0.008324216695891264,
+       "width90": 5.040412894093368,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -0.5473652659389422,
+       "width90": 4.737742738108127,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.14142785558465432,
+       "width90": 3.99657115041095,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 0.49159122413404954,
+       "width90": 5.454254728955386,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.3930921361294533,
+       "width90": 5.330353971492743,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -0.7893447935791092,
+       "width90": 4.234395043813167,
+       "support_observations": 0,
+       "information": "rest_prior"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": -0.528773709546819,
+       "width90": 5.086795271052936,
+       "support_observations": 0,
+       "information": "population_only"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": null
+    },
+    "personal_calibration_1": {
+     "budget": 1,
+     "usable_support_clips": 1,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.09598019822967169,
+       "width90": 4.261664836686387,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": 0.18181851813922817,
+       "width90": 4.500171936734192,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.1635884846261348,
+       "width90": 4.377989819419691,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.28063299110449613,
+       "width90": 4.379340912622976,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.1413206197899974,
+       "width90": 4.449064049188888,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.6724144482775014,
+       "width90": 4.917221909935988,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 1.3377208135191716,
+       "width90": 5.284155269911734,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.8672271427281729,
+       "width90": 4.538732839610651,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "width90": 4.01427124252382,
+       "support_observations": 1,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": -0.4973729110746437,
+       "width90": 4.116132712551586,
+       "support_observations": 1,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    },
+    "personal_calibration_3": {
+     "budget": 3,
+     "usable_support_clips": 3,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.3732077877512215,
+       "width90": 3.824089333380476,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.09318749296829053,
+       "width90": 3.5292756936905856,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.566004457337844,
+       "width90": 4.145289568711137,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.9763474710578954,
+       "width90": 4.030019082526098,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.534606375011121,
+       "width90": 3.4482721460237347,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.7920719746456186,
+       "width90": 3.6496085451367875,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 2.474142319174007,
+       "width90": 4.534619816002991,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.24348463612704957,
+       "width90": 5.261685401056607,
+       "support_observations": 2,
+       "information": "calibration_support"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -0.614241705349798,
+       "width90": 3.495203217888464,
+       "support_observations": 3,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.06785622031801297,
+       "width90": 4.305129595659736,
+       "support_observations": 3,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    },
+    "personal_calibration_5": {
+     "budget": 5,
+     "usable_support_clips": 5,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.12291876440592947,
+       "width90": 3.6434963035709393,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.07454302761227626,
+       "width90": 2.8661556500784564,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.6182343091950835,
+       "width90": 3.382941298542838,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.8185970891364972,
+       "width90": 3.1976370589033323,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.5651747208876179,
+       "width90": 2.924054239528968,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.5079261858079606,
+       "width90": 4.2923328780842445,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 2.438177639921168,
+       "width90": 3.7998191224339504,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.7264513356793192,
+       "width90": 4.857471941543259,
+       "support_observations": 4,
+       "information": "calibration_support"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "width90": 3.933604139955075,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.5128454843065307,
+       "width90": 4.413499361632831,
+       "support_observations": 5,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    },
+    "missing_EDA": {
+     "budget": 5,
+     "usable_support_clips": 5,
+     "query_order": 11,
+     "targets": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.12291876440592947,
+       "width90": 3.6434963035709393,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.07454302761227626,
+       "width90": 2.8661556500784564,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.6182343091950835,
+       "width90": 3.382941298542838,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.8185970891364972,
+       "width90": 3.1976370589033323,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.5651747208876179,
+       "width90": 2.924054239528968,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.5079261858079606,
+       "width90": 4.2923328780842445,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 0.49159122413404954,
+       "width90": 3.882966344865514,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.3930921361294533,
+       "width90": 4.191923278522938,
+       "support_observations": 0,
+       "information": "population_only"
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "width90": 3.933604139955075,
+       "support_observations": 5,
+       "information": "calibration_support"
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.5128454843065307,
+       "width90": 4.413499361632831,
+       "support_observations": 5,
+       "information": "calibration_support"
+      }
+     },
+     "warnings": [],
+     "reliability_flag": "typical"
+    }
+   },
+   "refusal": {
+    "error": "MODE_NOT_SUPPORTED",
+    "message": "Sequential pre-onset physiology (6 s before each clip) is not offered: it was not promoted",
+    "evidence": {
+     "measured": "frozen arm A2 had 5.3% [4.2, 6.5] higher error than M18 with 5 clips (decision dev_gain_excluded). A post-hoc slope-only diagnostic gave 0.20% [0.09, 0.31] lower error, mostly frontal theta and respiration amplitude (per-coordinate attribution without intervals); it had no shuffle control, so no trial-specific signal is confirmed",
+     "evidence": "exploratory development evidence: local Day-1 sessions of 100 non-C1 participants (cohorts 2 and 4), participant-disjoint nested cross-validation, equal-modality normalised MAE, participant bootstrap 95% CI. Day 1 and Day 2 involve different sessions and populations, so this is not a replication of Day-2 results; the Day-1 cache was already exposed, so later diagnostics are exploratory",
+     "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json, research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json, research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json"
+    }
+   },
+   "missing_EDA_check": {
+    "targets": [
+     "eda_rise",
+     "eda_late_change"
+    ],
+    "information": [
+     "population_only"
+    ],
+    "max_abs_difference_from_prior": 0.0
+   }
+  }
+ },
+ "mode_b10": {
+  "http": 200,
+  "ms": 1232,
+  "body": {
+   "mode": "personal_calibration",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 10,
+    "usable_support_clips": 10,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.0717753185960209,
+      "width90": 3.1019329402465137,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": 0.07800127188106537,
+      "width90": 2.8459389445009995,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.77790996896954,
+      "width90": 2.45534921058736,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 1.1174457693440791,
+      "width90": 2.8819522539076576,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5356038824887883,
+      "width90": 2.4538065991493907,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.6247709417918521,
+      "width90": 3.008212078484912,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.320768059916686,
+      "width90": 2.9624177236405664,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.91297174366588,
+      "width90": 4.001027777222123,
+      "support_observations": 9,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.2062664387671065,
+      "width90": 3.2459879217304586,
+      "support_observations": 10,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5573104041977464,
+      "width90": 3.7372736310982724,
+      "support_observations": 10,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "predict_A_b5": {
+  "http": 200,
+  "ms": 1463,
+  "body": {
+   "budget": {
+    "nominal_slots": 5,
+    "usable_support_clips": 5,
+    "observations_by_target": {
+     "clean_0_1_relative": 5,
+     "clean_2_2_relative": 5,
+     "clean_1_3_relative": 5,
+     "clean_2_2_change": 5,
+     "heart_rate_change": 5,
+     "rr_mad": 5,
+     "eda_rise": 5,
+     "eda_late_change": 4,
+     "resp_log_amplitude": 5,
+     "resp_late_amp_ratio": 5
+    }
+   },
+   "reliability": {
+    "available": true,
+    "score": 1.3173504276569763,
+    "calibration_percentile": 42.5,
+    "caution_threshold": 1.4708656959448116,
+    "flag": "typical",
+    "meaning": "score = mean 90% half-width (normalized units); 'caution' = above the 75th percentile of calibration sessions. It ranks sessions; it is not a probability."
+   },
+   "levels": [
+    80,
+    90
+   ],
+   "queries": [
+    {
+     "order": 11,
+     "coordinates": {
+      "clean_0_1_relative": {
+       "modality": "EEG",
+       "prediction": 0.12291876440592947,
+       "normalized_residual": -0.0818289187202284,
+       "support_observations": 5,
+       "interval80": [
+        -1.262382866055042,
+        1.508220394866901
+       ],
+       "interval90": [
+        -1.6988293873795401,
+        1.9446669161913992
+       ]
+      },
+      "clean_2_2_relative": {
+       "modality": "EEG",
+       "prediction": -0.07454302761227626,
+       "normalized_residual": -0.1199737397220772,
+       "support_observations": 5,
+       "interval80": [
+        -1.1483865278894523,
+        0.9993004726648997
+       ],
+       "interval90": [
+        -1.5076208526515045,
+        1.358534797426952
+       ]
+      },
+      "clean_1_3_relative": {
+       "modality": "EEG",
+       "prediction": 1.6182343091950835,
+       "normalized_residual": 0.28826454255096134,
+       "support_observations": 5,
+       "interval80": [
+        0.3794124044919376,
+        2.8570562138982294
+       ],
+       "interval90": [
+        -0.0732363400763354,
+        3.3097049584665026
+       ]
+      },
+      "clean_2_2_change": {
+       "modality": "EEG",
+       "prediction": 0.8185970891364972,
+       "normalized_residual": 0.610011514181393,
+       "support_observations": 5,
+       "interval80": [
+        -0.337836936454898,
+        1.9750311147278925
+       ],
+       "interval90": [
+        -0.7802214403151689,
+        2.4174156185881635
+       ]
+      },
+      "heart_rate_change": {
+       "modality": "ECG",
+       "prediction": -1.5651747208876179,
+       "normalized_residual": -0.7558413760258095,
+       "support_observations": 5,
+       "interval80": [
+        -2.6316670878956394,
+        -0.49868235387959614
+       ],
+       "interval90": [
+        -3.027201840652102,
+        -0.10314760112313381
+       ]
+      },
+      "rr_mad": {
+       "modality": "ECG",
+       "prediction": -0.5079261858079606,
+       "normalized_residual": 0.23784094725927007,
+       "support_observations": 5,
+       "interval80": [
+        -2.0595753507889962,
+        1.0437229791730749
+       ],
+       "interval90": [
+        -2.6540926248500827,
+        1.6382402532341618
+       ]
+      },
+      "eda_rise": {
+       "modality": "EDA",
+       "prediction": 2.438177639921168,
+       "normalized_residual": 1.1419334145891098,
+       "support_observations": 5,
+       "interval80": [
+        1.021054357723466,
+        3.85530092211887
+       ],
+       "interval90": [
+        0.5382680787041931,
+        4.338087201138143
+       ]
+      },
+      "eda_late_change": {
+       "modality": "EDA",
+       "prediction": 0.7264513356793192,
+       "normalized_residual": 0.22953029839900427,
+       "support_observations": 4,
+       "interval80": [
+        -1.0887303113068654,
+        2.5416329826655035
+       ],
+       "interval90": [
+        -1.7022846350923102,
+        3.155187306450949
+       ]
+      },
+      "resp_log_amplitude": {
+       "modality": "Respiration",
+       "prediction": -1.0874017238731786,
+       "normalized_residual": -1.030885927555222,
+       "support_observations": 5,
+       "interval80": [
+        -2.477382163756765,
+        0.30257871601040787
+       ],
+       "interval90": [
+        -3.054203793850716,
+        0.8794003461043589
+       ]
+      },
+      "resp_late_amp_ratio": {
+       "modality": "Respiration",
+       "prediction": 0.5128454843065307,
+       "normalized_residual": 0.7428919954658544,
+       "support_observations": 5,
+       "interval80": [
+        -0.9902842919593788,
+        2.01597526057244
+       ],
+       "interval90": [
+        -1.6939041965098849,
+        2.7195951651229464
+       ]
+      }
+     }
+    }
+   ],
+   "passport": {
+    "limitations": [
+     "exposed development populations only; no independent holdout",
+     "coverage is marginal (per coordinate, pooled over sessions), not conditional on this session; on HABS Day 2 (cohorts 2-3, budget 5, frozen configuration) all coordinates of one query were covered together only 52% of the time at 90% (E16); not measured for this instance",
+     "nominal calibration slots are not acquisition time",
+     "research coordinates, not clinical measurements; no emotion, attention or memory output"
+    ]
+   },
+   "provenance": {
+    "engine_code_sha256": "2248c71db50059d5f3d5f21ac6a4d727ec1a7c62cef54ea279f585441f704d6f",
+    "fitted_on": "synthetic cohort (demonstration only)"
+   }
+  }
+ },
+ "decide_A_b5": {
+  "http": 200,
+  "ms": 1341,
+  "body": {
+   "schema": "physiotrust.decision/1",
+   "verdict": "EXPLORATORY",
+   "reasons": [
+    "synthetic_demonstration_instance",
+    "acquisition_stability_assumed_not_declared"
+   ],
+   "refusal": null,
+   "target_decisions": {
+    "clean_0_1_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "clean_1_3_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "clean_2_2_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "clean_2_2_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "eda_late_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "eda_rise": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "heart_rate_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "calibration_support"
+    },
+    "resp_late_amp_ratio": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "calibration_support"
+    },
+    "resp_log_amplitude": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "calibration_support"
+    },
+    "rr_mad": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "calibration_support"
+    }
+   }
+  }
+ },
+ "decide_A_b0": {
+  "http": 200,
+  "ms": 1219,
+  "body": {
+   "schema": "physiotrust.decision/1",
+   "verdict": "EXPLORATORY",
+   "reasons": [
+    "synthetic_demonstration_instance",
+    "reliability_flag_not_supported_at_budget_0",
+    "acquisition_stability_assumed_not_declared"
+   ],
+   "refusal": null,
+   "target_decisions": {
+    "clean_0_1_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "clean_1_3_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "clean_2_2_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "population_only"
+    },
+    "clean_2_2_relative": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "eda_late_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "population_only"
+    },
+    "eda_rise": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "population_only"
+    },
+    "heart_rate_change": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "population_only"
+    },
+    "resp_late_amp_ratio": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "population_only"
+    },
+    "resp_log_amplitude": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "assumes_stable_acquisition",
+     "information": "rest_prior"
+    },
+    "rr_mad": {
+     "verdict": "EXPLORATORY",
+     "acquisition_status": "supported",
+     "information": "rest_prior"
+    }
+   }
+  }
+ },
+ "decide_eye": {
+  "http": 422,
+  "ms": 175,
+  "body": {
+   "schema": "physiotrust.decision/1",
+   "verdict": "REFUSE",
+   "reasons": [
+    "EYE_DATA_REJECTED"
+   ],
+   "refusal": {
+    "error": "EYE_DATA_REJECTED",
+    "message": "eye-tracking fields are not accepted",
+    "details": {
+     "fields": [
+      "rest.pupil_level"
+     ]
+    }
+   },
+   "target_decisions": null
+  }
+ },
+ "mode_preonset": {
+  "http": 422,
+  "ms": 117,
+  "body": {
+   "error": "MODE_NOT_SUPPORTED",
+   "message": "Sequential pre-onset physiology (6 s before each clip) is not offered: it was not promoted",
+   "evidence": {
+    "measured": "frozen arm A2 had 5.3% [4.2, 6.5] higher error than M18 with 5 clips (decision dev_gain_excluded). A post-hoc slope-only diagnostic gave 0.20% [0.09, 0.31] lower error, mostly frontal theta and respiration amplitude (per-coordinate attribution without intervals); it had no shuffle control, so no trial-specific signal is confirmed",
+    "evidence": "exploratory development evidence: local Day-1 sessions of 100 non-C1 participants (cohorts 2 and 4), participant-disjoint nested cross-validation, equal-modality normalised MAE, participant bootstrap 95% CI. Day 1 and Day 2 involve different sessions and populations, so this is not a replication of Day-2 results; the Day-1 cache was already exposed, so later diagnostics are exploratory",
+    "source": "research/arena/challenger_a/physio_dynamics/DYNAMICS_RESULTS.json, research/arena/challenger_a/physio_dynamics/SLOPE_DIAG.json, research/arena/challenger_a/physio_dynamics/MEDIAN_DIAG.json"
+   }
+  }
+ },
+ "evidence": {
+  "http": 200,
+  "body": {
+   "PRED-AVAIL-BUDGET": {
+    "id": "PRED-AVAIL-BUDGET",
+    "category": "historical",
+    "status": "H100 measured (exposed population)",
+    "wording": "Available-coordinate design, budget 5: M18 (the engine's point predictor) equals M13 within 0.01%.",
+    "protocol": "pre-video, held ID, available coordinates, no-eye scoring; budgets are nominal support slots",
+    "metric": "normalized MAE",
+    "values": {
+     "5": {
+      "ids": 109,
+      "queries": 4195,
+      "mae": {
+       "M0": 1.126843,
+       "M11": 1.074114,
+       "M13": 0.931693,
+       "M18": 0.931744
+      }
+     }
+    },
+    "contrast_b5": {
+     "gain": -5.1e-05,
+     "percent": -0.005,
+     "id_ci95": [
+      -0.000489,
+      0.000446
+     ],
+     "ids_improved": 51,
+     "ids_worsened": 58
+    },
+    "limitations": [
+     "H100 receipts store no-eye scores only at budget 5; other budgets hold an aggregate that includes pupil and is deliberately not shown. The no-eye budget curve comes from local E2 (REL-C2-BUDGETS).",
+     "Do not compare with the strict design: different populations.",
+     "Nominal slots are not usable clips (repeats and missing slots do not calibrate).",
+     "Denominators can differ between budgets; compare models within a budget."
+    ],
+    "revision": "56bb131de33c37333dcd06d8b7e744f26ee4aa65",
+    "job": "20261125T065018-a0c31f",
+    "source": {
+     "file": "h100-56bb131/team30_full_data_research.json",
+     "sha256": "4e2dfa02beb8b2b9474c68bfb2c17a95c4ae38e56ad5af2d9d746cfcfa481a03"
+    }
+   },
+   "HABS-E16-SPLIT-CONFORMAL": {
+    "id": "HABS-E16-SPLIT-CONFORMAL",
+    "category": "pre-registered uncertainty validity study",
+    "status": "HABS eye-free raw pipeline, frozen rule (exposed population)",
+    "wording": "On 109 Day-2 sessions (4195 queries), a proper participant split with one query per calibration ID (finite-sample guarantee under ID exchangeability; about 27 Day-2 calibration IDs per fold) covers 0.908 at 90% but costs +22.8% interval score over the incumbent cross-fitted intervals [+13.1%, +36.3%], which cover 0.912; the same split with a pooled quantile costs +4.4%, and most of the extra width is in EDA rise. Incumbent 90% intervals cover all evaluated coordinates of a query together only 52% of the time; a max-standardized joint interval reaches 0.887 (target not met under the frozen rule) at 1.62x the width of the guaranteed per-coordinate intervals. Bonferroni is infeasible at this calibration size (calibration folds of 51 IDs, of whom only those with a Day-2 session calibrate; that count was not recorded).",
+    "H1": "validity_is_costly",
+    "H2a": "marginal_intervals_not_jointly_valid",
+    "H2b": "joint_target_not_met",
+    "H2c": "bonferroni_infeasible",
+    "isc_rel_change_split_vs_cf_90": [
+     0.2277,
+     [
+      0.1307,
+      0.3625
+     ]
+    ],
+    "mae_rel_change_split_vs_cf": [
+     0.0041,
+     [
+      0.0005,
+      0.008
+     ]
+    ],
+    "levels": {
+     "90": {
+      "CF": {
+       "cov": 0.9119,
+       "cov_ci95": [
+        0.9028,
+        0.9206
+       ],
+       "joint": 0.5232,
+       "joint_ci95": [
+        0.4904,
+        0.5577
+       ],
+       "isc": 6.6699,
+       "wid": 4.3462,
+       "min_coordinate_cov": 0.9006
+      },
+      "SPLIT_SUB": {
+       "cov": 0.9081,
+       "cov_ci95": [
+        0.8968,
+        0.919
+       ],
+       "joint": 0.5027,
+       "joint_ci95": [
+        0.4623,
+        0.5428
+       ],
+       "isc": 8.1884,
+       "wid": 6.055,
+       "min_coordinate_cov": 0.8623
+      },
+      "SPLIT_POOLED": {
+       "cov": 0.9296,
+       "cov_ci95": [
+        0.9208,
+        0.9378
+       ],
+       "joint": 0.6007,
+       "joint_ci95": [
+        0.5676,
+        0.6332
+       ],
+       "isc": 6.9642,
+       "wid": 5.1329,
+       "min_coordinate_cov": 0.9253
+      },
+      "MAX_SCORE": {
+       "cov": 0.9834,
+       "cov_ci95": [
+        0.9804,
+        0.9864
+       ],
+       "joint": 0.8868,
+       "joint_ci95": [
+        0.8667,
+        0.9051
+       ],
+       "isc": 10.7326,
+       "wid": 9.8217,
+       "min_coordinate_cov": 0.9326
+      }
+     },
+     "80": {
+      "CF": {
+       "cov": 0.8111,
+       "cov_ci95": [
+        0.7975,
+        0.8245
+       ],
+       "joint": 0.231,
+       "joint_ci95": [
+        0.2037,
+        0.2595
+       ],
+       "isc": 4.9036,
+       "wid": 2.6888,
+       "min_coordinate_cov": 0.8072
+      },
+      "SPLIT_SUB": {
+       "cov": 0.7891,
+       "cov_ci95": [
+        0.773,
+        0.8048
+       ],
+       "joint": 0.1904,
+       "joint_ci95": [
+        0.1631,
+        0.2185
+       ],
+       "isc": 5.0541,
+       "wid": 2.6049,
+       "min_coordinate_cov": 0.6981
+      },
+      "SPLIT_POOLED": {
+       "cov": 0.8224,
+       "cov_ci95": [
+        0.809,
+        0.8361
+       ],
+       "joint": 0.2548,
+       "joint_ci95": [
+        0.225,
+        0.2844
+       ],
+       "isc": 4.9508,
+       "wid": 2.8468,
+       "min_coordinate_cov": 0.8122
+      },
+      "MAX_SCORE": {
+       "cov": 0.9575,
+       "cov_ci95": [
+        0.9504,
+        0.9642
+       ],
+       "joint": 0.7479,
+       "joint_ci95": [
+        0.7135,
+        0.782
+       ],
+       "isc": 6.9577,
+       "wid": 5.9982,
+       "min_coordinate_cov": 0.8713
+      }
+     }
+    },
+    "sessions": 109,
+    "queries": 4195,
+    "query_key_sha256": "85c7cded8625d710b8cdfc0cfed871d09daba569174ecb26683d86fa11be433c",
+    "calibration_ids_by_fold": [
+     51,
+     51,
+     51,
+     51
+    ],
+    "reading": "the incumbent intervals stay empirically calibrated, conformal-style (cross-fitted), never 'guaranteed'; near-nominal and slightly conservative on the exposed population (repeats E13); the H1 cost is of this construction at about 27 calibration IDs, not an intrinsic price of validity; H2a is gated on SPLIT_SUB joint coverage; MAX_SCORE joint coverage is below nominal at 80%",
+    "limitations": [
+     "Fifteenth look at an exposed population; no hand-in or engine default changes.",
+     "Guarantee assumes exchangeable participant IDs; cohorts 2 and 3 pooled, stimuli shared.",
+     "ID bootstrap is conditional on the realized FIT/CAL split and ignores video crossing.",
+     "Realized per-coordinate coverage of the guaranteed construction varies (lowest 0.862; seed range 0.885-0.922 pooled).",
+     "CF here uses E16's metric code; it is not a replication of E13 BASE.",
+     "SPLIT_POOLED over-covers and carries no exact guarantee.",
+     "Seed sensitivity varies only the draw seed, not the split.",
+     "At 80% SPLIT_SUB covers 0.789 with lowest coordinate 0.698 and 13.8% of IDs more than 10 points under; MAX_SCORE joint coverage is 0.748.",
+     "The effective calibration size (CAL IDs with a Day-2 session) was not recorded; expected about 27 per fold; all-infinite Bonferroni thresholds at 80% imply fewer than 49."
+    ],
+    "workflow_run": 46278657569,
+    "job": "20261129T153030-317d33",
+    "revision": "a285275ba6b3d4f018c1d6fccb90290da7f05ded",
+    "device": "cpu",
+    "source": {
+     "file": "habs-a285275/DECISION_E16.json",
+     "sha256": "12dfe18c1ff17a46ad723a6b02db406b0863de7e5b035a54e256d502844e4cb1"
+    },
+    "sources": [
+     {
+      "file": "habs-a285275/physiotrust_e16_study.json",
+      "sha256": "7c0ddc39ce9ff05535ce4581eda4ff12fdb994be8be78921c76afb0417d6530d"
+     },
+     {
+      "file": "habs-a285275/DECISION_E16.json",
+      "sha256": "12dfe18c1ff17a46ad723a6b02db406b0863de7e5b035a54e256d502844e4cb1"
+     }
+    ]
+   }
+  }
+ },
+ "missing_EEG": {
+  "http": 200,
+  "ms": 1617,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.33860965728996667,
+      "width90": 3.651554354387587,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": 0.6028775043748392,
+      "width90": 3.908702325433127,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 0.9290137511006545,
+      "width90": 3.9993727836508675,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": -0.008324216695891264,
+      "width90": 3.685582459811288,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5651747208876179,
+      "width90": 2.924054239528968,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.5079261858079606,
+      "width90": 4.2923328780842445,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.438177639921168,
+      "width90": 3.7998191224339504,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.7264513356793192,
+      "width90": 4.857471941543259,
+      "support_observations": 4,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.0874017238731786,
+      "width90": 3.933604139955075,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5128454843065307,
+      "width90": 4.413499361632831,
+      "support_observations": 5,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "missing_ECG": {
+  "http": 200,
+  "ms": 1547,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.12291876440592947,
+      "width90": 3.6434963035709393,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": -0.07454302761227626,
+      "width90": 2.8661556500784564,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.6182343091950835,
+      "width90": 3.382941298542838,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 0.8185970891364972,
+      "width90": 3.1976370589033323,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -0.5473652659389422,
+      "width90": 4.113494629373565,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.14142785558465432,
+      "width90": 4.08629496223492,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.438177639921168,
+      "width90": 3.7998191224339504,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.7264513356793192,
+      "width90": 4.857471941543259,
+      "support_observations": 4,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.0874017238731786,
+      "width90": 3.933604139955075,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5128454843065307,
+      "width90": 4.413499361632831,
+      "support_observations": 5,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "missing_EDA": {
+  "http": 200,
+  "ms": 1976,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.12291876440592947,
+      "width90": 3.6434963035709393,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": -0.07454302761227626,
+      "width90": 2.8661556500784564,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.6182343091950835,
+      "width90": 3.382941298542838,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 0.8185970891364972,
+      "width90": 3.1976370589033323,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5651747208876179,
+      "width90": 2.924054239528968,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.5079261858079606,
+      "width90": 4.2923328780842445,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 0.49159122413404954,
+      "width90": 3.882966344865514,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.3930921361294533,
+      "width90": 4.191923278522938,
+      "support_observations": 0,
+      "information": "population_only"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -1.0874017238731786,
+      "width90": 3.933604139955075,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": 0.5128454843065307,
+      "width90": 4.413499361632831,
+      "support_observations": 5,
+      "information": "calibration_support"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ },
+ "missing_Respiration": {
+  "http": 200,
+  "ms": 1946,
+  "body": {
+   "mode": "missing_measurement",
+   "input": "synthetic session 'Synthetic person A'",
+   "result": {
+    "budget": 5,
+    "usable_support_clips": 5,
+    "query_order": 11,
+    "targets": {
+     "clean_0_1_relative": {
+      "modality": "EEG",
+      "prediction": 0.12291876440592947,
+      "width90": 3.6434963035709393,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_relative": {
+      "modality": "EEG",
+      "prediction": -0.07454302761227626,
+      "width90": 2.8661556500784564,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_1_3_relative": {
+      "modality": "EEG",
+      "prediction": 1.6182343091950835,
+      "width90": 3.382941298542838,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "clean_2_2_change": {
+      "modality": "EEG",
+      "prediction": 0.8185970891364972,
+      "width90": 3.1976370589033323,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "heart_rate_change": {
+      "modality": "ECG",
+      "prediction": -1.5651747208876179,
+      "width90": 2.924054239528968,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "rr_mad": {
+      "modality": "ECG",
+      "prediction": -0.5079261858079606,
+      "width90": 4.2923328780842445,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_rise": {
+      "modality": "EDA",
+      "prediction": 2.438177639921168,
+      "width90": 3.7998191224339504,
+      "support_observations": 5,
+      "information": "calibration_support"
+     },
+     "eda_late_change": {
+      "modality": "EDA",
+      "prediction": 0.7264513356793192,
+      "width90": 4.857471941543259,
+      "support_observations": 4,
+      "information": "calibration_support"
+     },
+     "resp_log_amplitude": {
+      "modality": "Respiration",
+      "prediction": -0.7893447935791092,
+      "width90": 4.116309382539833,
+      "support_observations": 0,
+      "information": "rest_prior"
+     },
+     "resp_late_amp_ratio": {
+      "modality": "Respiration",
+      "prediction": -0.528773709546819,
+      "width90": 4.110662403797311,
+      "support_observations": 0,
+      "information": "population_only"
+     }
+    },
+    "warnings": [],
+    "reliability_flag": "typical"
+   }
+  }
+ }
+}</script><!--/RECORDED-->
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=String(text);return e;};
+const icon=(id,cls='ico sm')=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+id);s.append(u);return s;};
+let REC=null;try{REC=JSON.parse($('#recorded').textContent);}catch(e){REC=null;}
+
+/* ---------- vocabulary ---------- */
+const MOD={EEG:{c:'#8e70f0',i:'i-brain',n:'Brain (EEG)'},ECG:{c:'#e0567a',i:'i-heart',n:'Heart (ECG)'},EDA:{c:'#19b3a6',i:'i-drop',n:'Skin conductance (EDA)'},Respiration:{c:'#5b9ee8',i:'i-lung',n:'Breathing'}};
+const TARGETS=[['clean_0_1_relative','EEG','EEG rhythm A, relative'],['clean_2_2_relative','EEG','EEG rhythm B, relative'],['clean_1_3_relative','EEG','EEG rhythm C, relative'],['clean_2_2_change','EEG','EEG rhythm B, change'],['heart_rate_change','ECG','Heart-rate change'],['rr_mad','ECG','Heartbeat variability'],['eda_rise','EDA','Skin-conductance rise'],['eda_late_change','EDA','Late skin-conductance change'],['resp_log_amplitude','Respiration','Breathing depth'],['resp_late_amp_ratio','Respiration','Late breathing-depth ratio']];
+const TNAME=Object.fromEntries(TARGETS.map(t=>[t[0],t[2]])),TMOD=Object.fromEntries(TARGETS.map(t=>[t[0],t[1]]));
+const INFO={calibration_support:'personal calibration',population_only:'population prior only',rest_prior:'rest-aware prior',rest_aware_prior:'rest-aware prior'};
+const VERDICT_CLASS={RETAIN:['supported','SUPPORTED'],FLAG_CAUTION:['indeterminate','INDETERMINATE · caution'],EXPLORATORY:['indeterminate','INDETERMINATE · exploratory'],REFUSE:['refused','REFUSED']};
+const REASON={synthetic_demonstration_instance:'This instance was fitted on synthetic people, so it cannot support a real decision.',acquisition_stability_assumed_not_declared:'Stable sensor acquisition was assumed, not declared by the requester.',EYE_DATA_REJECTED:'The request contained an eye-tracking field, which the organizers excluded.'};
+
+/* ---------- data source ---------- */
+const S={mode:'checking',health:null,healthErr:null,scene:1,seq:{},cache:{},tour:null};
+const params=new URLSearchParams(location.search);
+class ApiError extends Error{constructor(kind,http,body,msg){super(msg);this.kind=kind;this.http=http;this.body=body;}}
+async function api(path,body,timeout=60000){
+  const t=performance.now();let r;
+  try{r=await fetch(path,{method:body===undefined?'GET':'POST',headers:body===undefined?{}:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(timeout)});}
+  catch(e){throw new ApiError(e&&e.name==='TimeoutError'?'timeout':'network',0,null,e&&e.name==='TimeoutError'?`no answer within ${timeout/1000} s`:'the server could not be reached');}
+  let j=null;try{j=await r.json();}catch(e){j=null;}
+  const ms=Math.round(performance.now()-t);
+  if(j===null)throw new ApiError('http',r.status,null,`HTTP ${r.status} without a readable JSON body`);
+  return {http:r.status,ok:r.ok,body:j,ms,source:'live'};
+}
+function recorded(key){if(!REC||!REC[key])throw new ApiError('norecord',0,null,'no recorded response is bundled for this view');const x=REC[key];return {http:x.http,ok:x.http>=200&&x.http<300,body:x.body,ms:x.ms??null,source:'recorded'};}
+function chipFor(target,res,extra){const c=$(target);c.className='chip '+(res.source==='live'?'live':'rec');c.textContent=(res.source==='live'?`Live engine · HTTP ${res.http} · ${res.ms} ms`:`Recorded response · HTTP ${res.http} · not live`)+(extra?' · '+extra:'');}
+function errChip(target,err){const c=$(target);c.className='chip err';c.textContent=!(err instanceof ApiError)?'Display error':err.kind==='http'?`Engine error · HTTP ${err.http}`:err.kind==='timeout'?'Engine timeout':err.kind==='norecord'?'Not recorded':'Engine unreachable';}
+function failure(box,err,retry,recKey){
+  box.replaceChildren();const n=el('div','notice error');n.append(icon('i-alert'));
+  const t=el('div');t.append(el('b',null,(err instanceof ApiError?'The engine request failed: ':'This view could not display the answer: ')+err.message+'.'));t.append(el('div',null,'No forecast or verdict has been substituted. This is a technical failure, not a scientific refusal.'));
+  const row=el('div','row');row.style.marginTop='8px';
+  const b1=el('button','act ghost','Retry');b1.type='button';b1.onclick=retry;row.append(b1);
+  if(recKey&&REC&&REC[recKey]){const b2=el('button','act ghost','Show the recorded response (labelled)');b2.type='button';b2.onclick=()=>retry('recorded');row.append(b2);}
+  t.append(row);n.append(t);box.append(n);
+}
+function loading(box,label){box.replaceChildren();const l=el('div','loading');l.append(el('span','spin'));const s=el('span',null,label||'Asking the engine…');l.append(s);box.append(l);const t0=performance.now();const iv=setInterval(()=>{if(!l.isConnected){clearInterval(iv);return;}s.textContent=(label||'Asking the engine…')+` ${((performance.now()-t0)/1000).toFixed(0)} s`;},1000);}
+async function get(key,live,force){if(force==='recorded'||S.mode==='recorded')return recorded(key);return live();}
+const seq=k=>(S.seq[k]=(S.seq[k]||0)+1);const stale=(k,n)=>S.seq[k]!==n;
+
+function setSource(){
+  const s=$('#src'),t=$('#srcText');s.className='src '+(S.mode==='live'?'live':S.mode==='recorded'?'recorded':S.mode==='down'?'down':'');
+  t.textContent=S.mode==='live'?`Live engine · synthetic instance · ${location.host}`:S.mode==='recorded'?`Recorded evidence · captured ${REC?REC.captured_at:'?'} · not live inference`:S.mode==='down'?'Engine unavailable':'Checking the local engine…';
+}
+async function boot(){
+  if(params.get('recorded')==='1'||location.protocol==='file:'){
+    if(REC){S.mode='recorded';setSource();start();return;}
+  }
+  try{const h=await api('/api/health',undefined,15000);if(!h.ok||h.body.status!=='ok')throw new ApiError('http',h.http,h.body,`health check answered HTTP ${h.http}`);S.health=h.body;S.mode='live';setSource();start();}
+  catch(e){S.healthErr=e;S.mode='down';setSource();showDown(e);}
+}
+function showDown(e){
+  const w=$('#downwrap');w.hidden=false;$('#stage').hidden=true;w.replaceChildren();
+  const c=el('div','down-card');c.append(el('div','eyebrow','Engine unavailable'));c.append(el('h2',null,'The live engine did not answer'));
+  c.append(el('p',null,`Reason: ${e.message}. Nothing on this page will pretend to be live inference.`));
+  const p=el('p',null,REC?`You can present the recorded evidence instead: actual responses of the same synthetic engine captured on ${REC.captured_at} (engine ${String(REC.engine_code_sha256).slice(0,12)}…). Every view will be labelled "Recorded, not live".`:'No recorded responses are bundled with this copy of the page.');p.style.marginTop='10px';c.append(p);
+  const row=el('div','row');row.style.marginTop='16px';const b=el('button','act','Retry the live engine');b.type='button';b.onclick=()=>{w.hidden=true;$('#stage').hidden=false;S.mode='checking';setSource();boot();};row.append(b);
+  if(REC){const r=el('button','act ghost','Present recorded evidence');r.type='button';r.onclick=()=>{w.hidden=true;$('#stage').hidden=false;S.mode='recorded';setSource();start();};row.append(r);}
+  c.append(row);c.append(el('p',null,'Start the server with: python -m physiotrust.server --port 8770, then open /jury.'));c.lastChild.style.cssText='margin-top:14px;font-size:13px;color:#5a6b85';w.append(c);
+}
+
+/* ---------- navigation ---------- */
+const TITLES=['The experiment','Personal calibration','Missing sensor','Uncertainty','Decisions','Evidence'];
+function buildRail(){const r=$('#rail');r.replaceChildren();TITLES.forEach((t,i)=>{const b=el('button','step');b.type='button';b.dataset.s=i+1;const k=el('b',null,'0'+(i+1));b.append(k,el('span',null,t));b.setAttribute('aria-label',`Scene ${i+1}: ${t}`);b.onclick=()=>go(i+1,true);r.append(b);});}
+const entered={};
+function go(n,focus){
+  n=Math.max(1,Math.min(6,n));S.scene=n;
+  $$('.scene').forEach(s=>s.hidden=s.id!=='s'+n);
+  $$('.step').forEach(b=>{const k=+b.dataset.s;if(k===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('done',k<n);});
+  $('#prev').disabled=n===1;$('#next').disabled=n===6;
+  const sc=$('#s'+n);$('#announce').textContent=`Scene ${n} of 6: ${sc.dataset.title}`;
+  if(focus){const h=sc.querySelector('h2');if(h)h.focus({preventScroll:true});}
+  window.scrollTo({top:0,behavior:document.documentElement.classList.contains('calm')||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  try{history.replaceState(null,'','#scene-'+n);}catch(e){}
+  if(!entered[n]){entered[n]=true;ENTER[n]&&ENTER[n]();}
+}
+function start(){buildRail();const m=/scene-(\d)/.exec(location.hash);go(m?+m[1]:1,false);}
+
+/* ---------- scene 1 ---------- */
+const WAVES={EEG:'M0 30 '+Array.from({length:60},(_,i)=>`L${i*5+5} ${30+Math.sin(i*1.7)*9+Math.sin(i*.45)*7}`).join(' '),
+ ECG:'M0 34 L30 34 L36 30 L40 34 L46 34 L50 8 L54 46 L58 34 L80 34 L88 28 L96 34 L130 34 L136 30 L140 34 L146 34 L150 8 L154 46 L158 34 L180 34 L188 28 L196 34 L230 34 L236 30 L240 34 L246 34 L250 8 L254 46 L258 34 L280 34 L288 28 L296 34 L300 34',
+ EDA:'M0 44 C40 44 60 43 80 42 C95 41 100 22 120 18 C150 14 170 30 200 34 C230 37 250 30 262 24 C275 18 290 26 300 28',
+ Respiration:'M0 30 C25 6 50 6 75 30 C100 54 125 54 150 30 C175 6 200 6 225 30 C250 54 275 54 300 30'};
+function scene1(){
+  const g=$('#mods');g.replaceChildren();
+  for(const [m,meta] of Object.entries(MOD)){
+    const c=el('div','mod');const h=el('header');const ic=icon(meta.i,'ico');ic.style.color=meta.c;h.append(ic,el('strong',null,meta.n));
+    const n=TARGETS.filter(t=>t[1]===m);h.append(el('span',null,`${n.length} target${n.length>1?'s':''}`));c.append(h);
+    const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('class','wave');sv.setAttribute('viewBox','0 0 300 56');sv.setAttribute('preserveAspectRatio','none');sv.setAttribute('aria-hidden','true');
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',WAVES[m]);p.setAttribute('stroke',meta.c);sv.append(p);c.append(sv);
+    const ul=el('ul');n.forEach(t=>ul.append(el('li',null,t[2])));c.append(ul);g.append(c);
+  }
+  timeline();
+}
+async function timeline(force){
+  const box=$('#tl'),n=seq('tl');loading(box,'Reading the synthetic session…');
+  try{
+    const res=await get('timeline',async()=>{const d=await api('/api/demo',undefined,20000);if(!d.ok)throw new ApiError('http',d.http,d.body,`HTTP ${d.http}`);const c=(d.body.cases||[]).find(x=>x.id==='A-b5');if(!c)throw new ApiError('http',d.http,null,'the demonstration session is missing');const r=c.request;const keep=s=>({order:s.order,start_s:s.start_s,end_s:s.end_s});return {http:d.http,ok:true,ms:d.ms,source:'live',body:{rest_features:Object.keys(r.rest||{}),budget:r.budget,support:r.support.map(keep),queries:r.queries.map(keep)}};},force);
+    if(stale('tl',n))return;chipFor('#tlChip',res);
+    const b=res.body,bar=el('div','tlbar');let d=0;
+    const add=(cls,label,title)=>{const i=el('i',cls,label);i.title=title;i.style.animationDelay=(d+=0.06)+'s';bar.append(i);};
+    add('rest','rest',`Resting recording (${b.rest_features.length} resting features)`);add('gap','','');
+    b.support.slice().sort((x,y)=>x.order-y.order).forEach(s=>add('cal',String(s.order),`Calibration clip ${s.order} (${s.start_s}–${s.end_s} s)`));add('gap','','');
+    b.queries.slice().sort((x,y)=>x.order-y.order).forEach(s=>add('q',String(s.order),`Query clip ${s.order}: forecast before it plays`));
+    box.replaceChildren(bar);
+    const p=el('p',null,`${b.support.length} calibration clips are available; at budget ${b.budget} only clips 1–${b.budget} are used. ${b.queries.length} later clips are forecast. ${b.rest_features.length} resting features feed the prior.`);p.style.cssText='font-size:12px;color:#c3cde0;margin-top:8px';box.append(p);
+  }catch(e){if(stale('tl',n))return;errChip('#tlChip',e);failure(box,e,f=>timeline(f),'timeline');}
+}
+
+/* ---------- forecast chart (scenes 2-4) ---------- */
+function chart(targets,opts={}){
+  const rows=TARGETS.map(t=>t[0]).filter(t=>targets[t]);
+  let lo=-1,hi=1;
+  for(const t of rows){const r=targets[t];const p=r.prediction,w=r.width90,iv=r.interval90;const pr=opts.prior&&opts.prior[t]?opts.prior[t].prediction:null;
+    const vals=[p,pr].concat(iv?iv:(p!=null&&w!=null?[p-w/2,p+w/2]:[]));for(const v of vals)if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v);}}
+  if(opts.range){lo=opts.range[0];hi=opts.range[1];}
+  const pad=(hi-lo)*.06;lo-=pad;hi+=pad;const X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100)).toFixed(2)+'%';
+  const wrap=el('div','fc');
+  for(const t of rows){
+    const r=targets[t],m=TMOD[t]||r.modality,col=(MOD[m]||MOD.EEG).c;
+    const row=el('div','fcrow'+(opts.off&&opts.off===m?' off':''));const nm=el('div','nm',TNAME[t]||t);nm.append(el('small',null,[m,r.information?(INFO[r.information]||r.information):null,r.support_observations!=null?`support ${r.support_observations}`:null].filter(Boolean).join(' · ')));
+    const tr=el('div','track');const z=el('i','zero');z.style.left=X(0);tr.append(z);
+    const iv=r.interval90||(r.prediction!=null&&r.width90!=null?[r.prediction-r.width90/2,r.prediction+r.width90/2]:null);
+    if(iv){const b=el('i','band');b.style.left=X(iv[0]);b.style.width=`calc(${X(iv[1])} - ${X(iv[0])})`;b.style.background=col;tr.append(b);}
+    if(r.interval80){const b=el('i','band80');b.style.left=X(r.interval80[0]);b.style.width=`calc(${X(r.interval80[1])} - ${X(r.interval80[0])})`;b.style.background=col;tr.append(b);}
+    if(opts.prior&&opts.prior[t]&&Number.isFinite(opts.prior[t].prediction)){const pr=el('i','prior');pr.style.left=X(opts.prior[t].prediction);pr.title='budget-0 prior';tr.append(pr);}
+    if(Number.isFinite(r.prediction)){const pt=el('i','pt');pt.style.left=X(r.prediction);pt.style.background=col;tr.append(pt);}
+    const v=el('div','val',Number.isFinite(r.prediction)?r.prediction.toFixed(2):'n/a');
+    if(iv)v.title=`90% range ${iv[0].toFixed(2)} to ${iv[1].toFixed(2)}`;
+    row.setAttribute('aria-label',`${TNAME[t]||t}: forecast ${Number.isFinite(r.prediction)?r.prediction.toFixed(2):'not available'}${iv?`, 90% range ${iv[0].toFixed(2)} to ${iv[1].toFixed(2)}`:''}`);row.setAttribute('role','listitem');
+    row.append(nm,tr,v);wrap.append(row);
+  }
+  wrap.setAttribute('role','list');return {node:wrap,range:[lo+pad,hi-pad]};
+}
+const meanW=tg=>{const w=Object.values(tg).map(r=>r.width90).filter(Number.isFinite);return w.length?w.reduce((a,b)=>a+b,0)/w.length:null;};
+
+/* ---------- scene 2 ---------- */
+let S2={demo:null,budget:0,b10:null,range:null};
+const BUD=[[0,'0 · prior'],[1,'1'],[3,'3'],[5,'5'],[10,'10']];
+function scene2(){const g=$('#budgets');g.replaceChildren();BUD.forEach(([b,l])=>{const x=el('button',null,l);x.type='button';x.dataset.b=b;x.setAttribute('aria-pressed',b===S2.budget?'true':'false');x.setAttribute('aria-label',b===0?'Budget 0: rest-aware prior':`Budget ${b} calibration clips`);x.onclick=()=>setBudget(b);g.append(x);});loadModes();}
+async function loadModes(force){
+  const box=$('#s2Body'),n=seq('s2');loading(box);
+  try{const res=await get('modes_demo',async()=>{const r=await api('/api/modes',undefined,300000);if(!r.ok||!r.body.demonstration)throw new ApiError('http',r.http,r.body,`HTTP ${r.http}`);return {...r,body:r.body.demonstration};},force);
+    if(stale('s2',n))return;S2.demo=res;S2.range=null;renderS2();}
+  catch(e){if(stale('s2',n))return;errChip('#s2Chip',e);failure(box,e,f=>loadModes(f),'modes_demo');}
+}
+async function setBudget(b,force){
+  S2.budget=b;$$('#budgets button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.b===b?'true':'false'));
+  if(!S2.demo)return;
+  if(b===10&&!S2.b10){const box=$('#s2Body'),n=seq('s2');loading(box,'Running budget 10 on the engine…');
+    try{const res=await get('mode_b10',async()=>{const r=await api('/api/mode',{mode:'personal_calibration',budget:10},120000);if(!r.ok)throw new ApiError('http',r.http,r.body,r.body&&r.body.message?`HTTP ${r.http}: ${r.body.message}`:`HTTP ${r.http}`);return r;},force==='recorded'||S2.demo.source==='recorded'?'recorded':undefined);if(stale('s2',n))return;S2.b10=res;}
+    catch(e){if(stale('s2',n))return;errChip('#s2Chip',e);failure(box,e,f=>setBudget(10,f),'mode_b10');return;}}
+  else seq('s2');
+  renderS2();
+}
+function renderS2(){
+  if(!S2.demo)return;const runs=S2.demo.body.runs,prior=runs.rest_aware_prior.targets;
+  const key={0:'rest_aware_prior',1:'personal_calibration_1',3:'personal_calibration_3',5:'personal_calibration_5'}[S2.budget];
+  let run,res;if(S2.budget===10){run=S2.b10.body.result;res=S2.b10;}else{run=runs[key];res=S2.demo;}
+  if(!S2.range){const all={};for(const k of Object.keys(runs)){if(k==='missing_EDA')continue;for(const [t,r] of Object.entries(runs[k].targets)){const w=r.width90||0;all[t+k]={prediction:r.prediction,width90:w,interval90:[r.prediction-w/2,r.prediction+w/2]};}}S2.range=chart(all).range;}
+  chipFor('#s2Chip',res,`budget ${S2.budget}`);
+  const box=$('#s2Body');box.replaceChildren(chart(run.targets,{prior:S2.budget?prior:null,range:S2.range}).node);
+  const k=el('div','kpis');const add=(v,l)=>{const d=el('div','kpi');d.append(el('b',null,v),el('span',null,l));k.append(d);};
+  add(String(run.usable_support_clips),'usable calibration clips');const mw=meanW(run.targets);add(mw==null?'n/a':mw.toFixed(2),'mean 90% range width (feature units)');add(run.reliability_flag||'n/a','session reliability flag');
+  box.append(k);const note=el('p',null,'Values are actual engine outputs for synthetic person A, first query clip (order '+run.query_order+'). Widths can grow or shrink with budget on one synthetic person; only the measured evidence on the left speaks to accuracy.');note.style.cssText='font-size:12px;color:#aebbd3;margin-top:10px';box.append(note);
+}
+
+/* ---------- scene 3 ---------- */
+let S3={sel:null};
+function scene3(){const g=$('#sensors');g.replaceChildren();for(const [m,meta] of Object.entries(MOD)){const b=el('button','sensor');b.type='button';b.dataset.m=m;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label',`Simulate missing ${meta.n}`);const ic=icon(meta.i,'ico');b.append(ic,el('span',null,m==='Respiration'?'Breathing':m),el('small',null,'recording'));b.onclick=()=>missing(m);g.append(b);}}
+async function missing(m,force){
+  S3.sel=m;$$('#sensors .sensor').forEach(b=>{const on=b.dataset.m===m;b.setAttribute('aria-pressed',on?'true':'false');b.lastChild.textContent=on?'switched off':'recording';});
+  const box=$('#s3Body'),n=seq('s3');loading(box,`Running the fallback without ${m}…`);
+  try{
+    const res=await get('missing_'+m,async()=>{const r=await api('/api/mode',{mode:'missing_measurement',missing_modality:m},120000);if(!r.ok)throw new ApiError('http',r.http,r.body,r.body&&r.body.message?`HTTP ${r.http}: ${r.body.message}`:`HTTP ${r.http}`);return r;},force);
+    let prior=null;try{prior=await get('modes_demo',async()=>{const r=await api('/api/modes',undefined,300000);if(!r.ok)throw new ApiError('http',r.http,r.body,`HTTP ${r.http}`);return {...r,body:r.body.demonstration};},res.source==='recorded'?'recorded':undefined);}catch(e){prior=null;}
+    if(stale('s3',n))return;chipFor('#s3Chip',res,`${m} removed`);
+    const tg=res.body.result.targets,pt=prior?prior.body.runs.rest_aware_prior.targets:null;
+    box.replaceChildren(chart(tg,{prior:pt,off:m}).node);
+    const aff=Object.keys(tg).filter(t=>(TMOD[t]||tg[t].modality)===m);
+    const diffs=pt?aff.map(t=>Math.abs(tg[t].prediction-pt[t].prediction)).filter(Number.isFinite):[];
+    const k=el('div','kpis');const add=(v,l)=>{const d=el('div','kpi');d.append(el('b',null,v),el('span',null,l));k.append(d);};
+    add(String(aff.length),`${m} targets affected`);add(aff.map(t=>tg[t].support_observations).join(' / '),'their personal support');add(diffs.length?Math.max(...diffs).toExponential(1):'n/a','largest gap to the budget-0 prior');box.append(k);
+    const info=[...new Set(aff.map(t=>INFO[tg[t].information]||tg[t].information))].join(', ');
+    const nn=el('div','notice');nn.append(icon('i-info'));nn.append(el('span',null,`Without ${m}, its targets report "${info}" and return to the budget-0 prior. Other modalities keep their personal calibration. The ranges still follow the frozen rule, so they are not validated for a missing sensor.`));box.append(nn);
+  }catch(e){if(stale('s3',n))return;errChip('#s3Chip',e);failure(box,e,f=>missing(m,f),'missing_'+m);}
+}
+
+/* ---------- scene 4 ---------- */
+let S4={pred:null};
+async function scene4(force){
+  const box=$('#s4Body'),n=seq('s4');loading(box);
+  try{
+    const res=await get('predict_A_b5',async()=>{const d=await api('/api/demo',undefined,20000);const c=d.ok&&(d.body.cases||[]).find(x=>x.id==='A-b5');if(!c)throw new ApiError('http',d.http,d.body,'demonstration request unavailable');const r=await api('/api/predict',c.request,120000);if(!r.ok)throw new ApiError('http',r.http,r.body,r.body&&r.body.message?`HTTP ${r.http}: ${r.body.message}`:`HTTP ${r.http}`);return r;},force);
+    if(stale('s4',n))return;S4.pred=res;chipFor('#s4Chip',res,'budget 5');
+    const q=res.body.queries[0];const j=el('div','joint');j.append(chart(q.coordinates).node);box.replaceChildren(j);
+    setTimeout(()=>j.classList.add('frame'),900);
+    const rel=res.body.reliability||{};const p=el('p',null,`Query clip ${q.order}, budget 5. Session reliability score ${Number.isFinite(rel.score)?rel.score.toFixed(2):'n/a'} (${rel.flag||'n/a'}, ${Number.isFinite(rel.calibration_percentile)?rel.calibration_percentile.toFixed(0)+'th percentile of calibration sessions':''}). The dashed frame is the joint question: are all ten right at once?`);p.style.cssText='font-size:12px;color:#c3cde0;margin-top:10px';box.append(p);
+    sandbox();
+  }catch(e){if(stale('s4',n))return;errChip('#s4Chip',e);failure(box,e,f=>scene4(f),'predict_A_b5');}
+  evidenceMeters();
+}
+async function registry(){
+  if(S.cache.reg)return S.cache.reg;
+  const res=await get('evidence',async()=>{const r=await api('/api/evidence',undefined,20000);if(!r.ok)throw new ApiError('http',r.http,r.body,`HTTP ${r.http}`);const m={};for(const c of r.body.claims||[])m[c.id]=c;return {...r,body:m};});
+  S.cache.reg=res;return res;
+}
+async function evidenceMeters(){
+  try{const reg=await registry();const e=reg.body['HABS-E16-SPLIT-CONFORMAL'];const cf=e&&e.levels&&e.levels['90']&&e.levels['90'].CF;if(!cf)throw new Error('claim missing');
+    const set=(id,v,ci,txt)=>{$('#'+id).textContent=(100*v).toFixed(2)+'%';setTimeout(()=>{$('#'+id+'Bar').style.width=(100*v).toFixed(1)+'%';},120);$('#'+id+'Txt').textContent=txt+` 95% CI ${(100*ci[0]).toFixed(1)}–${(100*ci[1]).toFixed(1)}%. ${reg.source==='live'?'Read from the live registry.':'Recorded registry entry.'}`;};
+    set('mMarg',cf.cov,cf.cov_ci95,'Each target alone, 109 Day-2 sessions.');set('mJoint',cf.joint,cf.joint_ci95,'All targets of a query together.');}
+  catch(e){$('#mMargTxt').textContent='The evidence registry could not be read: '+(e.message||e)+'. No value substituted.';$('#mJointTxt').textContent='Not shown.';}
+}
+
+/* ---------- scene 5 ---------- */
+const CASES=[{id:'b5',t:'Valid request, 5 calibration clips',d:'A complete synthetic session.',key:'decide_A_b5'},{id:'b0',t:'Valid request, no calibration',d:'Budget 0: rest-aware prior only.',key:'decide_A_b0'},{id:'eye',t:'Request with an eye-tracking field',d:'Breaks an organizer restriction.',key:'decide_eye'},{id:'pre',t:'Unsupported forecasting mode',d:'Pre-onset physiology, which failed its frozen test.',key:'mode_preonset'}];
+function scene5(){const g=$('#cases');g.replaceChildren();CASES.forEach(c=>{const b=el('button','case');b.type='button';b.dataset.c=c.id;b.setAttribute('aria-pressed','false');b.append(el('b',null,c.t),el('span',null,c.d));b.onclick=()=>decide(c.id);g.append(b);});if(!entered[4]){entered[4]=true;scene4();}else sandbox();}
+async function decide(id,force){
+  const c=CASES.find(x=>x.id===id);$$('#cases .case').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id?'true':'false'));
+  const box=$('#s5Body'),n=seq('s5');loading(box,'Asking the gateway…');
+  try{
+    const res=await get(c.key,async()=>{
+      if(id==='pre')return api('/api/mode',{mode:'sequential_preonset'},30000);
+      const d=await api('/api/demo',undefined,20000);if(!d.ok)throw new ApiError('http',d.http,d.body,`HTTP ${d.http}`);
+      const req=id==='eye'?((d.body.failures||[]).find(f=>/^Eye/.test(f.label))||{}).request:((d.body.cases||[]).find(x=>x.id===(id==='b5'?'A-b5':'A-b0'))||{}).request;
+      if(!req)throw new ApiError('http',d.http,null,'demonstration request unavailable');return api('/api/decide',req,120000);},force);
+    if(stale('s5',n))return;renderVerdict(box,c,res);
+  }catch(e){if(stale('s5',n))return;errChip('#s5Chip',e);failure(box,e,f=>decide(id,f),c.key);}
+}
+function renderVerdict(box,c,res){
+  const b=res.body||{};box.replaceChildren();chipFor('#s5Chip',res);
+  const v=el('div','verdict');const top=el('div','vtop');let cls,label,head,items=[];
+  if(c.id==='pre'){
+    if(res.http===422&&b.error==='MODE_NOT_SUPPORTED'){cls='refused';label='REFUSED';head='Refused: this mode did not earn its place';items=[`Engine code ${b.error}: ${b.message}`];if(b.evidence&&b.evidence.measured)items.push('Measured: '+b.evidence.measured);}
+    else{cls='error';label='ENGINE ERROR';head=`Unexpected answer HTTP ${res.http}`;items=['No verdict has been substituted.'];}
+  }else if(VERDICT_CLASS[b.verdict]&&(res.ok||(res.http===422&&b.verdict==='REFUSE'))){
+    [cls,label]=VERDICT_CLASS[b.verdict];
+    head=b.verdict==='REFUSE'?'Refused before any forecast was made':b.verdict==='RETAIN'?'Supported by the applicable evidence':'Usable for exploration, not for a decision';
+    for(const r of b.reasons||[]){const m=/^reliability_flag_not_supported_at_budget_(\d+)$/.exec(r);items.push(REASON[r]||(m?`At budget ${m[1]} the session reliability flag has no validated support, so no personal reliability judgement is offered.`:r));}
+    if(b.refusal&&b.refusal.error)items.push(`Engine code ${b.refusal.error}: ${b.refusal.message||''}`);
+    if(b.target_decisions){const cnt={};for(const t of Object.values(b.target_decisions))cnt[t.verdict]=(cnt[t.verdict]||0)+1;items.push('Per target: '+Object.entries(cnt).map(([k,n])=>`${n} × ${k}`).join(', '));}
+  }else{cls='error';label='ENGINE ERROR';head=`The gateway answered HTTP ${res.http} without a recognised verdict`;items=['No verdict has been substituted. This is a technical failure, not a scientific refusal.'];}
+  top.append(el('span','vbadge v-'+cls,label),el('h4',null,head));v.append(top);
+  const ul=el('ul');items.forEach(t=>ul.append(el('li',null,t)));v.append(ul);
+  v.append(el('div','meta',res.source==='live'?`Live gateway response, HTTP ${res.http}, ${res.ms} ms.`:`Recorded gateway response, HTTP ${res.http}. Not live.`));box.append(v);
+}
+function sandbox(){
+  const g=$('#sgrid'),s=$('#sSummary'),m=+$('#margin').value;$('#marginVal').textContent=m.toFixed(2);
+  if(!S4.pred){g.replaceChildren(el('div','rev','Open scene 4 first: the sandbox uses its forecast'));s.textContent='';return;}
+  const co=S4.pred.body.queries[0].coordinates;g.replaceChildren();let up=0,dn=0,rv=0,na=0;
+  for(const [t] of TARGETS){const c=co[t];if(!c)continue;const p=c.normalized_residual;
+    let cls,txt;if(!Number.isFinite(p)){cls='rev';txt='no shift reported';na++;}
+    else if(Math.abs(p)>m&&p!==0){cls=p>0?'up':'down';txt=(p>0?'▲ above':'▼ below')+` (${p.toFixed(2)})`;p>0?up++:dn++;}
+    else{cls='rev';txt=`review (${p.toFixed(2)})`;rv++;}
+    const d=el('div',cls);d.append(el('div',null,TNAME[t]),el('div',null,txt));g.append(d);}
+  s.textContent=`${up+dn} directions would be acted on, ${rv+na} sent to review. Illustration only: whether a calibrated margin saves review at the same error rate is what the frozen study measures.`;
+}
+
+/* ---------- scene 6 ---------- */
+const STUDY={status:'no_decision_gain',text:'Frozen before outcomes, run once on 100 exposed Day-1 participants. At a 10% error target the personal-scale policy sent 2.6 points [0.6, 4.6] fewer coordinates to review than equal-coordinate intervals (gate: 20% relative; achieved 3.3% relative; held-out error drifted to 11.6% vs 12.0% for the reference, above the 10% calibration target), and a shuffled-scale control acted more often at higher error. The point-only policy acted on 84.8% of coordinates and was wrong 31.5% of the time; 33% narrower intervals did not give lower error at a matched 30% action rate. Always-review makes no automated decision, so it has no error rate. No real saving claimed.'};
+async function scene6(){
+  const g=$('#evgrid');g.replaceChildren(el('div','loading','Reading the evidence registry…'));
+  let reg=null,err=null;try{reg=await registry();}catch(e){err=e;}
+  g.replaceChildren();
+  const card=(big,col,title,text,tag,tcls,neg)=>{const c=el('div','ev'+(neg?' neg':''));const b=el('div','big',big);b.style.color=col;c.append(b,el('h4',null,title),el('p',null,text));if(tag)c.append(el('span','tag '+(tcls||''),tag));g.append(c);return c;};
+  const chk=(ok,src)=>ok===true?[src==='live'?'✓ matches the live registry':'✓ matches the recorded registry','ok']:ok===false?['✗ does not match the registry','bad']:['not found in the registry',''];
+  let a=null,e16=null;
+  if(reg){try{const c=reg.body['PRED-AVAIL-BUDGET'].values['5'].mae;a=Math.abs(100*(1-c.M18/c.M0)-17.31)<0.005;}catch(x){a=null;}
+    try{const cf=reg.body['HABS-E16-SPLIT-CONFORMAL'].levels['90'].CF;e16=Math.abs(cf.cov-0.9119)<5e-5&&Math.abs(cf.joint-0.5232)<5e-5;}catch(x){e16=null;}}
+  const ta=chk(a,reg&&reg.source),te=chk(e16,reg&&reg.source);
+  card('17.31%','#6550ce','Lower forecast error with 5 calibration slots','M18 vs M0, 109 recorded IDs, 4,195 queries. Exposed development. Eye features not used for scoring; complete-case population selected with pupil data. No ID-level interval recorded for this contrast.',ta[0],ta[1]);
+  card('91% vs 52%','#a45b0e','Marginal vs joint coverage (E16)','Same 90% intervals, two different events. Exposed Day-2 evaluation, 109 sessions.',te[0],te[1]);
+  card('90.83%','#16764f','Sessions meeting the E19 criterion','At least 80% of queries jointly covered; 95% CI 85.32–95.41%; ranges 2.32× wider than the E16 ranges. Session-adequacy rate, not an individual probability. Exposed run of 5 Dec on CPU, after the original hand-in.','recorded receipt · not in the served registry','rec');
+  card('C1','#2f6fb6','Different protocol, reserved cohort','1.243 → 1.211 error (2.64%), 31 IDs, 1,088 queries. Retrospective conditional protocol (post-video ratings and query-window quality, pupil included). Not independent confirmation of the eye-free engine.','recorded receipt','rec');
+  card('5.3%','#b63455','Pre-onset physiology: higher error than M18 with 5 clips, rejected','Frozen arm, 100 Day-1 participants and 3,991 queries (not the 17.31% population). A later median diagnostic gained only 0.41%, below its frozen 1% gate. Guided extra acquisition (A1) also failed.','negative result · recorded receipt, not in the served registry','rec', true);
+  const st=card(STUDY.status==='no_decision_gain'?'no gain':STUDY.status.replace(/_/g,' '),'#172640','Decision study (frozen 6 Dec, before outcomes)',STUDY.text,'recorded receipt (nexus_decision/), not in the served registry · exposed Day-1 development','rec');
+  st.id='studyCard';
+  if(err){const n=el('div','notice error');n.append(icon('i-alert'),el('span',null,'The live evidence registry could not be read: '+err.message+'. The checks above show "not found"; no values were substituted.'));g.append(n);$('#s6Chip').className='chip err';$('#s6Chip').textContent='Registry unavailable';}
+  else{$('#s6Chip').className='chip '+(reg.source==='live'?'live':'rec');$('#s6Chip').textContent=reg.source==='live'?'Live registry · /api/evidence':'Recorded registry';}
+  const sha=S.health?S.health.engine_code_sha256:REC?REC.engine_code_sha256:null;
+  $('#prov').textContent=`Engine code sha256 ${sha?sha.slice(0,16)+'…':'unknown'} · instance fitted on ${S.health?S.health.fitted_on:REC?REC.fitted_on:'?'} · receipts: physiotrust/evidence.json (served at /api/evidence), research/arena/challenger_a/ (dossiers and run receipts).`;
+}
+
+/* ---------- reset, tour, keys, motion ---------- */
+const ENTER={1:scene1,2:scene2,3:scene3,4:()=>scene4(),5:scene5,6:scene6};
+function reset(){stopTour();for(const k of Object.keys(entered))delete entered[k];S2={demo:null,budget:0,b10:null,range:null};S3={sel:null};S4={pred:null};S.cache={};$('#margin').value='0.5';$('#s3Body').replaceChildren(el('div','notice','Choose a sensor to remove. The engine runs the real fallback on the synthetic session.'));$('#s5Body').replaceChildren();['#s3Chip','#s5Chip'].forEach(s=>{$(s).className='chip';$(s).textContent='choose';});$('#mMarg').textContent='—';$('#mJoint').textContent='—';$('#mMargBar').style.width='0';$('#mJointBar').style.width='0';go(1,true);}
+const TOUR=[[0,()=>go(1)],[14,()=>go(2)],[19,()=>setBudget(1)],[23,()=>setBudget(5)],[29,()=>go(3)],[33,()=>missing('EDA')],[45,()=>go(4)],[60,()=>go(5)],[64,()=>decide('b5')],[72,()=>decide('eye')],[79,()=>{$('#margin').value='0.25';sandbox();}],[84,()=>go(6)],[102,()=>stopTour()]];
+function startTour(){stopTour();const b=$('#tour');b.setAttribute('aria-pressed','true');b.querySelector('use').setAttribute('href','#i-pause');S.tour=TOUR.map(([s,f])=>setTimeout(f,s*1000));}
+function stopTour(){if(S.tour)S.tour.forEach(clearTimeout);S.tour=null;const b=$('#tour');b.setAttribute('aria-pressed','false');b.querySelector('use').setAttribute('href','#i-play');}
+function setCalm(on){document.documentElement.classList.toggle('calm',on);$('#calm').setAttribute('aria-pressed',on?'true':'false');try{localStorage.setItem('nexus-calm',on?'1':'0');}catch(e){}}
+$('#prev').onclick=()=>go(S.scene-1,true);$('#next').onclick=()=>go(S.scene+1,true);$('#reset').onclick=reset;$('#calm').onclick=()=>setCalm(!document.documentElement.classList.contains('calm'));
+$('#tour').onclick=()=>S.tour?stopTour():startTour();$('#margin').oninput=sandbox;
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.isContentEditable))return;
+  if(S.mode==='down'||S.mode==='checking')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){go(S.scene+1,true);e.preventDefault();}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){go(S.scene-1,true);e.preventDefault();}
+  else if(/^[1-6]$/.test(e.key))go(+e.key,true);
+  else if(e.key==='r'||e.key==='R')reset();
+  else if(e.key==='m'||e.key==='M')setCalm(!document.documentElement.classList.contains('calm'));
+  else if(e.key==='t'||e.key==='T')S.tour?stopTour():startTour();
+});
+try{if(localStorage.getItem('nexus-calm')==='1')setCalm(true);}catch(e){}
+if(location.protocol==='file:'){$('#exit').href='nexus.html';$('#studio').href='index.html';}
+setSource();boot();
+</script>
+</body>
+</html>

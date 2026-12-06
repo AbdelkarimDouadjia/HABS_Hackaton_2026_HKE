@@ -1,0 +1,23 @@
+E24C Part M dispatch commit X: binding record (computed 2026-12-05, before push; X exists locally only)
+
+X = 82b8c49958431dd6eae731c77facd6dc1201f456
+  parent                     = 8d4fc6926620e4c4604f9667959eefa94f22c161 (origin/main at creation)
+  built in a core.autocrlf=false detached worktree:
+    git checkout cc69bd8 -- physiotrust/
+    git show cc69bd8:dispatch/route_e24c.patch | git apply --index -
+  git diff --stat 8d4fc69 X  = 7 added physiotrust E24C files + process.py (1 insertion, 1 deletion)
+
+Bindings, all verified:
+  git rev-parse X:physiotrust        = f1422fcfeb492de26df1e624c3df2d7c5f819ceb
+  git rev-parse cc69bd8:physiotrust  = f1422fcfeb492de26df1e624c3df2d7c5f819ceb   (identical tree object)
+  campaign_e24c.code_manifest() at X = 6259d09d34ba851f71472e0809f85bbe47cd37e23d5c75b71988c90f673689f4 (68 files)
+  score_e24c.manifest_at_revision(X) = 6259d09d34ba851f71472e0809f85bbe47cd37e23d5c75b71988c90f673689f4 (68 files)
+  FREEZE_E24C.md LF sha256 at X      = 6042691ac38dfd3b80e7c03a6b4a639cedb52505f6c9e5baa49827f342a867ac
+  process.py route line at X         = from physiotrust.campaign_e24c import process as run_mounted_study
+  process.py blob at a03e78d, at 8d4fc69 and at cc69bd8 = 99297dc090678a7376b8bf4d65a500e08d6db8e7
+  (the revert restores this blob and the 8d4fc69 tree exactly)
+
+Tests at X (clean worktree):
+  python -B -m unittest physiotrust.tests.test_e24c_ordinal physiotrust.tests.test_campaign_e24c
+  Ran 14 tests in 83.984s, OK, EXIT 0
+  worktree clean afterwards

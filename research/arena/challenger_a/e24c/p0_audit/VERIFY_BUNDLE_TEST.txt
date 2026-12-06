@@ -1,0 +1,27 @@
+rev a4513d5a65501ef09d069834b7e2299149611c23 (verifier uncommitted edits under test)
+2026-12-05T15:51:35Z
+test_genuine_bundle_verified (__main__.VerifyBundle.test_genuine_bundle_verified) ... ok
+test_mean_outside_ci_is_disclosure_not_refusal (__main__.VerifyBundle.test_mean_outside_ci_is_disclosure_not_refusal) ... ok
+test_modified_coverage_refused (__main__.VerifyBundle.test_modified_coverage_refused) ... ok
+test_reversed_ci_and_draws_refused (__main__.VerifyBundle.test_reversed_ci_and_draws_refused) ... ok
+test_unlisted_mandatory_refused (__main__.VerifyBundle.test_unlisted_mandatory_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 41.820s
+
+OK
+EXIT 0
+
+=== Round-2 rerun on committed bytes (audit finding 2, round 2) ===
+rev 5b59dccb106e8fea7c61efb8590bbda18caccff9 (committed verifier; no uncommitted changes under p0_audit: 0 lines)
+verify_bundle_e24c.py sha256 f2e4a5e6e69d926f51ffe7fb57291ed79d1e93769d0e4321cbfd919b776fb899  (git blob 62df174390c22e798a811fe2cb6b1c77dbc06990)
+test_verify_bundle.py sha256 c3319bae5643abb134ba45c3fd7fe0786dff0f45469dbcfd65edf3b95c72350e
+2026-12-05T16:00:13Z
+test_genuine_bundle_verified (__main__.VerifyBundle.test_genuine_bundle_verified) ... ok
+test_mean_outside_ci_is_disclosure_not_refusal (__main__.VerifyBundle.test_mean_outside_ci_is_disclosure_not_refusal) ... ok
+test_modified_coverage_refused (__main__.VerifyBundle.test_modified_coverage_refused) ... ok
+test_reversed_ci_and_draws_refused (__main__.VerifyBundle.test_reversed_ci_and_draws_refused) ... ok
+test_unlisted_mandatory_refused (__main__.VerifyBundle.test_unlisted_mandatory_refused) ... ok
+Ran 5 tests in 49.849s
+OK
+EXIT 0
