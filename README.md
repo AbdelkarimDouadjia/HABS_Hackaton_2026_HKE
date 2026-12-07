@@ -12,6 +12,7 @@
 <p align="center">
   <a href="deliverables/PhysioTrust_Paper.pdf"><b>Paper (PDF)</b></a> &nbsp;|&nbsp;
   <a href="deliverables/PhysioTrust_Presentation.pptx"><b>Presentation (PPTX)</b></a> &nbsp;|&nbsp;
+  <a href="deliverables/PhysioTrust_Video.mp4"><b>Video</b></a> &nbsp;|&nbsp;
   <a href="#2-live-demo"><b>Live demo</b></a> &nbsp;|&nbsp;
   <a href="research/arena/challenger_a/release/START_HERE.md"><b>Evidence index</b></a>
 </p>
@@ -48,6 +49,8 @@ claim.
 |---|---|
 | [`deliverables/PhysioTrust_Paper.pdf`](deliverables/PhysioTrust_Paper.pdf) | Research paper: 5 pages, 5 figures (abstract, introduction, methods, results, discussion) |
 | [`deliverables/PhysioTrust_Presentation.pptx`](deliverables/PhysioTrust_Presentation.pptx) | Presentation: 19 slides with speaker notes, plus 8 hidden backup slides for questions |
+| [`deliverables/PhysioTrust_Video.mp4`](deliverables/PhysioTrust_Video.mp4) | Recorded presentation (10 min) |
+| [Submission pack](https://github.com/AbdelkarimDouadjia/HABS_Hackaton_2026_HKE/releases/tag/habs2026-submission) | The pack handed in to the jury (`PhysioTrust_Team30_HABS2026.zip`): paper, presentation, video, demo pages and the code at commit `e12cb4c` |
 | [`research/arena/challenger_a/release/START_HERE.md`](research/arena/challenger_a/release/START_HERE.md) | Evidence index: every reported number, its source file and how to check it |
 
 ## 2. Live demo
@@ -204,10 +207,9 @@ receipts, hashes and claim checks refer to these exact paths.
 | Name | What it is |
 |---|---|
 | `main` | The final version (this page) |
-| `archive/full-tree-20261207` | `main` before this clean-up, with every file still in place |
-| `release/physiotrust-final-20261206` | Hand-in release: paper, slides and speech in English and French |
+| Release [`habs2026-submission`](https://github.com/AbdelkarimDouadjia/HABS_Hackaton_2026_HKE/releases/tag/habs2026-submission) | The submitted pack; its tag points to the submitted code, commit `e12cb4c` |
 | Tag `archive/main-stable-da196cc` | The earlier stable `main` |
-| `research/*`, `review/*` | Working branches, kept unchanged as history |
+| `gsr_conversion` | An early working branch from the start of the hackathon |
 
 ## 9. Team
 
@@ -218,5 +220,3 @@ receipts, hashes and claim checks refer to these exact paths.
 Mentor: Domenico Guarino. Thanks to the HABS team and Université Paris-Saclay for the hackathon, the dataset and
 the compute.
 
-AI use statement:
-[`research/arena/challenger_a/final/jury/AI_PROVENANCE.md`](research/arena/challenger_a/final/jury/AI_PROVENANCE.md).
