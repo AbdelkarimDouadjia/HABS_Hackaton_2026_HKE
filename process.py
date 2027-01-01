@@ -1,93 +1,83 @@
-"""HABS process(data_dir,out_dir): the verified reference, not the alpha starter.
+"""Run the study.
 
-Organizer mount (/data): run the frozen eye-free study E3-E5 (physiotrust/cloud.py; hand-in route).
-Other data_dir default: reproduce the fixed released-data C4 research benchmark.
-Explicit project fixture mode: fit authorized training rows and infer target-free queries.
-Neither mode claims an organizer-approved hidden-test schema or input permission.
+    python process.py --demo                      made-up data, about one minute
+    python process.py --data DATASET --out out    the HABS dataset (access on request)
+    python process.py --figures                   redraw the paper's figures from results/
+
+On the HABS platform the job calls process(data_dir, out_dir).
 """
-import hashlib
+
+import argparse
 import json
+import warnings
 from pathlib import Path
-import shutil
+
 import numpy as np
-import pandas as pd
-from threadpoolctl import threadpool_limits
-from reference_model import KEYS,CONTEXT,fit_reference,infer_reference
-from research_data import load_development,strict_training,video_keys
 
-ROOT=Path(__file__).resolve().parent
+from physiotrust import analysis, figures, signals
+
+RESULTS = Path(__file__).parent / "results"
 
 
-def audit_predictions(query,predictions):
-    if list(predictions.columns)!=KEYS+['prediction'] or not predictions[KEYS].equals(query[KEYS].reset_index(drop=True)):
-        raise ValueError('Wrong output schema, identities, coverage or order')
-    values=predictions.prediction.to_numpy(float)
-    if predictions[KEYS].duplicated().any() or not np.isfinite(values).all() or (values<1).any() or (values>9).any():
-        raise ValueError('Duplicate, nonfinite or out-of-range prediction')
+def summarise_response(around):
+    """Average response around the start of a video, with a 95% interval over people."""
+    weights = analysis.resample_people(len(around), seed=4)
+    known = np.isfinite(around)
+    average = np.einsum("rp,pst->rst", weights, np.nan_to_num(around)) / np.einsum("rp,pst->rst", weights, known)
+    low, high = np.nanpercentile(average[1:], [2.5, 97.5], axis=0)
+    return {signal: {"value": average[0, i].tolist(), "low": low[i].tolist(), "high": high[i].tolist()}
+            for i, signal in enumerate(signals.SIGNALS)}
 
 
-def safe_input(data_dir,name):
-    p=(data_dir/name).resolve()
-    if not p.is_relative_to(data_dir.resolve()):raise ValueError('Input path must remain within data_dir')
-    return p
+def report(results):
+    new = results["new_person"]
+    print(f"\n{results['sample']['people']} people, {results['sample']['clips']} clips")
+    for part in ("levels", "reactions", "all"):
+        d = new[part]["calibrated, 5 clips"]
+        print(f"  {part:<10} error after five clips: {d['value']:.1f}% lower than the average viewer "
+              f"[{d['low']:.1f}, {d['high']:.1f}]")
 
 
-def process(data_dir:Path,out_dir:Path)->None:
-    data_dir,out_dir=Path(data_dir),Path(out_dir)
-    if data_dir.resolve() == Path("/data"):
-        # Hand-in route: the frozen eye-free study E3-E5 behind the headline claims (physiotrust/FREEZE_E3_E5.md, scored by
-        # physiotrust/score_cloud.py). The completed E6-E7, E8 and E10 campaigns stay in their modules and are rescored
-        # only at their dispatched commits (6d3db43, e9d6239, b670df3).
-        from physiotrust.cloud import process as run_mounted_study
-        return run_mounted_study(data_dir, out_dir)
-    out_dir.mkdir(parents=True,exist_ok=True)
-    if (out_dir/'predictions.csv').exists():raise FileExistsError('Use a fresh output directory')
-    config=data_dir/'team30_run.json'
-    with threadpool_limits(limits=1):
-        if config.exists():
-            run=json.loads(config.read_text(encoding='utf-8'))
-            if run.get('mode')!='authorized_fixture_inference':raise ValueError('Unsupported project mode')
-            train=pd.read_csv(safe_input(data_dir,run['training_file']))
-            query=pd.read_csv(safe_input(data_dir,run['query_file']))
-            if not set(train.participant_id)<=set(run['authorized_training_ids']):raise ValueError('Unregistered training ID')
-            if set(train.participant_id)&set(query.participant_id) or set(video_keys(train.video))&set(video_keys(query.video)):
-                raise ValueError('Fixture must preserve held-ID/video exclusions')
-            prediction=infer_reference(fit_reference(train),query)
-            table=query[KEYS].reset_index(drop=True).copy();table['prediction']=prediction
-            audit_predictions(query,table)
-            summary={'mode':'authorized_fixture_inference','trials':len(query),'own_query_ratings_read':0,
-                'official_score':None,'official_input_permission':'UNVERIFIED; project-internal fixture contract only'}
-        else:
-            protocol=json.loads((ROOT/'research_protocol.json').read_text(encoding='utf-8'))
-            frame=load_development(data_dir,protocol);records=[];scores=[]
-            for pid in protocol['screen_ids']:
-                held=frame.loc[frame.participant_id.eq(pid)].copy()
-                query=held[KEYS+CONTEXT].copy();train=strict_training(frame,query)
-                prediction=infer_reference(fit_reference(train),query)
-                table_part=query[KEYS].reset_index(drop=True).copy();table_part['prediction']=prediction
-                audit_predictions(query,table_part);records.append(table_part)
-                scores.append(float(np.mean(abs(held.rating_arousal.to_numpy()-prediction))))
-            table=pd.concat(records,ignore_index=True)
-            expected=frame.loc[frame.participant_id.isin(protocol['screen_ids']),KEYS]
-            joined=table.merge(expected,on=KEYS,validate='one_to_one')
-            if len(joined)!=len(expected) or len(table)!=protocol['expected_query_trials']:
-                raise ValueError('Development coverage changed')
-            macro=float(np.mean(scores))
-            if abs(macro-protocol['reference_macro_mae'])>1e-12:raise ValueError('Frozen reference score not reproduced')
-            summary={'mode':'fixed_C4_development_replay','participant_macro_MAE':macro,'trials':len(table),'recorded_IDs':len(scores),
-                'training_pool_IDs':int(frame.participant_id.nunique()),'zero_personal_ratings':True,
-                'official_score':None,'official_input_permission':'UNVERIFIED; released development context only',
-                'limitations':'Reused development IDs; aliases unresolved; context-only predictor; no reliable physiological upgrade.'}
-    table.to_csv(out_dir/'predictions.csv',index=False)
-    summary['prediction_sha256']=hashlib.sha256((out_dir/'predictions.csv').read_bytes()).hexdigest()
-    (out_dir/'summary.json').write_text(json.dumps(summary,indent=2)+'\n',encoding='utf-8')
-    for name in ['TEAM30_RESEARCH_BRIEF.pdf','PITCH_90_SECONDS.md']:
-        p=ROOT/'docs'/name
-        if p.exists():shutil.copyfile(p,out_dir/name)
-    print(json.dumps(summary,indent=2))
+def finish(clips, around, rest, out_dir):
+    results = analysis.run_all(clips, rest)
+    results["average_response"] = summarise_response(around)
+    (out_dir / "results.json").write_text(json.dumps(results, indent=1), encoding="utf-8")
+    figures.draw_all(results, out_dir)
+    report(results)
+    print(f"  wrote results.json and three figures to {out_dir}")
 
 
-if __name__=='__main__':
-    import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--data',type=Path,required=True);parser.add_argument('--out',type=Path,required=True)
-    args=parser.parse_args();process(args.data,args.out)
+def process(data_dir, out_dir):
+    """Measure every eligible recording, run the tests and draw the figures."""
+    warnings.filterwarnings("ignore", "Mean of empty slice")
+    clips, around, rest = signals.measure_dataset(data_dir)
+    clips.to_csv(out_dir / "clips.csv", index=False)      # individual data: keep private
+    finish(clips, around, rest, out_dir)
+
+
+def demo(out_dir):
+    """The same analysis on made-up people, to check the installation."""
+    clips, rest = analysis.simulate()
+    size = clips.person.nunique(), len(signals.SIGNALS), 1
+    time = np.linspace(-signals.BEFORE, signals.AFTER, (signals.BEFORE + signals.AFTER) * signals.CURVE_HZ)
+    strength = np.random.default_rng(0).normal(-1, 1, size) * np.array([1, 2, 0.01, 0.1])[:, None]
+    finish(clips, strength * np.maximum(time, 0) * np.exp(-np.maximum(time, 0) / 4) / 1.5, rest, out_dir)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--data", type=Path, help="folder that holds labels_train.csv and PREPROCESSED/")
+    parser.add_argument("--out", type=Path, default=Path("out"))
+    parser.add_argument("--demo", action="store_true")
+    parser.add_argument("--figures", action="store_true")
+    options = parser.parse_args()
+    options.out.mkdir(parents=True, exist_ok=True)
+    if options.figures:
+        figures.draw_all(json.loads((RESULTS / "results.json").read_text(encoding="utf-8")), options.out)
+        print(f"wrote three figures to {options.out}")
+    elif options.demo:
+        demo(options.out)
+    elif options.data:
+        process(options.data, options.out)
+    else:
+        parser.print_help()

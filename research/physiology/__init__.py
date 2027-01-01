@@ -1,1 +1,0 @@
-"""Published runner for the frozen Team 30 research protocol."""
