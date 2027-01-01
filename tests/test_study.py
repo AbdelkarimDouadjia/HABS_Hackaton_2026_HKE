@@ -13,8 +13,8 @@ class KnownAnswers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         analysis.RESAMPLES = 200
-        cls.clips, cls.rest = analysis.simulate(people=60, seed=3)
-        cls.results = analysis.run_all(cls.clips, cls.rest)
+        cls.clips, _ = analysis.simulate(people=60, seed=3)
+        cls.results = {"pairs": analysis.compare_pairs(cls.clips), "new_person": analysis.learn_new_person(cls.clips)}
 
     def test_variance_shares_are_recovered(self):
         shares = self.results["pairs"]["variance_percent"]
@@ -29,7 +29,7 @@ class KnownAnswers(unittest.TestCase):
         self.assertLess(levels["somebody else's clips, 5 clips"]["high"], 0)
         self.assertAlmostEqual(levels["everybody else's first clips, 5 clips"]["value"], 0, delta=2)
 
-    def test_reactions_without_personal_part_cannot_be_learned(self):
+    def test_reactions_with_a_tiny_personal_part_are_barely_learned(self):
         self.assertAlmostEqual(self.results["new_person"]["reactions"]["own clips, 5 clips"]["value"], 0, delta=1)
 
     def test_scored_clips_never_change_what_is_learned(self):
@@ -39,8 +39,7 @@ class KnownAnswers(unittest.TestCase):
         _, before = analysis.prediction_errors(self.clips)
         _, after = analysis.prediction_errors(changed)
         for k in analysis.BUDGETS:
-            # equal up to the rounding of 32-bit sums, after a shift of 30
-            np.testing.assert_allclose(before["own clips", k][0], after["own clips", k][0], rtol=0, atol=1e-5)
+            np.testing.assert_allclose(before["own clips", k][0], after["own clips", k][0], rtol=1e-9)
 
     def test_a_campaign_with_one_person_does_not_count_as_zero_difference(self):
         alone = self.clips.person == "S00"
@@ -68,6 +67,16 @@ class Signals(unittest.TestCase):
         with_alpha = [x + 20 * np.sin(2 * np.pi * 10 * t) for x in noise]
         self.assertGreater(np.nanmean(signals.alpha_share(with_alpha, 1000)),
                            np.nanmean(signals.alpha_share(noise, 1000)) + 3)
+
+    def test_a_sensor_without_signal_is_missing(self):
+        rng = np.random.default_rng(0)
+        channels = [np.repeat(rng.normal(0, 5, 4000), 5) for _ in range(4)]
+        for x in channels:
+            x[8000:11000] = 0                                   # three seconds without signal
+        curve = signals.alpha_share(channels, 1000)
+        self.assertFalse(np.isinf(curve).any())
+        self.assertTrue(np.isnan(curve[36:40]).all())
+        self.assertTrue(np.isnan(signals.breathing_depth(np.full(60_000, 7.0), 1000)).all())
 
     def test_breathing_depth_follows_the_size_of_the_breath(self):
         t = np.arange(120_000) / 1000

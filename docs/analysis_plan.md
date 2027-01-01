@@ -109,7 +109,8 @@ the first run led to these changes.
   says. The first version divided two averages (28% over
   all measures; the final value is 24%).
 - Test 2 now works in the original units, without limiting outliers.
-- Parts of a breathing recording where the belt does not move count as missing.
+- Parts of a recording where a sensor gives no signal (belt not moving, flat
+  brain channel) count as missing.
 - In one person every heartbeat was counted twice. We raised the detection
   threshold for everyone. This one was done before the first run.
 - A clip is kept only if no event of any kind was marked in the five seconds

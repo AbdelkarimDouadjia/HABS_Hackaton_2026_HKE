@@ -59,7 +59,7 @@ def pair_differences(clips):
     for m, measure in enumerate(MEASURES):
         y = clips[measure].to_numpy(np.float32)
         valid = np.isfinite(y)
-        y = np.nan_to_num(y - np.nanmean(y))
+        y = np.nan_to_num(y)
         difference = (y[:, None] - y) ** 2 / 2
         both = valid[:, None] & valid
         for k, mask in enumerate(kinds.values()):
@@ -198,7 +198,9 @@ def learn_new_person(clips):
     result["each_measure"] = {m: {"people": int(np.isfinite(reference[:, i]).sum()),
                                   "error_average_viewer": float(np.nanmean(reference[:, i])),
                                   "error_after_5_clips": float(np.nanmean(five[:, i])),
-                                  "drop_percent_after_5_clips": estimate(drops["own clips", 5][:, i])}
+                                  "drop_percent_after_5_clips": estimate(drops["own clips", 5][:, i]),
+                                  **({"drop_percent_just_before": estimate(drops["just before the video", 0][:, i])}
+                                     if m in LEVELS else {})}
                               for i, m in enumerate(MEASURES)}
     return result
 
@@ -258,7 +260,9 @@ def robustness(clips):
 
 
 def run_all(clips, rest):
-    return {"sample": {"people": int(clips.person.nunique()), "clips": len(clips), "videos": int(clips.video.nunique()),
+    return {"sample": {"women": int((rest.gender == "Female").sum()), "men": int((rest.gender == "Male").sum()),
+                       "mean_age": round(float(rest.age.mean()), 1),
+                       "people": int(clips.person.nunique()), "clips": len(clips), "videos": int(clips.video.nunique()),
                        "people_per_campaign": clips.groupby("campaign").person.nunique().to_dict(),
                        "missing_percent": (100 * clips[MEASURES].isna().mean()).round(1).to_dict()},
             "pairs": compare_pairs(clips), "new_person": learn_new_person(clips),
@@ -287,4 +291,5 @@ def simulate(people=40, videos=120, clips_each=45, seed=0):
         rows[f"{signal}_early"] = rows[f"{signal}_level"] - rows[f"{signal}_reaction"]
     usual = rows.groupby("person")[LEVELS].mean()
     rest = (usual + rng.normal(0, 0.5, usual.shape)).set_axis(SIGNALS, axis=1).reset_index()
+    rest["age"], rest["gender"] = rng.integers(18, 70, people), np.where(np.arange(people) % 2, "Female", "Male")
     return rows.drop(columns=["p", "v"]), rest

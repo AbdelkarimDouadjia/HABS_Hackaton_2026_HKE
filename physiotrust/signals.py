@@ -52,7 +52,8 @@ def alpha_share(channels, rate):
         windows = np.lib.stride_tricks.sliding_window_view(x, 200)[:: 200 // CURVE_HZ]
         power = np.abs(np.fft.rfft(windows * taper, axis=1)) ** 2            # 1 Hz bins
         share = power[:, 8:14].sum(axis=1) / np.maximum(power[:, 1:41].sum(axis=1), 1e-12)
-        share[np.ptp(windows, axis=1) > 150] = np.nan                        # movement artefact, in microvolts
+        swing = np.ptp(windows, axis=1)                                      # in microvolts
+        share[(swing > 150) | (swing == 0)] = np.nan                         # movement artefact, or no signal
         shares.append(share)
     shares = np.stack(shares)
     usable = np.isfinite(shares).mean(axis=0) >= 0.5
@@ -94,7 +95,7 @@ def breathing_depth(belt, rate):
     x = block_mean(belt, round(rate / 20))
     envelope = np.abs(hilbert(bandpass(x - x.mean(), 0.1, 0.5, 20, order=2)))
     movement = pd.Series(x).rolling(100, center=True, min_periods=50).std().to_numpy()
-    envelope[movement < 0.02 * np.median(movement)] = np.nan                 # belt not moving at all
+    envelope[movement <= max(0.02 * np.median(movement), 1e-6)] = np.nan     # belt not moving
     return np.log(np.maximum(envelope, 1e-6))[:: 20 // CURVE_HZ]
 
 
@@ -190,4 +191,9 @@ def measure_dataset(data_dir, people=None, workers=2):
         print(f"left out {results.count(None)} recordings without a usable clip")
     results = [r for r in results if r is not None]
     clips = pd.concat([rows for rows, _, _ in results], ignore_index=True)
-    return clips, np.stack([curve for _, curve, _ in results]), pd.DataFrame([rest for _, _, rest in results])
+    about = pd.DataFrame([rest for _, _, rest in results])
+    participants = pd.read_csv(Path(data_dir) / "participants_train.csv", encoding="utf-8-sig")
+    about = about.merge(participants[["participant_id", "age", "gender"]].drop_duplicates("participant_id"),
+                        left_on="person", right_on="participant_id", how="left")
+    about["age"] = pd.to_numeric(about.age, errors="coerce")                 # some ages are masked with text
+    return clips, np.stack([curve for _, curve, _ in results]), about

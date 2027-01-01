@@ -47,7 +47,7 @@ python process.py --data path/to/dataset --people people.txt
 
 The paper uses 100 of the people in the dataset. We do not publish their codes; ask us for the list to get exactly the same numbers. Without `--people`, the command uses everyone in the same two campaigns, including people we had held out, so the numbers will differ.
 
-To check the code: `python -m unittest discover tests` (about two minutes)
+To check the code: `python -m unittest discover tests` (about a minute)
 
 ## How it works
 
@@ -75,7 +75,7 @@ The [HABS dataset](https://huggingface.co/datasets/HABSteam/multimodal-eeg-emoti
 
 ## Limits
 
-- One session per person. Part of "the person" may be how the sensors were placed that day. The signal just before each video predicts its level at least as well as five clips do (53% lower error).
+- One session per person. Part of "the person" may be how the sensors were placed that day. On average, the signal just before each video predicts its level about as well as five clips do (53% lower error).
 - We had already worked on these recordings during the hackathon, so this is not an independent confirmation.
 - We only learned a personal average. A model of how a person responds to different videos may do better on reactions.
 - Ten-second clips and simple measures. Longer videos or richer measures may show more of the video.
