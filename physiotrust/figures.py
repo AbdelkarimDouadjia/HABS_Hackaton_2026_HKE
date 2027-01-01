@@ -28,7 +28,7 @@ UNITS = {"brain": "dB", "heart": "beats/min", "skin": "%", "breathing": "%"}
 def average_response(results):
     """Figure 1: how each signal moves, on average, when a video starts."""
     fig, axes = plt.subplots(1, 4, figsize=(7.2, 2.05))
-    time = (np.arange((BEFORE + AFTER) * CURVE_HZ) + 0.5) / CURVE_HZ - BEFORE
+    time = np.arange((BEFORE + AFTER) * CURVE_HZ) / CURVE_HZ - BEFORE
     for ax, signal in zip(axes, SIGNALS):
         curve = {k: np.array(v) for k, v in results["average_response"][signal].items()}
         if UNITS[signal] == "%":                     # these two curves are logarithms
@@ -50,10 +50,10 @@ def pairs(results):
     rows = [("Same person,\ndifferent videos", raw, "same person, other video"),
             ("Different people, same video,\ndifferent feelings", raw, "same video, different feelings"),
             ("Different people, same video,\nsimilar feelings", raw, similar),
-            ("The same, after removing\neach person’s average", centred, similar)]
+            ("Similar feelings, after removing\neach person’s average", centred, similar)]
     fig, ax = plt.subplots(figsize=(6.6, 2.65))
     ax.axvline(100, color=INK, lw=1)
-    ax.text(100, -0.62, "two people,\ntwo videos", ha="center", va="bottom", fontsize=8, color=MUTED)
+    ax.text(100, -0.62, "two people,\ntwo videos", ha="center", va="bottom", fontsize=8.5, color=INK)
     for part, shift in (("levels", -0.17), ("reactions", 0.17)):
         for y, (_, source, kind) in enumerate(rows):
             d = source[part][kind]

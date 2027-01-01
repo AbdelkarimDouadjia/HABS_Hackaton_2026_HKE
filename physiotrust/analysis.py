@@ -82,7 +82,7 @@ def mean_differences(totals, counts, campaign, weights):
         pairs = [np.einsum("rp,kmpq,rq->rkm", w, x[1:], w, optimize=True) for x in (totals, counts)]
         alone = [np.einsum("rp,mpp->rm", w, x[0])[:, None] for x in (totals, counts)]
         top, bottom = (np.concatenate(x, axis=1) for x in zip(alone, pairs))
-        size = w.sum(axis=1)[:, None, None]
+        size = w.sum(axis=1)[:, None, None] * (bottom > 0)      # no such pairs here: leave the campaign out
         result, people = result + size * top / np.maximum(bottom, 1e-9), people + size
     return result / people
 

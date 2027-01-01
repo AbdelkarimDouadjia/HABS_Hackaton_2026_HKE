@@ -1,6 +1,8 @@
-"""Checks on made-up data with known answers. Run with: python -m unittest"""
+"""Checks on made-up data with known answers. Run with: python -m unittest discover tests"""
 
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -40,6 +42,14 @@ class KnownAnswers(unittest.TestCase):
             # equal up to the rounding of 32-bit sums, after a shift of 30
             np.testing.assert_allclose(before["own clips", k][0], after["own clips", k][0], rtol=0, atol=1e-5)
 
+    def test_a_campaign_with_one_person_does_not_count_as_zero_difference(self):
+        alone = self.clips.person == "S00"
+        clips = self.clips.assign(campaign=np.where(alone, "4", "2"))
+        together = analysis.compare_pairs(clips[~alone])["distance_percent"]["levels"]
+        with_one = analysis.compare_pairs(clips)["distance_percent"]["levels"]
+        for kind in ("same video", "other person, other video"):
+            self.assertAlmostEqual(together[kind]["value"], with_one[kind]["value"], delta=1)
+
 
 class Signals(unittest.TestCase):
     def test_heart_rate_ignores_the_smaller_second_wave(self):
@@ -66,6 +76,13 @@ class Signals(unittest.TestCase):
 
     def test_skin_signal_off_the_scale_is_missing(self):
         self.assertTrue(np.isnan(signals.skin_conductance(np.full(4000, 5e6), 1000)).all())
+
+    def test_a_dataset_without_recordings_stops_with_a_clear_message(self):
+        with tempfile.TemporaryDirectory() as folder:
+            Path(folder, "labels_train.csv").write_text(
+                "participant_id,cohort,day,rating_arousal,rating_valence\nsomeone,2,1,5,5\n")
+            with self.assertRaisesRegex(SystemExit, "no matching first-session recording"):
+                signals.measure_dataset(folder)
 
 
 if __name__ == "__main__":

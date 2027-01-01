@@ -124,7 +124,10 @@ def window_mean(curves, start, stop):
 
 
 def measure_recording(bdf, trials):
-    """One row per usable clip, the average curve around clip onset, and the resting level."""
+    """One row per usable clip, the average curve around clip onset, and the resting level.
+
+    Returns None if the recording holds no usable clip.
+    """
     curves, events = read_curves(bdf)
     ends = dict(zip(trials.start_marker.astype(int), trials.end_marker.astype(int)))
     info = trials.set_index(trials.start_marker.astype(int))
@@ -149,6 +152,8 @@ def measure_recording(bdf, trials):
         piece = curves[:, first - BEFORE * CURVE_HZ: first + AFTER * CURVE_HZ]
         if piece.shape[1] == (BEFORE + AFTER) * CURVE_HZ:
             around.append(piece - window_mean(curves, start - BEFORE, start)[:, None])
+    if not around:
+        return None
 
     rest = bdf.with_name(bdf.name.replace("emotion-video", "resting-state"))
     resting = dict.fromkeys(SIGNALS, np.nan)
@@ -176,8 +181,13 @@ def measure_dataset(data_dir, people=None, workers=2):
         bdf = Path(data_dir) / "PREPROCESSED" / person / f"{person}_day-1_task-emotion-video_multimodal.bdf"
         if bdf.exists():
             jobs.append((bdf, trials))
+    if not jobs:
+        raise SystemExit(f"no matching first-session recording in {Path(data_dir) / 'PREPROCESSED'}")
     print(f"measuring {len(jobs)} recordings (the paper used 100)")
     with ProcessPoolExecutor(workers) as pool:
         results = list(pool.map(measure_recording, *zip(*jobs)))
+    if None in results:
+        print(f"left out {results.count(None)} recordings without a usable clip")
+    results = [r for r in results if r is not None]
     clips = pd.concat([rows for rows, _, _ in results], ignore_index=True)
     return clips, np.stack([curve for _, curve, _ in results]), pd.DataFrame([rest for _, _, rest in results])

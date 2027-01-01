@@ -106,9 +106,10 @@ the first run led to these changes.
 - Campaigns are averaged with the same weights for every kind of pair. The first
   version mixed them unevenly.
 - The drop in error is computed for each measure and then averaged, as the plan
-  says. The first version divided two averages (28% instead of 25% over all measures).
+  says. The first version divided two averages (28% over all measures; the final value is 24%).
 - Test 2 now works in the original units, without limiting outliers.
 - Parts of a breathing recording where the belt does not move count as missing.
+- A clip is kept only if no event of any kind was marked in the five seconds before it. The plan only asked for the previous clip to have ended.
 
 **Additions**, decided after seeing the first results
 - A baseline that ends two seconds before the video, because all signals start

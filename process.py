@@ -1,7 +1,7 @@
 """Run the study.
 
     python process.py --demo                      made-up data, under a minute
-    python process.py --data DATASET --out out    the HABS dataset (access on request)
+    python process.py --data DATASET              the HABS dataset (access on request)
     python process.py --figures                   redraw the paper's figures from results/
 
 On the HABS platform the job calls process(data_dir, out_dir).
@@ -65,18 +65,20 @@ def demo(out_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, help="folder that holds labels_train.csv and PREPROCESSED/")
-    parser.add_argument("--out", type=Path, default=Path("out"))
+    parser.add_argument("--out", type=Path, help="where to write the results (default: a folder in out/)")
     parser.add_argument("--people", type=Path, help="optional text file with the participant codes to use")
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--figures", action="store_true")
     options = parser.parse_args()
+    if not (options.demo or options.figures or options.data):
+        parser.exit(message=parser.format_help())
+    if options.out is None:
+        options.out = Path("out", "demo" if options.demo else "figures" if options.figures else "study")
     options.out.mkdir(parents=True, exist_ok=True)
     if options.figures:
         figures.draw_all(json.loads((RESULTS / "results.json").read_text(encoding="utf-8")), options.out)
         print(f"wrote three figures to {options.out}")
     elif options.demo:
         demo(options.out)
-    elif options.data:
-        process(options.data, options.out, options.people and options.people.read_text().split())
     else:
-        parser.print_help()
+        process(options.data, options.out, options.people and options.people.read_text().split())
