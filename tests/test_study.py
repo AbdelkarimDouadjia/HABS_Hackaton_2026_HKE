@@ -23,21 +23,22 @@ class KnownAnswers(unittest.TestCase):
 
     def test_own_clips_help_and_someone_elses_do_not(self):
         levels = self.results["new_person"]["levels"]
-        self.assertGreater(levels["calibrated, 5 clips"]["low"], 15)
-        self.assertLess(levels["wrong person, 5 clips"]["high"], 0)
+        self.assertGreater(levels["own clips, 5 clips"]["low"], 15)
+        self.assertLess(levels["somebody else's clips, 5 clips"]["high"], 0)
+        self.assertAlmostEqual(levels["everybody else's first clips, 5 clips"]["value"], 0, delta=2)
 
     def test_reactions_without_personal_part_cannot_be_learned(self):
-        self.assertAlmostEqual(self.results["new_person"]["reactions"]["calibrated, 5 clips"]["value"], 0, delta=1)
+        self.assertAlmostEqual(self.results["new_person"]["reactions"]["own clips, 5 clips"]["value"], 0, delta=1)
 
     def test_scored_clips_never_change_what_is_learned(self):
-        clips, _ = analysis.standardise(self.clips)
-        person = clips.person == "S00"
-        changed = clips.copy()
-        changed.loc[person & (clips.groupby("person").cumcount() >= analysis.FIRST_SCORED), signals.MEASURES] += 3
-        _, _, before = analysis.prediction_errors(clips)
-        _, _, after = analysis.prediction_errors(changed)
-        versions = len(analysis.BUDGETS) * 2 - 1      # the versions that use the person's own clips
-        np.testing.assert_allclose(before[:versions, 0], after[:versions, 0])
+        late = (self.clips.person == "S00") & (self.clips.groupby("person").cumcount() >= analysis.FIRST_SCORED)
+        changed = self.clips.copy()
+        changed.loc[late, signals.MEASURES] += 30
+        _, before = analysis.prediction_errors(self.clips)
+        _, after = analysis.prediction_errors(changed)
+        for k in analysis.BUDGETS:
+            # equal up to the rounding of 32-bit sums, after a shift of 30
+            np.testing.assert_allclose(before["own clips", k][0], after["own clips", k][0], rtol=0, atol=1e-5)
 
 
 class Signals(unittest.TestCase):

@@ -5,6 +5,7 @@ clip, the *level* is the mean of that curve while the video plays, and the
 *reaction* is the level minus the mean of the five seconds before it.
 """
 
+import warnings
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -14,10 +15,12 @@ import pyedflib
 from scipy.ndimage import median_filter
 from scipy.signal import butter, find_peaks, hilbert, sosfiltfilt
 
+warnings.filterwarnings("ignore", "Mean of empty slice")     # a signal can be missing for a whole clip
+
 SIGNALS = ["brain", "heart", "skin", "breathing"]
 MEASURES = [f"{signal}_{part}" for part in ("level", "reaction") for signal in SIGNALS]
 
-CAMPAIGNS = {"2", "4"}       # the other campaigns were set aside during the hackathon
+CAMPAIGNS = {"2", "4"}       # campaign 1 stays reserved; see docs/analysis_plan.md
 CURVE_HZ = 4
 BEFORE, AFTER = 5, 10        # seconds kept around the start of a clip
 GET_READY = 2                # people start to respond about two seconds before the video
@@ -90,6 +93,8 @@ def breathing_depth(belt, rate):
     """Natural log of the size of the breathing movement (belt units)."""
     x = block_mean(belt, round(rate / 20))
     envelope = np.abs(hilbert(bandpass(x - x.mean(), 0.1, 0.5, 20, order=2)))
+    movement = pd.Series(x).rolling(100, center=True, min_periods=50).std().to_numpy()
+    envelope[movement < 0.02 * np.median(movement)] = np.nan                 # belt not moving at all
     return np.log(np.maximum(envelope, 1e-6))[:: 20 // CURVE_HZ]
 
 
@@ -123,13 +128,14 @@ def measure_recording(bdf, trials):
     curves, events = read_curves(bdf)
     ends = dict(zip(trials.start_marker.astype(int), trials.end_marker.astype(int)))
     info = trials.set_index(trials.start_marker.astype(int))
-    clips = [(start, stop, int(code)) for (start, code), (stop, next_code) in zip(events, events[1:])
+    previous = [0.0] + [time for time, _ in events]     # the last marker of any kind before each event
+    clips = [(start, stop, int(code), start - before)
+             for (start, code), (stop, next_code), before in zip(events, events[1:], previous)
              if code.isdigit() and next_code.isdigit() and ends.get(int(code)) == int(next_code)]
 
-    rows, around, previous_stop = [], [], -np.inf
-    for position, (start, stop, code) in enumerate(clips, 1):
-        rested, previous_stop = start - previous_stop >= BEFORE and start >= BEFORE, stop
-        if not (CLIP_SECONDS[0] <= stop - start <= CLIP_SECONDS[1] and rested):
+    rows, around = [], []
+    for position, (start, stop, code, pause) in enumerate(clips, 1):
+        if not (CLIP_SECONDS[0] <= stop - start <= CLIP_SECONDS[1] and pause >= BEFORE):
             continue
         level = window_mean(curves, start, stop)
         reaction = level - window_mean(curves, start - BEFORE, start)
@@ -152,16 +158,25 @@ def measure_recording(bdf, trials):
     return pd.DataFrame(rows), np.nanmean(around, axis=0), {"person": bdf.parent.name, **resting}
 
 
-def measure_dataset(data_dir, workers=2):
-    """Measure every eligible first-session recording under the dataset root."""
+def measure_dataset(data_dir, people=None, workers=2):
+    """Measure the first-session recordings found under the dataset root.
+
+    `people` is an optional list of participant codes. Codes that appear in more
+    than one campaign, or whose labels are masked by the organisers, are left out.
+    """
     labels = pd.read_csv(Path(data_dir) / "labels_train.csv", dtype=str, encoding="utf-8-sig")
+    masked = labels[["cohort", "rating_arousal", "rating_valence"]].eq("TESTSUBJECT").any(axis=1)
+    unclear = labels.groupby("participant_id").cohort.transform("nunique").ne(1)
+    dropped = set(labels.participant_id[masked | unclear])
     labels = labels[labels.cohort.isin(CAMPAIGNS) & (labels.day.astype(float) == 1)]
     jobs = []
     for person, trials in labels.groupby("participant_id"):
+        if person in dropped or (people is not None and person not in people):
+            continue
         bdf = Path(data_dir) / "PREPROCESSED" / person / f"{person}_day-1_task-emotion-video_multimodal.bdf"
         if bdf.exists():
             jobs.append((bdf, trials))
-    print(f"measuring {len(jobs)} recordings")
+    print(f"measuring {len(jobs)} recordings (the paper used 100)")
     with ProcessPoolExecutor(workers) as pool:
         results = list(pool.map(measure_recording, *zip(*jobs)))
     clips = pd.concat([rows for rows, _, _ in results], ignore_index=True)

@@ -91,3 +91,30 @@ between the resting level and the level during clips, for each signal.
 
 No emotion is decoded, no cause is established, and the "person" share also
 contains that day's sensor placement because only one session is used.
+
+---
+
+## Changes made after the first run
+
+The text above is unchanged since it was committed. Two independent checks of
+the first run led to these changes.
+
+**Corrections**
+- The sample is not "everyone in campaigns 2 and 4". It is the 100 people of
+  these campaigns whose recordings we had used for development (68 and 32).
+  People we had held out during the hackathon, and all of campaign 1, were not measured.
+- Campaigns are averaged with the same weights for every kind of pair. The first
+  version mixed them unevenly.
+- The drop in error is computed for each measure and then averaged, as the plan
+  says. The first version divided two averages (28% instead of 25% over all measures).
+- Test 2 now works in the original units, without limiting outliers.
+- Parts of a breathing recording where the belt does not move count as missing.
+
+**Additions**, decided after seeing the first results
+- A baseline that ends two seconds before the video, because all signals start
+  to change about two seconds early.
+- Each campaign on its own.
+- Test 1 after removing each person's average.
+- Three more comparisons in Test 2: everybody else's first clips (is there a
+  start-of-session effect?), the signal just before the same video, and the best
+  that any personal average could do.

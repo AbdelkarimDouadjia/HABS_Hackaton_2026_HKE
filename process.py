@@ -1,6 +1,6 @@
 """Run the study.
 
-    python process.py --demo                      made-up data, about one minute
+    python process.py --demo                      made-up data, under a minute
     python process.py --data DATASET --out out    the HABS dataset (access on request)
     python process.py --figures                   redraw the paper's figures from results/
 
@@ -9,7 +9,6 @@ On the HABS platform the job calls process(data_dir, out_dir).
 
 import argparse
 import json
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -33,7 +32,7 @@ def report(results):
     new = results["new_person"]
     print(f"\n{results['sample']['people']} people, {results['sample']['clips']} clips")
     for part in ("levels", "reactions", "all"):
-        d = new[part]["calibrated, 5 clips"]
+        d = new[part]["own clips, 5 clips"]
         print(f"  {part:<10} error after five clips: {d['value']:.1f}% lower than the average viewer "
               f"[{d['low']:.1f}, {d['high']:.1f}]")
 
@@ -47,10 +46,9 @@ def finish(clips, around, rest, out_dir):
     print(f"  wrote results.json and three figures to {out_dir}")
 
 
-def process(data_dir, out_dir):
+def process(data_dir, out_dir, people=None):
     """Measure every eligible recording, run the tests and draw the figures."""
-    warnings.filterwarnings("ignore", "Mean of empty slice")
-    clips, around, rest = signals.measure_dataset(data_dir)
+    clips, around, rest = signals.measure_dataset(data_dir, people)
     clips.to_csv(out_dir / "clips.csv", index=False)      # individual data: keep private
     finish(clips, around, rest, out_dir)
 
@@ -68,6 +66,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, help="folder that holds labels_train.csv and PREPROCESSED/")
     parser.add_argument("--out", type=Path, default=Path("out"))
+    parser.add_argument("--people", type=Path, help="optional text file with the participant codes to use")
     parser.add_argument("--demo", action="store_true")
     parser.add_argument("--figures", action="store_true")
     options = parser.parse_args()
@@ -78,6 +77,6 @@ if __name__ == "__main__":
     elif options.demo:
         demo(options.out)
     elif options.data:
-        process(options.data, options.out)
+        process(options.data, options.out, options.people and options.people.read_text().split())
     else:
         parser.print_help()

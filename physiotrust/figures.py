@@ -1,5 +1,7 @@
 """Draw the three figures of the paper from results.json."""
 
+import logging
+
 import matplotlib
 import numpy as np
 
@@ -7,6 +9,7 @@ from .analysis import BUDGETS
 from .signals import AFTER, BEFORE, CURVE_HZ, MEASURES, SIGNALS
 
 matplotlib.use("Agg")
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)      # Segoe UI is only on Windows
 import matplotlib.pyplot as plt  # noqa: E402
 
 LEVEL, REACTION, INK, MUTED, FAINT = "#257de0", "#f47230", "#191919", "#666666", "#d9d9d9"
@@ -41,26 +44,28 @@ def average_response(results):
 
 def pairs(results):
     """Figure 2: how different two clips are, depending on what they share."""
-    rows = {
-        "same person, other video": "Same person,\ndifferent videos",
-        "same video, similar feelings": "Different people, same video,\nsimilar feelings",
-        "same video, different feelings": "Different people, same video,\ndifferent feelings",
-    }
-    fig, ax = plt.subplots(figsize=(6.2, 2.5))
+    similar = "same video, similar feelings"
+    raw = results["pairs"]["distance_percent"]
+    centred = results["robustness"]["each person's average removed"]
+    rows = [("Same person,\ndifferent videos", raw, "same person, other video"),
+            ("Different people, same video,\ndifferent feelings", raw, "same video, different feelings"),
+            ("Different people, same video,\nsimilar feelings", raw, similar),
+            ("The same, after removing\neach person’s average", centred, similar)]
+    fig, ax = plt.subplots(figsize=(6.6, 2.65))
     ax.axvline(100, color=INK, lw=1)
     ax.text(100, -0.62, "two people,\ntwo videos", ha="center", va="bottom", fontsize=8, color=MUTED)
-    for part, shift in (("levels", -0.16), ("reactions", 0.16)):
-        for y, kind in enumerate(rows):
-            d = results["pairs"]["distance_percent"][part][kind]
+    for part, shift in (("levels", -0.17), ("reactions", 0.17)):
+        for y, (_, source, kind) in enumerate(rows):
+            d = source[part][kind]
             ax.plot([d["low"], d["high"]], [y + shift] * 2, color=COLOUR[part], lw=2, solid_capstyle="round")
-            ax.plot(d["value"], y + shift, "o" if part == "levels" else "s", color=COLOUR[part], ms=7,
+            ax.plot(d["value"], y + shift, "o" if part == "levels" else "s", color=COLOUR[part], ms=6.5,
                     mec="white", mew=1, label=part.capitalize() if y == 0 else None)
             ax.annotate(f"{d['value']:.0f}%", (d["low"], y + shift), (-5, 0), textcoords="offset points",
                         ha="right", va="center", fontsize=8.5)
-    ax.set(yticks=range(len(rows)), yticklabels=rows.values(), xlim=(0, 115), ylim=(2.5, -0.55),
+    ax.set(yticks=range(len(rows)), yticklabels=[name for name, _, _ in rows], xlim=(0, 115), ylim=(3.5, -0.55),
            xlabel="difference between two clips (100% = nothing in common)")
     ax.tick_params(axis="y", length=0, labelcolor=INK)
-    ax.legend(frameon=False, loc="lower left", bbox_to_anchor=(0, 0.0), handletextpad=0.3)
+    ax.legend(frameon=False, loc="lower left", handletextpad=0.3)
     return fig
 
 
@@ -70,10 +75,10 @@ def learning(results):
     new = results["new_person"]
     left.axhline(100, color=MUTED, lw=0.7)
     for part, marker in (("levels", "o"), ("reactions", "s")):
-        for version, line in (("calibrated", "-"), ("wrong person", ":")):
-            d = [new[part].get(f"{version}, {k} clips", new[part]["calibrated, 0 clips"]) for k in BUDGETS]
+        for version, line in (("own clips", "-"), ("somebody else's clips", ":")):
+            d = [new[part].get(f"{version}, {k} clips", new[part]["own clips"]) for k in BUDGETS]
             value, low, high = (100 - np.array([x[key] for x in d]) for key in ("value", "high", "low"))
-            own = version == "calibrated"
+            own = version == "own clips"
             left.fill_between(BUDGETS, low, high, color=COLOUR[part], alpha=0.2 if own else 0.08, lw=0)
             left.plot(BUDGETS, value, line, color=COLOUR[part], lw=1.8, marker=marker if own else None, ms=5,
                       mec="white", mew=0.8)
