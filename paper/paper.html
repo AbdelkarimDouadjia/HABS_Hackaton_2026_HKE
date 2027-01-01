@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Same video, same feelings, different bodies</title>
 <style>
-  @page { size: A4; margin: 15mm 16mm 14mm; }
+  @page { size: A4; margin: 13mm 16mm 12mm; }
   body { font: 9.5pt/1.32 "Cambria", "Georgia", serif; color: #191919; margin: 0; }
   header { margin-bottom: 4mm; }
   h1 { font: 600 19pt/1.2 "Segoe UI", sans-serif; margin: 0 0 2.5mm; }
@@ -85,7 +85,7 @@ conductance, and the depth of breathing. From each curve we took two numbers per
 <li><b>Level</b>: the average of the curve while the video plays.</li>
 <li><b>Reaction</b>: the level minus the average of the five seconds before the video.</li>
 </ul>
-<p>Clips without a usable signal were left out: about 15% for skin conductance, where the sensor was often off its scale, and under 4% for the others.</p>
+<p>Clips without a usable signal were left out: about 15% for skin conductance, where the sensor was often off its scale, and under 4% for the others. In one person every heartbeat was counted twice; we corrected the detection before running the tests.</p>
 
 <h3>Test 1: comparing pairs of clips</h3>
 <p>We measured how different two clips are (half their mean squared difference) for three kinds of pairs: the same person watching different
@@ -102,18 +102,18 @@ that person or video. Extreme values were limited to four standard deviations.</
 estimate, this difference is pulled toward zero, and less so as clips are added. This is a standard statistical correction [7].</li>
 <li><b>Somebody else’s clips</b>: the same calculation with the wrong person, as a control.</li>
 </ul>
-<p>We used 0 to 10 clips for learning and always scored the clips from the eleventh onwards. The score is the mean absolute
-error. We computed the drop in error for each measure, then averaged the measures. All intervals are 95% intervals. They come from drawing the 100 people again at
-random, 2,000 times, and do not cover the choice of videos.</p>
+<p>We used 0 to 10 clips for learning and always scored the clips from the eleventh onwards, by their mean absolute
+error. We computed the drop in error for each measure, then averaged the measures. All intervals are 95% intervals from drawing the 100 people again at
+random, 2,000 times. They do not cover the choice of videos.</p>
 <p>We wrote down the question, the measures and the main tests before running them. But we knew these recordings, so this is a second look at known data,
-not an independent confirmation. Three comparisons were added after the first results: pairs without each person’s average, the signal just before the
-video, and the best possible personal average.</p>
+not an independent confirmation. Six comparisons were added after the first results: pairs without each person’s average, everybody else’s first clips, the signal just before the
+video, the best possible personal average, each campaign alone, and an earlier baseline.</p>
 
 <h2>Results</h2>
 <h3>Signals change around the start of a video</h3>
 <p>On average, all four signals change when a video starts (Figure 1). Alpha waves drop, heart rate
-slows by about two beats per minute, breathing becomes shallower, and skin conductance rises by almost 1%. So there is a shared
-change around the start of <i>a</i> video. The question is whether it depends on <i>which</i> video.</p>
+slows by about two beats per minute, breathing becomes shallower, and skin conductance rises by almost 1%. The question is whether
+this change depends on <i>which</i> video it is.</p>
 </div>
 
 <figure class="wide">
@@ -132,12 +132,12 @@ were close in level (24%), even though the videos were different. The person acc
 each person’s own response to a particular video, which we cannot tell apart.</p>
 <p><b>A faint shared trace.</b> The video does leave a mark on levels, but the personal level hides it. When we subtract each person’s average first, and compute the
 yardstick again, two people with the same video and similar feelings come slightly closer in level: 92% (86 to 99). Agreeing on the feelings is not clearly what matters:
-pairs who agreed were only 2 points closer than pairs who disagreed (−6 to 10).</p>
+even then, pairs who agreed were only 2 points closer in level than pairs who disagreed (−6 to 10).</p>
 </div>
 
 <figure class="narrow">
 <img src="../results/figure2_pairs.png" alt="Dot chart. Same person, different videos: levels 24 percent, reactions 89 percent. Different people, same video, different feelings: 98 percent for both. Similar feelings: levels 102 percent, reactions 95 percent. After removing each person's average: 92 and 94 percent.">
-<figcaption><b>Figure 2. In level, people resemble themselves and not each other.</b> Average difference between two clips, where 100% means two people watching two videos.
+<figcaption><b>Figure 2. In level, people resemble themselves and not each other.</b> Average squared difference between two clips, where 100% means two people watching two videos.
 Lower is more alike. Lines: 95% intervals. 5,824 pairs with similar feelings, 11,124 with different feelings.</figcaption>
 </figure>
 
@@ -164,7 +164,7 @@ Blue: levels. Orange: reactions. Bands and lines: 95% intervals.</figcaption>
 <table>
 <caption><b>Table 1. What explains each measure, and what five clips bring.</b> In brackets: 95% intervals. Shares close to zero can come out slightly negative.
 Errors are mean absolute errors on later clips. For skin and breathing they were computed on a log scale and converted to percent, so the last column cannot be
-recalculated from them. dB is also a log scale: 3 dB is about double.</caption>
+recalculated from them. dB is also a log scale: 3 dB is about double. Errors cover 90 people for skin, 99 for heart and 100 for the others.</caption>
 <tr><th>Measure</th><th>Due to the person (%)</th><th>Due to the video (%)</th><th>Error, average viewer</th><th>Error, after five clips</th><th>Drop in error (%)</th></tr>
 <tr><td>Brain level</td><td>55 <small>(47 to 61)</small></td><td>4 <small>(0 to 8)</small></td><td>1.6 dB</td><td>1.3 dB</td><td>22 <small>(11 to 31)</small></td></tr>
 <tr><td>Heart level</td><td>81 <small>(71 to 88)</small></td><td>1 <small>(−2 to 5)</small></td><td>8.1 beats/min</td><td>3.7 beats/min</td><td>54 <small>(46 to 61)</small></td></tr>
@@ -179,17 +179,17 @@ recalculated from them. dB is also a log scale: 3 dB is about double.</caption>
 <div class="columns">
 <h3>Further checks</h3>
 <p><b>Order of the videos.</b> Across people, the average drift over fifty clips was small: at most 0.11 standard deviation for any measure (intervals reach 0.23).</p>
-<p><b>Just before the video.</b> Simply taking the signal from 5 to 2 seconds before each video cut the error on levels by 53% (50 to 57), at least as much as five clips did.
+<p><b>Just before the video.</b> Simply taking the signal from 5 to 2 seconds before each video cut the error on levels by 53% (50 to 56), at least as much as five clips did.
 Most of the level is already there before the video starts.</p>
 <p><b>Breathing at rest.</b> In an earlier analysis, adding a resting recording of breathing had improved our predictions.
 A likely reason is the level: in the 32 people who have a resting recording, those who breathe deeply at rest also do during the videos (rank correlation 0.96).
-The same holds for heart rate (0.94) and skin conductance (0.84), and less for alpha waves (0.39). The fit of the breathing belt could produce the same pattern.</p>
+The same holds for heart rate (0.94) and skin conductance (0.84), and less for alpha waves (0.39, 30 people). The fit of the breathing belt could produce the same pattern.</p>
 <p><b>Other choices.</b> In each campaign alone, the error fell by 46% and 49% for levels, and by 1% and 2% for reactions.
 With a baseline that ends two seconds earlier, reactions improved by 1%. In two of these three checks, the interval for reactions includes zero.</p>
 
 <h2>Discussion</h2>
 <p>The hypothesis holds clearly for levels. What we record during a short video says first of all who is watching, at least within one session, and one clip already gives most of the benefit.</p>
-<p>For reactions the support is weak. The person explains slightly more than the video, and the gain from five clips is above zero but too small to be useful.
+<p>For reactions the support is weak. The person explains slightly more than the video, and the gain from five clips is too small to be useful, and not clearly above zero in two of our three checks.
 Reactions do not clearly follow what people say they felt either. This does not mean that the body ignores emotion: signals do change around the start of a video, and levels keep a faint trace of
 which video it was. One ten-second clip may be too short, and our measures too simple, to see more.</p>
 <p><b>What this changes.</b> A model can look much better after calibration without having learned how the person reacts. We recommend reporting

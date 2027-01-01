@@ -106,14 +106,19 @@ the first run led to these changes.
 - Campaigns are averaged with the same weights for every kind of pair. The first
   version mixed them unevenly.
 - The drop in error is computed for each measure and then averaged, as the plan
-  says. The first version divided two averages (28% over all measures; the final value is 24%).
+  says. The first version divided two averages (28% over
+  all measures; the final value is 24%).
 - Test 2 now works in the original units, without limiting outliers.
 - Parts of a breathing recording where the belt does not move count as missing.
-- A clip is kept only if no event of any kind was marked in the five seconds before it. The plan only asked for the previous clip to have ended.
+- In one person every heartbeat was counted twice. We raised the detection
+  threshold for everyone. This one was done before the first run.
+- A clip is kept only if no event of any kind was marked in the five seconds
+  before it. The plan only asked for the previous clip to have ended.
 
 **Additions**, decided after seeing the first results
-- A baseline that ends two seconds before the video, because all signals start
-  to change about two seconds early.
+- A baseline that ends two seconds before the video, because alpha waves change
+  about two seconds early, and heart rate and breathing up to four. This baseline
+  avoids only part of the early change.
 - Each campaign on its own.
 - Test 1 after removing each person's average.
 - Three more comparisons in Test 2: everybody else's first clips (is there a

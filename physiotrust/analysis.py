@@ -167,7 +167,9 @@ def prediction_errors(clips):
                 versions["everybody else's first clips", k] = [np.mean([learn(f, k) for f in friends])]
             if measure in LEVELS:                   # the same signal from 5 to 2 s before the same video
                 before = clips[measure.replace("level", "early")].to_numpy() - average_viewer
-                versions["just before the video", 0] = [before[mine][FIRST_SCORED:]]
+                # A clip without a usable signal before it falls back on the average viewer,
+                # so that every version is scored on the same clips.
+                versions["just before the video", 0] = [np.nan_to_num(before[mine][FIRST_SCORED:])]
             for name, guesses in versions.items():
                 for store in (errors, used):
                     store.setdefault(name, np.full((len(people), len(MEASURES)), np.nan))

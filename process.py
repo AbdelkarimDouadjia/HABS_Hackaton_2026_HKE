@@ -47,7 +47,11 @@ def finish(clips, around, rest, out_dir):
 
 
 def process(data_dir, out_dir, people=None):
-    """Measure every eligible recording, run the tests and draw the figures."""
+    """Measure the recordings, run the tests and draw the figures.
+
+    Without a list of people this takes everyone in the two campaigns, including
+    the people we held out during the hackathon.
+    """
     clips, around, rest = signals.measure_dataset(data_dir, people)
     clips.to_csv(out_dir / "clips.csv", index=False)      # individual data: keep private
     finish(clips, around, rest, out_dir)
