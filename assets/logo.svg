@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 64" width="240" height="128" role="img" aria-label="PhysioTrust: one video, two different body signals">
-  <path d="M4 32h30" fill="none" stroke="#16324f" stroke-width="5" stroke-linecap="round"/>
-  <path d="M34 32c8 0 9-22 17-22s9 30 17 30 9-18 16-18 8 6 14 6h18" fill="none" stroke="#257de0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M34 32c8 0 10 10 17 10s9-12 17-12 9 26 16 26 9-10 14-10h18" fill="none" stroke="#f47230" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="128" aria-label="PhysioTrust: one video, two different body signals" role="img" viewBox="0 0 120 64"><path fill="none" stroke="#16324f" stroke-linecap="round" stroke-width="5" d="M4 32h30"/><path fill="none" stroke="#257de0" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M34 32c8 0 9-22 17-22s9 30 17 30 9-18 16-18 8 6 14 6h18"/><path fill="none" stroke="#f47230" stroke-linecap="round" stroke-linejoin="round" stroke-width="5" d="M34 32c8 0 10 10 17 10s9-12 17-12 9 26 16 26 9-10 14-10h18"/></svg>
