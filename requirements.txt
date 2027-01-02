@@ -1,12 +1,6 @@
+# Installed into the container of a HABS job, and all you need on a laptop.
+pyedflib==0.1.42
 numpy==2.4.6
 pandas==3.0.1
 scipy==1.17.1
-scikit-learn==1.9.1
-threadpoolctl==3.8.0
-joblib==1.6.0
-cloudpickle==3.1.2
-narwhals==2.28.0
-python-dateutil==4.0.0
-tzdata==2026.6
-pyedflib==0.1.42
-mne==1.13.2
+matplotlib==3.11.2

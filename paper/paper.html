@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Same video, same feelings, different bodies</title>
+<style>
+  @page { size: A4; margin: 13mm 16mm 12mm; }
+  body { font: 9.5pt/1.32 "Cambria", "Georgia", serif; color: #191919; margin: 0; }
+  header { margin-bottom: 4mm; }
+  h1 { font: 600 19pt/1.2 "Segoe UI", sans-serif; margin: 0 0 2.5mm; }
+  h2 { font: 600 11.5pt/1.3 "Segoe UI", sans-serif; margin: 3.5mm 0 1mm; break-after: avoid; }
+  h3 { font: 600 9.8pt/1.35 "Segoe UI", sans-serif; margin: 2.2mm 0 0.5mm; break-after: avoid; }
+  p { margin: 0 0 2mm; text-align: left; }
+  .authors { font-family: "Segoe UI", sans-serif; font-size: 9.5pt; margin: 0; text-align: left; }
+  .authors span { color: #666; }
+  .abstract { margin: 3mm 0 3mm; padding: 3mm 4mm; background: #f4f6f9; }
+  .abstract p { margin: 0; }
+  .columns { column-count: 2; column-gap: 7mm; }
+  .question { background: #f4f6f9; padding: 2.5mm 3mm 1.5mm; margin: 2mm 0 3mm; break-inside: avoid; }
+  .question p { margin: 0 0 1mm; text-align: left; }
+  figure { margin: 2.5mm 0 3mm; break-inside: avoid; }
+  .narrow { width: 71%; margin-left: auto; margin-right: auto; }
+  figure img { width: 100%; display: block; }
+  figcaption, caption { font: 8.6pt/1.4 "Segoe UI", sans-serif; margin-top: 1.5mm; text-align: left; }
+  caption { caption-side: top; margin: 0 0 1.5mm; }
+  table { break-inside: avoid; margin-bottom: 3mm; border-collapse: collapse; width: 100%; font: 8.6pt/1.35 "Segoe UI", sans-serif; }
+  th, td { padding: 1mm 1.5mm; text-align: right; border-bottom: 0.4pt solid #d9d9d9; }
+  th { font-weight: 600; border-bottom: 0.8pt solid #191919; vertical-align: bottom; }
+  th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+  td small { color: #666; font-size: 7.6pt; }
+  ol.references { font-size: 8.6pt; line-height: 1.35; padding-left: 5mm; margin: 0; }
+  ol.references li { margin-bottom: 1mm; }
+  ul { margin: 0 0 2mm; padding-left: 4.5mm; }
+  li { margin-bottom: 0.8mm; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Same video, same feelings, different bodies: what a model learns about a new viewer in five short clips</h1>
+  <p class="authors">Élodie Floret, Abdoul Sattar Hasmath, Abdelkarim Douadjia <span>(Team 30, PhysioTrust)</span><br>
+  <span>HABS Neuro-AI Hackathon 2026. Mentor: Domenico Guarino. Revised version, January 2027.</span></p>
+</header>
+
+<div class="abstract"><p><b>Abstract.</b> Systems that read emotions from the body often assume that people who feel the same thing
+show similar signals. We tested this with 100 people who each watched about fifty ten-second videos while their brain activity, heart
+rate, skin conductance and breathing were recorded. For each signal we looked at its level during a video and at the reaction, the change
+from just before. Two people who watched the same video and reported similar feelings had signal levels as different as two strangers
+watching two different videos, and reactions that were at most slightly closer. One person’s levels, in contrast, stayed close from one video to the next. We then predicted each
+person from the average of other viewers, and corrected that prediction with the person’s own first five clips. The error fell by 47% for
+levels, most of it after a single clip, but by only 2% for reactions. Somebody else’s clips made the predictions worse. Calibrating with a simple
+personal average therefore mostly teaches a model a person’s level in that session, and very little about how they react to a video. Studies that report a gain
+from calibration should show these two parts separately.</p></div>
+
+<div class="columns">
+<h2>Introduction</h2>
+<p>The same video can amuse one person and disturb another. Even when two people agree on how they felt, it is not clear that their
+bodies did the same thing. This matters for any system that learns from some people and is used on others.</p>
+<p>Earlier work gives reasons for doubt. In children and teenagers who watched film clips, heart rate and skin conductance varied more
+between viewers than between clips [1]. On another public dataset, models that seemed to recognise emotions from brain activity were
+recognising the video itself [2]. A common remedy is to record a little data from each new person first, and this improves the
+detection of stress [3, 4]. What such a calibration really learns is less clear.</p>
+
+<div class="question">
+<p><b>Question.</b> When two people watch the same short video and report the same feelings, do their bodies respond alike? If not, how
+many clips does a model need to learn a new person?</p>
+<p><b>Hypothesis.</b> Body signals during a short video depend more on who is watching than on what is being watched. A few clips from a
+new person should then predict that person’s later signals better than the average of other viewers.</p>
+</div>
+
+<p>The hypothesis makes three predictions. Clips from one person should be more alike than clips of one video. A person’s first clips
+should improve the prediction of later ones. Somebody else’s clips should not.</p>
+
+<h2>Methods</h2>
+<h3>People and videos</h3>
+<p>We used one session from each of 100 people (62 women, 38 men, mean age 40) in the HABS dataset [5, 6], recorded in Paris in two recruitment campaigns
+(68 and 32 people). We had already worked with these recordings during the hackathon. The people we had held out at that time were not measured for this study.
+Each person watched about fifty videos of ten seconds, in random order or in random blocks of one emotion, and rated each one
+for arousal (calm to excited) and valence (unpleasant to pleasant) from 1 to 9. We kept the 4,851 clips, from 252 videos, that lasted 7 to 12 seconds
+and had no other event in the five seconds before.</p>
+
+<h3>Eight measures</h3>
+<p>We turned each signal into one slow curve: the share of alpha waves (8 to 13 Hz) in the brain signal at the back of the head, heart rate, skin
+conductance, and the depth of breathing. From each curve we took two numbers per clip:</p>
+<ul>
+<li><b>Level</b>: the average of the curve while the video plays.</li>
+<li><b>Reaction</b>: the level minus the average of the five seconds before the video.</li>
+</ul>
+<p>Clips without a usable signal were left out: about 15% for skin conductance, where the sensor was often off its scale, and under 4% for the others. In one person every heartbeat was counted twice; we corrected the detection before running the tests.</p>
+
+<h3>Test 1: comparing pairs of clips</h3>
+<p>We measured how different two clips are (half their mean squared difference) for three kinds of pairs: the same person watching different
+videos; different people watching the same video with <i>similar feelings</i> (arousal and valence both within one point); and the same
+with <i>different feelings</i> (three points apart or more on either scale). The yardstick, 100%, is two different people watching two different
+videos. All pairs come from the same campaign. What a shared person or a shared video takes off the 100% is the share of the variation due to
+that person or video. Extreme values were limited to four standard deviations.</p>
+
+<h3>Test 2: predicting a new person</h3>
+<p>Each person was left out in turn and predicted from the others. We compared:</p>
+<ul>
+<li><b>Average viewer</b> (the reference): the average of the other people, adjusted for this video.</li>
+<li><b>Own clips</b>: the average viewer, plus how much this person differed from it in their first clips. Because a few clips give a noisy
+estimate, this difference is pulled toward zero, and less so as clips are added. This is a standard statistical correction [7].</li>
+<li><b>Somebody else’s clips</b>: the same calculation with the wrong person, as a control.</li>
+</ul>
+<p>We used 0 to 10 clips for learning and always scored the clips from the eleventh onwards, by their mean absolute
+error. We computed the drop in error for each measure, then averaged the measures. All intervals are 95% intervals from drawing the 100 people again at
+random, 2,000 times. They do not cover the choice of videos.</p>
+<p>We wrote down the question, the measures and the main tests before running them. But we knew these recordings, so this is a second look at known data,
+not an independent confirmation. Six comparisons were added after the first results: pairs without each person’s average, everybody else’s first clips, the signal just before the
+video, the best possible personal average, each campaign alone, and an earlier baseline.</p>
+
+<h2>Results</h2>
+<h3>Signals change around the start of a video</h3>
+<p>On average, all four signals change when a video starts (Figure 1). Alpha waves drop, heart rate
+slows by about two beats per minute, breathing becomes shallower, and skin conductance rises by almost 1%. The question is whether
+this change depends on <i>which</i> video it is.</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figure1_average_response.png" alt="Four curves from five seconds before to ten seconds after the start of a video. Alpha share drops, heart rate falls by two beats per minute, skin conductance rises by almost one percent and breathing depth falls by about fourteen percent.">
+<figcaption><b>Figure 1. All four signals change around the start of a video.</b> Average change over 100 people and all videos, compared with the five seconds
+before the start. Bands: 95% intervals. Signals begin to change two to four seconds early, possibly because each trial includes a short preparation.
+Breathing depth is smoothed over a few seconds, so its timing is approximate.</figcaption>
+</figure>
+
+<div class="columns">
+<h3>Same video, same feelings, different levels</h3>
+<p>Two people who watched the same video and reported similar feelings had signal levels just as different as two people who shared nothing: 102% of
+the yardstick (interval 95 to 108, Figure 2). Their reactions were at most slightly closer: 95% (88 to 101). Two clips from the same person, in contrast,
+were close in level (24%), even though the videos were different. The person accounts for 55 to 90% of the variation in levels, and the video for about 4% or less (Table 1).</p>
+<p>For reactions, neither the person (8 to 18%) nor the video (about 4%) explains much. The rest mixes measurement noise, chance, and
+each person’s own response to a particular video, which we cannot tell apart.</p>
+<p><b>A faint shared trace.</b> The video does leave a mark on levels, but the personal level hides it. When we subtract each person’s average first, and compute the
+yardstick again, two people with the same video and similar feelings come slightly closer in level: 92% (86 to 99). Agreeing on the feelings is not clearly what matters:
+even then, pairs who agreed were only 2 points closer in level than pairs who disagreed (−6 to 10).</p>
+</div>
+
+<figure class="narrow">
+<img src="../results/figure2_pairs.png" alt="Dot chart. Same person, different videos: levels 24 percent, reactions 89 percent. Different people, same video, different feelings: 98 percent for both. Similar feelings: levels 102 percent, reactions 95 percent. After removing each person's average: 92 and 94 percent.">
+<figcaption><b>Figure 2. In level, people resemble themselves and not each other.</b> Average squared difference between two clips, where 100% means two people watching two videos.
+Lower is more alike. Lines: 95% intervals. 5,824 pairs with similar feelings, 11,124 with different feelings.</figcaption>
+</figure>
+
+<div class="columns">
+<h3>Five clips teach a model the level</h3>
+<p>With a new person’s first five clips, the error on later clips fell by 47% for levels (interval 42 to 51), and already by 39% with a single clip (Figure 3).
+For heart rate, the average error went from 8.1 to 3.7 beats per minute. For reactions, five clips removed only 1.6% of the
+error (interval 0.4 to 2.6). Averaged over all eight measures, the drop was 24% (22 to 27).</p>
+<p>More clips would help little with reactions. Ten clips removed 2.8% of the error. Even the best single value for each person, chosen afterwards from the
+scored clips themselves, would remove only 12%, against 63% for levels.</p>
+<p>The gain is personal. With somebody else’s five clips, the error on levels <i>rose</i> by 32%. With the average of everybody else’s first clips it did not fall either, so the
+gain is not a general effect of the start of the session.</p>
+<p>The pull toward zero matters for reactions. Without it, five clips made the prediction of reactions 9% worse than no
+clips at all, while levels hardly changed (46.5% instead of 47.2%).</p>
+</div>
+
+<figure class="wide">
+<img src="../results/figure3_learning.png" alt="Left: error against number of clips used. Levels with own clips fall to 53 percent of the reference at five clips; with somebody else's clips they rise to 132 percent; reactions stay near 100 percent. Right: drop in error after five clips for each of the eight measures.">
+<figcaption><b>Figure 3. A few clips help for levels and barely for reactions.</b> Left: error on clips 11 onwards after learning from the first clips, compared
+with the average viewer (100%). Dotted lines: learning from somebody else. Right: drop in error for each measure after five clips.
+Blue: levels. Orange: reactions. Bands and lines: 95% intervals.</figcaption>
+</figure>
+
+<table>
+<caption><b>Table 1. What explains each measure, and what five clips bring.</b> In brackets: 95% intervals. Shares close to zero can come out slightly negative.
+Errors are mean absolute errors on later clips. For skin and breathing they were computed on a log scale and converted to percent, so the last column cannot be
+recalculated from them. dB is also a log scale: 3 dB is about double. Errors cover 90 people for skin, 99 for heart and 100 for the others.</caption>
+<tr><th>Measure</th><th>Due to the person (%)</th><th>Due to the video (%)</th><th>Error, average viewer</th><th>Error, after five clips</th><th>Drop in error (%)</th></tr>
+<tr><td>Brain level</td><td>55 <small>(47 to 61)</small></td><td>4 <small>(0 to 8)</small></td><td>1.6 dB</td><td>1.3 dB</td><td>22 <small>(11 to 31)</small></td></tr>
+<tr><td>Heart level</td><td>81 <small>(71 to 88)</small></td><td>1 <small>(−2 to 5)</small></td><td>8.1 beats/min</td><td>3.7 beats/min</td><td>54 <small>(46 to 61)</small></td></tr>
+<tr><td>Skin level</td><td>90 <small>(82 to 95)</small></td><td>−1 <small>(−4 to 3)</small></td><td>49%</td><td>18%</td><td>59 <small>(47 to 70)</small></td></tr>
+<tr><td>Breathing level</td><td>79 <small>(73 to 84)</small></td><td>1 <small>(−2 to 4)</small></td><td>86%</td><td>34%</td><td>53 <small>(47 to 59)</small></td></tr>
+<tr><td>Brain reaction</td><td>18 <small>(13 to 24)</small></td><td>3 <small>(0 to 7)</small></td><td>1.4 dB</td><td>1.3 dB</td><td>3 <small>(0 to 6)</small></td></tr>
+<tr><td>Heart reaction</td><td>9 <small>(6 to 13)</small></td><td>4 <small>(−1 to 8)</small></td><td>2.9 beats/min</td><td>2.8 beats/min</td><td>2 <small>(1 to 3)</small></td></tr>
+<tr><td>Skin reaction</td><td>8 <small>(5 to 12)</small></td><td>4 <small>(−3 to 12)</small></td><td>1.9%</td><td>1.9%</td><td>0 <small>(−3 to 2)</small></td></tr>
+<tr><td>Breathing reaction</td><td>8 <small>(4 to 12)</small></td><td>4 <small>(−1 to 8)</small></td><td>37%</td><td>37%</td><td>1 <small>(0 to 2)</small></td></tr>
+</table>
+
+<div class="columns">
+<h3>Further checks</h3>
+<p><b>Order of the videos.</b> Across people, the average drift over fifty clips was small: at most 0.11 standard deviation for any measure (intervals reach 0.23).</p>
+<p><b>Just before the video.</b> Taking the signal from 5 to 2 seconds before each video cut the error on levels by 53% on average (50 to 56), about as much as five clips.
+It did better than five clips for heart rate (60%) and skin conductance (94%), and worse for breathing (44%) and alpha waves (14%). So much of the level is already there before the
+video. This is a comparison after the fact: breathing and heart rate are smoothed, so the earlier signal contains a little of what follows.</p>
+<p><b>Breathing at rest.</b> In an earlier analysis, adding a resting recording of breathing had improved our predictions.
+A likely reason is the level: in the 32 people who have a resting recording, those who breathe deeply at rest also do during the videos (rank correlation 0.96).
+The same holds for heart rate (0.94) and skin conductance (0.84), and less for alpha waves (0.39, 30 people). The fit of the breathing belt could produce the same pattern.</p>
+<p><b>Other choices.</b> In each campaign alone, the error fell by 46% and 49% for levels, and by 1% and 2% for reactions.
+With a baseline that ends two seconds earlier, reactions improved by 1%. In two of these three checks, the interval for reactions includes zero.</p>
+
+<h2>Discussion</h2>
+<p>The hypothesis holds clearly for levels. What we record during a short video says first of all who is watching, at least within one session, and one clip already gives most of the benefit.</p>
+<p>For reactions the support is weak. The person explains slightly more than the video, and the gain from five clips is too small to be useful, and not clearly above zero in two of our three checks.
+Reactions do not clearly follow what people say they felt either. This does not mean that the body ignores emotion: signals do change around the start of a video, and levels keep a faint trace of
+which video it was. One ten-second clip may be too short, and our measures too simple, to see more.</p>
+<p><b>What this changes.</b> A model can look much better after calibration without having learned how the person reacts. We recommend reporting
+levels and reactions separately, testing the calibration with the wrong person, and comparing it with the signal just before the video.</p>
+<h3>Limits</h3>
+<ul>
+<li>We used one session per person. “The person” therefore includes that day’s sensor placement, such as how tight the breathing belt was.</li>
+<li>We only learned a personal average. A model that learns how a person responds to different kinds of videos might do better on reactions.</li>
+<li>There was no condition without a video, so part of the average change may come from the rhythm of the experiment.</li>
+<li>The same recordings had been explored before. A fair confirmation needs new people.</li>
+</ul>
+<h3>Next step</h3>
+<p>Repeat the test across days: learn a person from five clips on day one and predict day two. If the gain survives a new sensor placement, the placement is a less likely explanation.</p>
+
+<h2>Code and acknowledgements</h2>
+<p style="text-align:left">Code, analysis plan with all later changes, and the numbers behind the figures: github.com/<wbr>AbdelkarimDouadjia/<wbr>HABS_Hackaton_2026_HKE. We thank HABS for the data and Domenico
+Guarino, our mentor and a co-author of [2], for his advice. We used AI assistants to write code, run checks and edit the text; we are responsible for the content.</p>
+
+<h2>References</h2>
+<ol class="references">
+<li>Fikkers KM, Piotrowski JT (2020). Content and person effects in media research. <i>Media Psychology</i> 23(4), 493–520. doi:10.1080/15213269.2019.1608257</li>
+<li>Gerster M, Sirotina E, Orlovskii A, Hertz A, Champaud J, Guarino D, Tulli S (2026). Stimulus identity rather than emotion drives EEG classification on the FACED dataset. <i>bioRxiv</i> preprint. doi:10.64898/2026.06.12.731889</li>
+<li>Tervonen J, Nath RK, Pettersson K, Närväinen J, Mäntyjärvi J (2023). Cold-start model adaptation: evaluation of short baseline calibration. <i>UbiComp/ISWC 2023 Adjunct Proceedings</i>, 417–422. doi:10.1145/3594739.3610731</li>
+<li>Nkurikiyeyezu K, Yokokubo A, Lopez G (2020). Effect of person-specific biometrics in improving generic stress predictive models. <i>Sensors and Materials</i> 32(2), 703–722. doi:10.18494/SAM.2020.2650</li>
+<li>NeuroAI team (2026). A large EEG dataset with ECG, skin conductance, respiration, gaze and pupillometry for emotion decoding. Unpublished manuscript distributed with the dataset.</li>
+<li>HABS (2026). HABS multimodal EEG, emotion and physiology. Hugging Face dataset, HABSteam/multimodal-eeg-emotion (access on request).</li>
+<li>Efron B, Morris C (1975). Data analysis using Stein’s estimator and its generalizations. <i>Journal of the American Statistical Association</i> 70(350), 311–319. doi:10.1080/01621459.1975.10479864</li>
+</ol>
+</div>
+</body>
+</html>

@@ -12,9 +12,9 @@ def process(data_dir: Path, out_dir: Path) -> None:
     bdf = data_dir / "CURATED" / "P001" / "P001_day-1_task-resting-state_multimodal.bdf"
 ```
 
-The example loader is part of the repository at
-[`starting_notebooks/bdf_loader.py`](starting_notebooks/bdf_loader.py). See the 
-[notebook guide](starting_notebooks/README.md) for usage. To reuse it in a
+The example loader is in our archive at
+[`starting_notebooks/bdf_loader.py`](https://github.com/AbdelkarimDouadjia/HABS_Hackaton_2026_HKE/blob/archive/hackathon-research-20261207/starting_notebooks/bdf_loader.py). See the 
+[notebook guide](https://github.com/AbdelkarimDouadjia/HABS_Hackaton_2026_HKE/blob/archive/hackathon-research-20261207/starting_notebooks/README.md) for usage. To reuse it in a
 submitted job, make the module available to your code and check its dependencies
 (`mne`, `numpy`, `pandas`, and `pyedflib`) are in the root `requirements.txt`.
 
@@ -176,6 +176,6 @@ Join participant information to trials using `participant_id`, after checking th
 
 ## Using the data
 
-Start with the [example loader](starting_notebooks/bdf_loader.py) in this repository to load a BDF and its matching record map. Use the session metadata to locate events within the relevant segment, then connect trials to `labels_train.csv` using the participant, day and verified marker. Inspect missing values, available modalities and quality flags before analysis.
+Start with the [example loader](https://github.com/AbdelkarimDouadjia/HABS_Hackaton_2026_HKE/blob/archive/hackathon-research-20261207/starting_notebooks/bdf_loader.py) in our archive to load a BDF and its matching record map. Use the session metadata to locate events within the relevant segment, then connect trials to `labels_train.csv` using the participant, day and verified marker. Inspect missing values, available modalities and quality flags before analysis.
 
 When evaluating models, choose train/test splits that match the intended question. Recordings can share videos, and repeated sessions or participant IDs can introduce dependencies. A model evaluated on videos also present in training may recognize video-specific patterns, so its accuracy alone does not establish that it decodes emotion.

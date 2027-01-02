@@ -3,3 +3,6 @@ out/
 .venv/
 __pycache__/
 *.pyc
+# Individual measurements, never to be shared.
+clips.csv
+people.txt
